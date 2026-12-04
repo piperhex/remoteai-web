@@ -79,7 +79,8 @@
   flex: 1; min-width: 0; white-space: normal; overflow-wrap: anywhere; }
 .pm-browser-toolbar { position: relative; display: flex; gap: 6px; padding: 10px; align-items: center;
   border-bottom: 1px solid var(--border, #dce1e8); }
-.pm-browser-toolbar form { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0;
+/* Detached windows can supply a default form margin below the address bar. */
+.pm-browser-toolbar form { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; margin: 0;
   border: 1px solid var(--border, #dce1e8); background: var(--input-bg, #f5f7fa); padding: 0 8px; border-radius: 8px; }
 .pm-browser-toolbar form:focus-within { border-color: var(--accent, #6175db); }
 .pm-browser-command-error { flex: none; padding: 6px 12px; background: var(--panel-bg, #fff);

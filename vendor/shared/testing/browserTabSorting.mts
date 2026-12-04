@@ -54,6 +54,23 @@ export async function dockTabAtEnd(page: Page, popup: Page, titlebar: Locator) {
   await popup.mouse.up();
 }
 
+export async function expectBrowserToolbarAligned(page: Page) {
+  const metrics = await page.locator('.pm-browser-toolbar:visible').evaluate(toolbar => {
+    const form = toolbar.querySelector('form')!.getBoundingClientRect();
+    const bookmarks = toolbar.closest('.pm-browser')!.querySelector('.browser-bookmark-bar')!.getBoundingClientRect();
+    const center = form.top + form.height / 2;
+    const icons = [...toolbar.querySelectorAll('button > :is(svg, img)')].map(icon => icon.getBoundingClientRect())
+      .filter(rect => rect.height > 0);
+    const above = form.top - toolbar.getBoundingClientRect().top;
+    const below = bookmarks.top - form.bottom - parseFloat(getComputedStyle(toolbar).borderBottomWidth);
+    return { offsets: icons.map(rect => Math.abs(rect.top + rect.height / 2 - center)), gapDifference: below - above };
+  });
+  expect(metrics.offsets.length).toBeGreaterThan(0);
+  expect(Math.max(...metrics.offsets), 'address field and toolbar icon centerlines').toBeLessThan(1);
+  expect(Math.abs(metrics.gapDifference), 'space above the address field and below it up to the bookmarks')
+    .toBeLessThan(1);
+}
+
 async function verifyWindowTransfer(page: Page, info: TestInfo, browser: Locator) {
   const tabs = browser.getByRole('tab');
   await tabs.first().evaluate(node => Promise.all(node.parentElement!.parentElement!.getAnimations({ subtree: true })
@@ -67,6 +84,8 @@ async function verifyWindowTransfer(page: Page, info: TestInfo, browser: Locator
   await page.mouse.up();
   const popup = await popupOpened;
   await expect(popup.getByRole('tab')).toHaveText(TITLES[0]);
+  await expectBrowserToolbarAligned(page);
+  await expectBrowserToolbarAligned(popup);
   const edgeGap = await popup.locator('.pm-browser-page:visible').evaluate(element => {
     const bounds = element.getBoundingClientRect();
     return Math.max(Math.abs(bounds.left), Math.abs(innerWidth - bounds.right), Math.abs(innerHeight - bounds.bottom));

@@ -3,7 +3,7 @@
   "revision": "521b9293ed363bc6fd51a8e5a58c1c051ecfcebd",
   "sharedSource": {
     "repository": "https://github.com/piperhex/remoteai-shared",
-    "revision": "837f37fdbf1e2a289ca39daa2a5d03ca4720d190"
+    "revision": "361037b4dcf4efce81f19fbfd1c70509c457e924"
   },
   "retainedTestSources": {
     "repository": "https://github.com/piperhex/remoteai",
@@ -1430,7 +1430,7 @@
     "shared/provider-market/browserState.ts": "dbd9240b245690e8346843dc1468f1aaade440a0fd2fb54da0916260fbe6d67c",
     "shared/provider-market/BrowserTabs.tsx": "b77cf7caa1662402f7eaa4a273455a8049f0e8262d882e75a0b908a9c2ce00e4",
     "shared/provider-market/ProviderWebsiteIcon.tsx": "e03aee8c1159720a22becc8c296d5b255257c349d2c838112b9f6322693314d7",
-    "shared/provider-market/providerBrowser.css": "e179ad6ceb76c7a4851e596118516abd1dff31fe916f6d732b0ff61839682935",
+    "shared/provider-market/providerBrowser.css": "2321b027e5908501122617bc522593215ffe0ecd394e8f3b315a8ab0350299e4",
     "shared/browser/managed/ProviderBrowserSurface.tsx": "03cd884524874d735b3060eb9f087b239390bb4b88572f82bdd3ec74a1ca410a",
     "shared/browser/managed/browserOverlays.ts": "a1b38473036711a3c4cf1ed6410a5b204bec0f9a4d7fc4706b2b23269e5c3f7c",
     "shared/file-preview/workspace/nativeBrowserPlacement.ts": "1c92017b8a513a44853dc406d12c1213895a66842db6a3c82259dc8d81336967",
@@ -2155,7 +2155,7 @@
     "apps/native/e2e/pdf-touch.mjs": "bf0adf7508dfa9085fbb65cd89c9a398eeb21b5422e2836809caf44e1bf8e39f",
     "shared/platform/hostedChannelPoll.ts": "afac6f5e45a3ea267faaf5fdbe4a86d1dda2499a4791d293a68791fbc8815445",
     "shared/platform/hostedStreamRequest.ts": "84941cd5c97c5614a6d43460c85c4254e7afffff67ae4a26e9a0ea57dd42bfc9",
-    "shared/testing/browserTabSorting.mts": "e578e1df197fb4b200babf4099029b06bed68ceca4880556bcd87e55825910b4",
+    "shared/testing/browserTabSorting.mts": "3ebefad41d318fadcaa0f5b54318243a4d806d4a99a282afdd97d3a6c33af11c",
     "shared/provider-market/browserTabDrag.ts": "8f02dcada79c4795bacacb67e140ab3e8797bdd44b7b22cfdcd715593b0573ac",
     "shared/provider-market/browserTabDragLayout.ts": "9776d4a6637663e1c36e9b2a57d55da87d6e12cf747ea0c23d4eadd1121cffc4",
     "shared/storage-cleanup/CleanupPage.tsx": "7dcbcae23fa0c73307f3d837415aad7d66cda774ad8e7c23bc79b99c0c09a893",
