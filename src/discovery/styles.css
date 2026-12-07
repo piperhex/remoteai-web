@@ -31,10 +31,11 @@
 .discovery-back > svg { flex-shrink: 0; }
 .discovery-back > span { min-width: 0; line-height: 1.5; overflow-wrap: anywhere; }
 @media (min-width: 861px) {
+  .discovery-page { padding-inline: 16px; }
   .discovery-lounge { display: none; }
   .lounge-active .discovery-back { display: none; }
-  .discovery-header { min-height: 64px; }
-  .discovery-list { max-width: 760px; margin: 0 auto; padding: 0 28px 28px; }
+  .discovery-header { min-height: 64px; padding-inline: 0; }
+  .discovery-list { max-width: 760px; margin: 0 auto; padding-bottom: 28px; }
   .discovery-back { margin-left: clamp(12px, 2vw, 42px); }
 }
 @media (max-width: 860px) {
