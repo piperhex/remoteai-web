@@ -35,7 +35,7 @@
   .discovery-lounge { display: none; }
   .lounge-active .discovery-back { display: none; }
   .discovery-header { min-height: 64px; padding-inline: 0; }
-  .discovery-list { max-width: 760px; margin: 0 auto; padding-bottom: 28px; }
+  .discovery-list { padding-bottom: 28px; }
   .discovery-back { margin-left: clamp(12px, 2vw, 42px); }
 }
 @media (max-width: 860px) {
