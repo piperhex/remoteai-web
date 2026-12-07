@@ -16,7 +16,7 @@ export function RequestErrorGroup({ earlier, children, renderEarlier }: Props) {
   if (!earlier?.length) return children;
   return <div data-error-group className={styles.group}>
     <div className={styles.groupHeader}>
-      <button type="button" className={styles.groupToggle} aria-expanded={expanded}
+      <button type="button" data-error-group-toggle className={styles.groupToggle} aria-expanded={expanded}
         title={uiText(expanded ? 'client.chat.collapse' : 'client.chat.expand')}
         onClick={() => setExpanded(value => !value)}>
         <ChevronDown size={14} aria-hidden="true" />×{earlier.length + 1}

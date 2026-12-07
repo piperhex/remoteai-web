@@ -3,7 +3,7 @@
   "revision": "c177142207dc7d11bd97d09f2b2f002a68fabfe2",
   "sharedSource": {
     "repository": "https://github.com/piperhex/remoteai-shared",
-    "revision": "1ce1db130cdaa99ff3227f2fd7a95dee1bb30fa5"
+    "revision": "5fd440cfaff622e3d7cecd4e83a3a40b29dc9900"
   },
   "nativeSource": {
     "repository": "https://github.com/piperhex/remoteai-native.git",
@@ -1470,7 +1470,7 @@
     "shared/task-review/views/TaskReviewDelivery.tsx": "ce10aae33c390fbbf06b0fb0672b71565feaf532d4cafb9f6b2b533ae3197076",
     "shared/task-review/views/review.css": "f0363bc1b50b36f9b91016f7dd185dd3efae27ffea059e5edc021592878ac145",
     "shared/remote-chat/views/ChatChangesPill.tsx": "494756cbf60235511e1e9a2f5ff2e7344f5d2a4969f3c8db899d5ff76084d4de",
-    "shared/remote-chat/views/turnRetry.css": "16cc72f950e3a2da828b55af1f6d4cb4cf2c3e61c767fe92b777ea8c11bdfe9c",
+    "shared/remote-chat/views/turnRetry.css": "8c36dbee6fd51ba5acab4279bd773381e770bf7db1766ea72ecf11908b69854a",
     "shared/chat/toolResult.ts": "7a714dd0338efa93a0b5cae659e4d148f40cae9fb34c268bfee2be7ee89f0d6e",
     "shared/quota.ts": "0f070ca0a99580b46dd799967ab8c73038bca88a7001d7ea8cd8765e23d8aa69",
     "shared/chat/quotaProgress.css": "1315d6ca26cf6355b99363ccd7882af8b05352c4435a928fd1b0e2941b48ebed",
@@ -2312,7 +2312,7 @@
     "shared/companionPet/assets/claude/claude.webp": "eeedd1e2f9cd7e9d2f996508c360d680b76e48856c05ade9d7b3ff1386e80f16",
     "shared/companionPet/assets/claude/LICENSE.txt": "4fb9165d73810289569a03dbd4be4b26998f3a707e787d9e0434d344cb681f74",
     "shared/companionPet/assets/claude/pet.json": "23552651418f9509d769186b3547c451e2849c38b4bd26cc96b749577e530ffa",
-    "shared/conversation/RequestErrorGroup.tsx": "7167a8ee958b1cb09a3b9cc61ae139b5793b5edd986c317e3ecc8020b639c8d5",
+    "shared/conversation/RequestErrorGroup.tsx": "122c52fe48e197af6fed8b2c950b239f9cb1b6ed81546966c29ddceb4bae719f",
     "shared/conversation/visibleTurnGroups.ts": "99dc53e390e43f9dd0c8dab4a22ea01a994183ccadac6be723713ee38a34d04b",
     "shared/chat/reviewFiles.ts": "0fea26e23b1d08de2cc01f1fc5fc0703774c479b20e001050229cebfc4f54898",
     "shared/browser/references/session.ts": "ff710e9a72ad7acf7bbda30bcf82a811e55002c2c026ed84a88707a802ca169d",
