@@ -1,4 +1,6 @@
-import { BarChart3, ChevronLeft, ChevronRight, Coffee, Download, FolderOpen, Globe, Server, ShieldCheck, Terminal } from 'lucide-react';
+import {
+  BarChart3, ChevronLeft, ChevronRight, Coffee, Compass, Download, FolderOpen, Globe, Server, ShieldCheck, Terminal,
+} from 'lucide-react';
 import { discoveryEntries, type DiscoveryPage as DiscoveryDestination } from '../../../../shared/navigation/discovery';
 import { t, useLanguage } from '../../../../shared/localization/browserClient';
 import { DownloadCountIcon } from '../../../../shared/downloads/DownloadCountIcon';
@@ -19,7 +21,10 @@ export function DiscoveryPage({ owner, loungeUnread = 0, onOpen }: {
   useLanguage();
   const desktop = useDesktopLayout();
   return <section className="discovery-page" aria-labelledby="discovery-title">
-    <header className="discovery-header"><h1 id="discovery-title">{t('client.discovery.title')}</h1></header>
+    <header className="discovery-header">
+      {desktop && <Compass size={21} aria-hidden="true" />}
+      <h1 id="discovery-title">{t('client.discovery.title')}</h1>
+    </header>
     <div className="discovery-list">
       {discoveryEntries.filter(entry => entry.page !== 'port-mappings')
         .filter(entry => entry.page !== 'files' || !desktop)
