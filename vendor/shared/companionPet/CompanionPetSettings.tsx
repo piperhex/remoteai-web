@@ -1,5 +1,6 @@
 import { lazy, Suspense, useId, useState } from 'react';
 import { Switch } from 'antd';
+import { BrowserPetShortcutSetting } from './BrowserPetShortcutSetting';
 import { setCompanionPetEnabled, useCompanionPetEnabled, setCompanionPetUsageEnabled, useCompanionPetUsageEnabled }
   from './preferences';
 import './petDisplaySettings.css';
@@ -7,7 +8,9 @@ import type { CompanionPetTranslate } from './types';
 
 const SkinSettings = lazy(() => import('./SkinSettings'));
 
-export function CompanionPetSettings({ t }: { t: CompanionPetTranslate }) {
+export function CompanionPetSettings({ t, browserShortcut = false }: {
+  t: CompanionPetTranslate; browserShortcut?: boolean;
+}) {
   const enabled = useCompanionPetEnabled();
   const id = useId();
   const usageId = useId();
@@ -25,6 +28,7 @@ export function CompanionPetSettings({ t }: { t: CompanionPetTranslate }) {
           onChange={next => setSaveError(!setCompanionPetUsageEnabled(next))} />
       </div>}
     </div>
+    {browserShortcut && <BrowserPetShortcutSetting t={t} />}
     {saveError && <p role="alert">{t('companionPet.storageError')}</p>}
     {enabled && <Suspense fallback={<p role="status">{t('companionPet.loading')}</p>}>
       <SkinSettings t={t} />

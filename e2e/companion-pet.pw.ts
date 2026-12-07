@@ -40,6 +40,42 @@ async function loadedBuiltinSprite(page: Page) {
   });
 }
 
+test('pet menu and keyboard shortcut share the desktop web visibility setting', async ({ page, request }, info) => {
+  test.skip(info.project.name !== 'desktop');
+  await request.post(fixtureUrl + '/test/reset');
+  await provideComputers(page, computers);
+  await login(page);
+  await connect(page);
+  const settings = await petSettings(page);
+  const enabled = settings.getByRole('switch', { name: '显示宠物' });
+  await settings.getByRole('button', { name: '未设置' }).click();
+  await page.keyboard.press('Control+Alt+KeyP');
+  await expect(settings.getByRole('button', { name: 'Ctrl + Alt + P' })).toBeVisible();
+  await expect(enabled).not.toBeChecked();
+  await screenshot(page, info, 'web-pet-shortcut');
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('Control+Alt+KeyP');
+  const portrait = page.locator(dock);
+  await expect(portrait).toBeVisible();
+  await portrait.click({ button: 'right' });
+  const showPet = page.getByRole('menuitemcheckbox', { name: '显示宠物', exact: true });
+  await expect(showPet).toBeChecked();
+  await loadedBuiltinSprite(page);
+  await screenshot(page, info, 'web-pet-visibility-menu');
+  await showPet.click();
+  await expect(portrait).toHaveCount(0);
+  await page.reload();
+  await petSettings(page);
+  await expect(enabled).not.toBeChecked();
+  await page.keyboard.press('Control+Alt+KeyP');
+  await expect(enabled).toBeChecked();
+  await page.keyboard.press('Control+Alt+KeyP');
+  await expect(enabled).not.toBeChecked();
+  await settings.getByRole('button', { name: /清\s*除/ }).click();
+  await page.keyboard.press('Control+Alt+KeyP');
+  await expect(enabled).not.toBeChecked();
+});
+
 async function verifyCompanionVisibility(page: Page) {
   const pet = page.locator('.companion-pet-trigger');
   await page.locator('.desktop-sidebar nav').getByRole('button', { name: '远程桌面', exact: true }).click();
@@ -95,7 +131,7 @@ test('desktop companion loads on demand and opens the task on its own computer',
   expect(license.ok()).toBe(true);
   expect(await license.text()).toContain('Copyright (c) 2026 GPT Pet contributors');
   const appearance = dialog.getByRole('radiogroup', { name: '外观' });
-  await expect(appearance.getByRole('radio', { name: '龙娘', exact: true })).toBeChecked();
+  await expect(appearance.getByRole('radio', { name: '白龙娘', exact: true })).toBeChecked();
   await appearance.getByText('鲸鱼娘', { exact: true }).click();
   const whale = page.locator('[data-builtin="whale"]');
   await expect(whale).toHaveCSS('background-image', /deepseek-whale.*\.webp/);
@@ -104,14 +140,14 @@ test('desktop companion loads on demand and opens the task on its own computer',
   const notice = await (await request.get(new URL(whaleLicense!, page.url()).href)).text();
   expect(notice).toContain('Copyright (c) 2026 Ricardo');
   expect(notice).toContain('Copyright (c) 2026 keleus');
-  await appearance.getByText('Claude', { exact: true }).click();
+  await appearance.getByText('大小姐', { exact: true }).click();
   const claude = page.locator('[data-builtin="claude"]');
   await expect(claude).toHaveCSS('background-size', '800% 900%');
   expect(new URL(await loadedBuiltinSprite(page)).pathname).toMatch(/claude.*\.webp$/);
   const attribution = await claude.getAttribute('data-license');
   expect(await (await request.get(new URL(attribution!, page.url()).href)).text()).toContain('CC BY-SA 4.0');
   await screenshot(page, info, 'web-desktop-claude-settings');
-  await appearance.getByText('龙娘', { exact: true }).click();
+  await appearance.getByText('白龙娘', { exact: true }).click();
   await expect(page.locator(builtinSprite)).toHaveCSS('background-image', /gpt-dragon.*\.webp/);
   await expect(dialog.getByRole('radio', { name: '150%', exact: true })).toBeChecked();
   await petSize(page, 150);
@@ -215,6 +251,7 @@ test('pet usage follows the selected computer, refreshes independently and stops
   await expect(pin).toBeChecked();
   await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
   await expect(pin).toBeVisible();
+  await expect(page.getByRole('menuitemcheckbox', { name: '显示宠物', exact: true })).toBeChecked();
   await screenshot(page, info, 'web-desktop-touch-menu');
   await pin.click();
   await expect(tray).toHaveCount(0);

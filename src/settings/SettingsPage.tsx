@@ -121,7 +121,7 @@ export function SettingsPage({ totpManager, loungeController }: {
     </div>
     {desktop && panel === 'companionPet' && <AdaptiveSheet open title={petText(language, 'companionPet.title')}
       onClose={close} width={400}>
-      <Suspense fallback={null}><PetSettings t={(key, values) => petText(language, key, values)} /></Suspense>
+      <Suspense fallback={null}><PetSettings browserShortcut t={(key, values) => petText(language, key, values)} /></Suspense>
     </AdaptiveSheet>}
     <AdaptiveSheet open={panel === 'files'} title={t("client.projectBrowser.fileBrowserSettings")} onClose={close} width={400}>
       <div className="settings-sync"><div>

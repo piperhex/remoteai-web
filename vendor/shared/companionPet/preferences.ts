@@ -5,6 +5,7 @@ const ENABLED_KEY = 'remoteai:companion-pet-enabled';
 const APPEARANCE_KEY = 'remoteai:companion-pet-appearance';
 const SIZE_KEY = 'remoteai:companion-pet-size';
 const USAGE_KEY = 'remoteai:companion-pet-usage';
+const SHORTCUT_KEY = 'remoteai:companion-pet-shortcut';
 export const PET_SIZES = [100, 150, 200, 250] as const;
 export type CompanionPetSize = typeof PET_SIZES[number];
 export const DEFAULT_PET_SIZE: CompanionPetSize = 150;
@@ -25,7 +26,7 @@ function writePreference(key: string, value: string | null) {
 
 function subscribe(listener: () => void) {
   const changed = ({ key }: StorageEvent) => {
-    if (!key || key === ENABLED_KEY || key === APPEARANCE_KEY || key === SIZE_KEY || key === USAGE_KEY) listener();
+    if (!key || [ENABLED_KEY, APPEARANCE_KEY, SIZE_KEY, USAGE_KEY, SHORTCUT_KEY].includes(key)) listener();
   };
   window.addEventListener('storage', changed);
   window.addEventListener(PREFERENCE_EVENT, listener);
@@ -38,6 +39,11 @@ function subscribe(listener: () => void) {
 export const getCompanionPetEnabled = () => readPreference(ENABLED_KEY) === 'true';
 export const setCompanionPetEnabled = (enabled: boolean) => writePreference(ENABLED_KEY, enabled ? 'true' : null);
 export const useCompanionPetEnabled = () => useSyncExternalStore(subscribe, getCompanionPetEnabled, () => false);
+
+export const toggleCompanionPet = () => setCompanionPetEnabled(!getCompanionPetEnabled());
+export const getPetShortcut = () => readPreference(SHORTCUT_KEY);
+export const setPetShortcut = (shortcut: string | null) => writePreference(SHORTCUT_KEY, shortcut);
+export const usePetShortcut = () => useSyncExternalStore(subscribe, getPetShortcut, () => null);
 
 export type PetAppearanceChoice = 'dragon' | 'whale' | 'claude' | 'imported';
 interface PetAppearance { choice: PetAppearanceChoice; importedId: string | null }

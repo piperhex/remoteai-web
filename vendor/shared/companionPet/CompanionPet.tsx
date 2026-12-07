@@ -4,7 +4,7 @@ import { petActivity } from './activity';
 import { PetPortrait } from './PetPortrait';
 import { PetStatusBubble } from './PetStatusBubble';
 import { PetUsageDetails, PetUsageRefreshButton, PetUsageTray, usePetUsageClock } from './PetUsageView';
-import { setCompanionPetUsageEnabled, useCompanionPetSize, useCompanionPetUsageEnabled } from './preferences';
+import { useCompanionPetSize, useCompanionPetUsageEnabled } from './preferences';
 import { usePetUsage } from './usePetUsage';
 import { useThreadLongPress } from '../chat/useThreadLongPress';
 import { PetMenu } from './PetMenu';
@@ -46,12 +46,12 @@ export function CompanionPet({
   const data = usePetUsage(usageSource, !suppliedUsage && pinned);
   const usage = suppliedUsage ?? (data && { ...data, sourceName: usageSourceName });
   const expanded = panel !== null && (pinned || panel !== 'usage');
-  const [saveError, setSaveError] = useState(false);
+
   const [dismissed, setDismissed] = useState<string>();
   const showReply = !!reply && !expanded && dismissed !== reply.key;
   const root = useRef<HTMLDivElement>(null);
   const { trigger, position, dragged, start, move, finish } = usePetPosition(floatingWindow, onStartDrag, root);
-  const menu = useThreadLongPress(() => { finish(); setSaveError(false); setPanel('menu'); });
+  const menu = useThreadLongPress(() => { finish(); setPanel('menu'); });
   const usageButton = useRef<HTMLButtonElement>(null);
   const closeButton = useRef<HTMLButtonElement>(null);
   const now = usePetUsageClock(pinned ? usage?.snapshot : undefined);
@@ -120,10 +120,7 @@ export function CompanionPet({
         {uiText('client.conversation.couldNotConfirmWhetherTheMessageWasSavedCheckThe', {}, language)}
       </small>}
     </div>}
-    {panel === 'menu' && <PetMenu id={panelId} style={panelStyle} pinned={pinned} t={t} toggle={() => {
-      if (setCompanionPetUsageEnabled(!pinned)) close(); else setSaveError(true);
-    }} />}
-    {saveError && panel === 'menu' && <small role="alert">{t('companionPet.storageError')}</small>}
+    {panel === 'menu' && <PetMenu id={panelId} style={panelStyle} pinned={pinned} t={t} onClose={close} />}
     {expanded && panel !== 'menu' && <section className="companion-pet-panel" role="dialog" aria-labelledby={panelId + '-title'}
       id={panelId} style={panelStyle} data-panel={panel}>
       <header><strong id={panelId + '-title'}>{t(panel === 'usage' ? 'companionPet.dataDetails' : 'companionPet.tasks')}</strong>

@@ -1,9 +1,9 @@
 {
   "repository": "https://github.com/piperhex/remoteai",
-  "revision": "70bc6bdfd5419b0daf4cae69da31ea4069b51ff6",
+  "revision": "159b2dfa610520967a68bddb20a23ca4955d0b48",
   "sharedSource": {
     "repository": "https://github.com/piperhex/remoteai-shared",
-    "revision": "b77be6a8f1309973bca9c210e39faa9099705b91"
+    "revision": "fc457e673a0f84dc40914b8e1f2d8a554455a464"
   },
   "retainedTestSources": {
     "repository": "https://github.com/piperhex/remoteai",
@@ -2227,23 +2227,23 @@
     "shared/browser/extensions/usePopupSize.ts": "b90bdd183e22ed7fa167172e3d7ac228bb36cb65f3ba46e1152bcef877722f7f",
     "shared/lounge/groupReads.less": "7a913f55a5c4fb11014fd8dc9358d2ca4b3660a162b3bcaffd1769a1aea2dff4",
     "shared/companionPet/usage.ts": "25068963b4af7815464b6c841476cac018d30cbdbd6df359b0383f581cb699e3",
-    "shared/companionPet/preferences.ts": "dde9a9651347973b9553f62ed00f6de769c5c90abe69c7be74a0639e39279ce9",
-    "shared/companionPet/CompanionPet.tsx": "240999ec1189fc0b041fdfe81a0c51982264793b7ad827dc1729df1e6071462e",
+    "shared/companionPet/preferences.ts": "873e5b7bc75ae9b4862661967e8309eea3ce372784f183c0f2f2ff20bfe79c95",
+    "shared/companionPet/CompanionPet.tsx": "058d3e5122011c158d953f65dba37f2df9e84b7ba76e7c40dbece6336ec79c74",
     "shared/companionPet/taskItems.ts": "cbf0ba71c58a0771246a0ccfabac554e9971f1590dd527be570d4245aaa969f6",
     "shared/companionPet/reply.ts": "026885fc2e15bc5eac81a40526259bf54a917a90965c63c76a6b8642dc54ee64",
     "shared/companionPet/usePetReply.ts": "774ff004f5c9b8634d27909d70ec3f594a15f0ce10511f417490a765ea6c0dbe",
-    "shared/companionPet/types.ts": "5b6ffda7a9e29155ebbe7f37c6ac22206e8476492dcda5421333c8e96c31d4a6",
-    "shared/companionPet/CompanionPetSettings.tsx": "de7644c0648c18a825fdd6bf1537e2163cb3bfb6883c4eb60c2aa9bebf39a253",
+    "shared/companionPet/types.ts": "8c6cabfd0f290cd0db1d8bc1f2f42f46efcd13bd5e51f8b7f8049ca3623a0391",
+    "shared/companionPet/CompanionPetSettings.tsx": "85d7b748f6ec60000f550f7c3d67d29d9ed4b0f22b5cc39bc3017597d665edd7",
     "shared/remote-chat/client/petUsage.ts": "b4f1905084e54077a89ac2a4e2060f1e661c1bb5f983b162401bb9c7e407335b",
     "shared/companionPet/activity.ts": "25dfe4a859569449e411be20ed7c9cce4aa1afa653bd5531ba8a9329630fbb31",
     "shared/companionPet/PetPortrait.tsx": "49c6be90c8157516dc21c9874d23e77a4f6b4ac948d2d225860c55446deceb1b",
     "shared/companionPet/PetStatusBubble.tsx": "18bd0cc8384fda578f6109c9b1dc5973aad398b8d50255e93915a56214cf926a",
     "shared/companionPet/PetUsageView.tsx": "77b3d9e25c767fd6008d23b862e84ced77e9838242c37a9644448d1f32751105",
     "shared/companionPet/usePetUsage.ts": "b2afd1f0dea102541e9f9fbdf367aadbdf76035800285613dfe21e018ca94b3f",
-    "shared/companionPet/PetMenu.tsx": "5f903553dee96f75eac646b3b494df4f167786ac404cfc640dcfe7f25b8eacbf",
+    "shared/companionPet/PetMenu.tsx": "1b185411fa12a7cc11b78bf7b9c4cd48677310f85cf37b835a112e00d1da6a35",
     "shared/companionPet/usePetPosition.ts": "0677ccc3c6a196c4f56c3c63309dd7d2471e78a5b0d7e396166ff9fc839354f7",
     "shared/companionPet/companionPet.css": "0e3f085aed9761b1e8b9c075bde56d8a99ab681890760acc9e0bf577b1096632",
-    "shared/companionPet/petDisplaySettings.css": "b7f96c1090f1ca3c89c37e00a2e7cadf483deacbcde385364ada1c2b4c8df03e",
+    "shared/companionPet/petDisplaySettings.css": "fe89a5eb933b1861c48af0b37afceef0755c44b022f8063d6f33bbfaeb76c8c6",
     "shared/companionPet/SkinSettings.tsx": "320132092df0db283e59a3b7f226ab055daac4ce49145a8f06baf8c04b7275ee",
     "apps/desktop/src/taskPet/replySource.ts": "c3468b377287e14dcf5eb3260db578f8e98c41f29a488b01d06c7579609ff564",
     "apps/desktop/src/taskPet/usageSource.ts": "bb4be5c87f995fb9ded65a93af43b5ba11d4624f2397b932931ef59a54c0c693",
@@ -2336,6 +2336,8 @@
     "shared/browser/incognitoTabs.ts": "d01ad30cfc04f75f9df644c595e0890930b4487bf8c62341cea14fed2b80dce4",
     "shared/browser/BrowserAgentSetting.tsx": "d3e091b57c8a1fdb77bccbc4666decde08e5ae3c032b437e46f6c67f8f3ec546",
     "shared/browser/IncognitoMenu.tsx": "41e27f4a6cfd5c597c85b75d47c4489f5161e541fc882a71e9c9723d710f0427",
-    "shared/browser/IncognitoIcon.tsx": "142059562ea2c6c424835da2107d2615bc995a4737bb21e0d636b76f19618721"
+    "shared/browser/IncognitoIcon.tsx": "142059562ea2c6c424835da2107d2615bc995a4737bb21e0d636b76f19618721",
+    "shared/companionPet/browserShortcut.ts": "b381a9bb83c09ac8c9b84a5a837f00bd830afc026769426cff9b16effaf25c42",
+    "shared/companionPet/BrowserPetShortcutSetting.tsx": "1a76d67e0411561408d0fca4eb32ef44eca86ad41b06daca86d31e5382d6c535"
   }
 }
