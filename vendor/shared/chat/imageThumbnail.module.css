@@ -13,6 +13,14 @@
   margin: var(--message-image-margin, 12px 0 8px);
 }
 
+.group {
+  --message-image-margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 8px;
+}
+
 .frame.frame {
   position: relative;
   display: block;
@@ -26,6 +34,14 @@
   border-radius: 16px;
   background: var(--panel, var(--app-surface, #fff));
   color: var(--gui-muted, var(--app-muted, var(--muted, #66796d)));
+}
+
+@media (max-width: 860px) {
+  :global(.chat-page:not(.gui-remote-workspace)) .group .frame {
+    border: 0;
+    border-radius: 12px;
+    background: var(--app-accentSoft, #e7f5f4);
+  }
 }
 
 .preview { cursor: zoom-in; }

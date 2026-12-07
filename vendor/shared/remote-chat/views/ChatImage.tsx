@@ -17,18 +17,20 @@ import { useFileMenu } from '../../conversation/useFileMenu';
 
 export const ChatImageContext = createContext<ImagePreviewOptions | null>(null);
 
-type ChatImageProps = { source?: string; description?: string; compact?: boolean };
+type ChatImageProps = { source?: string; description?: string; compact?: boolean; thumbnail?: boolean };
 
 export function ChatImage(props: ChatImageProps) {
   const desktop = useDesktopLayout();
   const environment = useContext(FileEnvironmentContext);
-  const fixedImage = desktop || Boolean(environment);
+  const inlineViewControls = desktop || Boolean(environment);
+  const fixedImage = inlineViewControls || Boolean(props.thumbnail);
   return <ViewportContent key={props.source} image fixedImage={fixedImage}>
-    {() => <VisibleChatImage {...props} fixedImage={fixedImage} />}</ViewportContent>;
+    {() => <VisibleChatImage {...props} fixedImage={fixedImage} inlineViewControls={inlineViewControls} />}
+  </ViewportContent>;
 }
 
-function VisibleChatImage({ source, description = t("client.chat.image"), compact, fixedImage }: {
-  source?: string; description?: string; compact?: boolean; fixedImage: boolean;
+function VisibleChatImage({ source, description = t("client.chat.image"), compact, fixedImage, inlineViewControls }: {
+  source?: string; description?: string; compact?: boolean; fixedImage: boolean; inlineViewControls: boolean;
 }) {
   useLanguage();
   const environment = useContext(FileEnvironmentContext);
@@ -63,7 +65,7 @@ function VisibleChatImage({ source, description = t("client.chat.image"), compac
         referrerPolicy="no-referrer" onError={image.fail} />
     </button></ImageOpenMenu>}
     {preview && image.url && source && <ChatImagePreview key={`preview:${image.key}`} source={source}
-      thumbnail={image.url} description={description} options={options} inlineViewControls={fixedImage}
+      thumbnail={image.url} description={description} options={options} inlineViewControls={inlineViewControls}
       close={() => setPreview(false)} />}
   </>;
 }
