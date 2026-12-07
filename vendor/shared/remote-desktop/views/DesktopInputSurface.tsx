@@ -9,14 +9,14 @@ import { useDesktopKeyboard } from './useDesktopKeyboard';
 import { t } from '../../localization/browserClient';
 
 interface Props {
-  pointer: DesktopPointer; viewport: DesktopViewport; input: (input: DesktopInput) => void;
+  hostWindow?: Window; pointer: DesktopPointer; viewport: DesktopViewport; input: (input: DesktopInput) => void;
   trackpad: ReturnType<typeof useTrackpad>; hardware: boolean; active: boolean;
   clipboard: ReturnType<typeof useDesktopClipboard>; wheel: (delta: number) => void;
 }
-export function DesktopInputSurface({ pointer, viewport, input, trackpad, hardware, active, clipboard, wheel }: Props) {
+export function DesktopInputSurface({ pointer, viewport, input, trackpad, hardware, active, clipboard, wheel, hostWindow }: Props) {
   const capture = useRef<HTMLTextAreaElement>(null);
-  const mouse = useDesktopMouse({ pointer, viewport, input, focus: () => capture.current?.focus({ preventScroll: true }) });
-  const keyboard = useDesktopKeyboard({ active, input, copy: clipboard.copy, paste: clipboard.paste,
+  const mouse = useDesktopMouse({ hostWindow, pointer, viewport, input, focus: () => capture.current?.focus({ preventScroll: true }) });
+  const keyboard = useDesktopKeyboard({ hostWindow, active, input, copy: clipboard.copy, paste: clipboard.paste,
     pasteShortcut: clipboard.pasteShortcut });
   const route = (name: keyof typeof trackpad) => (event: PointerEvent<HTMLDivElement>) => {
     if (!active) return;

@@ -8,9 +8,12 @@ export function useVideoViewport(stage: RefObject<HTMLElement>, video: RefObject
     if (!active || !area || !media) return;
     const measure = () => setViewport(desktopViewport({ width: area.clientWidth, height: area.clientHeight },
       { width: media.videoWidth || 16, height: media.videoHeight || 9 }));
-    const observer = new ResizeObserver(measure); observer.observe(area);
+    const owner = area.ownerDocument.defaultView;
+    const observer = new (owner?.ResizeObserver ?? ResizeObserver)(measure);
+    observer.observe(area);
+    owner?.addEventListener('resize', measure);
     media.addEventListener('resize', measure); media.addEventListener('loadedmetadata', measure); measure();
-    return () => { observer.disconnect(); media.removeEventListener('resize', measure);
+    return () => { observer.disconnect(); owner?.removeEventListener('resize', measure); media.removeEventListener('resize', measure);
       media.removeEventListener('loadedmetadata', measure); };
   }, [stage, video, active]);
   return viewport;

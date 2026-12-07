@@ -5,6 +5,8 @@ import type { ChatComputer } from '../../remote-chat/devices';
 import { ComputerIdentity } from '../../remote-chat/ComputerIdentity';
 import type { ComputerListRefresh } from '../../remote-chat/ComputerSearchBar';
 import { displayError, t } from '../../localization/browserClient';
+import { useDesktopLayout } from '../../layout/useDesktopLayout';
+import { isDesktopApp } from '../../platform/localBackend';
 import { useViewActive } from '../../RetainedView';
 import { ConnectedDesktop, type DesktopConnectionFactory } from './ConnectedDesktop';
 import { AddDesktopMenu } from './AddDesktopMenu';
@@ -21,6 +23,7 @@ interface Props {
 
 export function RemoteDesktopPage({ devices, directory, login, connect, localClipboard }: Props) {
   const active = useViewActive();
+  const desktopLayout = useDesktopLayout();
   const [workspace, setWorkspace] = useState<{ tabs: ChatComputer[]; selected?: string }>({ tabs: [] });
   const { tabs, selected } = workspace;
   const open = (device: ChatComputer) => setWorkspace(current => ({
@@ -47,6 +50,7 @@ export function RemoteDesktopPage({ devices, directory, login, connect, localCli
         const device = devices.find(device => device.deviceId === deviceId) ?? tab;
         return { key: deviceId, icon: <Monitor size={15} />, label: <ComputerIdentity name={device.name} device={device} />,
           children: <ConnectedDesktop deviceId={deviceId} connect={connect} visible={active && selected === deviceId}
+            allowDisplayWindows={isDesktopApp || desktopLayout} computerName={device.name}
             localClipboard={localClipboard} close={() => close(deviceId)} /> };
       })} /> : <>
       <header className="rd-page-header"><Monitor size={21} aria-hidden="true" /><h1>{title}</h1></header>

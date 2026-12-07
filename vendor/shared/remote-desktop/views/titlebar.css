@@ -16,3 +16,15 @@
 .rd-restore:hover { background: #355987; }
 .rd-restore:focus-visible { outline: 2px solid var(--app-info, #88b5ff); outline-offset: 3px; }
 .rd-restore svg { flex-shrink: 0; }
+
+.rd-workspace[hidden] { display: none; }
+.rd-detached-notice {
+  flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center;
+  gap: 12px; padding: 16px; text-align: center; color: #aebad0;
+}
+.rd-detached-notice p { margin: 0; max-width: 400px; }
+.rd-detached-notice button {
+  display: inline-flex; align-items: center; gap: 7px; padding: 8px 14px;
+  border-radius: 8px; background: #2a3f5d; color: #e7edf8;
+}
+.rd-detached-notice button:hover { background: #355987; }

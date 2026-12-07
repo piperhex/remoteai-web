@@ -8,8 +8,8 @@ import { RemoteDesktop } from './RemoteDesktop';
 
 export type DesktopConnectionFactory = (deviceId: string, events: ConnectionEvents) => ChatConnection;
 
-export function ConnectedDesktop({ deviceId, connect, localClipboard, close, visible }: {
-  visible: boolean;
+export function ConnectedDesktop({ deviceId, connect, localClipboard, close, visible, allowDisplayWindows, computerName }: {
+  visible: boolean; allowDisplayWindows: boolean; computerName: string;
   deviceId: string; connect: DesktopConnectionFactory; localClipboard?: LocalDesktopClipboard; close: () => void;
 }) {
   const [ready, setReady] = useState(false);
@@ -30,7 +30,7 @@ export function ConnectedDesktop({ deviceId, connect, localClipboard, close, vis
     {error && <Alert type="warning" showIcon message={displayError(error)} />}
     <div className="rd-page-viewer">
       {opened ? <RemoteDesktop embedded keepAlive visible={visible} client={client} active connected={ready}
-        close={close} localClipboard={localClipboard} />
+        close={close} allowDisplayWindows={allowDisplayWindows} computerName={computerName} localClipboard={localClipboard} />
         : <div className="rd-page-connecting">
           {!error && <><Spin /><p role="status">{t('client.remoteDesktop.connectingToTheDesktop')}</p></>}
           <Button onClick={close}>{t('client.projectBrowser.close')}</Button>

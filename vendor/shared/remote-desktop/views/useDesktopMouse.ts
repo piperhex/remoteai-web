@@ -13,19 +13,20 @@ export function useHardwarePointer() {
   return hardware;
 }
 interface Options {
+  hostWindow?: Window;
   pointer: DesktopPointer; viewport: DesktopViewport; input: (input: DesktopInput) => void; focus: () => void;
 }
 const BUTTONS = ['left', 'middle', 'right'] as const;
-export function useDesktopMouse({ pointer, viewport, input, focus }: Options) {
+export function useDesktopMouse({ pointer, viewport, input, focus, hostWindow = window }: Options) {
   const captured = useRef<number>();
   const wheelRemainder = useRef(0);
   useEffect(() => {
     const release = () => { captured.current = undefined; pointer.release(); };
-    const hidden = () => { if (document.hidden) release(); };
-    window.addEventListener('blur', release); document.addEventListener('visibilitychange', hidden);
-    return () => { release(); window.removeEventListener('blur', release);
-      document.removeEventListener('visibilitychange', hidden); };
-  }, [pointer]);
+    const hidden = () => { if (hostWindow.document.hidden) release(); };
+    hostWindow.addEventListener('blur', release); hostWindow.document.addEventListener('visibilitychange', hidden);
+    return () => { release(); hostWindow.removeEventListener('blur', release);
+      hostWindow.document.removeEventListener('visibilitychange', hidden); };
+  }, [pointer, hostWindow]);
   const move = (event: { clientX: number; clientY: number; currentTarget: HTMLElement }, outside = false) => {
     const bounds = event.currentTarget.getBoundingClientRect();
     const point = desktopPoint({ x: event.clientX - bounds.x, y: event.clientY - bounds.y }, viewport, outside);

@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react';
 
-export function usePageVisibility() {
-  const [visible, setVisible] = useState(() => document.visibilityState === 'visible');
+export function usePageVisibility(owner = document) {
+  const [visible, setVisible] = useState(() => owner.visibilityState === 'visible');
   useEffect(() => {
-    const update = () => setVisible(document.visibilityState === 'visible');
-    document.addEventListener('visibilitychange', update);
-    return () => document.removeEventListener('visibilitychange', update);
-  }, []);
+    const update = () => setVisible(owner.visibilityState === 'visible');
+    owner.addEventListener('visibilitychange', update);
+    return () => owner.removeEventListener('visibilitychange', update);
+  }, [owner]);
   return visible;
 }

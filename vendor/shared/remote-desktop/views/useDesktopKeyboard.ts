@@ -4,21 +4,23 @@ import { DesktopKeyboard } from '../keyboard';
 import type { DesktopInput } from '../protocol';
 
 interface Options {
+  hostWindow?: Window;
   active: boolean; input: (input: DesktopInput) => void;
   copy: (shortcut: 'copy' | 'cut') => void; paste: (data: DataTransfer) => void;
   pasteShortcut?: () => void;
 }
 export function useDesktopKeyboard(options: Options) {
+  const { hostWindow = window } = options;
   const current = useRef(options); current.current = options;
   const composing = useRef(false);
   const keyboard = useMemo(() => new DesktopKeyboard(input => current.current.input(input)), []);
   useEffect(() => {
     const release = () => keyboard.release();
-    const hidden = () => { if (document.hidden) release(); };
-    window.addEventListener('blur', release); document.addEventListener('visibilitychange', hidden);
-    return () => { release(); window.removeEventListener('blur', release);
-      document.removeEventListener('visibilitychange', hidden); };
-  }, [keyboard]);
+    const hidden = () => { if (hostWindow.document.hidden) release(); };
+    hostWindow.addEventListener('blur', release); hostWindow.document.addEventListener('visibilitychange', hidden);
+    return () => { release(); hostWindow.removeEventListener('blur', release);
+      hostWindow.document.removeEventListener('visibilitychange', hidden); };
+  }, [keyboard, hostWindow]);
   useEffect(() => { if (!options.active) keyboard.release(); }, [keyboard, options.active]);
   const commit = (element: HTMLTextAreaElement, text: string) => {
     if (options.active && !element.readOnly && text) options.input({ kind: 'text', text });

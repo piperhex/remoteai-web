@@ -1,3 +1,4 @@
+import { checkDisplayWindows } from './remote-desktop-display-window-checks';
 import type { expect as expectTest, Locator, Page, TestInfo } from '@playwright/test';
 import type { desktopRequest, desktopTest } from './remote-desktop-fixture';
 
@@ -169,4 +170,5 @@ export async function checkDesktopTabs(page: Page, hosts: { office: Page; studio
   await viewer.locator('[data-node-key="office"] .ant-tabs-tab-remove').click();
   await expect(viewer.getByRole('button', { name: /Office PC/ })).toBeVisible();
   await expect.poll(() => sessions(hosts.office)).toEqual([1, 1]);
+  await checkDisplayWindows(page, hosts.office, info, expect);
 }

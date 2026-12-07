@@ -5,6 +5,10 @@ import { Clipboard, Grid2X2, Hand, Keyboard, Maximize, Minus, Monitor, Mouse, Se
 import type { DesktopClient } from '../protocol';
 import type { LocalDesktopClipboard } from '../clipboard';
 import { useDesktopSession } from '../useDesktopSession';
+import { displayName } from '../displays';
+import type { WindowCapture } from '../windowSession';
+import { useDisplayWindows } from './useDisplayWindows';
+import { DetachedDisplayNotice } from './DetachedDisplayNotice';
 import { DisplaySettings } from './DisplaySettings';
 import { SecuritySettings } from './SecuritySettings';
 import { desktopSecuritySettings } from '../securitySettings';
@@ -46,6 +50,10 @@ interface Props {
   embedded?: boolean;
   windowState?: DesktopWindowState;
   keepAlive?: boolean;
+  allowDisplayWindows?: boolean;
+  capture?: WindowCapture;
+  hostWindow?: Window;
+  computerName?: string;
 }
 
 export function RemoteDesktop(props: Props) {
@@ -57,13 +65,24 @@ export function RemoteDesktop(props: Props) {
 }
 
 function DesktopViewer({ client, active, visible = true, connected = true, close, localClipboard, nativeWindow = false,
-  windowState, keepAlive = false, embedded = false }: Props) {
+  windowState, keepAlive = false, embedded = false, allowDisplayWindows, capture, computerName,
+  hostWindow = window }: Props) {
   const root = useRef<HTMLDivElement>(null);
-  const windowControls = useDesktopWindow(root, active, windowState);
-  const pageVisible = usePageVisibility();
-  const shown = active && visible && !windowControls.minimized && (!embedded || pageVisible);
+  const windowControls = useDesktopWindow(root, active, windowState, hostWindow.document);
+  const pageVisible = usePageVisibility(hostWindow.document);
+  const popups = useDisplayWindows();
+  const viewerVisible = active && visible && !windowControls.minimized && (!embedded || pageVisible);
   const session = useDesktopSession({ client, active: active && (keepAlive || pageVisible),
-    background: embedded && !shown, connected, createPeer });
+    background: embedded && !viewerVisible && !capture, connected, createPeer, capture });
+  const selected = session.settings.displayId;
+  const external = popups.windows.find(item => item.id === selected);
+  const shown = viewerVisible && !external;
+  const monitor = session.displays.find(item => item.id === selected);
+  const openWindow = () => {
+    if (!session.owner.current || !monitor) return;
+    const title = [computerName, displayName(monitor, displayText)].filter(Boolean).join(' · ');
+    void popups.open(session.owner.current, monitor.id, title, session.muted);
+  };
   const statusAction = desktopStatusAction(session);
   const viewOnly = session.capabilities.control === false;
   const [display, setDisplay] = useState(false);
@@ -81,7 +100,7 @@ function DesktopViewer({ client, active, visible = true, connected = true, close
   const panel = useMousePanel(shown && panelVisible && !!session.stream);
   const video = useRef<HTMLVideoElement>(null);
   const playbackVisible = shown && pageVisible;
-  const playback = useDesktopPlayback(video, session.stream, session.muted || !playbackVisible);
+  const playback = useDesktopPlayback(video, external ? undefined : session.stream, session.muted || !playbackVisible);
   const silent = session.muted || playback.blocked;
   const audioUnavailable = !session.hasAudio || session.stats?.audio === 'unavailable';
   const toggleAudio = () => {
@@ -105,11 +124,11 @@ function DesktopViewer({ client, active, visible = true, connected = true, close
   const switchMode = (next: boolean) => { session.pointer.release(); setDirect(next); if (!next) panel.expand(); };
   useEffect(() => {
     if (!shown) return;
-    const previous = document.activeElement as HTMLElement | null;
+    const previous = hostWindow.document.activeElement as HTMLElement | null;
     const target = hardware ? root.current?.querySelector<HTMLTextAreaElement>('.rd-key-capture') : root.current;
     target?.focus({ preventScroll: true });
-    return () => { session.pointer.release(); previous?.focus(); };
-  }, [shown, hardware, session.pointer]);
+    return () => { session.pointer.release(); if (!capture) previous?.focus(); };
+  }, [shown, hardware, session.pointer, hostWindow, capture]);
   const fullscreen = () => {
     if (document.fullscreenElement) void document.exitFullscreen().catch(() => undefined);
     else void document.documentElement.requestFullscreen?.().catch(() => undefined);
@@ -119,14 +138,16 @@ function DesktopViewer({ client, active, visible = true, connected = true, close
   };
   if (!active) return null;
   return <><div ref={root} tabIndex={-1} className="rd-root" style={keyboardViewport}
-    data-embedded={embedded || undefined} hidden={!shown}
+    data-embedded={embedded || undefined} hidden={!viewerVisible}
     role={embedded ? 'region' : 'dialog'} aria-modal={embedded ? undefined : true}
     aria-label={t("client.remoteDesktop.remoteDesktop")} onContextMenu={event => event.preventDefault()}>
     {desktopWindow && <DesktopTitlebar displays={session.displays} selected={session.settings.displayId}
-      nativeWindow={nativeWindow && !embedded} controls={windowControls} close={close} embedded={embedded}
-      disabled={session.saving || !session.stream}
+      nativeWindow={nativeWindow && !embedded} controls={windowControls} close={close} embedded={embedded} document={hostWindow.document}
+      openWindow={allowDisplayWindows && !external && monitor ? openWindow : undefined}
+      disabled={session.saving || !session.stream || (!!external && !session.capabilities.displaySessions)}
       select={displayId => { void session.update({ ...session.settings, displayId }); }} />}
-    <div className="rd-workspace">
+    {external && <DetachedDisplayNotice restore={() => popups.restore(external.id)} />}
+    <div className="rd-workspace" hidden={!!external}>
     <div ref={stage} className="rd-stage">
       <video ref={video} autoPlay playsInline onLoadedData={frameRendered} onResize={frameRendered}
         className="rd-video" style={{
@@ -134,7 +155,7 @@ function DesktopViewer({ client, active, visible = true, connected = true, close
         width: viewport.content.width, height: viewport.content.height }} />
       <DesktopInputSurface key={direct ? 'direct' : 'trackpad'} pointer={session.pointer} viewport={viewport}
         input={session.input} trackpad={trackpad} hardware={hardware} active={!!session.stream && shown}
-        clipboard={clipboard} wheel={wheel} />
+        clipboard={clipboard} wheel={wheel} hostWindow={hostWindow} />
       {session.stream && session.stats && statsVisible && !keyboard
         && <DesktopStats stats={session.stats} close={() => setStatsVisible(false)} />}
       {session.stream && !hardware && <DesktopMouse pointer={session.pointer} viewport={viewport} panel={panel}
@@ -145,6 +166,7 @@ function DesktopViewer({ client, active, visible = true, connected = true, close
         <span>{displayError(session.status)}</span>
         <button disabled={!connected || session.saving} onClick={statusAction.run}>
           {displayText(statusAction.label)}</button></div>}
+      {popups.error && <div className="rd-clipboard-notice" role="alert">{t('client.remoteDesktop.displayWindowUnavailable')}</div>}
       {windowControls.error && <div className="rd-clipboard-notice" role="alert">{displayError(windowControls.error)}</div>}
       {display && <DisplaySettings settings={session.settings} displays={session.displays} update={session.update}
         resolution={session.resolution}
@@ -197,10 +219,14 @@ function DesktopViewer({ client, active, visible = true, connected = true, close
         <Minus /><span>{t('client.remoteDesktop.minimize')}</span></button>}
     </nav>
     </div>
-    {keyboard && <DesktopKeyboard input={session.input} close={() => setKeyboard(false)}
+    {keyboard && !external && <DesktopKeyboard input={session.input} close={() => setKeyboard(false)}
       platform={session.capabilities.platform} mobile={!hardware}
       supported={!!session.capabilities.keyboard} />}
   </div>
+    {popups.windows.map(item => createPortal(<DesktopErrorBoundary active embedded close={item.capture.close}>
+      <DesktopViewer client={client} active embedded keepAlive connected={connected} capture={item.capture}
+        localClipboard={localClipboard} close={item.capture.close} hostWindow={item.view} />
+    </DesktopErrorBoundary>, item.view.document.body, item.id))}
     {visible && windowControls.minimized && !windowState && <button type="button" className="rd-restore"
       aria-label={t("client.remoteDesktop.restoreRemoteDesktop")} onClick={windowControls.restore}>
       <Monitor size={22} /><span>{t("client.remoteDesktop.remoteDesktop")}</span>
