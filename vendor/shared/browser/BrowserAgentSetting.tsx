@@ -39,28 +39,36 @@ export function BrowserAgentSetting({ client, reload, t }: { client: BrowserClie
     { key: 'chrome', label: t('market.browserAgentChrome') },
     ...(catalog?.profiles.map(p => ({ key: p.id, label: p.name })) ?? [])];
   const choose = async (id: string) => {
-    setOpen(false);
-    if (changing.current || id === catalog?.selected) return;
+    if (changing.current || !catalog) return;
+    if (id === catalog.selected) { setOpen(false); return; }
     changing.current = true; setSaving(true);
     const generation = lifetime.current;
     const saved = await request({ selected: id });
     if (lifetime.current !== generation) return;
     changing.current = false; setSaving(false);
-    if (saved) reload();
+    if (saved) { setOpen(false); reload(); }
   };
-  return <>
-    <Dropdown trigger={['click']} placement="bottomRight" open={open} onOpenChange={setOpen}
-      getPopupContainer={trigger => trigger.parentElement!} overlayClassName="browser-search-dropdown"
-      menu={{ selectable: true, selectedKeys: catalog ? [catalog.selected] : [], items: options,
-        onClick: ({ key }) => void choose(key) }}>
-      <button type="button" className="browser-settings-action browser-search-trigger" aria-haspopup="menu"
-        aria-expanded={open} disabled={!catalog || saving} title={t('market.browserAgentHelp')}>
-        <MonitorSmartphone size="1.25em" /><span>{t('market.browserAgentProfile')}</span>
-        <span className="browser-search-value">{options.find(item => item.key === catalog?.selected)?.label}</span>
-        <ChevronDown size="1em" />
-      </button>
-    </Dropdown>
-    {(failed || catalog?.offline) && <span role="status" style={{ color: failed ? token.colorError : token.colorTextSecondary }}>
-      {t(failed ? 'market.browserFailed' : 'market.browserAgentOffline')}</span>}
-  </>;
+  const showStatus = failed || catalog?.offline;
+  return <Dropdown trigger={['click']} placement="bottomRight" open={open} destroyOnHidden
+    onOpenChange={(next, { source }) => { if (source === 'trigger') setOpen(next); }}
+    getPopupContainer={trigger => trigger.parentElement!} overlayClassName="browser-search-dropdown"
+    menu={{ selectable: true, autoFocus: true, selectedKeys: catalog ? [catalog.selected] : [],
+      items: options.map(option => ({ ...option, disabled: !catalog || saving })),
+      onClick: ({ key }) => void choose(key) }}
+    popupRender={menu => <div className="browser-agent-dropdown" style={{
+      background: token.colorBgElevated, borderRadius: token.borderRadiusLG, boxShadow: token.boxShadowSecondary,
+    }}>
+      {menu}
+      {showStatus && <div className="browser-agent-status" role="status"
+        style={{ color: failed ? token.colorError : token.colorTextSecondary }}>
+        {t(failed ? 'market.browserFailed' : 'market.browserAgentOffline')}
+      </div>}
+    </div>}>
+    <button type="button" className="browser-settings-action browser-search-trigger" aria-haspopup="menu"
+      aria-expanded={open} disabled={!catalog && !failed} title={t('market.browserAgentHelp')}>
+      <MonitorSmartphone size="1.25em" /><span>{t('market.browserAgentProfile')}</span>
+      <span className="browser-search-value">{options.find(item => item.key === catalog?.selected)?.label}</span>
+      <ChevronDown size="1em" />
+    </button>
+  </Dropdown>;
 }

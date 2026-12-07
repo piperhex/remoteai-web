@@ -1,9 +1,9 @@
 {
   "repository": "https://github.com/piperhex/remoteai",
-  "revision": "bc97df7f50172279954458b9b0ba908874892716",
+  "revision": "73c28abedfaa57fa15c49de99b5b80179564130e",
   "sharedSource": {
     "repository": "https://github.com/piperhex/remoteai-shared",
-    "revision": "fcad1530be849cfed951e8a74531ef37e7a8f4dc"
+    "revision": "5fa97e98c775e1d259f6468f4a0df1396b2078f6"
   },
   "retainedTestSources": {
     "repository": "https://github.com/piperhex/remoteai",
@@ -1881,7 +1881,7 @@
     "shared/port-mapping/browserMappings.ts": "d446e037ac6f8fb6dc96a4664e442474de20f84884fb0a055e200320511b3cae",
     "shared/browser/browserPortMappings.css": "34fb523d3ad70f341f394df6ec384aadd0a102d0388d77f66d4383249e281e61",
     "shared/browser/BrowserSettings.tsx": "ba0cc1f9dc16e935ff633fd89d99b58070d92fac6898e1171e885bb721160e2c",
-    "shared/browser/browserSettings.css": "b60bad807bcd0619f110609ed469e6c8f161f7c80b8557ff0c56318c70a4d61f",
+    "shared/browser/browserSettings.css": "7696ec3c2ee7debc864565405c4fec2e0ffb93e8e3ad440ea07fe1634116ecf5",
     "shared/conversation/RunningConversations.tsx": "7b23cf43e8da976f31d65f4c373a33bb8845f2f6770d7443f6afd6d16139cb69",
     "shared/conversation/runningConversationEntries.ts": "6908d8764060b6b1853cf3640bfe4308de711d46120852441a4002a6ef688306",
     "shared/conversation/RunningConversations.module.less": "821f60be25b62e2bf569afb9c42843b2e657c61149a1c5a8e285070021f9f78e",
@@ -2334,7 +2334,7 @@
     "shared/browser/references/frameLayout.ts": "ea528c7635ba9171728ccdf08a13ec5a35f2e2f9f6f3400301c0e16365e38c21",
     "shared/conversation/FocusModeButton.tsx": "f242ac327cc1c0b997bf12ad4a3d0c782ccae776c771cf90dba39904611f1a6d",
     "shared/browser/incognitoTabs.ts": "d01ad30cfc04f75f9df644c595e0890930b4487bf8c62341cea14fed2b80dce4",
-    "shared/browser/BrowserAgentSetting.tsx": "d3e091b57c8a1fdb77bccbc4666decde08e5ae3c032b437e46f6c67f8f3ec546",
+    "shared/browser/BrowserAgentSetting.tsx": "3d1a1b029c350a33e85061f864ed93782213dd747e884743a6277cd4ffc1739d",
     "shared/browser/IncognitoMenu.tsx": "41e27f4a6cfd5c597c85b75d47c4489f5161e541fc882a71e9c9723d710f0427",
     "shared/browser/IncognitoIcon.tsx": "142059562ea2c6c424835da2107d2615bc995a4737bb21e0d636b76f19618721",
     "shared/companionPet/browserShortcut.ts": "b381a9bb83c09ac8c9b84a5a837f00bd830afc026769426cff9b16effaf25c42",
