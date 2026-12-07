@@ -34,7 +34,10 @@
   .discovery-page { padding-inline: 16px; }
   .discovery-lounge { display: none; }
   .lounge-active .discovery-back { display: none; }
-  .discovery-header { min-height: 64px; padding-inline: 0; }
+  .discovery-header {
+    min-height: 64px; padding-inline: 0; cursor: default; caret-color: transparent;
+    -webkit-user-select: none; user-select: none;
+  }
   .discovery-list { padding-bottom: 28px; }
   .discovery-back { margin-left: clamp(12px, 2vw, 42px); }
 }
