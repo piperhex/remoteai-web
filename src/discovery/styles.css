@@ -32,13 +32,22 @@
 .discovery-back > span { min-width: 0; line-height: 1.5; overflow-wrap: anywhere; }
 @media (min-width: 861px) {
   .discovery-page { padding-inline: 16px; }
-  .discovery-lounge { display: none; }
   .lounge-active .discovery-back { display: none; }
   .discovery-header {
     min-height: 64px; padding-inline: 0; cursor: default; caret-color: transparent;
     -webkit-user-select: none; user-select: none;
   }
-  .discovery-list { padding-bottom: 28px; }
+  .discovery-list {
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: clamp(12px, 1.5vw, 20px); padding-bottom: 28px;
+  }
+  .discovery-row {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; justify-items: start;
+    gap: 8px; margin-bottom: 0; padding: 16px; border-radius: 12px;
+  }
+  .discovery-row > span { grid-column: 1 / -1; grid-row: 2; }
+  .discovery-chevron { grid-column: 2; grid-row: 1; }
+  .discovery-lounge { display: none; }
   .discovery-back { margin-left: clamp(12px, 2vw, 42px); }
 }
 @media (max-width: 860px) {
