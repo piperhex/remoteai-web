@@ -5,6 +5,12 @@
   gap: 8px; min-height: 44px; padding: 8px 14px; border: 1px solid var(--app-border, #dfe5e1); border-radius: 12px;
   background: var(--app-surface, white); color: var(--app-accent, #14806f); font: inherit; cursor: pointer; }
 .download-icon-button { width: 44px; padding: 8px; flex-shrink: 0; }
+.download-manager-navigation h2 { text-align: center; font-size: 18px; }
+.download-manager-navigation .download-icon-button { border: 0; background: transparent; }
+.download-manager-navigation .download-icon-button:first-child { color: inherit; }
+.mobile-popup.download-retry-sheet { inset-inline: 0; max-width: 380px; margin-inline: auto; }
+.download-retry-sheet .ant-input { min-height: 42px; background: transparent; }
+.download-retry-sheet .ant-btn { min-height: 44px; }
 .downloads-page button:disabled { opacity: .5; cursor: default; }
 .downloads-page button:focus-visible { outline: 2px solid var(--app-accent, #14806f); outline-offset: 2px; }
 .download-card { min-width: 0; border: 1px solid var(--app-border, #dfe5e1); border-radius: 16px; padding: 14px; background: var(--app-surface, white); }

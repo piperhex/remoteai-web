@@ -3,6 +3,7 @@ import { ArrowDownUp, ArrowLeft, ArrowRight, Check, Download, LayoutGrid, Search
 import { displayError, displayText } from '../../localization/browserClient';
 import { downloadManager } from '../manager';
 import { DownloadBatchActions } from '../DownloadBatchActions';
+import { DownloadRetrySettings } from '../DownloadRetrySettings';
 import type { DownloadTask } from '../types';
 import { useDownloadSelection } from '../useDownloadSelection';
 import { ActiveDownloadCard, ReadyDownloadRow, type DownloadItemProps } from './DownloadTaskItem';
@@ -73,6 +74,7 @@ export function DownloadWorkspace({ tasks, owner, busy, error, run, removeTasks,
       </div>
       <div className="dw-tools">
         {sources}
+        <DownloadRetrySettings text={text} />
         <label className="dw-sort"><ArrowDownUp size={17} aria-hidden />
           <select value={sort} onChange={event => setSort(event.target.value as DownloadSort)}
             aria-label={text('client.downloads.workspace.sort')}>

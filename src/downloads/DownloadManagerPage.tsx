@@ -1,6 +1,6 @@
 import { displayText, displayError } from '../../../../shared/localization/browserClient';
 import { useState } from 'react';
-import { ArrowLeft, Download, Folder, Monitor } from 'lucide-react';
+import { ChevronLeft, Download, Folder, Monitor } from 'lucide-react';
 import { t, useLanguage } from '../../../../shared/localization/browserClient';
 import { downloadConnectionLabel } from '../../../../shared/remote-chat/downloadConnection';
 import { DownloadBrowser } from './DownloadBrowser';
@@ -8,6 +8,7 @@ import { DownloadCard } from '../../../../shared/downloads/DownloadCard';
 import { useDownloadTasks } from '../../../../shared/downloads/useDownloadTasks';
 import { useDownloadSelection } from '../../../../shared/downloads/useDownloadSelection';
 import { DownloadBatchActions } from '../../../../shared/downloads/DownloadBatchActions';
+import { DownloadRetrySettings } from '../../../../shared/downloads/DownloadRetrySettings';
 import { DownloadWorkspace } from '../../../../shared/downloads/desktop/DownloadWorkspace';
 import { useDesktopLayout } from '../../../../shared/layout/useDesktopLayout';
 import '../../../../shared/downloads/styles.css';
@@ -33,9 +34,9 @@ export function DownloadManagerPage({ owner, onBack, fromBrowser, onReference }:
         onClick={() => setView('computer')}><Monitor size={17} />{t('client.downloads.thisComputer')}</button>
     </>} />;
   return <section className="downloads-page">
-    <header className="downloads-header"><button type="button" className="download-icon-button"
+    <header className="downloads-header download-manager-navigation"><button type="button" className="download-icon-button"
       aria-label={t(fromBrowser ? 'client.mobile.back' : 'client.discovery.back')} onClick={onBack}>
-      <ArrowLeft size={22} /></button><h2>{t('client.downloads.downloads')}</h2></header>
+      <ChevronLeft size={24} /></button><h2>{t('client.downloads.downloads')}</h2><DownloadRetrySettings mobile /></header>
     <div className="download-source-heading">
       <span>{t("client.mobile.addDownload")}</span>
       <div className="download-connection" role="status">

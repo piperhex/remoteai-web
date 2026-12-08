@@ -5,7 +5,8 @@ import { resetDownload, storeChunk } from '../../downloads/storage';
 import type { DownloadTask } from '../../downloads/types';
 import { latestInstallerUrl, isInstallerUrl, type InstallerArch } from '../../downloads/chatGptInstaller';
 import { requestInstallerPrompt } from '../../downloads/installerPrompts';
-import { InstallerConnectionError, openInstallerTransfer } from './installerTransfer';
+import { openInstallerTransfer } from './installerTransfer';
+import { checkWebsiteConnection, receiveWebsiteData, WebsiteConnectionError } from './websiteConnection';
 
 const FAILURE = 'client.downloads.browser.failed';
 const BLOCK_BYTES = 1024 * 1024;
@@ -66,7 +67,13 @@ async function enqueueFile(owner: string, url: URL, filename: string) {
 
 async function websiteResponse(task: DownloadTask, signal: AbortSignal) {
   if (!task.website) throw new Error(FAILURE);
-  if (task.website !== GENERATED_FILE) return fetch(task.website, { mode: 'same-origin', credentials: 'same-origin', signal });
+  const url = task.website;
+  if (url !== GENERATED_FILE) {
+    const response = await receiveWebsiteData(signal, () =>
+      fetch(url, { mode: 'same-origin', credentials: 'same-origin', signal }));
+    await checkWebsiteConnection(response);
+    return response;
+  }
   const blob = await pageFiles.get(task.id);
   if (!blob) throw new Error('client.downloads.browser.unavailable');
   signal.throwIfAborted();
@@ -104,7 +111,7 @@ async function downloadWebsiteFile({ task, signal, update }: {
     if (!reader) return { ...current, status: 'ready', size: 0, completedAt: Date.now() };
     for (;;) {
       signal.throwIfAborted();
-      const { value, done } = await (installer ? installer.read(reader) : reader.read());
+      const { value, done } = await (installer ? installer.read(reader) : receiveWebsiteData(signal, () => reader.read()));
       if (done) break;
       parts.push(value.slice()); bytes += value.byteLength;
       if (bytes >= BLOCK_BYTES || (installer && performance.now() - lastCheckpoint >= INSTALLER_CHECKPOINT_MS)) {
@@ -112,11 +119,7 @@ async function downloadWebsiteFile({ task, signal, update }: {
       }
     }
     await flush();
-    if (installer && !current.received) throw new InstallerConnectionError(FAILURE);
-    if (size && current.received !== size) {
-      if (installer) throw new InstallerConnectionError(FAILURE);
-      throw new Error(FAILURE);
-    }
+    if ((installer && !current.received) || (size && current.received !== size)) throw new WebsiteConnectionError();
     pageFiles.delete(task.id);
     return { ...current, status: 'ready', size: current.received, completedAt: Date.now() };
   } finally {
@@ -127,5 +130,5 @@ async function downloadWebsiteFile({ task, signal, update }: {
 
 registerManagedDownloads({ matches: task => Boolean(task.website),
   connected: task => task.website !== GENERATED_FILE || pageFiles.has(task.id),
-  run: downloadWebsiteFile, retryable: error => error instanceof InstallerConnectionError,
+  run: downloadWebsiteFile, retryable: error => error instanceof WebsiteConnectionError,
   remove: async task => { pageFiles.delete(task.id); } });

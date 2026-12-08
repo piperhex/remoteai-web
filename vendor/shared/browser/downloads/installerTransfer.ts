@@ -1,8 +1,8 @@
 import type { DownloadTask } from '../../downloads/types';
+import { checkWebsiteConnection, receiveWebsiteData } from './websiteConnection';
 
 const IDLE_TIMEOUT_MS = 60_000;
 const FAILURE = 'client.downloads.browser.failed';
-export class InstallerConnectionError extends Error {}
 
 function matchesRemainder(response: Response, offset: number, size: number) {
   // The CDN exposes Content-Length to browsers, but not always Content-Range.
@@ -18,11 +18,8 @@ export async function openInstallerTransfer(task: DownloadTask, url: string, sig
   const requestSignal = AbortSignal.any([signal, controller.signal]);
   async function receive<T>(operation: () => Promise<T>): Promise<T> {
     const timer = setTimeout(() => controller.abort(), IDLE_TIMEOUT_MS);
-    try { return await operation(); }
-    catch (error) {
-      signal.throwIfAborted();
-      throw new InstallerConnectionError(FAILURE, { cause: error });
-    } finally { clearTimeout(timer); }
+    try { return await receiveWebsiteData(signal, operation); }
+    finally { clearTimeout(timer); }
   }
   const request = (offset: number) => receive(() => fetch(url, {
     credentials: 'omit', redirect: 'error', referrerPolicy: 'no-referrer', signal: requestSignal,
@@ -38,10 +35,7 @@ export async function openInstallerTransfer(task: DownloadTask, url: string, sig
     response = await request(0);
     offset = 0;
   }
-  if (response.status === 408 || response.status === 429 || response.status >= 500) {
-    await response.body?.cancel();
-    throw new InstallerConnectionError(FAILURE);
-  }
+  await checkWebsiteConnection(response);
   const validStatus = response.status === 200 || (offset > 0 && response.status === 206);
   if (!validStatus || !response.body) {
     await response.body?.cancel();

@@ -104,22 +104,31 @@ for (const largeFont of [false, true]) {
     });
 }
 
-test('automatically retries exactly five times and a manual resume starts a fresh run', async ({ page }) => {
+test('uses the saved retry budget and fixed interval until manually resumed', async ({ page }) => {
+  await page.getByRole('button', { name: '自动重试', exact: true }).click();
+  const attempts = page.getByLabel('最多重试次数', { exact: true });
+  const interval = page.getByLabel('重试间隔（秒）', { exact: true });
+  await expect(attempts).toHaveValue('100');
+  await expect(interval).toHaveValue('1');
+  await attempts.fill('2');
+  await interval.fill('3');
+  await page.getByRole('button', { name: /^保\s*存$/ }).click();
+  await page.reload();
   await page.clock.install();
-  await page.evaluate(() => { window.downloadFixture.openFailures = 6; });
+  await page.evaluate(() => { Object.assign(window.downloadFixture, { openFailures: 3, size: 512, delay: 0 }); });
   await enqueue(page);
-  for (const [index, delay] of [1000, 2000, 4000, 8000, 16000].entries()) {
+  for (let index = 0; index < 2; index++) {
     await expect(card(page)).toContainText('正在重试');
-    await page.clock.runFor(delay);
+    await page.clock.runFor(3000);
     await expect.poll(() => page.evaluate(() => window.downloadFixture.opens)).toBe(index + 2);
   }
   await expect(card(page)).toContainText('下载失败');
   await page.clock.runFor(60_000);
-  expect(await page.evaluate(() => window.downloadFixture.opens)).toBe(6);
+  expect(await page.evaluate(() => window.downloadFixture.opens)).toBe(3);
   await card(page).getByRole('button', { name: /^(继续下载|重试)$/ }).click();
   await page.clock.runFor(1000);
   await expect(card(page)).toContainText('文件已就绪');
-  expect(await page.evaluate(() => window.downloadFixture.opens)).toBe(7);
+  expect(await page.evaluate(() => window.downloadFixture.opens)).toBe(4);
 });
 
 test('opens verified cached text offline without executing HTML and keeps Save available', async ({ page }, info) => {

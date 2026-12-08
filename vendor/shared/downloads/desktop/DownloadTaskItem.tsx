@@ -6,7 +6,7 @@ import type { DownloadOperation, DownloadTask } from '../types';
 import { formatBytes } from '../DownloadCard';
 import { canShareDownload } from '../shareDownload';
 import { downloadCompletionDetails } from '../completion';
-import { MAX_DOWNLOAD_RETRIES } from '../../remote-chat/downloadRetry';
+import { downloadManager } from '../manager';
 import { DownloadFileIcon } from './DownloadFileIcon';
 import { downloadPercent, downloadStatus, isDownloadReady, isDownloadRunning, remainingTime,
   type DownloadText } from './downloadPresentation';
@@ -100,7 +100,7 @@ export function ActiveDownloadCard(props: DownloadItemProps) {
           done: preparation.completedFiles, total: preparation.totalFiles,
         }) : `${formatBytes(task.received)} / ${formatBytes(task.size)}`}</span>
         {retryAttempt > 0 ? <span>{text('client.downloads.workspace.retryAttempt', {
-          count: retryAttempt, total: MAX_DOWNLOAD_RETRIES,
+          count: retryAttempt, total: downloadManager.retryLimit(task.id),
         })}</span> : <span className="dw-speed">
           {task.status === 'downloading' && !!task.bytesPerSecond && <span>{formatBytes(task.bytesPerSecond)}/s</span>}
           {remaining && <span>{remaining}</span>}
