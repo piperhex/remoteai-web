@@ -3,7 +3,8 @@ import { downloadManager } from '../../downloads/manager';
 import { registerManagedDownloads } from '../../downloads/managedTasks';
 import { resetDownload, storeChunk } from '../../downloads/storage';
 import type { DownloadTask } from '../../downloads/types';
-import { chatGptInstallers, type InstallerArch } from '../../downloads/chatGptInstaller';
+import { latestInstallerUrl, isInstallerUrl, type InstallerArch } from '../../downloads/chatGptInstaller';
+import { requestInstallerPrompt } from '../../downloads/installerPrompts';
 
 const FAILURE = 'client.downloads.browser.failed';
 const BLOCK_BYTES = 1024 * 1024;
@@ -18,9 +19,24 @@ export async function enqueueWebsiteDownload(owner: string, url: URL, filename: 
   return enqueueFile(owner, url, filename);
 }
 
-export function enqueueChatGptInstaller(owner: string, arch: InstallerArch) {
-  const url = new URL(chatGptInstallers[arch]);
-  return enqueueFile(owner, url, '');
+const installerFlights = new Map<string, Promise<string>>();
+export async function enqueueChatGptInstaller(owner: string, arch: InstallerArch, version?: string) {
+  const url = await latestInstallerUrl(arch, version);
+  const key = JSON.stringify([owner, url]);
+  const flight = installerFlights.get(key);
+  if (flight) return flight;
+  const queued = queueInstaller(owner, url).finally(() => installerFlights.delete(key));
+  installerFlights.set(key, queued);
+  return queued;
+}
+
+async function queueInstaller(owner: string, url: string) {
+  await downloadManager.initialize();
+  const existing = downloadManager.snapshot().find(task => task.source.owner === owner && task.website === url);
+  const id = existing?.id ?? await enqueueFile(owner, new URL(url), '');
+  if (existing?.status === 'paused' || existing?.status === 'failed') await downloadManager.resume(id);
+  requestInstallerPrompt(id, new Set(downloadManager.snapshot().map(task => task.id)));
+  return id;
 }
 
 async function enqueueFile(owner: string, url: URL, filename: string) {
@@ -48,7 +64,7 @@ async function enqueueFile(owner: string, url: URL, filename: string) {
 
 async function websiteResponse(task: DownloadTask, signal: AbortSignal) {
   if (!task.website) throw new Error(FAILURE);
-  if (Object.values(chatGptInstallers).some(url => url === task.website)) {
+  if (isInstallerUrl(task.website)) {
     return fetch(task.website, {
       mode: 'cors', credentials: 'omit', redirect: 'error', referrerPolicy: 'no-referrer', signal,
     });

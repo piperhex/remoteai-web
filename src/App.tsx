@@ -1,3 +1,4 @@
+import { InstallerReadyPrompt } from '../../../shared/downloads/InstallerReadyPrompt';
 import { DeviceStatusConnection } from '../../../shared/realtime/deviceStatusConnection';
 import { displayError } from '../../../shared/localization/browserClient';
 import { getLocale, t, useLanguage } from '../../../shared/localization/browserClient';
@@ -449,6 +450,7 @@ function AppShell() {
     channel={session ? lounge.controller.bookmarks : undefined}>
     <BrowserNavigationProvider onOpen={() => dispatch(pageChanged('browser'))}>
     <DownloadedFileProvider owner={downloadScope ?? ''}><div className={shellClass}>
+    {downloadScope && <InstallerReadyPrompt owner={downloadScope} />}
     {toggleInBrowser && <div className="pm-browser browser-tabstrip-host" ref={setBrowserTabBarHost} />}
     <aside className="desktop-sidebar">
       <div className="desktop-sidebar-heading">

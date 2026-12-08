@@ -1,9 +1,39 @@
-export const chatGptInstallers = {
-  x64: 'https://persistent.oaistatic.com/codex-app-prod/ChatGPT-x64.msix',
-  arm64: 'https://persistent.oaistatic.com/codex-app-prod/ChatGPT-arm64.msix',
-} as const;
+const CDN = 'https://persistent.oaistatic.com/codex-app-prod/';
+const RELEASE_MANIFEST = CDN + 'windows-release.json';
+const INVALID_RELEASE = 'client.downloads.browser.failed';
+export type InstallerArch = 'x64' | 'arm64';
 
-export type InstallerArch = keyof typeof chatGptInstallers;
+export function msixVersionParts(value: unknown) {
+  if (typeof value !== 'string' || !/^\d{1,5}(\.\d{1,5}){3}$/.test(value)) return null;
+  const parts = value.split('.').map(Number);
+  return parts.every(part => part <= 65535) ? parts : null;
+}
+
+export function isInstallerUrl(url: string) {
+  if (!url.startsWith(CDN)) return false;
+  // Keep existing unversioned download records resumable.
+  const match = /^(?:releases\/([^/]+)\/)?ChatGPT-(x64|arm64)\.msix$/.exec(url.slice(CDN.length));
+  return !!match && (!match[1] || !!msixVersionParts(match[1]));
+}
+
+export function selectInstallerUrl(manifest: unknown, arch: InstallerArch, expectedVersion?: string): string {
+  if (!manifest || typeof manifest !== 'object' || !('schemaVersion' in manifest) || manifest.schemaVersion !== 1
+    || !('packageVersion' in manifest) || !msixVersionParts(manifest.packageVersion)
+    || (expectedVersion !== undefined && manifest.packageVersion !== expectedVersion)
+    || !('packages' in manifest) || !Array.isArray(manifest.packages)) throw new Error(INVALID_RELEASE);
+  const [entry, ...duplicates] = manifest.packages.filter(item => item?.architecture === arch);
+  if (duplicates.length || entry?.downloadUrl !== `${CDN}releases/${manifest.packageVersion}/ChatGPT-${arch}.msix`) {
+    throw new Error(INVALID_RELEASE);
+  }
+  return entry.downloadUrl;
+}
+
+export async function latestInstallerUrl(arch: InstallerArch, expectedVersion?: string) {
+  const response = await fetch(RELEASE_MANIFEST, { credentials: 'omit', redirect: 'error',
+    referrerPolicy: 'no-referrer', signal: AbortSignal.timeout(15_000) });
+  if (!response.ok) throw new Error(INVALID_RELEASE);
+  return selectInstallerUrl(await response.json(), arch, expectedVersion);
+}
 type WindowsInstaller = InstallerArch | 'choose' | null;
 interface BrowserPlatform {
   platform: string;
