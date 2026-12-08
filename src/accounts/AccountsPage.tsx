@@ -1,6 +1,6 @@
 import type { AuthSession } from '../types';
 import { ClaudeAccountCard } from './ClaudeAccountCard';
-import { Alert } from 'antd';
+import { Alert, Button } from 'antd';
 import { ClaudeAccountDialogs } from '../../../../shared/accounts/ClaudeAccountDialogs';
 import { AntigravityAccountDialogs } from '../../../../shared/accounts/AntigravityAccountActions';
 import { AntigravityAccountCard } from './AntigravityAccounts';
@@ -8,7 +8,7 @@ import { useDeviceAccounts } from './useDeviceAccounts';
 import { t, useLanguage } from '../../../../shared/localization/browserClient';
 import { useCallback, useState } from 'react';
 import { Empty, PullToRefresh, SpinLoading, Toast } from 'antd-mobile';
-import { ChevronRight, Laptop } from 'lucide-react';
+import { ChevronRight, Laptop, Play } from 'lucide-react';
 import { useAppDispatch, useAppSelector } from '../hooks';
 import { refreshAll, switchDeviceAccount } from '../store';
 import { AdaptiveSheet } from '../../../../shared/layout/AdaptiveSheet';
@@ -16,6 +16,9 @@ import { AddAccountSheet } from '../components/AddAccountSheet';
 import { useRemoteModelRestartPrompt } from '../devices/useRemoteModelRestartPrompt';
 import { AccountCard } from './AccountCard';
 import { AccountOverview } from './AccountOverview';
+import { ChatGptMenu } from '../../../../shared/accounts/ChatGptMenu';
+import { downloadOwner } from '../../../../shared/downloads/manager';
+import { useDesktopLayout } from '../../../../shared/layout/useDesktopLayout';
 import { AccountDetails } from './AccountDetails';
 import { QuotaConsumptionSheet } from './QuotaConsumptionSheet';
 import { selectUsageDevice, usageDevice } from './remoteUsage';
@@ -26,6 +29,7 @@ const REFRESH_TEXT = { get pulling() { return t("client.accounts.pullToRefresh")
 
 export function AccountsPage({ session }: { session: AuthSession }) {
   useLanguage();
+  const desktopLayout = useDesktopLayout();
   const dispatch = useAppDispatch();
   const { accounts, devices, loading, refreshing, switchingAccountId, lastRefreshAt } = useAppSelector(s => s.data);
   const { consumingQuota, refreshingAccountId, accountDeviceId } = useAppSelector(s => s.data);
@@ -74,6 +78,10 @@ export function AccountsPage({ session }: { session: AuthSession }) {
           online={online.length} privateMode={privateMode}
           refreshing={refreshing || deviceBusy} consuming={consumingQuota}
           busy={usageBusy || deviceBusy} onConsume={openConsumption} deviceSelector={deviceSelector}
+          chatGptMenu={desktopLayout && <ChatGptMenu owner={downloadOwner(session)}
+            notify={content => Toast.show({ position: 'top', content })}>
+            <Button aria-haspopup="menu" icon={<Play size={16} />}>ChatGPT</Button>
+          </ChatGptMenu>}
           updatedAt={lastRefreshAt} onPrivacy={() => setPrivateMode(value => !value)}
           onRefresh={() => void refreshAllSources()} onAdd={source => {
             if (source === 'codex') setAdding(true);

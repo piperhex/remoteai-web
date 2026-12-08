@@ -1,7 +1,7 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "Remote AI",
-  "version": "2.4.16",
+  "version": "2.4.17",
   "identifier": "dev.codex.switch",
   "build": {
     "beforeDevCommand": "node ../../scripts/prepare-x-server.mjs && npm run dev",
@@ -37,7 +37,7 @@
         "object-src": "http://127.0.0.1:*",
         "media-src": "'self' blob: http://127.0.0.1:*",
         "worker-src": "'self' blob:",
-        "connect-src": "'self' blob: ipc: http://ipc.localhost http://127.0.0.1:* https://api.github.com ws: wss:"
+        "connect-src": "'self' blob: ipc: http://ipc.localhost http://127.0.0.1:* https://api.github.com https://persistent.oaistatic.com/codex-app-prod/ ws: wss:"
       }
     }
   },
@@ -87,7 +87,7 @@
     "windows": {
       "wix": {
         "upgradeCode": "f65516b1-807b-5d58-952e-3cd240f3fbad",
-        "version": "2.4.16",
+        "version": "2.4.17",
         "fragmentPaths": [
           "windows/installer-lifecycle.wxs",
           "windows/installer-display.wxs"

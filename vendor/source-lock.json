@@ -1,13 +1,20 @@
 {
   "repository": "https://github.com/piperhex/remoteai",
-  "revision": "c177142207dc7d11bd97d09f2b2f002a68fabfe2",
+  "revision": "45d457037c21d16831862b170a6b4250d7b3f746",
   "sharedSource": {
     "repository": "https://github.com/piperhex/remoteai-shared",
-    "revision": "9656ebfbc191d185651431035db963d2323c88ae"
+    "revision": "cfa912c26c99c5af5c9c65575f74b562d8d40983"
+  },
+  "retainedTestSources": {
+    "repository": "https://github.com/piperhex/remoteai",
+    "revision": "c177142207dc7d11bd97d09f2b2f002a68fabfe2",
+    "paths": [
+      "apps/desktop/e2e/"
+    ]
   },
   "nativeSource": {
     "repository": "https://github.com/piperhex/remoteai-native.git",
-    "revision": "2b4a5ac3d54623fd4a371ae69172a7d693815d98"
+    "revision": "78d8603fe199486ede999b505271433b3d57c358"
   },
   "i18n": "https://github.com/piperhex/remoteai-i18n/releases/download/i18n-v0.1.79/remoteai-i18n-0.1.79.tgz",
   "files": {
@@ -20,7 +27,7 @@
     "apps/desktop/e2e/mobile-fixture.mjs": "f83bb07f42ae663aa07a14580902f859584707b52aeffba51ffa292f4d909493",
     "apps/desktop/src-tauri/icons/32x32.png": "f1ef425afd70853a3f0b4abd58163ef5614d707d7e5e210f27e7077b352c02b0",
     "apps/desktop/src-tauri/icons/128x128.png": "7bddfd1a2388c61fc938654c7693453b737b609fe3646e6af34ee9c3cef1e132",
-    "apps/desktop/src-tauri/tauri.conf.json": "42891fb8aa02b2a7a66082289c2271154442fecdacf0320013118a1da3217bdc",
+    "apps/desktop/src-tauri/tauri.conf.json": "58d23de4b4dece733ab151a4a2cecc509b5bd62ef57160a1079eecfa8004b742",
     "shared/localization/testLocale.ts": "6ca4daa3a6a5d9442013a8b5861803edfafebf20d2bd875d6a2608158dc53e35",
     "apps/desktop/e2e/browser-chrome-checks.ts": "fa6e849fb44f9d95d53f0e970260170e36078382c2a0efb6f749e08e02d94452",
     "apps/desktop/e2e/browser-loading-checks.ts": "5f4de7daccff9a8ba701c9fc451b67a078c780e8beb6dd9f1cec909efe3fa759",
@@ -313,7 +320,7 @@
     "shared/conversation/gitApi.ts": "81dc9441c266d640b6e18efb856e403566ed69e3db898b28cc4faa709e6f16df",
     "shared/conversation/events.ts": "ef8791fa9739a5ead0653e48fb2220c5dbd8508e4f0dca037b0de64621f13f5e",
     "apps/desktop/src/pages/codexGui/Messages.tsx": "1f1421b07f4569e0a19a0d71efc12f697f99b56bbdf2348a5efb3dec9187ab18",
-    "apps/desktop/src/styles.css": "a723f1fe30f92bb74f5419e32dca059fb0ceb089a421581e9b4b40d1e98734b5",
+    "apps/desktop/src/styles.css": "24f68bb05a1fcee54a4e37da5bfe4becb51d7fd19c2c3c1f9eacdc82cb9ca969",
     "shared/remote-chat/guiAccountAvatar.ts": "f5f9630200127d3dac7fb52934b04611877bdf928eb9c27ca8df375777c4b454",
     "shared/remote-chat/client/useGuiAccounts.ts": "f6f592ff62a43b5477fa5985c328963aa980b59c06b79b2d754f2ee6e1c4e14d",
     "shared/remote-chat/views/ChatGuiUpdateSheet.tsx": "e950c112c917d09e20475cdb72d000fddbab7ced6fd905bd18c68c7ccfada6a6",
@@ -2010,7 +2017,7 @@
     "shared/remote-chat/history.worker.ts": "27339bbc3e9624b80139ff55c18671e704f15ee1027b3f896f9ebc0ab3f913f8",
     "shared/remote-chat/historyImages.ts": "ae489915758fd0ad0c7038048274993dd657ab4971d59ec2a89d7cec332af263",
     "shared/browser/downloads/context.ts": "fd87adcd890d08ec3037d60e470698dc16c1206ec104be7173d8457e91fabb66",
-    "shared/browser/downloads/websiteDownloads.ts": "44636ed1dcd43902537fde20a787a225ae9a965d9e55e03fdb6c01f51e1d6f70",
+    "shared/browser/downloads/websiteDownloads.ts": "52898256140fd79440edde709cebb8c0f60f1434a337b365de2f2f191a2af9af",
     "shared/browser/downloads/frameDownloads.ts": "38280c24a29dcbf43928c1ecbd68efaff2684cb32049e4c7c594969201bf1c37",
     "shared/chat/DownloadedFileContext.tsx": "3bd3cab8a0cbebb578bf3f88d11d8d7a7af4a64cedd1db3841695aa66ac1a157",
     "shared/downloads/previewCompletedDownload.ts": "fa35b5a91f9403c689bebdbd0f25542f8fd5f4e0bc5f7a0c1a04fd6d0c14126a",
@@ -2339,6 +2346,8 @@
     "shared/navigation/useDiscoveryPins.ts": "4019f63e2060273c1a10f052c86d9fc4423da14bdbfbc0aa67f363a2f185ecca",
     "shared/navigation/DiscoveryCard.tsx": "cb608e5dd2cfdf3f39728cd8b9314e6f1e88c67fb1f229b8e1c62d00d21b777e",
     "shared/navigation/DiscoveryCard.module.less": "3da7d4b84337033a03bfd5ae3273104fffdc67a0be42af6effa54948b5950673",
-    "shared/terminal/workspace/SshX11SetupButton.tsx": "7fce575352dd10f0d8cb0c9b3bc3ae189124f95eb250481e2bd22e615109f032"
+    "shared/terminal/workspace/SshX11SetupButton.tsx": "7fce575352dd10f0d8cb0c9b3bc3ae189124f95eb250481e2bd22e615109f032",
+    "shared/accounts/ChatGptMenu.tsx": "44982d8b3b7733c87405f6d797fa6f7ca4a2106aac717a6d4f3a18c7e9bbfca4",
+    "shared/downloads/chatGptInstaller.ts": "90346ef542c8ab65ea4cc196f279dcb2109cc4fbf6cab8ab7074f43a76ebc9e3"
   }
 }

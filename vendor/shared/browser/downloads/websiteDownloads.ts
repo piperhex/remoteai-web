@@ -3,6 +3,7 @@ import { downloadManager } from '../../downloads/manager';
 import { registerManagedDownloads } from '../../downloads/managedTasks';
 import { resetDownload, storeChunk } from '../../downloads/storage';
 import type { DownloadTask } from '../../downloads/types';
+import { chatGptInstallers, type InstallerArch } from '../../downloads/chatGptInstaller';
 
 const FAILURE = 'client.downloads.browser.failed';
 const BLOCK_BYTES = 1024 * 1024;
@@ -10,11 +11,20 @@ const GENERATED_FILE = 'generated:';
 const pageFiles = new Map<string, Promise<Blob>>();
 
 export async function enqueueWebsiteDownload(owner: string, url: URL, filename: string) {
-  const generated = url.protocol === 'blob:' || url.protocol === 'data:';
   if (!/^(?:https?|blob|data):$/.test(url.protocol)
     || (url.protocol !== 'data:' && url.origin !== window.location.origin) || url.username || url.password) {
     throw new Error(FAILURE);
   }
+  return enqueueFile(owner, url, filename);
+}
+
+export function enqueueChatGptInstaller(owner: string, arch: InstallerArch) {
+  const url = new URL(chatGptInstallers[arch]);
+  return enqueueFile(owner, url, '');
+}
+
+async function enqueueFile(owner: string, url: URL, filename: string) {
+  const generated = url.protocol === 'blob:' || url.protocol === 'data:';
   const candidate = (filename || (generated ? '' : url.pathname.split('/').pop()) || '').trim();
   const name = candidate.replace(/[<>:"/\\|?*\u0000-\u001f]/g, '_').slice(0, 150).replace(/^\.+$/, '') || 'download';
   url.hash = '';
@@ -38,6 +48,11 @@ export async function enqueueWebsiteDownload(owner: string, url: URL, filename: 
 
 async function websiteResponse(task: DownloadTask, signal: AbortSignal) {
   if (!task.website) throw new Error(FAILURE);
+  if (Object.values(chatGptInstallers).some(url => url === task.website)) {
+    return fetch(task.website, {
+      mode: 'cors', credentials: 'omit', redirect: 'error', referrerPolicy: 'no-referrer', signal,
+    });
+  }
   if (task.website !== GENERATED_FILE) return fetch(task.website, { mode: 'same-origin', credentials: 'same-origin', signal });
   const blob = await pageFiles.get(task.id);
   if (!blob) throw new Error('client.downloads.browser.unavailable');

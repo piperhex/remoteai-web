@@ -7,10 +7,11 @@ import { Clock3, Eye, EyeOff, Laptop, RefreshCw, Users, Zap } from 'lucide-react
 import { displayDate } from './formatters';
 
 export function AccountOverview({ count, canConsume, online, privateMode, refreshing, consuming, busy,
-  updatedAt, onPrivacy, onRefresh, onConsume, onAdd, deviceSelector }: {
+  updatedAt, onPrivacy, onRefresh, onConsume, onAdd, deviceSelector, chatGptMenu }: {
   count: number; canConsume: boolean; online: number; privateMode: boolean; refreshing: boolean;
   updatedAt: number | null;
   deviceSelector: ReactNode;
+  chatGptMenu: ReactNode;
   consuming: boolean; busy: boolean;
   onPrivacy: () => void; onRefresh: () => void; onConsume: () => void; onAdd: (source: OfficialAccountSource) => void;
 }) {
@@ -35,6 +36,7 @@ export function AccountOverview({ count, canConsume, online, privateMode, refres
     <div className="accounts-toolbar"><span><Clock3 size={16} />{t("client.accounts.usageUpdated")}{updatedAt ? displayDate(new Date(updatedAt).toISOString()) : t("client.accounts.notRefreshed")}</span>
       <div className="accounts-toolbar-controls">{deviceSelector}
         <AddOfficialAccountButton className="official-account-add" label={t("client.accounts.addAccount")} onSelect={onAdd} />
+        {chatGptMenu}
       </div>
     </div>
   </>;
