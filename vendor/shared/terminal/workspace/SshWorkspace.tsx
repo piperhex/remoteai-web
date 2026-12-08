@@ -26,6 +26,7 @@ import { useRecentSshProfiles, useSshSessions } from './useSshSessions';
 import { ServerMonitor } from './ServerMonitor';
 import { SshRemoveProfileDialog } from './SshRemoveProfileDialog';
 import { SshSessionMenu } from './SshSessionMenu';
+import { SshX11SetupButton } from './SshX11SetupButton';
 import './workspace.css';
 
 interface Props {
@@ -56,6 +57,8 @@ export function SshWorkspace({ defaultHost, directory, active, scope, login, nat
   const [files, setFiles] = useState(true);
   useEffect(() => { if (!active) { setEditor(undefined); setConnecting(undefined); } }, [active]);
   const current = sessions.tabs.find(tab => tab.id === sessions.selected);
+  const x11Host = current ? directory.get(current.host.deviceId) : defaultHost;
+  const x11Available = x11Host && (x11Host.ready || x11Host.deviceId === directory.localDeviceId);
   const limit = sessions.tabs.length >= MAX_TERMINAL_TABS;
   const canConnect = !login && !limit && !saved.error;
   const closeDialog = () => { setEditor(undefined); setConnecting(undefined); };
@@ -87,6 +90,8 @@ export function SshWorkspace({ defaultHost, directory, active, scope, login, nat
           icon={<RefreshCw size={15} />} loading={saved.loading} onClick={() => void saved.refresh()} /></Tooltip>
         <Button icon={<Settings2 size={15} />} onClick={() => login ? login() : setEditor({ kind: 'manage' })}>
           {t('client.ssh.manage')}</Button>
+        {active && <SshX11SetupButton key={x11Available ? x11Host.deviceId : undefined}
+          host={x11Available ? x11Host : undefined} />}
       </div>
     </header>
     {(saved.error || sessions.error || !directory.devices.some(device => device.online) || !!login || limit) && <Alert type="warning" showIcon

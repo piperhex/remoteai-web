@@ -3,13 +3,13 @@
   "revision": "c177142207dc7d11bd97d09f2b2f002a68fabfe2",
   "sharedSource": {
     "repository": "https://github.com/piperhex/remoteai-shared",
-    "revision": "77f2d13861dc651838a6dec012c232c4fe083a74"
+    "revision": "9656ebfbc191d185651431035db963d2323c88ae"
   },
   "nativeSource": {
     "repository": "https://github.com/piperhex/remoteai-native.git",
     "revision": "2b4a5ac3d54623fd4a371ae69172a7d693815d98"
   },
-  "i18n": "https://github.com/piperhex/remoteai-i18n/releases/download/i18n-v0.1.78/remoteai-i18n-0.1.78.tgz",
+  "i18n": "https://github.com/piperhex/remoteai-i18n/releases/download/i18n-v0.1.79/remoteai-i18n-0.1.79.tgz",
   "files": {
     "scripts/test-browser.mjs": "456d5b867ac937a571630f4a01cd37ded9380d519bee3011e8807480c0739733",
     "scripts/test-browser.d.mts": "0f13ced709be8e097af7d4038400129b64e5d400f62e9bea2a0371125ec4f70f",
@@ -2026,9 +2026,9 @@
     "shared/chat/DraftImagePreviews.tsx": "eea0f77dfdcac6e4c31ac390f20ca53465d758e275b0986a8c8163ae8cb9e8fb",
     "shared/chat/draftImagePreviews.css": "270456f3e565703fc5fa7e54c3799ef3ce31932317f8c1d32e7f8a2dd6f6cbce",
     "shared/terminal/views/terminalClipboard.ts": "e679c15778490a5d7631c8336412ca68cea6d87d729c0352021bd09f922f2b86",
-    "shared/terminal/workspace/SshWorkspace.tsx": "0134678d56a7b710c88a889658923d8cbf040bcc3cb3d49d1d922fb89d53ac25",
+    "shared/terminal/workspace/SshWorkspace.tsx": "cfdf2807e570bad8b7be7967100b2504997524f062184285cdf0393de120062f",
     "shared/terminal/workspace/useSshSessions.ts": "a3d9ca5262337aac96920bbd78d7897b199b98f4ad93e4fbf7fbb8b221f1b265",
-    "shared/terminal/workspace/workspace.css": "18f61b8d145847c255d76d7c57f947b3e0f41ea1496a4e45793fa84778f9b4ec",
+    "shared/terminal/workspace/workspace.css": "4196d1ceccfdcd9b59b9496bf303c6c44002d794860927e344ed2588a2b94208",
     "shared/terminal/workspace/ServerMonitor.tsx": "a92ef0c540b34b4e5d0adab80446ccb315b19c8e2cbff58eaafc7b2da17d5505",
     "shared/terminal/workspace/serverMetrics.ts": "fc688eced613dae86b4326454e2f9d15d060eb60c271bd368dc09351e6cb86cf",
     "shared/terminal/workspace/useServerMonitor.ts": "f44d5162c1824d491e23edf40c405489ff1f19a874cab9035e597f029d24ab95",
@@ -2338,6 +2338,7 @@
     "shared/remote-desktop/views/displayPopup.ts": "f9db8b66b9b9d5b467f5d5e3615acf585c36c17d8e40ef14661427a1b32c8c02",
     "shared/navigation/useDiscoveryPins.ts": "4019f63e2060273c1a10f052c86d9fc4423da14bdbfbc0aa67f363a2f185ecca",
     "shared/navigation/DiscoveryCard.tsx": "cb608e5dd2cfdf3f39728cd8b9314e6f1e88c67fb1f229b8e1c62d00d21b777e",
-    "shared/navigation/DiscoveryCard.module.less": "3da7d4b84337033a03bfd5ae3273104fffdc67a0be42af6effa54948b5950673"
+    "shared/navigation/DiscoveryCard.module.less": "3da7d4b84337033a03bfd5ae3273104fffdc67a0be42af6effa54948b5950673",
+    "shared/terminal/workspace/SshX11SetupButton.tsx": "7fce575352dd10f0d8cb0c9b3bc3ae189124f95eb250481e2bd22e615109f032"
   }
 }
