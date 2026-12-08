@@ -2,9 +2,23 @@
 
 @media (min-width: 861px) {
   .chat-messages,
-  .chat-composer-popover:has(> .chat-add-menu),
+  .chat-composer-popover > .chat-add-menu,
   .composer-model-list {
     .thread-scrollbar(var(--app-muted, #6f8177));
+  }
+
+  .chat-composer-popover:has(> .chat-add-menu) {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border-radius: 10px;
+    padding-block: 6px;
+
+    > .chat-add-menu {
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding-block: 4px;
+    }
   }
 
   .composer-model-list {
