@@ -35,9 +35,11 @@ test('Discover pins control desktop shortcuts and preserve phone navigation', as
 
   await page.setViewportSize({ width: 980, height: 640 });
   for (const tool of await gallery.getByRole('group').all()) {
-    const add = tool.getByRole('button', { pressed: false });
+    const add = tool.getByRole('button', { name: '添加到侧栏', exact: true });
     if (await add.count()) await add.click();
   }
+  await expect(gallery).toBeVisible();
+  await expect(gallery.locator('button[aria-pressed="true"]')).toHaveCount(6);
   await expect.poll(() => sidebar.evaluate(nav => nav.scrollHeight > nav.clientHeight)).toBe(true);
   await sidebar.hover();
   await page.mouse.wheel(0, 700);
