@@ -5,9 +5,11 @@ import { resetDownload, storeChunk } from '../../downloads/storage';
 import type { DownloadTask } from '../../downloads/types';
 import { latestInstallerUrl, isInstallerUrl, type InstallerArch } from '../../downloads/chatGptInstaller';
 import { requestInstallerPrompt } from '../../downloads/installerPrompts';
+import { InstallerConnectionError, openInstallerTransfer } from './installerTransfer';
 
 const FAILURE = 'client.downloads.browser.failed';
 const BLOCK_BYTES = 1024 * 1024;
+const INSTALLER_CHECKPOINT_MS = 1_000;
 const GENERATED_FILE = 'generated:';
 const pageFiles = new Map<string, Promise<Blob>>();
 
@@ -64,11 +66,6 @@ async function enqueueFile(owner: string, url: URL, filename: string) {
 
 async function websiteResponse(task: DownloadTask, signal: AbortSignal) {
   if (!task.website) throw new Error(FAILURE);
-  if (isInstallerUrl(task.website)) {
-    return fetch(task.website, {
-      mode: 'cors', credentials: 'omit', redirect: 'error', referrerPolicy: 'no-referrer', signal,
-    });
-  }
   if (task.website !== GENERATED_FILE) return fetch(task.website, { mode: 'same-origin', credentials: 'same-origin', signal });
   const blob = await pageFiles.get(task.id);
   if (!blob) throw new Error('client.downloads.browser.unavailable');
@@ -79,35 +76,47 @@ async function websiteResponse(task: DownloadTask, signal: AbortSignal) {
 async function downloadWebsiteFile({ task, signal, update }: {
   task: DownloadTask; signal: AbortSignal; update: (value: DownloadTask) => void;
 }): Promise<DownloadTask> {
-  const response = await websiteResponse(task, signal);
-  if (!response.ok || response.status === 206) throw new Error(FAILURE);
-  const size = response.headers.has('content-encoding') ? 0 : Number(response.headers.get('content-length')) || 0;
+  const installer = task.website && isInstallerUrl(task.website)
+    ? await openInstallerTransfer(task, task.website, signal) : undefined;
+  const response = installer?.response ?? await websiteResponse(task, signal);
+  if (!response.ok || (!installer && response.status === 206)) throw new Error(FAILURE);
+  const offset = installer?.offset ?? 0;
+  const length = response.headers.has('content-encoding') ? 0 : Number(response.headers.get('content-length')) || 0;
+  const size = offset ? task.size : length;
   const mimeType = response.headers.get('content-type')?.split(';')[0];
-  const current = { ...task, status: 'downloading' as const, received: 0, size, mimeType, message: '' };
+  let current = { ...task, status: 'downloading' as const, received: offset, size, mimeType, message: '' };
   const reader = response.body?.getReader();
   let parts: BlobPart[] = [], bytes = 0;
+  let lastCheckpoint = performance.now();
   const flush = async () => {
     if (!bytes) return;
-    const offset = current.received;
-    current.received += bytes;
-    if (current.size && current.received > current.size) throw new Error(FAILURE);
-    await storeChunk(current, offset, new Blob(parts));
+    const next = { ...current, received: current.received + bytes };
+    if (size && next.received > size) throw new Error(FAILURE);
+    await storeChunk(next, current.received, new Blob(parts));
+    current = next;
+    lastCheckpoint = performance.now();
     parts = []; bytes = 0;
-    update({ ...current });
+    update(current);
   };
   try {
-    await resetDownload(current);
+    if (!offset) await resetDownload(current);
     update(current);
     if (!reader) return { ...current, status: 'ready', size: 0, completedAt: Date.now() };
     for (;;) {
       signal.throwIfAborted();
-      const { value, done } = await reader.read();
+      const { value, done } = await (installer ? installer.read(reader) : reader.read());
       if (done) break;
       parts.push(value.slice()); bytes += value.byteLength;
-      if (bytes >= BLOCK_BYTES) await flush();
+      if (bytes >= BLOCK_BYTES || (installer && performance.now() - lastCheckpoint >= INSTALLER_CHECKPOINT_MS)) {
+        await flush();
+      }
     }
     await flush();
-    if (size && current.received !== size) throw new Error(FAILURE);
+    if (installer && !current.received) throw new InstallerConnectionError(FAILURE);
+    if (size && current.received !== size) {
+      if (installer) throw new InstallerConnectionError(FAILURE);
+      throw new Error(FAILURE);
+    }
     pageFiles.delete(task.id);
     return { ...current, status: 'ready', size: current.received, completedAt: Date.now() };
   } finally {
@@ -118,4 +127,5 @@ async function downloadWebsiteFile({ task, signal, update }: {
 
 registerManagedDownloads({ matches: task => Boolean(task.website),
   connected: task => task.website !== GENERATED_FILE || pageFiles.has(task.id),
-  run: downloadWebsiteFile, retryable: () => false, remove: async task => { pageFiles.delete(task.id); } });
+  run: downloadWebsiteFile, retryable: error => error instanceof InstallerConnectionError,
+  remove: async task => { pageFiles.delete(task.id); } });

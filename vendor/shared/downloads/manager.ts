@@ -355,7 +355,7 @@ export class WebDownloadManager {
     if (task.sync && !signal.aborted) task.message = error instanceof Error
       && error.message === 'CONVERSATION_SYNC_CHANGED' ? 'client.conversationSync.changed'
       : 'client.conversationSync.failed';
-    if (task.website && !signal.aborted) task.message = 'client.downloads.browser.failed';
+    if (task.website && !paused && !retrying) task.message = 'client.downloads.browser.failed';
     this.update(task);
     await storeDownload(task).catch(() => {
       this.clearRetry(task.id); this.update({ ...task, status: 'failed' }); this.storageFailed();
