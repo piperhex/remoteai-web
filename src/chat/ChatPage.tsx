@@ -185,10 +185,10 @@ function WebChat({ session, device, selected, reportHost, reportPetComputer, req
       active={props.active && chat.foreground} computers={{ ...props.deviceRefresh, allowLocal: false,
         current: device ?? null, devices: props.devices, authenticated: true, login: () => {},
         choose: selected => { if (selected) props.chooseDevice(selected.deviceId); } }} />}
+    sidebarNavigation={desktop && device && <ConversationSync session={session} devices={props.devices}
+      deviceId={device.deviceId} active={props.active && chat.foreground}
+      onSynced={() => { void chat.controller.list(); }} />}
     headerActions={<div className="chat-header-tools">
-      {desktop && device && <ConversationSync session={session} devices={props.devices} deviceId={device.deviceId}
-        active={props.active && chat.foreground}
-        onSynced={() => { void chat.controller.list(); }} />}
       <ChatTools client={chat.controller.guiTools} active={props.active} terminal={terminal}
         closeDeviceDesktop={props.deviceDesktop?.close}
         desktopActions={<RemoteGuiTools controller={chat.controller} state={chat.state}

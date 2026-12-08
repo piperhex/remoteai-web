@@ -35,6 +35,7 @@ for (const large of [false, true]) {
     await expect(page.locator('.adm-toast-mask')).toHaveCount(0);
     await expect(page.locator('.cli-gui-engine:visible')).toContainText('0.155.0');
     const sidebar = page.locator('.chat-sidebar');
+    await checkConversationSync(page, info);
     await sidebar.getByRole('button', { name: '管理分组', exact: true }).click();
     const manager = page.getByRole('dialog', { name: '管理分组' });
     await expect(manager).toBeVisible();
@@ -69,6 +70,22 @@ for (const large of [false, true]) {
 
     await checkChatFocusMode(page, info, !large);
   });
+}
+
+async function checkConversationSync(page: Page, info: TestInfo) {
+  const navigation = page.locator('.chat-sidebar').getByRole('navigation');
+  await expect(navigation.getByRole('button')).toHaveText(['新对话', '对话同步']);
+  const syncButton = { name: '对话同步', exact: true };
+  await expect(page.locator('.chat-header').getByRole('button', syncButton)).toHaveCount(0);
+  await page.screenshot({ path: info.outputPath('sync-navigation.png'), animations: 'disabled' });
+  const trigger = navigation.getByRole('button', syncButton);
+  await trigger.click();
+  const dialog = page.getByRole('dialog', syncButton);
+  const projects = dialog.getByRole('region', syncButton);
+  await expect(projects.getByText('F:/projects/remoteai', { exact: true })).toBeVisible();
+  await page.screenshot({ path: info.outputPath('sync-dialog.png'), animations: 'disabled' });
+  await dialog.locator('.ant-modal-close').click();
+  await expect(dialog).toBeHidden();
 }
 
 async function checkChatFocusMode(page: Page, info: TestInfo, iconMenu: boolean) {

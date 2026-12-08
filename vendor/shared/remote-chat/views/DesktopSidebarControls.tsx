@@ -1,4 +1,5 @@
 import { Button, Segmented } from 'antd';
+import type { ReactNode } from 'react';
 import { Layers, RefreshCw, Search, SquarePen } from 'lucide-react';
 import { useGrouping } from '../../chat/groups/context';
 import { useCliGui } from '../../cli-gui/context';
@@ -17,10 +18,11 @@ interface Props {
   toggleSearch: () => void;
   refresh: () => void;
   refreshing: boolean;
+  children?: ReactNode;
 }
 
 export function DesktopSidebarControls({ state, controller, focusMode, newChat,
-  searchOpen, toggleSearch, refresh, refreshing }: Props) {
+  searchOpen, toggleSearch, refresh, refreshing, children }: Props) {
   const grouping = useGrouping();
   const cli = useCliGui();
   return <div className="chat-desktop-sidebar-controls">
@@ -41,6 +43,7 @@ export function DesktopSidebarControls({ state, controller, focusMode, newChat,
         <SquarePen size={18} strokeWidth={1.6} aria-hidden="true" />
         <span>{t('client.workspaceSettings.newConversation')}</span>
       </button>
+      {children}
     </nav>
     <Segmented block size="small" className={styles.threadFilter} aria-label={t('client.chat.chatList')}
       value={state.archived ? 'archived' : 'recent'} disabled={!state.ready || state.loading}

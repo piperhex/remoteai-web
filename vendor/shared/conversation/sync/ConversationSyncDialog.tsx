@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react';
-import { Button, Modal, Spin } from 'antd';
+import { Modal, Spin } from 'antd';
 import { FolderSync } from 'lucide-react';
 import { uiText } from '../../localization/uiText';
 import { useGuiLanguage } from '../../localization/useGuiLanguage';
@@ -15,8 +15,10 @@ export function ConversationSyncDialog({ children, active = true }: {
   const [open, setOpen] = useState(false);
   useEffect(() => { if (!active) setOpen(false); }, [active]);
   return <>
-    <Button type="text" icon={<FolderSync size={17} />} disabled={!active} onClick={() => setOpen(true)}
-      aria-label={uiText('client.workspaceSettings.conversationSync')} />
+    <button type="button" aria-haspopup="dialog" disabled={!active} onClick={() => setOpen(true)}>
+      <FolderSync size={18} strokeWidth={1.6} aria-hidden="true" />
+      <span>{uiText('client.workspaceSettings.conversationSync')}</span>
+    </button>
     <Modal className={styles.dialog} open={open} onCancel={() => setOpen(false)} width={1000}
       footer={null} destroyOnHidden
       title={uiText('client.workspaceSettings.conversationSync')} maskClosable={false}>

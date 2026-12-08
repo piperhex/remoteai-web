@@ -84,6 +84,7 @@ export interface ConnectedChatProps {
   draggableHeader?: boolean;
   scrollableComposer?: boolean;
   renderSidebar?: (actions: ChatSidebarActions) => ReactNode;
+  sidebarNavigation?: ReactNode;
   focusMode?: GuiFocusMode;
   renderUserMessage?: RenderUserMessage;
   renderHistory?: boolean;
@@ -120,7 +121,7 @@ function ConnectedChatContent({ chat, device, devices, active, scope, email, cho
   conversationFooter, renderUserMessage, renderHistory = true, draggableHeader, scrollableComposer,
   readClipboardImages, nativeFileDrop, desktopDiffs, deviceRefresh, cliVersion, openAccounts,
   workspacePage, onWorkspaceChange, acceptDownload, acceptBrowserAnnotation, requestedThread,
-  focusMode }: ConnectedChatProps) {
+  focusMode, sidebarNavigation }: ConnectedChatProps) {
   useLanguage();
   const cli = useCliGui();
   const external = Boolean(cli && cli.state.engine !== 'codex' && !workspacePage);
@@ -358,6 +359,7 @@ function ConnectedChatContent({ chat, device, devices, active, scope, email, cho
       headingExtra={!desktop && !renderSidebar && <ChatThreadFilter state={state} controller={controller} />}>
       {renderSidebar ? renderSidebar({ newChat, onClose: selectedFromList, openSearch: () => setSearching(true) })
         : <ChatThreads state={state} controller={controller} newChat={newChat} onClose={selectedFromList}
+        sidebarNavigation={sidebarNavigation}
         focusMode={focusMode} openSearch={() => setSearching(true)} accountPicker={accountPicker ?? (desktop ? profileMenu : undefined)}
         profile={!desktop && profileMenu} />}
     </ChatSidebar>

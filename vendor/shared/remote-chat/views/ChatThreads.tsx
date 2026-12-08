@@ -30,6 +30,7 @@ import { GroupPageButton } from '../../chat/directory/GroupPageButton';
 
 interface Props {
   focusMode?: GuiFocusMode;
+  sidebarNavigation?: ReactNode;
   state: ChatState; controller: ChatController; newChat: (project?: ChatProject) => void; onClose: () => void;
   openSearch: () => void; profile: ReactNode; accountPicker?: ReactNode;
 }
@@ -42,7 +43,8 @@ export function ChatThreads(props: Props) {
     translate={t} ready={props.state.ready} mobile={!desktop}><ChatThreadsContent {...props} /></BrowserGroups>;
 }
 
-function ChatThreadsContent({ state, controller, newChat, onClose, openSearch, profile, accountPicker, focusMode }: Props) {
+function ChatThreadsContent({ state, controller, newChat, onClose, openSearch, profile, accountPicker,
+  focusMode, sidebarNavigation }: Props) {
   useLanguage();
   const cli = useCliGui();
   const desktop = useDesktopLayout();
@@ -78,7 +80,7 @@ function ChatThreadsContent({ state, controller, newChat, onClose, openSearch, p
         newChat={() => newChat()} searchOpen={searchOpen}
         toggleSearch={() => { setSearchOpen(!searchOpen); setQuery(''); }}
         refresh={searching ? search.reload : () => void controller.list()}
-        refreshing={Boolean(state.listRefreshing || search.loading)} />
+        refreshing={Boolean(state.listRefreshing || search.loading)}>{sidebarNavigation}</DesktopSidebarControls>
       {searchOpen && <div className="chat-row chat-thread-controls">
         <SidebarSearchInput autoFocus value={query} onChange={setQuery} label={t("client.chat.searchChats")}
           clearLabel={t("client.projectBrowser.clearSearch")} onSubmit={search.reload} />
