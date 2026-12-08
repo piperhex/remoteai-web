@@ -1,0 +1,15 @@
+@import (reference) '../../../../shared/chat/threadScrollbar.less';
+
+@media (min-width: 861px) {
+  .chat-messages,
+  .chat-composer-popover:has(> .chat-add-menu),
+  .composer-model-list {
+    .thread-scrollbar(var(--app-muted, #6f8177));
+  }
+
+  .composer-model-list {
+    // Extend the scroll viewport through the panel padding while preserving the option inset.
+    margin-inline: -6px;
+    padding-inline: 6px;
+  }
+}

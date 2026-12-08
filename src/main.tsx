@@ -14,6 +14,7 @@ import "antd/dist/reset.css";
 import "antd-mobile/es/global";
 import "./styles.css";
 import "./navigation/sidebar.less";
+import "./chat/desktopScrollbars.less";
 
 initializeTheme();
 const desktopLayout = window.matchMedia(DESKTOP_QUERY);
