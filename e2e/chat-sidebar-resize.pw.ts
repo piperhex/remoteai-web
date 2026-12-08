@@ -47,7 +47,7 @@ test('chat list has a slim scrollbar and scrolls independently of its controls',
   expect(scrollbar).toEqual({ width: '8px', buttons: 'none', track: 'rgba(0, 0, 0, 0)' });
   const controls = page.locator(isMobile ? '.chat-drawer-footer' : '.chat-sidebar-heading');
   // Finish the drawer's entrance animation before comparing its position.
-  await controls.getByRole('button').click({ trial: true });
+  await controls.getByRole('button').first().click({ trial: true });
   const before = await controls.boundingBox();
   await list.evaluate(node => { node.scrollTop = node.scrollHeight; });
   await expect(list.getByRole('button', { name: '聊天记录 23', exact: true })).toBeInViewport();

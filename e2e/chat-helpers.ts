@@ -38,12 +38,15 @@ export async function openChatList(page: Page) {
   if (await toggle.isVisible()) await click(toggle);
   await expect(page.locator('.chat-drawer, .chat-sidebar')).toBeVisible();
 }
+export async function startNewChat(page: Page) {
+  const name = (page.viewportSize()?.width ?? 0) > 860 ? '新对话' : '新聊天';
+  await click(page.getByRole('button', { name, exact: true }));
+}
 export async function connect(page: Page) {
   await navigate(page, '聊天');
   await expect(page.getByRole('textbox', { name: '聊天消息' })).toBeVisible();
   await expect(page.getByRole('heading', { name: '新聊天', exact: true })).toBeVisible();
-  await expect(page.getByRole('textbox', { name: '搜索聊天' }))
-    .toHaveCount((page.viewportSize()?.width ?? 0) > 860 ? 1 : 0);
+  await expect(page.getByRole('textbox', { name: '搜索聊天' })).toHaveCount(0);
 }
 export async function send(page: Page, text: string) {
   await page.getByRole('textbox', { name: '聊天消息' }).fill(text);

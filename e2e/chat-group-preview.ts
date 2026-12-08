@@ -26,7 +26,7 @@ export async function groupPreviewJourney({ page, request, info }: {
   const visibleCount = page.viewportSize()!.width > 860 ? 7 : 5;
   await expect(project.locator('.chat-thread')).toHaveCount(visibleCount);
   await expect(project.getByRole('button', { name: '移动端聊天体验', exact: true })).toBeVisible();
-  if (!isDesktop(page)) await click(drawer.getByRole('button', { name: '搜索聊天', exact: true }));
+  await click(drawer.getByRole('button', { name: '搜索聊天', exact: true }));
   const search = page.getByRole('textbox', { name: '搜索聊天' });
   await search.fill('聊天');
   const results = isDesktop(page) ? drawer.locator('.chat-thread-list') : page.locator('.chat-search-results');

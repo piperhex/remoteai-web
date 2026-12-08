@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { connect, fixtureUrl, login, openChatList, screenshot } from './chat-helpers';
+import { connect, fixtureUrl, login, openChatList, startNewChat, screenshot } from './chat-helpers';
 
 const error = { message: 'unexpected status 502 Bad Gateway, url: http://127.0.0.1:51524/responses' };
 const threadId = 'demo-chat';
@@ -44,7 +44,7 @@ test('keeps reply errors inside the conversation and out of a new chat', async (
   await expect(page.locator('body')).not.toContainText(error.message);
   await screenshot(page, info, `${info.project.name}-error-inside-conversation`);
   await openChatList(page);
-  await page.getByRole('button', { name: '新聊天', exact: true }).click();
+  await startNewChat(page);
   await expect(page.getByRole('heading', { name: '新聊天', exact: true })).toBeVisible();
   await request.post(`${fixtureUrl}/test/chat-event`, { data: failure });
   await expect(page.getByRole('heading', { name: '想一起完成什么？', exact: true })).toBeVisible();

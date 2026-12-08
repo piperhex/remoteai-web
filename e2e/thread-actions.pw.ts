@@ -99,11 +99,13 @@ test('long press renames without selecting; archive, restore and confirmed delet
     await page.screenshot({ path: `../../.codex-tmp/thread-actions-long-${isMobile ? 'mobile' : 'desktop'}.png` });
     await action(page, '归档', isMobile).click();
     await expect(page.getByRole('button', { name: renamedTitle, exact: true })).toHaveCount(0);
-    await page.getByRole('button', { name: '最近聊天 ▾', exact: true }).click();
+    if (isMobile) await page.getByRole('button', { name: '最近聊天 ▾', exact: true }).click();
+    else await page.locator('.ant-segmented-item').filter({ hasText: '已归档' }).click();
     await openActions(page, renamedTitle, isMobile);
     await action(page, '恢复', isMobile).click();
     await expect(page.getByRole('button', { name: renamedTitle, exact: true })).toHaveCount(0);
-    await page.getByRole('button', { name: '已归档 ▾', exact: true }).click();
+    if (isMobile) await page.getByRole('button', { name: '已归档 ▾', exact: true }).click();
+    else await page.locator('.ant-segmented-item').filter({ hasText: '最近' }).click();
     await openActions(page, renamedTitle, isMobile);
     await action(page, '删除对话', isMobile).click();
     await expect(page.getByText('删除这条对话？', { exact: true })).toBeVisible();

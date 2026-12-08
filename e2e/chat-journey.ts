@@ -66,13 +66,14 @@ async function approvals({ page, request, info }: Journey) {
 
 async function manageHistory({ page, request }: Journey) {
   await openChatList(page);
-  if (!isDesktop(page)) await click(page.getByRole('button', { name: '搜索聊天', exact: true }));
+  await click(page.getByRole('button', { name: '搜索聊天', exact: true }));
   const search = page.getByRole('textbox', { name: '搜索聊天' });
   await search.fill('不存在的任务');
   if (!isDesktop(page)) await click(page.getByRole('button', { name: '搜索', exact: true }));
   await expect(page.getByText('没有找到相关聊天')).toBeVisible();
   await search.fill('');
-  if (!isDesktop(page)) {
+  if (isDesktop(page)) await click(page.getByRole('button', { name: '搜索聊天', exact: true }));
+  else {
     await click(page.getByRole('button', { name: '搜索', exact: true }));
     await click(page.getByRole('button', { name: '关闭', exact: true }).last());
   }

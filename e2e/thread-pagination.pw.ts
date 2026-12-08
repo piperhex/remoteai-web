@@ -143,6 +143,7 @@ test('coalesces background list updates while keeping chats visible and shows pr
     await page.goto('./e2e/thread-pagination-harness.html');
     await expect(page.locator('.chat-thread')).toHaveCount(5);
     const refresh = page.getByRole('button', { name: '刷新聊天', exact: true });
+    const spinner = refresh.locator('.chat-spinner, .ant-btn-loading-icon');
     await expect(refresh).toBeEnabled();
     await page.evaluate(() => {
       for (let index = 0; index < 50; index++) window.dispatchEvent(new CustomEvent('test-chat-event', {
@@ -151,7 +152,7 @@ test('coalesces background list updates while keeping chats visible and shows pr
     });
     await expect.poll(() => requests).toBe(2);
     await expect(page.locator('.chat-thread-list')).toHaveAttribute('aria-busy', 'true');
-    await expect(refresh.locator('.chat-spinner')).toHaveCount(0);
+    await expect(spinner).toHaveCount(0);
     await expect(page.locator('.chat-thread')).toHaveCount(5);
     await expect(refresh).toBeEnabled();
     let finishManual = () => {};
@@ -162,15 +163,15 @@ test('coalesces background list updates while keeping chats visible and shows pr
       await route.fulfill({ json: { data: threads(10, 6, true), nextCursor: null } });
     });
     await refresh.click();
-    await expect(refresh.locator('.chat-spinner')).toHaveCount(1);
+    await expect(spinner).toHaveCount(1);
     await expect(page.locator('.chat-thread')).toHaveCount(5);
     expect(requests).toBe(2);
     finish();
     await expect.poll(() => requests).toBe(3);
-    await expect(refresh.locator('.chat-spinner')).toHaveCount(1);
+    await expect(spinner).toHaveCount(1);
     finishManual();
     await expect(refresh).toBeEnabled();
-    await expect(refresh.locator('.chat-spinner')).toHaveCount(0);
+    await expect(spinner).toHaveCount(0);
     await expect(page.getByRole('button', { name: '聊天 10', exact: true })).toBeVisible();
     await expect(page.getByRole('button', { name: '聊天 0', exact: true })).toHaveCount(0);
   });

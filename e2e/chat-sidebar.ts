@@ -1,5 +1,5 @@
 import { expect, type Page, type APIRequestContext, type TestInfo } from '@playwright/test';
-import { openChatList, click, fixtureUrl, screenshot, state } from './chat-helpers';
+import { openChatList, startNewChat, click, fixtureUrl, screenshot, state } from './chat-helpers';
 
 export async function sidebarJourney({ page, request, info }: {
   page: Page; request: APIRequestContext; info: TestInfo;
@@ -8,7 +8,7 @@ export async function sidebarJourney({ page, request, info }: {
   await openChatList(page);
   const drawer = page.locator('.chat-drawer, .chat-sidebar');
   if (page.viewportSize()!.width > 860) {
-    await click(drawer.getByRole('button', { name: '新聊天', exact: true }));
+    await startNewChat(page);
     await expect(page.getByRole('heading', { name: '新聊天', exact: true })).toBeVisible();
   }
   await expect(drawer.getByRole('region', { name: '演示项目' })).toBeVisible();
@@ -29,12 +29,11 @@ export async function sidebarJourney({ page, request, info }: {
   await change('complete');
   await expect(row.getByLabel('未读回复')).toBeVisible();
   await click(row);
-  await expect(page.getByRole('textbox', { name: '搜索聊天' }))
-    .toHaveCount((page.viewportSize()?.width ?? 0) > 860 ? 1 : 0);
+  await expect(page.getByRole('textbox', { name: '搜索聊天' })).toHaveCount(0);
   await expect.poll(async () => (await state(request)).sidebar.readState['demo-chat']?.unread).toBe(false);
   await openChatList(page);
   await expect(row.getByLabel('未读回复')).toHaveCount(0);
-  await click(drawer.getByRole('button', { name: '新聊天', exact: true }));
+  await startNewChat(page);
   await expect(page.getByRole('heading', { name: '新聊天', exact: true })).toBeVisible();
   await expect(page.getByRole('textbox', { name: '聊天消息' })).toBeEmpty();
   if (page.viewportSize()!.width <= 860) await expect(drawer).toBeHidden();

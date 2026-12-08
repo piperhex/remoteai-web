@@ -28,7 +28,6 @@ export function ChatSidebar({ desktop, open, onClose, children, customHeading = 
   </aside>;
   if (desktop) return <ResizableThreadSidebar className="chat-sidebar chat-sidebar-resizable"
     layoutSelector=".chat-diff-layout, .chat-page" label={t("client.chat.chatList")} resizeLabel={t("client.chat.resizeChatList")}>
-    <header className="chat-sidebar-heading"><strong>{t("client.agentHub.title")}</strong>{headingExtra}</header>
     {children}
   </ResizableThreadSidebar>;
   return <Drawer open={motion?.visible ?? open} placement="left" width="min(360px, 88vw)"

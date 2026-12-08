@@ -15,7 +15,7 @@ import { remotePromptSuggestion } from '../client/promptSuggestion';
 import { t, useLanguage } from '../../localization/browserClient';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { remoteFileActions } from '../remoteFileActions';
-import { PanelLeftClose, PanelLeftOpen, Plus } from 'lucide-react';
+import { PanelLeftClose, PanelLeftOpen } from 'lucide-react';
 import type { ChatComputer } from '../devices';
 import type { ComputerListRefresh } from '../ComputerSearchBar';
 import { ChatApproval } from './ChatApproval';
@@ -355,18 +355,10 @@ function ConnectedChatContent({ chat, device, devices, active, scope, email, cho
     <GuiAccountMenuRef.Provider value={accountMenu.menu}>
     <ChatSidebar desktop={desktop} open={listOpen} onClose={closeList} customHeading={Boolean(renderSidebar)}
       motion={drawerMotion}
-      headingExtra={!renderSidebar && <>
-        <ChatThreadFilter state={state} controller={controller} />
-        {desktop && <div className="chat-sidebar-actions">
-          {focusMode && <FocusModeButton {...focusMode} />}
-          <button className="chat-back chat-sidebar-new" type="button"
-            aria-label={t("client.chat.newChat")} title={t("client.chat.newChat")}
-            disabled={state.sending} onClick={() => newChat()}><Plus size={20} aria-hidden="true" /></button>
-        </div>}
-      </>}>
+      headingExtra={!desktop && !renderSidebar && <ChatThreadFilter state={state} controller={controller} />}>
       {renderSidebar ? renderSidebar({ newChat, onClose: selectedFromList, openSearch: () => setSearching(true) })
         : <ChatThreads state={state} controller={controller} newChat={newChat} onClose={selectedFromList}
-        openSearch={() => setSearching(true)} accountPicker={accountPicker ?? (desktop ? profileMenu : undefined)}
+        focusMode={focusMode} openSearch={() => setSearching(true)} accountPicker={accountPicker ?? (desktop ? profileMenu : undefined)}
         profile={!desktop && profileMenu} />}
     </ChatSidebar>
     </GuiAccountMenuRef.Provider></RemoteGuiAccountsContext.Provider>

@@ -13,6 +13,8 @@ import { useThreadGroups } from '../client/useThreadGroups';
 import { useThreadListScroll } from './useThreadListScroll';
 import { useDesktopLayout } from '../../layout/useDesktopLayout';
 import { useChatSearch } from '../../chat/useChatSearch';
+import { DesktopSidebarControls } from './DesktopSidebarControls';
+import type { GuiFocusMode } from '../../conversation/FocusModeButton';
 import { SidebarSearchInput } from '../../chat/SidebarSearchInput';
 import { ChatSearchResults } from './ChatSearchResults';
 import { useRemoteProjectFolder } from '../../chat/useRemoteProjectFolder';
@@ -27,6 +29,7 @@ import { CliListMore } from '../../cli-gui/CliListMore';
 import { GroupPageButton } from '../../chat/directory/GroupPageButton';
 
 interface Props {
+  focusMode?: GuiFocusMode;
   state: ChatState; controller: ChatController; newChat: (project?: ChatProject) => void; onClose: () => void;
   openSearch: () => void; profile: ReactNode; accountPicker?: ReactNode;
 }
@@ -39,10 +42,11 @@ export function ChatThreads(props: Props) {
     translate={t} ready={props.state.ready} mobile={!desktop}><ChatThreadsContent {...props} /></BrowserGroups>;
 }
 
-function ChatThreadsContent({ state, controller, newChat, onClose, openSearch, profile, accountPicker }: Props) {
+function ChatThreadsContent({ state, controller, newChat, onClose, openSearch, profile, accountPicker, focusMode }: Props) {
   useLanguage();
   const cli = useCliGui();
   const desktop = useDesktopLayout();
+  const [searchOpen, setSearchOpen] = useState(false);
   const [query, setQuery] = useState('');
   const searching = desktop && Boolean(query.trim());
   const search = useChatSearch({ controller, query: desktop ? query : '',
@@ -69,17 +73,24 @@ function ChatThreadsContent({ state, controller, newChat, onClose, openSearch, p
     collapsed={group.collapsed} pinned={Boolean(state.sidebar.pinnedProjects?.includes(group.cwd))}
     mobile={!desktop} toggle={() => toggleCollapse(group.id)} openActions={() => projectActions.open(group)} />;
   return <>
-    <div className="chat-row chat-thread-controls">
-      {desktop ? <SidebarSearchInput value={query} onChange={setQuery} label={t("client.chat.searchChats")}
-        clearLabel={t("client.projectBrowser.clearSearch")} onSubmit={search.reload} />
-        : <button type="button" className="chat-search-trigger" aria-label={t("client.chat.searchChats")} onClick={openSearch}>
-          <Search size={18} />{t("client.chat.searchChats")}</button>}
+    {desktop ? <>
+      <DesktopSidebarControls state={state} controller={controller} focusMode={focusMode}
+        newChat={() => newChat()} searchOpen={searchOpen}
+        toggleSearch={() => { setSearchOpen(!searchOpen); setQuery(''); }}
+        refresh={searching ? search.reload : () => void controller.list()}
+        refreshing={Boolean(state.listRefreshing || search.loading)} />
+      {searchOpen && <div className="chat-row chat-thread-controls">
+        <SidebarSearchInput autoFocus value={query} onChange={setQuery} label={t("client.chat.searchChats")}
+          clearLabel={t("client.projectBrowser.clearSearch")} onSubmit={search.reload} />
+      </div>}
+    </> : <div className="chat-row chat-thread-controls">
+      <button type="button" className="chat-search-trigger" aria-label={t("client.chat.searchChats")} onClick={openSearch}>
+        <Search size={18} />{t("client.chat.searchChats")}</button>
       <button className="chat-back" type="button" aria-label={t("client.chat.refreshChats")}
-        disabled={!ready || state.listRefreshing}
-        onClick={() => { if (searching) search.reload(); else void controller.list(); }}>
-        <RefreshCw size={17} className={state.listRefreshing || search.loading ? 'chat-spinner' : undefined} />
+        disabled={!ready || state.listRefreshing} onClick={() => void controller.list()}>
+        <RefreshCw size={17} className={state.listRefreshing ? 'chat-spinner' : undefined} />
       </button>
-    </div>
+    </div>}
     <div ref={pagination.list} className="chat-scroll chat-thread-list"
       aria-busy={searching ? search.loading : state.loading}>
       {searching ? <ChatSearchResults state={{ ...state, selected: sidebar.selected ?? state.selected }}

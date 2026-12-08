@@ -40,7 +40,7 @@
   min-height: 0; background: var(--bg, #f6f8f7); }
 .sidebarHeading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
   min-height: 24px; flex-shrink: 0; padding: 0 6px; }
-.sidebarTitle {
+.sidebarHeading .sidebarTitle {
   .codex-gui-brand();
   margin: 0; font-size: calc(var(--gui-font-size, 14px) - 1px); font-weight: 600; line-height: max(18px, 1.4em);
   white-space: nowrap;
@@ -51,7 +51,7 @@
   user-select: none;
   cursor: default;
 }
-.sidebar .threadFilter {
+.threadFilter:global(.ant-segmented) {
   --filter-radius: 999px;
   --filter-highlight: color-mix(in srgb, var(--panel) 78%, transparent);
   flex-shrink: 0; padding: 3px; border-radius: var(--filter-radius);

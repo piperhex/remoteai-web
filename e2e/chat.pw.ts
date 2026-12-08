@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { openChatList, connect, navigate, send, settled, screenshot, state, fixtureUrl,
+import { openChatList, startNewChat, connect, navigate, send, settled, screenshot, state, fixtureUrl,
   openChatSettings, operationCount } from './chat-helpers';
 import { chatJourney } from './chat-journey';
 import { reliabilityJourney } from './chat-reliability';
@@ -276,7 +276,7 @@ for (const [access, label] of [['danger-full-access', '完全访问'], ['read-on
       await expect.poll(async () => (await state(request)).composer.settings.access).toBe(access);
       await closeChatSettings(page);
       await openChatList(page);
-      await page.getByRole('button', { name: '新聊天', exact: true }).click();
+      await startNewChat(page);
       await expect(page.getByRole('heading', { name: '新聊天', exact: true })).toBeVisible();
       await page.reload();
       await connect(page);
