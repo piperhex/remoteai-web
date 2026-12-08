@@ -7,7 +7,7 @@ import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } fro
 import { Button, Dialog, Form, Input, PullToRefresh, SafeArea, SpinLoading, Toast } from "antd-mobile";
 import { Dropdown, Tooltip, type MenuProps } from "antd";
 import { ChevronRight, CircleGauge, Compass, LayoutDashboard, LogOut, Menu, MonitorCog,
-  Download, MessageSquare, PanelLeftClose, PanelLeftOpen, RefreshCw, Server, Settings, ShieldCheck, Sparkles, Terminal } from "lucide-react";
+  MessageSquare, PanelLeftClose, PanelLeftOpen, RefreshCw, Server, Settings, ShieldCheck, Sparkles } from "lucide-react";
 import { defaultApiBaseUrl, deviceStatusWebSocketUrl, getActiveSession, parseDeviceStatusMessage } from "./api";
 import { useAppDispatch, useAppSelector } from "./hooks";
 import { bootstrapApp, clearAuthError, clearDataError, deviceSocketMessage, pageChanged, refreshAll,
@@ -27,6 +27,8 @@ import { TotpSyncSwitch } from '../../../shared/totp/TotpSyncSwitch';
 import { DownloadCountIcon } from '../../../shared/downloads/DownloadCountIcon';
 import { DiscoveryBackButton, DiscoveryPage } from './discovery/DiscoveryPage';
 import { DiscoveryIcon } from './discovery/DiscoveryIcon';
+import { desktopDiscoveryEntries, discoveryIcons, discoveryPreferences } from './discovery/tools';
+import { useDiscoveryPins } from '../../../shared/navigation/useDiscoveryPins';
 import { isDiscoveryPage, primaryNavigationPage } from '../../../shared/navigation/discovery';
 import { AccountsPage } from "./accounts/AccountsPage";
 import { SettingsPage } from "./settings/SettingsPage";
@@ -315,6 +317,7 @@ function AppShell() {
   useEffect(() => { setDesktopDeviceId(undefined); }, [page, session?.baseUrl, session?.email]);
   useSyncDownloadAccount(session ? downloadOwner(session) : '');
   const desktopLayout = useDesktopLayout();
+  const pins = useDiscoveryPins(discoveryPreferences);
   const unreadBadge = useUnreadBadge(session ? JSON.stringify([session.baseUrl, session.email]) : '', lounge.state);
   useAppBadge(unreadBadge.count, !desktopLayout);
   const [browserTabBarHost, setBrowserTabBarHost] = useState<HTMLDivElement | null>(null);
@@ -328,8 +331,9 @@ function AppShell() {
   useChatViewport(page === 'lounge' && !desktopLayout);
   const lastRefreshRef = useRef(Date.now());
   const totpManager = useTotpVault(session);
-  const activeNavigationPage = page === 'browser' || desktopLayout && (page === 'lounge' || page === 'ssh')
-    ? page : primaryNavigationPage(page);
+  const desktopShortcut = page === 'lounge' || page === 'remote-desktop'
+    || discoveryPreferences.accepts(page) && pins.pinned.includes(page);
+  const activeNavigationPage = (desktopLayout ? desktopShortcut : page === 'browser') ? page : primaryNavigationPage(page);
   const changePrimaryPage = useCallback((next: PrimaryPage) => { dispatch(pageChanged(next)); }, [dispatch]);
   const openAccounts = useCallback(() => changePrimaryPage('accounts'), [changePrimaryPage]);
 
@@ -397,8 +401,12 @@ function AppShell() {
     devices: t("client.app.viewAndControlYourDesktopDevices"), totp: t("client.app.manageAndSyncYour2faCodes"), settings: t("client.app.managePreferencesAndAccountSecurity"),
   };
   const downloadScope = session ? downloadOwner(session) : undefined;
+  const openDiscoveryTool = (destination: AppPage) => {
+    downloadsBack.current = 'discover';
+    dispatch(pageChanged(destination));
+  };
   const discoveryPage = <DiscoveryPage owner={downloadScope} loungeUnread={lounge.state.unread}
-    onOpen={destination => { downloadsBack.current = 'discover'; dispatch(pageChanged(destination)); }} />;
+    pins={pins} onOpen={openDiscoveryTool} />;
   const otherPages = {
     browser: null,
     'remote-desktop': null,
@@ -427,6 +435,15 @@ function AppShell() {
     aria-expanded={menuVisible} onClick={() => setMenuVisible(value => !value)}>
     <MenuToggleIcon size={20} /></button>;
   const toggleInBrowser = page === 'browser' && desktopLayout;
+  const pinnedTools = desktopDiscoveryEntries.filter(entry => pins.pinned.includes(entry.page) && entry.page !== 'browser')
+    .map(entry => ({ key: entry.page, label: t(entry.label), icon: discoveryIcons[entry.page] }));
+  const sidebarItems = [
+    ...navItems.filter(item => item.key !== 'browser' || pins.pinned.includes('browser')),
+    { key: 'remote-desktop', label: t('client.remoteDesktop.remoteDesktop'), icon: Monitor },
+    ...pinnedTools.filter(item => item.key !== 'downloads'),
+    { key: 'lounge', label: t('client.lounge.title'), icon: MessageSquare },
+    ...pinnedTools.filter(item => item.key === 'downloads'),
+  ] as const;
   return <ExtensionMarketContext.Provider value={session?.baseUrl}><BookmarkProvider scope={session ? JSON.stringify([session.baseUrl, session.email]) : 'guest'}
     channel={session ? lounge.controller.bookmarks : undefined}>
     <BrowserNavigationProvider onOpen={() => dispatch(pageChanged('browser'))}>
@@ -438,44 +455,17 @@ function AppShell() {
           <b>Remote AI</b></div>
         {!toggleInBrowser && menuToggle}
       </div>
-      <nav>{navItems.map((item) => <Tooltip key={item.key} placement="right"
+      <nav>{sidebarItems.map((item) => <Tooltip key={item.key} placement="right"
         title={menuVisible ? undefined : item.label}>
         <button type="button" aria-label={item.label} aria-current={activeNavigationPage === item.key ? 'page' : undefined}
           className={`sidebar-nav-${item.key}${activeNavigationPage === item.key ? ' active' : ''}`}
-          onClick={() => dispatch(pageChanged(item.key))}>
-          {item.key === 'discover'
+          onClick={() => openDiscoveryTool(item.key)}>
+          {item.key === 'discover' || item.key === 'downloads'
             ? <DownloadCountIcon owners={[downloadScope]}><item.icon size={19} /></DownloadCountIcon>
-            : <item.icon size={19} />}<span>{item.label}</span>
+            : item.key === 'lounge' ? <LoungeIcon unread={lounge.state.unread} /> : <item.icon size={19} />}
+          <span>{item.label}</span>
         </button>
       </Tooltip>)}
-        <Tooltip placement="right" title={menuVisible ? undefined : t('client.remoteDesktop.remoteDesktop')}>
-          <button type="button" aria-label={t('client.remoteDesktop.remoteDesktop')}
-            aria-current={page === 'remote-desktop' ? 'page' : undefined}
-            className={page === 'remote-desktop' ? 'active' : ''} onClick={() => dispatch(pageChanged('remote-desktop'))}>
-            <Monitor size={19} /><span>{t('client.remoteDesktop.remoteDesktop')}</span>
-          </button>
-        </Tooltip>
-        <Tooltip placement="right" title={menuVisible ? undefined : t('client.discovery.ssh')}>
-          <button type="button" aria-label={t('client.discovery.ssh')} aria-current={page === 'ssh' ? 'page' : undefined}
-            className={page === 'ssh' ? 'active' : ''} onClick={() => dispatch(pageChanged('ssh'))}>
-            <Terminal size={19} /><span>{t('client.discovery.ssh')}</span>
-          </button>
-        </Tooltip>
-        <Tooltip placement="right" title={menuVisible ? undefined : t('client.lounge.title')}>
-          <button type="button" aria-label={t('client.lounge.title')}
-            aria-current={page === 'lounge' ? 'page' : undefined}
-            className={page === 'lounge' ? 'active' : ''} onClick={() => dispatch(pageChanged('lounge'))}>
-            <LoungeIcon unread={lounge.state.unread} /><span>{t('client.lounge.title')}</span>
-          </button>
-        </Tooltip>
-        <Tooltip placement="right" title={menuVisible ? undefined : t('client.downloads.downloads')}>
-          <button type="button" aria-label={t('client.downloads.downloads')}
-            aria-current={page === 'downloads' ? 'page' : undefined}
-            className={page === 'downloads' ? 'active' : ''} onClick={() => dispatch(pageChanged('downloads'))}>
-            <DownloadCountIcon owners={[downloadScope]}><Download size={19} /></DownloadCountIcon>
-            <span>{t('client.downloads.downloads')}</span>
-          </button>
-        </Tooltip>
       </nav>
       <Tooltip placement="right" title={menuVisible ? undefined : t("client.app.accountMenu")}>
         <Dropdown menu={{ items: userMenu }} trigger={["click"]}>

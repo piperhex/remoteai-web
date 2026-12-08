@@ -13,6 +13,7 @@ import { store } from "./store";
 import "antd/dist/reset.css";
 import "antd-mobile/es/global";
 import "./styles.css";
+import "./navigation/sidebar.less";
 
 initializeTheme();
 const desktopLayout = window.matchMedia(DESKTOP_QUERY);

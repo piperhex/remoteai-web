@@ -1,0 +1,14 @@
+@import (reference) '../../../../shared/chat/threadScrollbar.less';
+
+.desktop-sidebar nav {
+  .thread-scrollbar(var(--muted));
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-height: 0;
+  overflow-y: auto;
+  margin-block: var(--sidebar-nav-gap) auto;
+  margin-inline: calc(-1 * var(--sidebar-padding-x));
+  padding-inline: var(--sidebar-padding-x);
+  > button { flex-shrink: 0; }
+}

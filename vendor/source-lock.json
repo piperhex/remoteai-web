@@ -3,7 +3,7 @@
   "revision": "c177142207dc7d11bd97d09f2b2f002a68fabfe2",
   "sharedSource": {
     "repository": "https://github.com/piperhex/remoteai-shared",
-    "revision": "5fd440cfaff622e3d7cecd4e83a3a40b29dc9900"
+    "revision": "77f2d13861dc651838a6dec012c232c4fe083a74"
   },
   "nativeSource": {
     "repository": "https://github.com/piperhex/remoteai-native.git",
@@ -2335,6 +2335,9 @@
     "shared/remote-desktop/windowSession.ts": "c56b8643869a26aea6c91a62c8b54c8ad1bd6bb91c518f767a01f1b75403e561",
     "shared/remote-desktop/views/useDisplayWindows.ts": "33d2e501656e35f622e273c8d73a0d23c7f460006fcd5ff8cbdf9e2fd24cf1b4",
     "shared/remote-desktop/views/DetachedDisplayNotice.tsx": "bdda42cd6f53fbede94b9640c1795cb443bc3fda13e4dfb675f3d9b975b8ad44",
-    "shared/remote-desktop/views/displayPopup.ts": "f9db8b66b9b9d5b467f5d5e3615acf585c36c17d8e40ef14661427a1b32c8c02"
+    "shared/remote-desktop/views/displayPopup.ts": "f9db8b66b9b9d5b467f5d5e3615acf585c36c17d8e40ef14661427a1b32c8c02",
+    "shared/navigation/useDiscoveryPins.ts": "4019f63e2060273c1a10f052c86d9fc4423da14bdbfbc0aa67f363a2f185ecca",
+    "shared/navigation/DiscoveryCard.tsx": "cb608e5dd2cfdf3f39728cd8b9314e6f1e88c67fb1f229b8e1c62d00d21b777e",
+    "shared/navigation/DiscoveryCard.module.less": "3da7d4b84337033a03bfd5ae3273104fffdc67a0be42af6effa54948b5950673"
   }
 }
