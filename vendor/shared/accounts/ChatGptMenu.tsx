@@ -32,7 +32,7 @@ export function ChatGptMenu({ children, owner, buildArch, actions = [], notify }
   const items = [...actions];
   if (arch) {
     const item = { key: 'download', icon: <Download size={15} />,
-      label: uiText('client.downloads.download', { name: 'ChatGPT' }) };
+      label: uiText('client.downloads.downloadChatGpt') };
     items.push(arch === 'choose' ? { ...item, children: [
       { key: 'x64', label: 'x64', onClick: () => void download('x64') },
       { key: 'arm64', label: 'ARM64', onClick: () => void download('arm64') },

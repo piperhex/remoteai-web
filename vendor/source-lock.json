@@ -1,15 +1,15 @@
 {
   "repository": "https://github.com/piperhex/remoteai",
-  "revision": "0f7c372f22e4f87f8b12479a7aae74d40af6ecb5",
+  "revision": "5f357cae50bcc6159a6f180ce78874cec0ae8a49",
   "sharedSource": {
     "repository": "https://github.com/piperhex/remoteai-shared",
-    "revision": "ee7198824c2fe25dbb7e78f36fbcd37071683d5e"
+    "revision": "859a25cd7462e5014b5a602710a1e704fab0a466"
   },
   "nativeSource": {
     "repository": "https://github.com/piperhex/remoteai-native.git",
     "revision": "c033ba626d3d08b96ca15ac57c645dba04f092a6"
   },
-  "i18n": "https://github.com/piperhex/remoteai-i18n/releases/download/i18n-v0.1.81/remoteai-i18n-0.1.81.tgz",
+  "i18n": "https://github.com/piperhex/remoteai-i18n/releases/download/i18n-v0.1.83/remoteai-i18n-0.1.83.tgz",
   "files": {
     "scripts/test-browser.mjs": "456d5b867ac937a571630f4a01cd37ded9380d519bee3011e8807480c0739733",
     "scripts/test-browser.d.mts": "0f13ced709be8e097af7d4038400129b64e5d400f62e9bea2a0371125ec4f70f",
@@ -2340,7 +2340,7 @@
     "shared/navigation/DiscoveryCard.tsx": "cb608e5dd2cfdf3f39728cd8b9314e6f1e88c67fb1f229b8e1c62d00d21b777e",
     "shared/navigation/DiscoveryCard.module.less": "3da7d4b84337033a03bfd5ae3273104fffdc67a0be42af6effa54948b5950673",
     "shared/terminal/workspace/SshX11SetupButton.tsx": "7fce575352dd10f0d8cb0c9b3bc3ae189124f95eb250481e2bd22e615109f032",
-    "shared/accounts/ChatGptMenu.tsx": "44982d8b3b7733c87405f6d797fa6f7ca4a2106aac717a6d4f3a18c7e9bbfca4",
+    "shared/accounts/ChatGptMenu.tsx": "c0079a2f7c95a3d6d15be13d45b32e6f53ce4f6598424f56569c424c86f4fd0f",
     "shared/downloads/chatGptInstaller.ts": "c3b27127ccc028407fe686245731a979383c00762b7bd96ce716fb2a6774c688",
     "shared/downloads/InstallerReadyPrompt.tsx": "25b68d6abec3c72ad2c82be6eac10806967bbb18de6ae4ed262cbaaf137c5b02",
     "shared/downloads/installerPrompts.ts": "73949bc11b6e5f7376cf51957e4ef2268ea29716fb1c534bef36395bc0a3582a",
