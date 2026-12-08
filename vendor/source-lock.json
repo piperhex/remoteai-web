@@ -3,7 +3,7 @@
   "revision": "cce06ae6a67136643b1c3936913e1bad81016485",
   "sharedSource": {
     "repository": "https://github.com/piperhex/remoteai-shared",
-    "revision": "cee0ba2860d2a5ccda0be91e92d38f24e66eed1e"
+    "revision": "10dbcda865227eda95106dbf18001049735435d5"
   },
   "nativeSource": {
     "repository": "https://github.com/piperhex/remoteai-native.git",
@@ -1896,7 +1896,7 @@
     "shared/browser/data/PasswordCapture.tsx": "4f425e5fdaee71327fa66f50b128814df41a9669111778907d16708a97d0777c",
     "shared/browser/data/useBrowserRecords.ts": "bae7e1878ff759ced92bbfea731b59a8d3d7976b96cbf9390edac93dc99d7092",
     "shared/browser/data/channel.ts": "50d2a16d076b8b97ba068d518aa670f7d7ca4b71582fd3144ee0139e5a58d64a",
-    "shared/browser/data/store.ts": "4d20c5992a193305b528151e8ce9a4f156bb4be64ac5a80882936ee817915dcb",
+    "shared/browser/data/store.ts": "39c841c88f51ccbecd2d3dde45eee71bc4fc9b39e931a1549d22850e15b752ff",
     "shared/browser/data/vault.ts": "2304274200f081f95d549f854b11273a8e9b5348e6d54a75080accd8b8658a61",
     "shared/browser/data/model.ts": "fa42deb87321ff72510a1fb47a9c1361b61c767be5f2c4a26bb7543d42182812",
     "shared/browser/data/presentation.ts": "892e829d0658421469fc0715494611add5f4be7fcc61e017854ac9bfa0bca5c5",
@@ -2345,6 +2345,7 @@
     "shared/downloads/InstallerReadyPrompt.tsx": "25b68d6abec3c72ad2c82be6eac10806967bbb18de6ae4ed262cbaaf137c5b02",
     "shared/downloads/installerPrompts.ts": "73949bc11b6e5f7376cf51957e4ef2268ea29716fb1c534bef36395bc0a3582a",
     "shared/remote-chat/views/DesktopSidebarControls.tsx": "490114c954b5a3c5e6dcfae59f2a2fb824ee6918e7397d3ff73efadc97a0d392",
-    "shared/conversation/GuiNavigation.module.less": "47b7451c4f9bc97510b0c5ecb06f41061b99f3d3703f3d03a7f19bcf490f01dc"
+    "shared/conversation/GuiNavigation.module.less": "47b7451c4f9bc97510b0c5ecb06f41061b99f3d3703f3d03a7f19bcf490f01dc",
+    "shared/browser/data/retention.ts": "b86b3da4f0b12bdc857122d77f2a107fcf4240f1c7e9f6ba091d5232f833223d"
   }
 }
