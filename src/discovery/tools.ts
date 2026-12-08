@@ -1,10 +1,11 @@
-import { BarChart3, Coffee, Download, FolderOpen, Globe, Server, ShieldCheck, Terminal } from 'lucide-react';
+import { BarChart3, Coffee, Download, FolderOpen, Globe, Laptop, Server, ShieldCheck, Terminal } from 'lucide-react';
 import { discoveryEntries } from '../../../../shared/navigation/discovery';
 
 export const discoveryIcons = {
   files: FolderOpen, lounge: Coffee, browser: Globe, devices: Server, ssh: Terminal, totp: ShieldCheck,
   downloads: Download, 'token-summary': BarChart3,
 };
+export const desktopDiscoveryIcons = { ...discoveryIcons, devices: Laptop, ssh: Server };
 
 export const webDiscoveryEntries = discoveryEntries.filter(entry => entry.page !== 'port-mappings');
 export const desktopDiscoveryEntries = webDiscoveryEntries.filter(entry =>

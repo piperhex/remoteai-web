@@ -6,8 +6,9 @@ import { profileRole } from './i18n/profile';
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Button, Dialog, Form, Input, PullToRefresh, SafeArea, SpinLoading, Toast } from "antd-mobile";
 import { Dropdown, Tooltip, type MenuProps } from "antd";
-import { ChevronRight, CircleGauge, Compass, LayoutDashboard, LogOut, Menu, MonitorCog,
-  MessageSquare, PanelLeftClose, PanelLeftOpen, RefreshCw, Server, Settings, ShieldCheck, Sparkles } from "lucide-react";
+import { ChevronRight, CircleGauge, Compass, LayoutDashboard, LogOut, Menu, MessageSquare, MonitorCog,
+  PanelLeftClose, PanelLeftOpen, RefreshCw, Server, Settings, ShieldCheck, Sparkles, SquareTerminal, UserRound,
+  type LucideIcon } from "lucide-react";
 import { defaultApiBaseUrl, deviceStatusWebSocketUrl, getActiveSession, parseDeviceStatusMessage } from "./api";
 import { useAppDispatch, useAppSelector } from "./hooks";
 import { bootstrapApp, clearAuthError, clearDataError, deviceSocketMessage, pageChanged, refreshAll,
@@ -27,7 +28,7 @@ import { TotpSyncSwitch } from '../../../shared/totp/TotpSyncSwitch';
 import { DownloadCountIcon } from '../../../shared/downloads/DownloadCountIcon';
 import { DiscoveryBackButton, DiscoveryPage } from './discovery/DiscoveryPage';
 import { DiscoveryIcon } from './discovery/DiscoveryIcon';
-import { desktopDiscoveryEntries, discoveryIcons, discoveryPreferences } from './discovery/tools';
+import { desktopDiscoveryEntries, desktopDiscoveryIcons, discoveryPreferences } from './discovery/tools';
 import { useDiscoveryPins } from '../../../shared/navigation/useDiscoveryPins';
 import { isDiscoveryPage, primaryNavigationPage } from '../../../shared/navigation/discovery';
 import { AccountsPage } from "./accounts/AccountsPage";
@@ -296,10 +297,10 @@ function DevicesPage({ onOpenDesktop }: { onOpenDesktop: (deviceId: string) => v
   </>;
 }
 
-const navItems: Array<{ key: AppPage; label: string; icon: typeof LayoutDashboard }> = [
-  { key: "chat", get label() { return t("client.agentHub.title"); }, icon: MessageSquare },
+const navItems: Array<{ key: AppPage; label: string; icon: LucideIcon; mobileIcon?: LucideIcon }> = [
+  { key: "chat", get label() { return t("client.agentHub.title"); }, icon: SquareTerminal, mobileIcon: MessageSquare },
   { key: "browser", get label() { return t('client.configLabels.browser'); }, icon: Globe },
-  { key: "accounts", get label() { return t("client.app.accounts"); }, icon: LayoutDashboard },
+  { key: "accounts", get label() { return t("client.app.accounts"); }, icon: UserRound, mobileIcon: LayoutDashboard },
   { key: "discover", get label() { return t("client.discovery.title"); }, icon: Compass },
   { key: "settings", get label() { return t("client.app.settings"); }, icon: Settings },
 ];
@@ -436,7 +437,7 @@ function AppShell() {
     <MenuToggleIcon size={20} /></button>;
   const toggleInBrowser = page === 'browser' && desktopLayout;
   const pinnedTools = desktopDiscoveryEntries.filter(entry => pins.pinned.includes(entry.page) && entry.page !== 'browser')
-    .map(entry => ({ key: entry.page, label: t(entry.label), icon: discoveryIcons[entry.page] }));
+    .map(entry => ({ key: entry.page, label: t(entry.label), icon: desktopDiscoveryIcons[entry.page] }));
   const sidebarItems = [
     ...navItems.filter(item => item.key !== 'browser' || pins.pinned.includes('browser')),
     { key: 'remote-desktop', label: t('client.remoteDesktop.remoteDesktop'), icon: Monitor },
@@ -531,12 +532,12 @@ function AppShell() {
     </div>
     <div className="mobile-tabbar">
       <div className="mobile-tabbar-items" role="tablist">
-        {navItems.map(item => <button key={item.key} type="button" role="tab"
-          className="mobile-tab" aria-label={item.label} aria-selected={item.key === activeNavigationPage}
-          onClick={() => dispatch(pageChanged(item.key))}>
-          {item.key === 'discover'
+        {navItems.map(({ key, label, icon, mobileIcon: MobileIcon = icon }) => <button key={key} type="button" role="tab"
+          className="mobile-tab" aria-label={label} aria-selected={key === activeNavigationPage}
+          onClick={() => dispatch(pageChanged(key))}>
+          {key === 'discover'
             ? <DiscoveryIcon owner={downloadScope} unread={lounge.state.unread} size={MOBILE_NAVIGATION_ICON_SIZE} />
-            : <item.icon size={MOBILE_NAVIGATION_ICON_SIZE} aria-hidden="true" />}
+            : <MobileIcon size={MOBILE_NAVIGATION_ICON_SIZE} aria-hidden="true" />}
         </button>)}
       </div><SafeArea position="bottom" />
     </div>

@@ -8,7 +8,8 @@ import { DownloadCountIcon } from '../../../../shared/downloads/DownloadCountIco
 import { LoungeIcon } from '../../../../shared/lounge/LoungeIcon';
 import { useDesktopLayout } from '../../../../shared/layout/useDesktopLayout';
 import {
-  desktopDiscoveryEntries, discoveryIcons, discoveryPreferences, webDiscoveryEntries, type DesktopDiscoveryTool,
+  desktopDiscoveryEntries, desktopDiscoveryIcons, discoveryIcons, discoveryPreferences, webDiscoveryEntries,
+  type DesktopDiscoveryTool,
 } from './tools';
 import './styles.css';
 
@@ -21,6 +22,7 @@ export function DiscoveryPage({ owner, loungeUnread = 0, pins, onOpen }: {
   const language = useLanguage();
   const desktop = useDesktopLayout();
   const entries = desktop ? desktopDiscoveryEntries : webDiscoveryEntries.filter(entry => entry.page !== 'browser');
+  const icons = desktop ? desktopDiscoveryIcons : discoveryIcons;
   return <section className="discovery-page" aria-labelledby="discovery-title">
     <header className="discovery-header">
       {desktop && <Compass size={21} aria-hidden="true" />}
@@ -28,7 +30,7 @@ export function DiscoveryPage({ owner, loungeUnread = 0, pins, onOpen }: {
     </header>
     <div className="discovery-list">
       {entries.map(({ page, label }) => {
-        const Icon = discoveryIcons[page];
+        const Icon = icons[page];
         const name = t(label);
         const open = <button key={page} type="button" className={`discovery-row discovery-${page}`}
           aria-keyshortcuts={desktop ? 'Shift+F10' : undefined} onClick={() => onOpen(page)}>
