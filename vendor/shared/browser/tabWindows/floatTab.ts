@@ -27,6 +27,7 @@ export async function floatTab(pointer: FloatingPointer, options: Options) {
   // Opening must happen in the activation handler, before awaiting geometry or a native transfer.
   const popup = reuse && source ? source : await openBrowserPopup(initial, options.title, source);
   let adopted = reuse;
+  let transferred = false;
   let placement: ReturnType<typeof floatingPlacement> | undefined;
   try {
     if (!reuse) pointer.watch(popup.view);
@@ -51,10 +52,11 @@ export async function floatTab(pointer: FloatingPointer, options: Options) {
     const destination = commit ? hit?.id ?? popup.id : sourceId;
     if (!await options.moveTab(destination, !adopted && destination === popup.id ? popup : undefined)) return;
     adopted ||= destination === popup.id;
+    transferred = destination !== popup.id;
     if (commit && hit?.insertion) options.reorder(hit.insertion.id, hit.insertion.after);
     if (commit && destination === popup.id) popup.view.focus();
   } finally {
-    placement?.clear();
+    await placement?.clear(adopted && !transferred);
     if (!adopted) popup.dispose();
   }
 }

@@ -1,4 +1,5 @@
 import { browserTabDragLayout } from './browserTabDragLayout';
+import { scrollDraggedTabs } from './browserTabDragScroll';
 import type { FindTabDrop, TabDrop } from '../browser/tabWindows/geometry';
 import { tabWindowDragPreview } from '../browser/tabWindows/dragPreview';
 
@@ -10,8 +11,6 @@ export interface BrowserTabDragActions {
   findDrop?: FindTabDrop;
 }
 
-const SCROLL_EDGE = 32;
-const SCROLL_SPEED = 600;
 const DETACH_MARGIN = 8;
 
 /** Share one captured pointer with bookmark drops; only horizontal movement engages tab sorting. */
@@ -43,12 +42,10 @@ export function createBrowserTabDrag(element: HTMLElement, actions: BrowserTabDr
   };
   const scroll = (time: number) => {
     if (ended) return;
-    const bounds = strip.getBoundingClientRect();
-    const direction = !inside ? 0 : point.x < bounds.left + SCROLL_EDGE ? -1
-      : point.x > bounds.right - SCROLL_EDGE ? 1 : 0;
-    if (previousTime && direction) {
-      strip.scrollLeft += direction * SCROLL_SPEED * Math.min(time - previousTime, 32) / 1000;
-      render();
+    if (previousTime && inside) {
+      const before = strip.scrollLeft;
+      scrollDraggedTabs(strip, point.x, time - previousTime);
+      if (before !== strip.scrollLeft) render();
     }
     previousTime = time;
     frame = requestAnimationFrame(scroll);

@@ -31,7 +31,7 @@ async function startDrag(page: Page, source: Locator, target: Locator, after = f
   await page.mouse.move(to.x + (after ? to.width - 2 : 2), to.y + to.height / 2, { steps: 8 });
 }
 
-export async function dockTabAtEnd(page: Page, popup: Page, titlebar: Locator) {
+export async function dockTabAtEnd(page: Page, popup: Page, titlebar: Locator, info: TestInfo) {
   const target = await titlebar.boundingBox();
   const source = await popup.getByRole('tab').boundingBox();
   if (!target || !source) throw new Error('Missing cross-window tabs');
@@ -47,16 +47,37 @@ export async function dockTabAtEnd(page: Page, popup: Page, titlebar: Locator) {
   const parentOrigin = await sample(page, end, target.y + 12);
   const childOrigin = await sample(popup, source.x + 30, source.y + 14);
   const decoration = await popup.evaluate(origin => ({ x: origin.x - screenX, y: origin.y - screenY }), childOrigin);
+  const headed = info.project.use.headless === false;
+  if (headed) {
+    for (const view of [page, popup]) {
+      const session = await view.context().newCDPSession(view);
+      await session.send('Emulation.setFocusEmulationEnabled', { enabled: false });
+    }
+    await popup.bringToFront();
+  }
   await popup.mouse.down();
   await popup.mouse.move(source.x + 32, source.y + 48, { steps: 4 });
-  const aim = async () => {
+  const aim = async (x: number, y: number) => {
     const origin = await popup.evaluate(offset => ({ x: screenX + offset.x, y: screenY + offset.y }), decoration);
-    await popup.mouse.move(end + parentOrigin.x - origin.x, target.y + 12 + parentOrigin.y - origin.y);
+    await popup.mouse.move(x + parentOrigin.x - origin.x, y + parentOrigin.y - origin.y);
   };
-  const marker = titlebar.locator('[data-tab-insert="after"]');
-  await expect(async () => { await aim(); await expect(marker).toHaveCount(1, { timeout: 300 }); })
-    .toPass({ timeout: 4000 });
-  await aim();
+  const preview = titlebar.locator('[data-tab-dock-preview]');
+  const enter = async (x: number) => {
+    await expect(async () => { await aim(x, target.y + 12); await expect(preview).toBeVisible({ timeout: 300 }); })
+      .toPass({ timeout: 4000 });
+  };
+  await enter(end);
+  await aim(target.x + 50, target.y + 12);
+  await expect(titlebar.locator('[data-tab-displaced]').first()).toBeVisible();
+  if (headed) await expect.poll(() => page.evaluate(() => document.hasFocus())).toBe(true);
+  await page.screenshot({ path: info.outputPath('dock-sorting.png'), animations: 'disabled' });
+  await aim(target.x + 90, target.y + target.height + 120);
+  await expect(preview).toHaveCount(0);
+  await expect(titlebar.locator('[data-tab-displaced]')).toHaveCount(0);
+  if (headed) await expect.poll(() => popup.evaluate(() => document.hasFocus())).toBe(true);
+  await popup.screenshot({ path: info.outputPath('dock-left-strip.png') });
+  await enter(end);
+  await aim(end, target.y + 12);
   await popup.mouse.up();
 }
 
@@ -115,7 +136,7 @@ async function verifyWindowTransfer(page: Page, info: TestInfo, browser: Locator
   await expect(popup.getByRole('tab')).toHaveText([TITLES[0], '新标签页']);
   await popup.getByRole('button', { name: '关闭 新标签页', exact: true }).click();
   await expect(popup.getByRole('tab', { selected: true })).toHaveText(TITLES[0]);
-  await dockTabAtEnd(page, popup, browser.locator('.pm-browser-titlebar'));
+  await dockTabAtEnd(page, popup, browser.locator('.pm-browser-titlebar'), info);
   await expect(tabs).toHaveText([TITLES[1], TITLES[2], TITLES[0]]);
   await expect(browser.locator('.pm-browser-page:visible iframe').contentFrame().getByRole('textbox'))
     .toHaveValue('draft-0');
@@ -168,8 +189,8 @@ export async function verifyBrowserTabSorting(page: Page, info: TestInfo, entry:
   await startDrag(page, tabs.last(), tabs.first()); await page.mouse.up();
   await order([TITLES[2], TITLES[0], TITLES[1]]);
   await tabs.nth(1).click({ button: 'right' });
-  await page.getByRole('menuitem', { name: '关闭左侧标签页', exact: true }).click();
-  await order([TITLES[0], TITLES[1]]);
+  await page.getByRole('menuitem', { name: '关闭右侧标签页', exact: true }).click();
+  await order([TITLES[2], TITLES[0]]);
   // Keyboard navigation follows the displayed order after sorting.
   await tabs.first().click(); await tabs.first().press('ArrowRight');
   await expect(tabs.last()).toHaveAttribute('aria-selected', 'true');

@@ -51,6 +51,8 @@
 .pm-browser-tabs[data-tab-dragging] { cursor: grabbing; isolation: isolate; }
 .pm-browser-tabs[data-tab-dragging] button { cursor: grabbing; }
 .pm-browser-tab[data-tab-dragging] { position: relative; z-index: 1; }
+.pm-browser-tabs:has(> [data-tab-dock-preview]) > .active:not([data-tab-dock-preview]) {
+  background: transparent; border-color: transparent; }
 @media (prefers-reduced-motion: no-preference) {
   .pm-browser-tabs[data-tab-dragging] > .pm-browser-tab:not([data-tab-dragging]) {
     transition: transform 160ms ease-out; }

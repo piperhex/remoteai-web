@@ -2,6 +2,8 @@ import { findWindowDrop, type TabDrop, type WindowDropTarget, type ScreenPoint }
 import type { FloatingPointer } from './floatingPointer';
 import type { BrowserPopup } from './popup';
 import { positionBrowserPopup } from './placement';
+import { dockPreview } from './dockPreview';
+import { dragVisibility } from './dragVisibility';
 
 interface Geometry {
   windows: WindowDropTarget[];
@@ -25,15 +27,21 @@ async function pointerDrop(pointer: FloatingPointer, popup: BrowserPopup, geomet
 export function floatingPlacement(pointer: FloatingPointer, popup: BrowserPopup, geometry: Geometry) {
   const targets = geometry.windows.filter(entry => entry.id !== popup.id);
   const hit = (drop: TabDrop) => findWindowDrop(targets, geometry.source?.id ?? '', drop, geometry.positions);
-  let marker: HTMLElement | null = null;
-  const clear = () => marker?.removeAttribute('data-tab-insert');
+  const preview = dockPreview(pointer.latest);
+  const visibility = dragVisibility(popup);
+  let destination: ReturnType<typeof hit>;
   const place = async (drop: TabDrop) => {
     const target = hit(drop);
-    clear();
-    const insertion = target?.insertion;
-    marker = insertion ? target.strip.querySelector(`[data-path="${CSS.escape(insertion.id)}"]`) : null;
-    if (marker && insertion) marker.dataset.tabInsert = insertion.after ? 'after' : 'before';
+    if (target) {
+      destination = { ...target, insertion: preview.at(target.strip, target.clientX) ?? target.insertion };
+      await visibility.cover(target.strip.ownerDocument.defaultView!);
+      return;
+    }
+    destination = undefined;
+    preview.clear();
+    visibility.restoreSize();
     await positionBrowserPopup(popup, drop, geometry.source, geometry.anchor);
+    await visibility.reveal();
   };
   let pending: Promise<void> | undefined;
   let next: Promise<TabDrop> | undefined;
@@ -51,10 +59,15 @@ export function floatingPlacement(pointer: FloatingPointer, popup: BrowserPopup,
     return pending ??= drain();
   };
   const move = () => { void update(pointerDrop(pointer, popup, geometry)).catch(pointer.cancel); };
-  return { move, clear, async finish(commit: boolean) {
+  return { move, async clear(restore: boolean) {
+    preview.clear();
+    if (restore && !popup.view.closed) {
+      visibility.restoreSize();
+      await visibility.reveal();
+    }
+  }, async finish(commit: boolean) {
     if (!commit) { next = undefined; await pending?.catch(() => {}); return; }
-    const last = pointerDrop(pointer, popup, geometry);
-    await update(last);
-    return hit(await last);
+    await update(pointerDrop(pointer, popup, geometry));
+    return destination;
   } };
 }
