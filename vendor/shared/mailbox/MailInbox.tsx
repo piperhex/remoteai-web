@@ -93,7 +93,7 @@ function FolderRail({ mail, account, compose, manage, exitReader }: Pick<InboxPr
         : mail.folders.map(folder => <button type="button" key={folder.id} disabled={mail.busy}
         aria-current={mail.folderId === folder.id ? 'true' : undefined}
         onClick={() => { exitReader(); void mail.selectFolder(folder.id); }}>
-        <MailFolderIcon id={folder.id} /><span>{folder.name}</span></button>)}
+        <MailFolderIcon id={folder.id} /><span>{folder.label}</span></button>)}
     </nav>
   </aside>;
 }
@@ -114,7 +114,7 @@ export function MailInbox(props: InboxProps) {
     wasReading.current = reading;
   }, [reading, mail.message?.key]);
   const source = (id?: string) => mail.allInboxes ? mail.accounts.find(item => item.id === id) : undefined;
-  const folder = mail.folders.find(item => item.id === mail.folderId)?.name ?? t('client.mail.folders');
+  const folder = mail.folders.find(item => item.id === mail.folderId)?.label ?? t('client.mail.folders');
   return <div className={'mail-workspace' + (reading ? ' is-reading' : '')}>
     {desktop && <FolderRail {...props} />}
     <div className="mail-inbox">

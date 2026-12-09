@@ -3,7 +3,7 @@
   "revision": "cb4c5b2a419399e252e74fe2e7c4781d3b66bbb9",
   "sharedSource": {
     "repository": "https://github.com/piperhex/remoteai-shared",
-    "revision": "c120bec329cd7042e1fb83d2d65484e1b22d58eb"
+    "revision": "9a24498565818a1c16ede1b51b0a1237a752c3f5"
   },
   "retainedTestSources": {
     "repository": "https://github.com/piperhex/remoteai",
@@ -16,7 +16,7 @@
     "repository": "https://github.com/piperhex/remoteai-native.git",
     "revision": "7a1e024cf64e4b2d09bf67cdfca2329239c3bf1a"
   },
-  "i18n": "https://github.com/piperhex/remoteai-i18n/releases/download/i18n-v0.1.91/remoteai-i18n-0.1.91.tgz",
+  "i18n": "https://github.com/piperhex/remoteai-i18n/releases/download/i18n-v0.1.92/remoteai-i18n-0.1.92.tgz",
   "files": {
     "scripts/test-browser.mjs": "456d5b867ac937a571630f4a01cd37ded9380d519bee3011e8807480c0739733",
     "scripts/test-browser.d.mts": "0f13ced709be8e097af7d4038400129b64e5d400f62e9bea2a0371125ec4f70f",
@@ -2364,16 +2364,16 @@
     "shared/provider-market/browserTabDragScroll.ts": "e5e004fde7c18a7754d1267bc6f5d18d1f7ad88067d3e150e33fc62471931366",
     "shared/browser/tabWindows/dockPreview.ts": "9a853dd7c2ca85611593e296dcd5e764a7f1bb5a6b4a1c19b2627fc23e38c5b7",
     "shared/browser/tabWindows/dragVisibility.ts": "bf0b3b911802ebdb64d6d0b61bdc183e6af95ed6884caf4bfaeb4d2e570d46f3",
-    "shared/mailbox/client.ts": "5572b6f767a3f4bf38c13abbc8dd69fdbad45e994e0ab691333794fc5b21b2e5",
+    "shared/mailbox/client.ts": "38826d87c95d70d3f9a480f05461d60cec506039cd0e112c4223183769a1cc5b",
     "shared/mailbox/MailboxPage.tsx": "55c380f41b01f93daae657b5a6bf97aacce57c235d2467836155f54a93993446",
     "shared/mailbox/MailForms.tsx": "5a475a81f7bee499edd2c4a931bd1eb5dd1ac0e1929b1d85a24bf08c213ca6af",
-    "shared/mailbox/useMailbox.ts": "819956c3611e646b06769ccaeaa37defd2d6f42ed52e537abd93b3795797892e",
-    "shared/mailbox/MailChoice.tsx": "fc09a58476003f2a167a5bedb73f078cc29450aeb19310fc7a8f7f8ecd089368",
+    "shared/mailbox/useMailbox.ts": "5c9faf09d6a271f0c7d65f9bed7bc19651566b7f7eff1b8d1d1f24afce979206",
+    "shared/mailbox/MailChoice.tsx": "47f4f87cff73814990a7736ca2c9b7d924c445c2270888fb4b94aac3d21b2aa2",
     "shared/mailbox/mailbox.less": "d072855b68cc4128d29288e660e238e245103778baa124d3378bea49e0c058a1",
     "shared/mailbox/store.ts": "2b40842fdaff246744cbbd36d0f0cdc22ddebb38b8d878da7c0e14710d26c4b2",
     "shared/mailbox/MailAccounts.tsx": "2f89b2af717f348e79afa878c7c61a9c5ffa7aff92f3777d3e74a9d5ca2a7432",
     "shared/mailbox/MailElements.tsx": "d8bb0bdbbb7aa39d3af9492ad5f5a7ed14164901d394a1a40b48320a19297f77",
-    "shared/mailbox/MailInbox.tsx": "2ec8ce4b9f86fb4d24ad90670b26806c9d387a9fe95ed7421fdab2a9cbdb73be",
+    "shared/mailbox/MailInbox.tsx": "65bdb56bb22ef410a0f741a62c4a007524d123744281f19c1a10841e9b91d7b4",
     "shared/mailbox/presentation.ts": "c83b830a93e65640cb5bb5610a88138cb1d8bf1d1dd1a05a713ccdb657612420",
     "shared/mailbox/welcome-envelope.webp": "91a1dcfc7b1ec515e90893cde5c64c32f7c129986f37f382a71a7b73adbee1d6",
     "shared/mailbox/mailInbox.less": "2bab3f7f8e7586fd0edccac150aeef6ae176aee0ddd864cd2eb6275d872ae889",
@@ -2404,6 +2404,7 @@
     "shared/mailbox/MailAttachments.tsx": "33adf943dd454aad93e0b6bc43757c7786fedb4b34849fda205430971e403786",
     "shared/mailbox/useMailDraftFiles.ts": "c46f5accba73dc4ed9fba0bc4cbaa78b213b4d2b461bb01f1942c7467a06a30c",
     "shared/mailbox/mailFiles.less": "1c6016648a014e0f3b2efc15da5863cc330899a93035ae966716c4f551310c9b",
-    "shared/mailbox/attachmentName.ts": "271789c502395cff58003c33ba3e16da20b64e644202137eb8820cace65d2837"
+    "shared/mailbox/attachmentName.ts": "271789c502395cff58003c33ba3e16da20b64e644202137eb8820cace65d2837",
+    "shared/mailbox/folderLabel.ts": "c7d3753a1a321f84a0def4f1314cdde59b0bccff27fb4e3ac73f75687f35f77f"
   }
 }
