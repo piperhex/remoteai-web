@@ -120,10 +120,11 @@ export function ChatMessages(props: MessageProps & { footer?: ReactNode }) {
   useLanguage();
   const desktop = useDesktopLayout();
   const windowed = useHistoryWindowed(desktop);
-  const scroll = useHistoryScroll(props, windowed);
+  const scroll = useHistoryScroll(props);
   useMobileHistoryAnchor({ enabled: windowed, viewport: scroll.list, content: scroll.body,
-    readingAnchor: scroll.readingAnchor, following: scroll.following });
-  const jump = (scroll.showBottom || props.showLatest) && <button type="button" className="chat-scroll-bottom"
+    threadId: props.thread?.id, restoreReading: scroll.restoreReading, following: scroll.following });
+  const jump = (scroll.showBottom || (props.hasNewer ?? Boolean(props.showLatest))) &&
+    <button type="button" className="chat-scroll-bottom"
     onClick={() => { props.showLatest?.(); scroll.toBottom(); }}><ArrowDown size={17} />{t("client.chat.scrollToBottom")}</button>;
   return <div className={`chat-message-region${props.footer ? ' has-scroll-footer' : ''}`}>
     <ChatSelectionQuote root={scroll.content} selected={props.thread?.id ?? null} enabled={desktop} />
@@ -171,7 +172,7 @@ function ChatMessageHistory({ props, scroll }: {
   const close = () => setSelection(null);
   return <ConversationImageGallery turns={turns}>
     <div ref={scroll.content} className={`chat-message-content${!entries.length ? ' is-empty' : ''}`}
-      onClickCapture={desktop ? scroll.pauseFollowing : undefined}>
+      onClickCapture={desktop ? scroll.onDisclosureClick : undefined}>
       {(hasMore || loadingMore || (loading && !entries.length)) && <div className="chat-history-more">
         {loading && !entries.length && !loadingMore
           ? <span role="status" className="chat-processing"><span className="chat-spinner" />{t("client.chat.loadingChatHistory")}</span>

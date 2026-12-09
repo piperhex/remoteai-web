@@ -1,4 +1,4 @@
-import { useCallback, useLayoutEffect, useRef, useState, type TouchEvent, type WheelEvent } from 'react';
+import { useCallback, useLayoutEffect, useRef, useState, type MouseEvent, type TouchEvent, type WheelEvent } from 'react';
 import type { ChatMessagesProps } from '../client/messageProps';
 import { isNearHistoryStart, shouldFollowScroll, shouldShowScrollToBottom }
   from '../../chat/scrollPosition';
@@ -8,12 +8,13 @@ import { useHistoryPull } from '../../chat/useHistoryPull';
 import { useHistoryContinuation } from '../../chat/useHistoryContinuation';
 import { useCommittedCallback } from '../../chat/useCommittedCallback';
 import { canScrollWithin } from '../../chat/canScrollWithin';
+import { useReadingPosition } from './useReadingPosition';
 
 const TOP_TOLERANCE = 1;
 
 export function useHistoryScroll(
-  { thread, loading, loadingMore, hasMore, loadOlder, historyLoad }: ChatMessagesProps,
-  windowed = false,
+  { thread, loading, loadingMore, hasMore, loadOlder, historyLoad, scrollPositions, showLatest,
+    hasNewer = Boolean(showLatest) }: ChatMessagesProps,
 ) {
   const list = useRef<HTMLDivElement>(null);
   const content = useRef<HTMLDivElement>(null);
@@ -21,39 +22,29 @@ export function useHistoryScroll(
   const following = useRef(true);
   const [showBottom, setShowBottom] = useState(false);
   const fetching = useRef(false);
-  const movement = useScrollMovement();
-  useVirtualScroll({ viewport: list, following, movement });
-  const anchor = useRef<{ element: Element; top: number }>();
-  const scope = useRef(thread?.id);
-  useLayoutEffect(() => {
-    scope.current = thread?.id;
-    following.current = true;
-    fetching.current = false;
-    anchor.current = undefined;
-    const node = list.current;
-    if (node) node.scrollTop = node.scrollHeight;
-    movement.remember(node);
-    setShowBottom(false);
-  }, [thread?.id, movement]);
+  const movement = useScrollMovement(list, following);
+  useVirtualScroll({ viewport: list, following, movement, scope: thread?.id });
+  const { positions, scope, remember, restore } = useReadingPosition(list, scrollPositions);
   const updateScrollButton = useCallback(() => {
     const node = list.current;
     if (node) setShowBottom(shouldShowScrollToBottom({
       contentHeight: node.scrollHeight, viewportHeight: node.clientHeight, offset: node.scrollTop,
     }));
   }, []);
-  const rememberReadingAnchor = () => {
+  useLayoutEffect(() => {
+    scope.current = thread?.id;
+    following.current = !positions.get(scope.current);
+    fetching.current = false;
     const node = list.current;
-    if (!node) return;
-    const top = node.getBoundingClientRect().top;
-    const element = [...node.querySelectorAll('[data-message-id]')]
-      .find(item => item.getBoundingClientRect().bottom > top);
-    anchor.current = element ? { element, top: element.getBoundingClientRect().top } : undefined;
-  };
+    if (node && !restore()) node.scrollTop = node.scrollHeight;
+    movement.remember(node);
+    updateScrollButton();
+  }, [thread?.id, positions, scope, restore, movement, updateScrollButton]);
   const more = () => {
     if (!hasMore || loading || loadingMore || fetching.current || !loadOlder || !list.current) return;
     continueHistory();
     following.current = false;
-    rememberReadingAnchor();
+    remember();
     fetching.current = true;
     const current = scope.current;
     void loadOlder().finally(() => { if (scope.current === current) fetching.current = false; });
@@ -72,69 +63,65 @@ export function useHistoryScroll(
   };
   const onTouchStart = (event: TouchEvent<HTMLDivElement>) => pull.begin(touchPoint(event));
   const onTouchMove = (event: TouchEvent<HTMLDivElement>) => pull.move(touchPoint(event));
-  useLayoutEffect(() => {
-    const node = list.current;
-    const reading = anchor.current;
-    if (!node || !reading) return;
-    if (reading.element.isConnected) {
-      node.scrollTop += reading.element.getBoundingClientRect().top - reading.top;
-      movement.remember(node);
-      updateScrollButton();
-    }
-    if (!loadingMore && !windowed) anchor.current = undefined;
-  }, [thread, loadingMore, updateScrollButton, movement, windowed]);
   const onScroll = useCommittedCallback(() => {
     const node = list.current;
     if (!node?.clientHeight) return;
     const offsetChange = movement.read(node);
     // Layout and resize effects already remember their restored position before the scroll event arrives.
     if (offsetChange === 0) return;
-    following.current = shouldFollowScroll({ contentHeight: node.scrollHeight, viewportHeight: node.clientHeight,
-      offset: node.scrollTop, movement: offsetChange });
-    if (fetching.current && !following.current) rememberReadingAnchor();
-    else anchor.current = undefined;
+    following.current = !hasNewer && shouldFollowScroll({ contentHeight: node.scrollHeight,
+      viewportHeight: node.clientHeight, offset: node.scrollTop, movement: offsetChange });
+    if (following.current) {
+      positions.forget(scope.current);
+      if (loadingMore) showLatest?.();
+    } else remember();
     updateScrollButton();
     if (offsetChange < 0 && isNearHistoryStart({ offset: node.scrollTop, viewportHeight: node.clientHeight })) more();
   });
+  const follow = useCallback(() => {
+    const node = list.current;
+    if (!node?.clientHeight) return;
+    // Lazy measurement or a history response can arrive before a pending reader scroll event.
+    onScroll();
+    if (following.current || !restore()) {
+      following.current = true;
+      node.scrollTop = node.scrollHeight;
+    }
+    movement.remember(node);
+    updateScrollButton();
+  }, [movement, onScroll, restore, updateScrollButton]);
+  const firstItem = thread?.turns?.[0]?.items[0]?.id;
+  useLayoutEffect(follow, [follow, firstItem, loading, loadingMore]);
   useLayoutEffect(() => {
-    const follow = () => {
-      if (!list.current?.clientHeight) return;
-      // Follow content size changes after layout instead of measuring on every streamed text commit.
-      // Lazy measurements can arrive before the browser dispatches a pending reader scroll.
-      if (windowed) onScroll();
-      if (following.current && list.current) {
-        list.current.scrollTop = list.current.scrollHeight;
-      }
-      movement.remember(list.current);
-      updateScrollButton();
-    };
     const observer = new ResizeObserver(follow);
     if (body.current) observer.observe(body.current, { box: 'border-box' });
     if (list.current) observer.observe(list.current);
-    follow();
     return () => observer.disconnect();
-  }, [updateScrollButton, movement, windowed, onScroll]);
+  }, [follow]);
   const onWheel = (event: WheelEvent<HTMLDivElement>) => {
     if (event.deltaY >= 0 || event.ctrlKey || event.defaultPrevented
       || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
     if (canScrollWithin(event.target, event.currentTarget, event.deltaY)) return;
     following.current = false;
+    remember();
     if (event.currentTarget.scrollTop > 0) return;
     // At the top (including short histories), upward wheels do not produce a scroll event.
     more();
   };
   const toBottom = () => {
-    anchor.current = undefined;
+    positions.forget(scope.current);
     following.current = true;
     setShowBottom(false);
     const node = list.current;
     if (!node) return;
-    // A windowed list learns heights as it mounts: a smooth scroll's obsolete target can stop halfway.
-    if (windowed) restoreVirtualScroll({ root: node, bottom: true, top: 0, offset: node.scrollTop });
-    else node.scrollTo({ top: node.scrollHeight, behavior: 'smooth' });
+    restoreVirtualScroll({ root: node, bottom: true, top: 0, offset: node.scrollTop });
   };
-  const pauseFollowing = () => { following.current = false; };
-  return { list, content, body, following, readingAnchor: anchor,
-    onScroll, onWheel, more, showBottom, toBottom, pauseFollowing,
+  const onDisclosureClick = (event: MouseEvent) => {
+    if (!(event.target instanceof Element) || !event.target.closest('summary, [aria-expanded]')) return;
+    following.current = false;
+    remember();
+  };
+  return { list, content, body, following, restoreReading: restore,
+    onScroll, onWheel, more, showBottom, toBottom, onDisclosureClick,
     onTouchStart, onTouchMove, onTouchEnd: pull.clear, onTouchCancel: pull.clear };
 }

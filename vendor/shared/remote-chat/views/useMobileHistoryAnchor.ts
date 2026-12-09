@@ -4,29 +4,29 @@ import { restoreVirtualScroll, type VirtualScrollAnchor }
 import { captureMobileHistory, trackMobileHistoryFollowing } from './mobileHistoryObserver';
 
 /** Keep the visible row stable through decoded images, streamed text, disclosures and keyboard resizing. */
-export function useMobileHistoryAnchor({ enabled, viewport, content, readingAnchor, following }: {
+export function useMobileHistoryAnchor({ enabled, viewport, content, threadId, restoreReading, following }: {
   enabled: boolean; viewport: RefObject<HTMLDivElement>; content: RefObject<HTMLDivElement>;
-  readingAnchor: RefObject<{ element: Element; top: number } | undefined>;
+  threadId?: string; restoreReading: () => boolean;
   following: MutableRefObject<boolean>;
 }) {
   const snapshot = useRef<VirtualScrollAnchor | null>(null);
+  const scope = useRef(threadId);
   useLayoutEffect(() => {
     const root = viewport.current;
     const body = content.current;
     if (!root || !body) return;
+    if (scope.current !== threadId) { scope.current = threadId; snapshot.current = null; }
     if (!enabled && !snapshot.current) return;
     const release = trackMobileHistoryFollowing(root, following);
     // The outer message elements survive mode changes even when their rendering strategy changes.
-    if (snapshot.current?.anchor?.isConnected || snapshot.current?.bottom) restoreVirtualScroll(snapshot.current);
+    if (!restoreReading() && (snapshot.current?.anchor?.isConnected || snapshot.current?.bottom)) {
+      restoreVirtualScroll(snapshot.current);
+    }
     const remember = () => { if (root.clientHeight) snapshot.current = captureMobileHistory(root); };
     remember();
     const resize = new ResizeObserver(() => {
       if (!root.clientHeight) return;
-      const reading = readingAnchor.current;
-      if (reading?.element.isConnected) {
-        // A newly prepended row may be visible above this message before its real height is known.
-        restoreVirtualScroll({ root, bottom: false, anchor: reading.element, top: reading.top, offset: root.scrollTop });
-      } else if (snapshot.current) restoreVirtualScroll(snapshot.current);
+      if (!restoreReading() && snapshot.current) restoreVirtualScroll(snapshot.current);
       remember();
     });
     if (enabled) { resize.observe(body); resize.observe(root); }
@@ -37,5 +37,5 @@ export function useMobileHistoryAnchor({ enabled, viewport, content, readingAnch
       root.removeEventListener('scroll', remember);
       root.removeEventListener('chat-virtual-layout-restored', remember);
     };
-  }, [enabled, viewport, content, readingAnchor, following]);
+  }, [enabled, viewport, content, threadId, restoreReading, following]);
 }

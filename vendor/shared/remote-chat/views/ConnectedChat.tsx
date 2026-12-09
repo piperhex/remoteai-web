@@ -341,7 +341,7 @@ function ConnectedChatContent({ chat, device, devices, active, scope, email, cho
       {renderHistory && <TaskReviewProvider controller={controller} state={state} active={conversationActive && foreground}>
       <ChatRetryProvider controller={controller} state={state}>
       <ChatMessages thread={state.olderView?.thread ?? state.selected} offline={!ready} active={conversationActive && foreground}
-        showLatest={state.olderView && controller.showLatest}
+        hasNewer={Boolean(state.olderView)} showLatest={controller.showLatest} scrollPositions={controller.scrollPositions}
         footer={scrollableComposer ? composer : undefined}
         renderUserMessage={renderUserMessage ?? (desktop ? props => <EditableChatMessage {...props}
           state={state} controller={controller} active={conversationActive && foreground} />
