@@ -9,9 +9,9 @@
     width: min(100%, 660px); margin: 0 auto; background: var(--mail-bg);
     border: 1px solid var(--mail-line); border-radius: 18px; box-shadow: 0 4px 18px rgb(12 36 25 / 4%);
     fieldset { margin: 0; padding: clamp(20px, 4%, 32px); min-width: 0; border: 0; }
-    input, textarea {
+    input, select, textarea {
       min-width: 0; width: 100%; padding: .72em .85em; border: 1px solid var(--mail-line); border-radius: 8px;
-      background: var(--mail-bg); line-height: 1.5;
+      background: var(--mail-bg); color: var(--mail-ink); font: inherit; line-height: 1.5;
     }
     input:disabled { background: var(--mail-canvas); }
   }
@@ -20,7 +20,7 @@
   .mail-field {
     display: grid; gap: 6px; color: var(--mail-ink); font-weight: 600;
     h2 { margin: 0 0 2px; font-size: 1.14em; line-height: 1.4; }
-    input { font-weight: 400; }
+    input, select { font-weight: 400; }
   }
   .mail-providers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
   .mail-provider {
@@ -37,6 +37,24 @@
     input:disabled { cursor: default; opacity: 0; }
   }
   .mail-provider-check { position: absolute; top: 5px; right: 5px; width: 12px; color: var(--mail-action); }
+  .mail-servers { display: grid; gap: 12px; container-type: inline-size; }
+  .mail-server { display: grid; grid-template-columns: minmax(0, 1fr) max-content; gap: 10px;
+    .mail-field { min-width: 0; align-content: end; }
+    select { width: auto; } }
+  @container (max-width: 22em) { .mail-server { grid-template-columns: minmax(0, 1fr); } }
+  .mail-auth-methods {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px;
+    label { display: flex; align-items: center; gap: 8px; min-width: 0; min-height: 3em; padding: 8px 10px;
+      font-weight: 550; border: 1px solid var(--mail-line); border-radius: 10px; cursor: pointer; }
+    input { appearance: none; flex: none; width: 15px; height: 15px; min-height: 0; margin: 0; padding: 0;
+      border-radius: 50%; border: 1px solid var(--mail-muted); background: transparent; }
+    .is-selected { border-color: var(--mail-accent); background: var(--mail-tint); }
+    input:checked { border: 4px solid var(--mail-action); background: var(--mail-bg); }
+    label:has(:disabled), input:disabled { cursor: default; }
+    label:has(:focus-visible) { outline: 2px solid var(--mail-accent); outline-offset: 2px; }
+    input:focus-visible { outline: 0; }
+    span { min-width: 0; overflow-wrap: anywhere; }
+  }
   .mail-note, .mail-privacy { color: var(--mail-muted); line-height: 1.55; }
   .mail-note, .mail-note p, .mail-privacy p { margin: 0; }
   .mail-note { font-size: .94em; }
@@ -74,11 +92,12 @@
     .mail-provider > .mail-avatar { width: 32px; height: 32px; font-size: 12px; }
     .mail-provider.is-selected { border-color: var(--mail-accent); }
     .mail-provider-check { top: 3px; right: 3px; }
+    .mail-auth-methods label { min-height: 44px; }
     .mail-field, .mail-field h2 { font-size: 14px; line-height: 1.45; }
-    .mail-field > input { min-height: 46px; padding: 9px 12px; border-radius: 10px; }
+    .mail-field > :is(input, select) { min-height: 46px; padding: 9px 12px; border-radius: 10px; }
     .mail-field > input:focus-visible { outline: 0; border-color: var(--mail-accent);
       box-shadow: 0 0 0 1px var(--mail-accent); }
-    .mail-form input, .mail-draft textarea { font-size: max(16px, 1em); }
+    .mail-form input, .mail-form select, .mail-draft textarea { font-size: max(16px, 1em); }
     .mail-privacy, .mail-note { font-size: 13px; }
     .mail-privacy { padding: 12px; border-radius: 12px; }
     .mail-draft { padding: 18px 21px; }
