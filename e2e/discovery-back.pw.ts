@@ -136,6 +136,8 @@ for (const mode of ['light', 'dark'] as const) {
   });
 
   test(`mobile Discover entries return and reopen in ${mode} mode`, async ({ page, request }, info) => {
+    await page.route('**/api/mailbox/providers', route => route.fulfill({ json: { providers: ['qq', 'gmail'] } }));
+    await page.route('**/api/mailbox/accounts', route => route.fulfill({ json: { accounts: [] } }));
     await request.post(`${fixtureUrl}/test/reset`);
     await page.route('**/sync/ssh-profiles**', route => route.fulfill({ json: [] }));
     await login(page);
@@ -146,10 +148,14 @@ for (const mode of ['light', 'dark'] as const) {
     await navigate(page, '发现');
     const list = page.locator('.discovery-list');
     const entries = await list.locator('button').allTextContents();
-    expect(entries).toHaveLength(7);
+    expect(entries).toHaveLength(8);
+    expect(entries.map(label => label.trim())).toContain('邮箱');
     for (const [index, label] of entries.entries()) {
       for (let repeat = 0; repeat < 2; repeat++) {
         await list.getByRole('button', { name: label.trim(), exact: true }).click();
+        if (label.trim() === '邮箱') {
+          await expect(page.getByRole('button', { name: '添加邮箱', exact: true })).toBeVisible();
+        }
         const back = page.getByRole('button', {
           name: label.trim() === 'Token 汇总' ? '返回上一层' : '返回发现', exact: true,
         });
@@ -158,7 +164,7 @@ for (const mode of ['light', 'dark'] as const) {
         await back.click();
         await expect(back).toBeHidden();
         await expect(list).toBeVisible();
-        await expect(list.locator('button')).toHaveCount(7);
+        await expect(list.locator('button')).toHaveCount(8);
       }
     }
     await screenshot(page, info, `web-mobile-${mode}-returned-discover`);

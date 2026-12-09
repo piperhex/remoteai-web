@@ -7,7 +7,8 @@ test('Discover pins control desktop shortcuts and preserve phone navigation', as
   const gallery = page.locator('.discovery-page:visible');
   if (info.project.name === 'mobile') {
     await expect(gallery.locator('button[aria-pressed]')).toHaveCount(0);
-    await expect(gallery.getByRole('button')).toHaveCount(7);
+    await expect(gallery.getByRole('button')).toHaveCount(8);
+    await expect(gallery.getByRole('button', { name: '邮箱', exact: true })).toBeVisible();
     await gallery.getByRole('button', { name: '2FA', exact: true }).click();
     await page.getByRole('button', { name: '返回发现', exact: true }).click();
     await screenshot(page, info, 'web-phone-discover');
@@ -39,7 +40,8 @@ test('Discover pins control desktop shortcuts and preserve phone navigation', as
     if (await add.count()) await add.click();
   }
   await expect(gallery).toBeVisible();
-  await expect(gallery.locator('button[aria-pressed="true"]')).toHaveCount(6);
+  await expect(gallery.locator('button[aria-pressed="true"]')).toHaveCount(7);
+  await expect(sidebar.getByRole('button', { name: '邮箱', exact: true })).toBeVisible();
   await expect.poll(() => sidebar.evaluate(nav => nav.scrollHeight > nav.clientHeight)).toBe(true);
   await sidebar.hover();
   await page.mouse.wheel(0, 700);
