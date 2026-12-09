@@ -19,14 +19,16 @@ import { ChatFileLink } from './ChatFileLink';
 import { DeferredMessageBody } from '../../chat/DeferredMessageBody';
 
 export const ChatMessage = memo(function ChatMessage({ item, onOpen, process = false, running = false, onQuote,
-  desktop = false, onInspect, onEdit, editDisabled }: {
+  desktop = false, onInspect, onEdit, editDisabled, copyText }: {
   item: Item; onOpen: (id: string) => void; process?: boolean; running?: boolean; onQuote?: () => void;
   desktop?: boolean; onInspect?: () => void; onEdit?: () => void; editDisabled?: boolean;
+  copyText?: () => Promise<string>;
 }) {
   useLanguage();
-  if (item.deferredBody) return <DeferredMessageBody item={item}>{full =>
+  const deferred = item.deferredBody && <DeferredMessageBody item={item}>{full =>
     <ChatMessage item={full} desktop={desktop} running={running} process={process} onOpen={onOpen} />}
   </DeferredMessageBody>;
+  if (deferred && (desktop || !copyText)) return deferred;
   const text = questionMessageText(item);
   if (!['userMessage', 'agentMessage'].includes(item.type)) {
     return <ChatActivity item={item} onOpen={onOpen} running={running && item.status === 'inProgress'}
@@ -42,7 +44,7 @@ export const ChatMessage = memo(function ChatMessage({ item, onOpen, process = f
     {user && desktop && images.length > 0 && <div className="chat-sent-images">
       {images.map((source, index) => <ChatImage key={index} source={source} />)}
     </div>}
-    {user ? (!desktop || content.text || content.quotes.length > 0 || references.length > 0)
+    {deferred || (user ? (!desktop || content.text || content.quotes.length > 0 || references.length > 0)
       && <div className="chat-user-message">
       <ChatMessageReferences references={files.references} />
       {content.quotes.map((quote, index) => <DeferredDetails className="chat-message-quote" key={index}
@@ -55,14 +57,16 @@ export const ChatMessage = memo(function ChatMessage({ item, onOpen, process = f
       {!desktop && images.length > 0 && <div className="chat-sent-image-previews">
         {images.map((source, index) => <ChatImage key={index} source={source} />)}
       </div>}
-    </div> : <ChatMarkdown text={text} process={process} desktop={desktop} streaming={running} />}
-    {(!!text.trim() || onEdit) && !running && !(desktop && process)
+    </div> : <ChatMarkdown text={text} process={process} desktop={desktop} streaming={running} />)}
+    {(!!text.trim() || copyText || onEdit) && (!running || (user && !desktop)) && !(desktop && process)
       && <div className="chat-message-actions" data-quote-exclude>
-      <ChatCopyButton text={text} label={user ? t("client.chat.copyMessage") : t("client.chat.copyReply")} iconOnly={!user} />
+      {(!!text.trim() || copyText) && <ChatCopyButton text={copyText ?? text}
+        label={user ? t('client.chat.copyMessage') : t('client.chat.copyReply')} iconOnly={!desktop || !user} />}
       {onEdit && <button type="button" className="chat-text-action"
         aria-label={t('client.workspaceActions.editMessage')}
         disabled={editDisabled} onClick={onEdit}><Pencil size={14} /></button>}
-      <ChatQuoteButton messageId={item.sourceMessageId ?? item.id} text={text} role={user ? 'user' : 'assistant'} onQuote={onQuote} />
+      {(desktop || !user) && <ChatQuoteButton messageId={item.sourceMessageId ?? item.id}
+        text={text} role={user ? 'user' : 'assistant'} onQuote={onQuote} />}
     </div>}
   </article>;
 });

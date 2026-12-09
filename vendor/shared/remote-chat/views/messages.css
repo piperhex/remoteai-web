@@ -48,7 +48,9 @@
     display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2;
     white-space: normal; overflow-wrap: anywhere; line-height: 20px;
   }
-  .chat-message-content .chat-user-message { padding: 15px; }
+  .chat-message-content .chat-user-message {
+    padding: 15px 19px; border-radius: 16px 16px 4px 16px; background: var(--app-accentSoft, #e7f5f4);
+  }
   .chat-message-content .chat-markdown > :is(p, ul, ol) { margin-block: 12px; }
   .chat-message-content .chat-markdown > :is(p, ul, ol):first-child { margin-top: 0; }
   .chat-message-content .chat-markdown > :is(p, ul, ol):last-child { margin-bottom: 0; }
@@ -59,6 +61,21 @@
   .chat-message-content .chat-markdown li > p:first-child { margin-top: 0; }
   .chat-message-content .chat-markdown li > p:last-child { margin-bottom: 0; }
   .chat-copy-icon { justify-content: center; min-width: 32px; min-height: 44px; margin-left: -8px; }
+  .chat-user-message-wrap > .chat-message-actions { gap: 0; margin-top: 0; }
+  .chat-user-message-wrap > .chat-message-actions > button {
+    width: 44px; height: 44px; margin: 0; padding: 0; justify-content: center; align-items: center;
+  }
+  .chat-user-message-wrap > .chat-message-actions > button:disabled { opacity: .4; }
+  .chat-user-message.chat-mobile-message-editor { width: 90%; box-sizing: border-box; }
+  .chat-user-message.chat-mobile-message-editor:focus-within {
+    box-shadow: inset 0 0 0 1px var(--app-accent, #14806f);
+  }
+  .chat-mobile-message-editor textarea {
+    display: block; box-sizing: border-box; width: 100%; min-height: 72px; max-height: 180px;
+    background: transparent; border: 0; padding: 0; color: inherit; font: inherit; font-size: 16px;
+    line-height: 1.45; resize: none; outline: none;
+  }
+  .chat-mobile-message-editor textarea:focus-visible { outline: none; }
   .chat-assistant-message > .chat-message-actions { margin-top: 8px; }
   /* Match native replies: keep the generous touch area below the icon. */
   .chat-assistant-message > .chat-message-actions > .chat-text-action {

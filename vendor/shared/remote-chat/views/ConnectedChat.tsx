@@ -25,6 +25,8 @@ import type { NativeFileDrop } from './composerProps';
 import { queueProps } from '../client/queueProps';
 import { ChatMessages, type RenderUserMessage } from './ChatMessages';
 import { EditableChatMessage } from './EditableChatMessage';
+import { MobileUserMessage } from './MobileUserMessage';
+import { mobileEditTarget } from '../client/mobileMessageEdit';
 import { ChatProcessing } from './ChatProcessing';
 import { currentRunningTurn } from '../../chat/runningTurn';
 import { ChatImageContext } from './ChatImage';
@@ -130,6 +132,7 @@ function ConnectedChatContent({ chat, device, devices, active, scope, email, cho
   const fileActions = useMemo(() => remoteFileActions(controller), [controller]);
   const [drawer, setDrawer] = useState(false);
   const desktop = useDesktopLayout();
+  const mobileEdit = desktop ? undefined : mobileEditTarget(state, conversationActive && foreground);
   const [sidebar, setSidebar] = usePanelVisibility('chat-list');
   const [pickingDevice, setPickingDevice] = useState(false);
   const [searching, setSearching] = useState(false);
@@ -341,7 +344,10 @@ function ConnectedChatContent({ chat, device, devices, active, scope, email, cho
         showLatest={state.olderView && controller.showLatest}
         footer={scrollableComposer ? composer : undefined}
         renderUserMessage={renderUserMessage ?? (desktop ? props => <EditableChatMessage {...props}
-          state={state} controller={controller} active={conversationActive && foreground} /> : undefined)}
+          state={state} controller={controller} active={conversationActive && foreground} />
+          : ({ item, turn }) => <MobileUserMessage item={item} submit={controller.messageEditor.submit}
+            load={controller.toolDetails} target={mobileEdit?.turnId === turn.id && mobileEdit.itemId === item.id
+              ? mobileEdit : undefined} />)}
         loading={state.historyLoading} loadingMore={state.historyLoadingMore}
         hasMore={state.olderView?.page.hasMore ?? state.historyHasMore}
         loadOlder={() => controller.loadOlder()} historyLoad={state.historyLoad}
