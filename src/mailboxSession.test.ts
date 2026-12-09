@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { clearBrowserMailboxCache, mailboxCacheScope } from '../../../shared/mailbox/browserCache';
-import { getActiveSession, refreshSession, setActiveSession, webMailboxScope } from './api';
+import { authorizedFetch, getActiveSession, refreshSession, setActiveSession, webMailboxScope } from './api';
 import type { AuthSession } from './types';
 
 vi.mock('../../../shared/mailbox/browserCache', async importOriginal => ({
@@ -49,6 +49,29 @@ it('revokes the old account across tabs without overwriting the replacement logi
   expect(getActiveSession()).toBeNull();
   expect(clearBrowserMailboxCache).toHaveBeenCalledExactlyOnceWith(webMailboxScope(alice));
   expect(JSON.parse(localStorage.getItem(key)!)).toEqual(other);
+});
+
+it('retries a binary attachment after token rotation and consumes the successful body once', async () => {
+  const bytes = new Uint8Array([0, 255, 13, 10, 128]);
+  const path = '/api/mailbox/accounts/a/messages/1.3/attachments/2?folder=INBOX';
+  const fetcher = vi.fn(async (url: string, init: RequestInit) => {
+    if (url.endsWith('/auth/refresh')) return Response.json({ accessToken: 'new-token', refreshToken: 'new-refresh' });
+    expect(url).toBe(alice.baseUrl + path);
+    return new Headers(init.headers).get('authorization') === 'Bearer new-token'
+      ? new Response(bytes, { headers: { 'Content-Type': 'application/octet-stream' } })
+      : new Response(null, { status: 401 });
+  });
+  vi.stubGlobal('fetch', fetcher);
+  const received: Uint8Array[] = [];
+  const result = await authorizedFetch(path, {}, session => expect(webMailboxScope(session)).toBe(webMailboxScope(alice)),
+    async (url, init) => {
+      const response = await fetch(url, init);
+      if (response.status === 200) received.push(new Uint8Array(await response.arrayBuffer()));
+      return response;
+    });
+  expect(result.status).toBe(200);
+  expect(fetcher).toHaveBeenCalledTimes(3);
+  expect(received).toEqual([bytes]);
 });
 
 it('keeps a pending refresh from restoring a session before the other tab’s logout event is delivered', async () => {

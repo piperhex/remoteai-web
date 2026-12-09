@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { enqueueMailAttachment } from '../../../../shared/downloads/mailAttachments';
 import { createMailboxClient, requireSecureMailServer } from '../../../../shared/mailbox/client';
 import { browserMailboxCache } from '../../../../shared/mailbox/browserCache';
 import { MailboxPage } from '../../../../shared/mailbox/MailboxPage';
@@ -26,5 +27,6 @@ export function WebMailbox({ session, onBack }: { session: AuthSession; onBack: 
     if (!response.ok) throw new Error(payload?.code ?? payload?.message ?? 'client.mail.failed');
     return payload;
   }), [baseUrl, scope]);
-  return <MailboxPage key={scope} client={client} cache={cache} openUrl={openUrl} onBack={onBack} />;
+  return <MailboxPage key={scope} client={client} cache={cache} openUrl={openUrl} onBack={onBack}
+    downloadAttachment={(message, file) => enqueueMailAttachment(scope, message, file)} />;
 }

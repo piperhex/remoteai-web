@@ -7,6 +7,7 @@ import { DownloadOpenError, type DownloadOpener } from './openDownload';
 import { DownloadShareError } from './shareDownload';
 import { removeDownloads } from './removeDownloads';
 import { controlBrowserDownload } from './browserTasks';
+import { managedDownloadHandler } from './managedTasks';
 
 function confirmRemove(count?: number) {
   return Dialog.confirm({ title: count === undefined ? t('client.downloads.deleteDownload')
@@ -29,6 +30,7 @@ export function useDownloadTasks(owner: string, options: {
   const pending = useRef(false);
   useEffect(() => { void downloadManager.initialize(); }, []);
   const tasks = allTasks.filter(task => (task.source.owner === owner || task.source.owner === options.additionalOwner)
+    && (!task.mailAttachment || managedDownloadHandler(task)?.connected(task))
     && (!task.source.preview || task.exported)).slice().reverse();
   const removeTasks = async (ids: readonly string[], batch = true) => {
     const targets = tasks.filter(task => ids.includes(task.id));

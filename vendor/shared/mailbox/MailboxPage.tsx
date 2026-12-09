@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { CheckCircle2, CircleAlert, Plus } from 'lucide-react';
 import { displayText as t } from '../localization/messages';
 import { useDesktopLayout } from '../layout/useDesktopLayout';
-import { replySubject, type LocatedMailSummary, type MailboxClient } from './client';
+import { replySubject, type LocatedMailSummary, type MailAttachmentDownload, type MailboxClient } from './client';
 import { ComposeMail, ConnectMail } from './MailForms';
 import { AccountSwitch, MailAccounts } from './MailAccounts';
 import { MailHeading, MailWelcome } from './MailElements';
@@ -20,9 +20,10 @@ const panelTitles = {
 type Panel = keyof typeof panelTitles;
 interface Props {
   client: MailboxClient; openUrl: (url: string) => Promise<void>; onBack: () => void; cache?: MailboxCacheStorage;
+  downloadAttachment?: MailAttachmentDownload;
 }
 
-export function MailboxPage({ client, openUrl, onBack, cache }: Props) {
+export function MailboxPage({ client, openUrl, onBack, cache, downloadAttachment }: Props) {
   const mail = useMailbox(client, openUrl, cache);
   const desktop = useDesktopLayout();
   const [panel, setPanel] = useState<Panel>('list');
@@ -75,7 +76,7 @@ export function MailboxPage({ client, openUrl, onBack, cache }: Props) {
       }} />}
     {inbox && hasInbox && <MailInbox mail={mail} account={account} desktop={desktop} reading={panel === 'read'}
       manage={manage} compose={() => compose(false)} read={item => void read(item)} openUrl={openUrl}
-      reply={() => compose(true)} exitReader={list} />}
+      downloadAttachment={mail.features.attachments ? downloadAttachment : undefined} reply={() => compose(true)} exitReader={list} />}
     {panel === 'list' && !mail.accounts.length && !mail.busy && !mail.error && <MailWelcome action={add} />}
     {accountsOpen && <MailAccounts mail={mail} onClose={() => setAccountsOpen(false)} add={add} changed={list} />}
   </section>;

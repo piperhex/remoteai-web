@@ -14,6 +14,8 @@ import { MailServerFields } from './MailServerFields';
 import { providerMarks } from './presentation';
 import { useDesktopLayout } from '../layout/useDesktopLayout';
 import type { MailboxState } from './useMailbox';
+import { AddMailFiles, DraftFileList } from './MailAttachments';
+import { useMailDraftFiles } from './useMailDraftFiles';
 
 function ProviderPicker({ providers, selected, disabled, choose }: {
   providers: MailProvider[]; selected: string; disabled: boolean; choose: (provider: MailProvider) => void;
@@ -107,29 +109,37 @@ export function ComposeMail({ mail, recipient, initialSubject, inReplyTo, replyA
   const [subject, setSubject] = useState(initialSubject);
   const [body, setBody] = useState('');
   const [html, setHtml] = useState('');
+  const files = useMailDraftFiles();
+  const busy = mail.busy || files.preparing;
   const [from, setFrom] = useState(replyAccountId || mail.accountId || mail.accounts[0]?.id);
   const account = mail.accounts.find(item => item.id === from);
   const changeFrom = mail.allInboxes && !replyAccountId && mail.accounts.length > 1 ? setFrom : undefined;
   const submit = async (event: FormEvent) => {
     event.preventDefault();
-    const formatted = mail.features.richText && html ? sanitizeMailHtml(html) : undefined;
-    if (account && await mail.sendFrom(account.id, { to, subject, body, html: formatted, inReplyTo })) onSent();
+    if (!account) return;
+    const formatted = mail.features.richText && html && body.trim() ? sanitizeMailHtml(html) : undefined;
+    await files.submit(async attachments => {
+      if (await mail.sendFrom(account.id, { to, subject, body, html: formatted, inReplyTo, attachments })) onSent();
+    });
   };
   return <div className="mail-editor-scroll"><form className="mail-form mail-draft" onSubmit={submit}>
-    <fieldset disabled={mail.busy}>
+    <fieldset disabled={busy}>
       {account && <MailFromAccount accounts={mail.accounts} account={account}
-        change={changeFrom} disabled={mail.busy} />}
+        change={changeFrom} disabled={busy} />}
       <label className="mail-line-field"><span>{t('client.mail.to')}</span><input value={to} required inputMode="email"
         autoFocus={desktop && !recipient} onChange={event => setTo(event.target.value)} /></label>
       <label className="mail-line-field mail-subject-field"><span>{t('client.mail.subject')}</span>
         <input value={subject} aria-label={t('client.mail.subject')}
           placeholder={desktop ? undefined : t('client.mail.subject')}
           onChange={event => setSubject(event.target.value)} /></label>
-      {mail.features.richText ? <MailRichEditor disabled={mail.busy} autoFocus={desktop && !!recipient}
+      {mail.features.richText ? <MailRichEditor disabled={busy} autoFocus={desktop && !!recipient}
         change={(text, markup) => { setBody(text); setHtml(markup); }} />
         : <textarea aria-label={t('client.mail.body')} placeholder={t('client.mail.body')} value={body}
-          required autoFocus={desktop && !!recipient} onChange={event => setBody(event.target.value)} />}
-      <footer><button className="mail-primary" type="submit" disabled={!account || !to.trim() || !body.trim()}>
+          required={!files.files.length} autoFocus={desktop && !!recipient} onChange={event => setBody(event.target.value)} />}
+      <DraftFileList files={files.files} remove={files.remove} />
+      {files.notice && <p className="mail-file-error" role="alert">{files.notice}</p>}
+      <footer>{mail.features.attachments && <AddMailFiles input={files.input} add={files.add} choose={files.choose} />}
+        <button className="mail-primary" type="submit" disabled={!account || !to.trim() || (!body.trim() && !files.files.length)}>
         <Send size={16} />{t('client.mail.send')}</button></footer>
     </fieldset>
   </form></div>;

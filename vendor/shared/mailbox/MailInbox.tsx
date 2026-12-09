@@ -1,7 +1,8 @@
 import { CircleAlert, Inbox, PencilLine, RefreshCw, Reply } from 'lucide-react';
 import { useLayoutEffect, useRef, type Ref } from 'react';
 import { displayText as t } from '../localization/messages';
-import type { LocatedMailSummary, MailAccount, MailMessage } from './client';
+import type { LocatedMailMessage, LocatedMailSummary, MailAccount, MailAttachmentDownload } from './client';
+import { MailAttachments } from './MailAttachments';
 import { mailSender } from './presentation';
 import { AccountSwitch } from './MailAccounts';
 import { AccountMark } from './MailAccountOptions';
@@ -17,6 +18,7 @@ interface InboxProps {
   read: (item: LocatedMailSummary) => void; reply: () => void; exitReader: () => void;
   desktop: boolean; reading: boolean;
   openUrl: (url: string) => Promise<void>;
+  downloadAttachment?: MailAttachmentDownload;
 }
 
 function MailRow({ item, source, selected, open, busy }: {
@@ -41,9 +43,9 @@ function MailRow({ item, source, selected, open, busy }: {
   </button>;
 }
 
-function MessageReader({ message, source, reply, title, openUrl }: {
-  message: MailMessage; source?: MailAccount; reply: () => void; title: Ref<HTMLHeadingElement>;
-  openUrl: (url: string) => Promise<void>;
+function MessageReader({ message, source, reply, title, openUrl, downloadAttachment }: {
+  message: LocatedMailMessage; source?: MailAccount; reply: () => void; title: Ref<HTMLHeadingElement>;
+  openUrl: (url: string) => Promise<void>; downloadAttachment?: MailAttachmentDownload;
 }) {
   const sender = mailSender(message.from);
   return <article className="mail-reader">
@@ -58,6 +60,7 @@ function MessageReader({ message, source, reply, title, openUrl }: {
       </div></div>
       <MailMessageBody message={message} openUrl={openUrl} key={message.id} />
       {message.truncated && <p className="mail-note">{t('client.mail.truncated')}</p>}
+      <MailAttachments key={message.key} message={message} download={downloadAttachment} />
       <button type="button" className="mail-secondary mail-reply" onClick={reply}>
         <Reply size={16} />{t('client.mail.reply')}</button>
     </div>
@@ -145,7 +148,7 @@ export function MailInbox(props: InboxProps) {
       </div>
     </div>
     {reading && mail.message && <MessageReader message={mail.message} reply={reply} title={title} openUrl={props.openUrl}
-      source={source(mail.message.accountId)} />}
+      downloadAttachment={props.downloadAttachment} source={source(mail.message.accountId)} />}
     {!desktop && !reading && <button type="button" className="mail-primary mail-compose-fab"
       onClick={compose} disabled={mail.busy}><PencilLine size={18} />{t('client.mail.compose')}</button>}
   </div>;

@@ -172,6 +172,7 @@ export async function refreshSession(options: Pick<RequestInit, 'signal'> = {}) 
 
 export async function authorizedFetch(
   path: string, init: DeadlineRequestInit = {}, guard?: (session: AuthSession | null) => void,
+  fetchResponse: typeof fetchBufferedResponse = fetchBufferedResponse,
 ) {
   const session = activeSession;
   const epoch = sessionEpoch;
@@ -185,7 +186,7 @@ export async function authorizedFetch(
       const headers = new Headers(init.headers);
       headers.set('Authorization', `Bearer ${current.accessToken}`);
       if (init.body && !headers.has('Content-Type')) headers.set('Content-Type', 'application/json');
-      const response = await fetchBufferedResponse(`${current.baseUrl}${path}`, { ...requestInit, headers, signal });
+      const response = await fetchResponse(`${current.baseUrl}${path}`, { ...requestInit, headers, signal });
       guard?.(activeSession);
       assertSessionEpoch(epoch);
       return response;

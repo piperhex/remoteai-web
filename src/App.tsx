@@ -43,6 +43,7 @@ import { BookmarkProvider } from '../../../shared/browser/bookmarks/context';
 import { BrowserPage } from '../../../shared/browser/BrowserPage';
 import { WebsiteDownloadsContext } from '../../../shared/browser/downloads/context';
 import { useWebsiteDownloads } from './downloads/useWebsiteDownloads';
+import { useMailDownloads } from './downloads/useMailDownloads';
 import { BrowserNavigationProvider } from '../../../shared/browser/BrowserNavigationProvider';
 import { RetainedView } from '../../../shared/RetainedView';
 import { Globe, Monitor } from 'lucide-react';
@@ -319,6 +320,7 @@ function AppShell() {
   const [desktopDeviceId, setDesktopDeviceId] = useState<string>();
   useEffect(() => { setDesktopDeviceId(undefined); }, [page, session?.baseUrl, session?.email]);
   useSyncDownloadAccount(session ? downloadOwner(session) : '');
+  useMailDownloads(session);
   const desktopLayout = useDesktopLayout();
   const pins = useDiscoveryPins(discoveryPreferences);
   const unreadBadge = useUnreadBadge(session ? JSON.stringify([session.baseUrl, session.email]) : '', lounge.state);
