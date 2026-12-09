@@ -1,6 +1,6 @@
 import { accountName, accountMatches } from './names';
 import { useState } from 'react';
-import { BellOff, MessageCircle, Pin, Plus } from 'lucide-react';
+import { BellOff, MessageCircle, Pin, Plus, Search } from 'lucide-react';
 import { ThreadContextMenu } from '../chat/ThreadContextMenu';
 import { displayText as t } from '../localization/messages';
 import type { LoungeAccount, LoungeSnapshot } from './types';
@@ -31,11 +31,17 @@ export function LoungePeople({ state, controller, select, block, newChat, pin, p
   const contacts = orderedDirectContacts(state.contacts, state.user?.id).filter(contact =>
     accountMatches(contact.user, query));
   return <nav className="lounge-people" aria-label={t('client.lounge.people')}>
-    <div className="lounge-people-heading"><h2>{t('client.lounge.people')}</h2>
-      <button type="button" className="lounge-new-chat-button" onClick={newChat} disabled={!state.directAvailable}>
-        <Plus size={15} aria-hidden="true" />{t('client.lounge.newChat')}</button></div>
-    <input aria-label={t('client.lounge.peopleSearch')} placeholder={t('client.lounge.peopleSearch')}
-      value={query} onChange={event => setQuery(event.target.value)} />
+    <div className="lounge-people-tools">
+      <label className="lounge-people-search">
+        <Search size={15} aria-hidden="true" />
+        <input aria-label={t('client.lounge.peopleSearch')} placeholder={t('client.chat.search')}
+          value={query} onChange={event => setQuery(event.target.value)} />
+      </label>
+      <button type="button" className="lounge-new-chat-button" aria-label={t('client.lounge.newChat')}
+        title={t('client.lounge.newChat')} onClick={newChat} disabled={!state.directAvailable}>
+        <Plus size={16} aria-hidden="true" />
+      </button>
+    </div>
     {notifications.error && <p role="alert" className="lounge-notification-error">
       {t('client.lounge.notificationSaveFailed')}</p>}
     <div className="lounge-people-list">

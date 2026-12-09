@@ -1,9 +1,9 @@
 {
   "repository": "https://github.com/piperhex/remoteai",
-  "revision": "5f357cae50bcc6159a6f180ce78874cec0ae8a49",
+  "revision": "59e658f6fb42941acc2b2dd3500864259b5af3c4",
   "sharedSource": {
     "repository": "https://github.com/piperhex/remoteai-shared",
-    "revision": "859a25cd7462e5014b5a602710a1e704fab0a466"
+    "revision": "38bc8aba6cc71f908ba8cf01e56a0e547971e407"
   },
   "nativeSource": {
     "repository": "https://github.com/piperhex/remoteai-native.git",
@@ -686,12 +686,12 @@
     "shared/lounge/LoungeHistory.tsx": "ecd132d78c2d8062399f05b492b1cd9f690335b6b7638bf84165d952eb035f0a",
     "shared/lounge/LoungePreview.tsx": "fb86963ff3a83e4239e17172c6c91aa902a098d54afdb7106078e041b11f9f66",
     "shared/lounge/reply.ts": "ac5d367eb0d062ec8334e804b351ae31a0ffd4a073aef8ddc6241c66a6856663",
-    "shared/lounge/LoungePeople.tsx": "93252bb646b851725109e368c81a04831ca9c41db0b3ff2e60cf11cfdab851ca",
+    "shared/lounge/LoungePeople.tsx": "9ca3f6f802ce96b491a879b4984d70b238205d4ad4f60ec8d73cb67a7b9d688e",
     "shared/lounge/LoungeNewChat.tsx": "30b01ac7802976144fcf968172662c27108a0a07e8dfb9d0c479ef8fd2401732",
     "shared/lounge/LoungeBlockDialog.tsx": "4b63b05e500e2451f89ac1ed8fd954f5f03c24200c732316c952433994c5ebd4",
     "shared/lounge/contacts.ts": "0e714ae8250c1a2fe0869e445515e39985b55209e7a21ba71d13dfa4f918f61b",
     "shared/lounge/lounge.css": "dcee42e8f0116362e5a6b5040b28d71fcbde228c1c3f1d13e04b2af5edf49fc4",
-    "shared/lounge/people.css": "7d1821969951c34da414d28c10e8303e26a07f1f32f42b9ef4ce389f8af09fd1",
+    "shared/lounge/people.css": "a9ed447b6eee847456c80b381beae7aab9cbd151e49482ea4ce8cb44448a54dd",
     "shared/lounge/MobileLoungePage.tsx": "f03adfb7292e5318750258a4435a7548928985da9a60d28fc5f95ad0d509daee",
     "shared/lounge/archive.ts": "c3b12714f4c39d1851d05b87dd1569d3a8b40f8b979e4c68a0bd35fc5ce12f93",
     "shared/lounge/useLoungeNavigation.ts": "9378ac004636c42c2f795d41fb2cffb3f30e645057da5a2c25e0ab3abc58c881",
