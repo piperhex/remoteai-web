@@ -3,7 +3,7 @@
   "revision": "cb4c5b2a419399e252e74fe2e7c4781d3b66bbb9",
   "sharedSource": {
     "repository": "https://github.com/piperhex/remoteai-shared",
-    "revision": "9a24498565818a1c16ede1b51b0a1237a752c3f5"
+    "revision": "c9cf97adc60ab91eb1f7839c33afa47d73686503"
   },
   "retainedTestSources": {
     "repository": "https://github.com/piperhex/remoteai",
@@ -2394,7 +2394,7 @@
     "shared/remote-chat/views/useReadingPosition.ts": "79679c6afbb4aba7ed9cc98815ed994c71e7a8b3d8d2c82fe47052843d83e47f",
     "shared/mailbox/MailRichEditor.tsx": "c44d2a8ec630d62f4d925cd61051383bbb89828f9e9f37cce280f203a3ce0ffe",
     "shared/mailbox/richText.ts": "1577cdc8c96cd11c6b161ebb9194001835380a74fca3e3058bfac5767bd45e9b",
-    "shared/mailbox/MailMessageBody.tsx": "ddc5a66bac484460f6e3fa47954119ad63347db536edaa5b207df941ba64e66b",
+    "shared/mailbox/MailMessageBody.tsx": "6d11f0c64997be14d0b50ebb282e39fc88735c992d8054326d6e0bcdc37a33bb",
     "shared/mailbox/MailSearch.tsx": "47cd04dfee60ad0ba29f6fbe2305ca9887fcd16bb78b6d142b34514433d6cc51",
     "shared/mailbox/useMailPagination.ts": "ae7ed8b0319de6f4c21d146f88945dc4c9fc509f43985ff746e4f19bed194eba",
     "shared/mailbox/mailRich.less": "6e896a7b791823348312dfd8d864a4e2af9e2a9e845743e4c6e388395a5a87f5",
@@ -2405,6 +2405,7 @@
     "shared/mailbox/useMailDraftFiles.ts": "c46f5accba73dc4ed9fba0bc4cbaa78b213b4d2b461bb01f1942c7467a06a30c",
     "shared/mailbox/mailFiles.less": "1c6016648a014e0f3b2efc15da5863cc330899a93035ae966716c4f551310c9b",
     "shared/mailbox/attachmentName.ts": "271789c502395cff58003c33ba3e16da20b64e644202137eb8820cace65d2837",
-    "shared/mailbox/folderLabel.ts": "c7d3753a1a321f84a0def4f1314cdde59b0bccff27fb4e3ac73f75687f35f77f"
+    "shared/mailbox/folderLabel.ts": "c7d3753a1a321f84a0def4f1314cdde59b0bccff27fb4e3ac73f75687f35f77f",
+    "shared/mailbox/plainText.ts": "3e30c38f21fd6534bae1380436ef3adb3a0ea488a6794900d103ca574b279783"
   }
 }
