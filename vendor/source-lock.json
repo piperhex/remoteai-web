@@ -1,15 +1,22 @@
 {
   "repository": "https://github.com/piperhex/remoteai",
-  "revision": "966ba0e99830a64f8849a4f562d333202b08a689",
+  "revision": "e0f204c619c684b940bd875d4de5b947dc0e8cc4",
   "sharedSource": {
     "repository": "https://github.com/piperhex/remoteai-shared",
-    "revision": "6e7424b93d97511f83b2256412313477f77754dc"
+    "revision": "96ed4afb2c5f8fe4ee72c94347ce5a7e26a395ce"
+  },
+  "retainedTestSources": {
+    "repository": "https://github.com/piperhex/remoteai",
+    "revision": "966ba0e99830a64f8849a4f562d333202b08a689",
+    "paths": [
+      "apps/desktop/e2e/"
+    ]
   },
   "nativeSource": {
     "repository": "https://github.com/piperhex/remoteai-native.git",
-    "revision": "1ef0a4cea24f53184c3a20314546dbd5cb5e915b"
+    "revision": "06ff4263aed4f359b412c1a53ead36a3d5903e44"
   },
-  "i18n": "https://github.com/piperhex/remoteai-i18n/releases/download/i18n-v0.1.83/remoteai-i18n-0.1.83.tgz",
+  "i18n": "https://github.com/piperhex/remoteai-i18n/releases/download/i18n-v0.1.84/remoteai-i18n-0.1.84.tgz",
   "files": {
     "scripts/test-browser.mjs": "456d5b867ac937a571630f4a01cd37ded9380d519bee3011e8807480c0739733",
     "scripts/test-browser.d.mts": "0f13ced709be8e097af7d4038400129b64e5d400f62e9bea2a0371125ec4f70f",
@@ -178,7 +185,7 @@
     "shared/realtime/deviceStatusConnection.ts": "a56e4ec79fc1441aa7d8c38c5af6a384e21bd5efa3a69d99bbcd26e57c92b549",
     "shared/totp/TotpSyncSwitch.tsx": "6fa39ad826906051fa6aca4095f3822be55f7e95d9530f0dd23246e9fd5f2e4a",
     "shared/downloads/DownloadCountIcon.tsx": "4d81eecdb5fc97c698c938ec276edd6864e5e910d0dd1b62f83c9c3018964b84",
-    "shared/navigation/discovery.ts": "abf15b66946caf2f574d57f25f4b5388727387edc72bc3ca97ba8b522473a7d0",
+    "shared/navigation/discovery.ts": "08716de1bb80b40e5c2236cdd3dc4ad436ddd90a9cd71d2be8ee90ce12f9e8a1",
     "shared/lounge/LoungePage.tsx": "e65111b10bb6bc6cc4945e9fabcdad9247b88b46ebf10c5d9e2a4c9b9259274e",
     "shared/lounge/LoungeIcon.tsx": "a75f87b127909ff73f027f7f426007256697636c7a7d677d9a287cf8a50b8331",
     "shared/lounge/LoungeAvatar.tsx": "9fd1efd47cd846360f73f27977a971d245e34071e53977d1157f0944d36c6c26",
@@ -2356,6 +2363,13 @@
     "shared/remote-chat/client/mobileMessageEdit.ts": "501a617b40c8e3444d2d46df509ec25c9cf9aa17a11df17f1f6e89cc05dbc93b",
     "shared/provider-market/browserTabDragScroll.ts": "e5e004fde7c18a7754d1267bc6f5d18d1f7ad88067d3e150e33fc62471931366",
     "shared/browser/tabWindows/dockPreview.ts": "9a853dd7c2ca85611593e296dcd5e764a7f1bb5a6b4a1c19b2627fc23e38c5b7",
-    "shared/browser/tabWindows/dragVisibility.ts": "bf0b3b911802ebdb64d6d0b61bdc183e6af95ed6884caf4bfaeb4d2e570d46f3"
+    "shared/browser/tabWindows/dragVisibility.ts": "bf0b3b911802ebdb64d6d0b61bdc183e6af95ed6884caf4bfaeb4d2e570d46f3",
+    "shared/mailbox/client.ts": "23554fd4d0736b69e84d9fca49ef2ad72af38bde7db0d7eae522a3abf34c48c1",
+    "shared/mailbox/MailboxPage.tsx": "c418f03295ca82ca8abb47c9fb5d3f8633b722ea6375ca90921bca840fbf5a33",
+    "shared/mailbox/MailForms.tsx": "c9e0688cfd287a23b6a8688934fdc2675cf3f83f4cde9e45998a8790f7d82f81",
+    "shared/mailbox/useMailbox.ts": "23011e337f824205ee4af209ae25092e77e76edff9d850286f3cf9ff2ec513ff",
+    "shared/mailbox/MailChoice.tsx": "32f979a044ed5882fb07bfe4aad86d9b16568118a050a3644c334db709419b84",
+    "shared/mailbox/mailbox.less": "269814066c4ac5c36612340c1a2df04eb2ebf7266cd2298f4164d28d4612db64",
+    "shared/mailbox/store.ts": "595822beb43c3e296aedf93aa2d17d92f2c160d9d66dcb02997773b48fd969f8"
   }
 }

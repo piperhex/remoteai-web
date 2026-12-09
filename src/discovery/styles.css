@@ -14,6 +14,7 @@
 .discovery-row > svg { flex-shrink: 0; }
 .discovery-row > span { flex: 1; min-width: 0; font-size: 17px; line-height: 1.53; overflow-wrap: anywhere; }
 .discovery-devices > svg:first-child { color: var(--app-info, #3984db); }
+.discovery-mailbox > svg:first-child,
 .discovery-totp > svg:first-child,
 .discovery-token-summary > svg:first-child,
 .discovery-downloads > .download-count-icon { color: var(--app-accent, #07b775); }
@@ -30,6 +31,13 @@
 }
 .discovery-back > svg { flex-shrink: 0; }
 .discovery-back > span { min-width: 0; line-height: 1.5; overflow-wrap: anywhere; }
+.mailbox-active .main-content { padding: 0; min-width: 0; }
+.mailbox-active .mailbox-page { height: 100dvh; }
+@media (max-width: 860px) {
+  .mailbox-active .mobile-tabbar { display: none; }
+  .mailbox-active .content-shell { padding-bottom: 0; }
+  .mailbox-active .mailbox-page { height: var(--chat-height, 100dvh); padding-top: env(safe-area-inset-top); }
+}
 @media (min-width: 861px) {
   .lounge-active .discovery-back { display: none; }
   .discovery-header {

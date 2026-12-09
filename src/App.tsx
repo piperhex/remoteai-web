@@ -56,6 +56,7 @@ import { loadRefreshMinutes, REFRESH_INTERVAL_EVENT } from "./settings/refreshIn
 import { useTotpVault } from "./useTotpVault";
 import { ChatPage } from "./chat/ChatPage";
 import { PrimaryPagePager } from './navigation/PrimaryPagePager';
+import { WebMailbox } from './discovery/WebMailbox';
 import type { PrimaryPage } from '../../../shared/navigation/pageSwipe';
 import { useDesktopLayout, usePanelVisibility } from "../../../shared/layout/useDesktopLayout";
 import { useChatViewport } from './chat/useChatViewport';
@@ -397,7 +398,7 @@ function AppShell() {
   ];
 
   const pageDescriptions: Record<Exclude<AppPage,
-    'chat' | 'downloads' | 'lounge' | 'browser' | 'token-summary' | 'files' | 'ssh' | 'remote-desktop'>, string> = {
+    'chat' | 'downloads' | 'lounge' | 'browser' | 'mailbox' | 'token-summary' | 'files' | 'ssh' | 'remote-desktop'>, string> = {
     accounts: t("client.app.welcomeBackYourAccountsAtAGlance"),
     discover: t('client.discovery.title'),
     devices: t("client.app.viewAndControlYourDesktopDevices"), totp: t("client.app.manageAndSyncYour2faCodes"), settings: t("client.app.managePreferencesAndAccountSecurity"),
@@ -410,6 +411,8 @@ function AppShell() {
   const discoveryPage = <DiscoveryPage owner={downloadScope} loungeUnread={lounge.state.unread}
     pins={pins} onOpen={openDiscoveryTool} />;
   const otherPages = {
+    mailbox: session && <WebMailbox key={JSON.stringify([session.baseUrl, session.email])} session={session}
+      onBack={() => dispatch(pageChanged('discover'))} />,
     browser: null,
     'remote-desktop': null,
     lounge: <LoungePage controller={lounge.controller} mobile={!desktopLayout}
@@ -428,7 +431,7 @@ function AppShell() {
     : page === 'totp' ? t('client.discovery.twoFactor') : navItems.find(item => item.key === page)?.label;
   const shellClass = ['app-shell', (page === 'chat' || page === 'ssh' || page === 'files') && 'chat-active',
     page === 'remote-desktop' && 'remote-desktop-active',
-    page === 'lounge' && 'lounge-active', page === 'browser' && 'browser-active',
+    page === 'lounge' && 'lounge-active', page === 'mailbox' && 'mailbox-active', page === 'browser' && 'browser-active',
     (page === 'discover' || page === 'token-summary') && 'discovery-active',
     !menuVisible && 'main-menu-collapsed', page === 'chat' && chatFocused && 'chat-focused'].filter(Boolean).join(' ');
   const MenuToggleIcon = menuVisible ? PanelLeftClose : PanelLeftOpen;
@@ -482,7 +485,7 @@ function AppShell() {
       </Tooltip>
     </aside>
     <div className="content-shell">
-      {page !== 'chat' && page !== 'downloads' && page !== 'lounge' && page !== 'browser'
+      {page !== 'chat' && page !== 'downloads' && page !== 'lounge' && page !== 'browser' && page !== 'mailbox'
         && page !== 'token-summary' && page !== 'files' && page !== 'ssh' && page !== 'remote-desktop'
         && <header className="desktop-topbar"><div>
         <span>{pageTitle}</span><strong>{pageDescriptions[page]}</strong></div>
@@ -512,7 +515,7 @@ function AppShell() {
           accounts: otherPages.accounts, discover: discoveryPage, settings: otherPages.settings,
         }}>
         {isDiscoveryPage(page)
-          && !['files', 'downloads', 'token-summary', 'lounge', 'totp', 'devices', 'ssh', 'browser'].includes(page)
+          && !['files', 'downloads', 'token-summary', 'lounge', 'totp', 'devices', 'ssh', 'browser', 'mailbox'].includes(page)
           && <DiscoveryBackButton onBack={() => dispatch(pageChanged('discover'))} />}
         <RetainedView active={page === 'browser'}>
           <WebsiteDownloadsContext.Provider value={websiteDownloads}>
