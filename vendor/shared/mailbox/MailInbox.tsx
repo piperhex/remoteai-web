@@ -1,38 +1,44 @@
-import { Inbox, PencilLine, RefreshCw, Reply } from 'lucide-react';
+import { CircleAlert, Inbox, PencilLine, RefreshCw, Reply } from 'lucide-react';
 import { useLayoutEffect, useRef, type Ref } from 'react';
 import { displayText as t } from '../localization/messages';
-import type { MailAccount, MailMessage, MailSummary } from './client';
+import type { LocatedMailSummary, MailAccount, MailMessage } from './client';
 import { mailSender } from './presentation';
 import { AccountSwitch } from './MailAccounts';
+import { AccountMark } from './MailAccountOptions';
 import { MailAvatar, MailButton, mailDate, MailFolderIcon } from './MailElements';
 import { MailFolderChoice } from './MailChoice';
 import type { MailboxState } from './useMailbox';
 
 interface InboxProps {
-  mail: MailboxState; account: MailAccount; manage: () => void; compose: () => void;
-  read: (id: string) => void; reply: () => void; exitReader: () => void; desktop: boolean; reading: boolean;
+  mail: MailboxState; account?: MailAccount; manage: () => void; compose: () => void;
+  read: (item: LocatedMailSummary) => void; reply: () => void; exitReader: () => void;
+  desktop: boolean; reading: boolean;
 }
 
-function MailRow({ item, selected, open, busy }: {
-  item: MailSummary; selected: boolean; open: (row: HTMLButtonElement) => void; busy: boolean;
+function MailRow({ item, source, selected, open, busy }: {
+  item: LocatedMailSummary; source?: MailAccount; selected: boolean; busy: boolean;
+  open: (row: HTMLButtonElement) => void;
 }) {
   const sender = mailSender(item.from);
   return <button type="button" className={'mail-row' + (item.unread ? ' is-unread' : '')}
     aria-current={selected ? 'true' : undefined} disabled={busy} onClick={event => open(event.currentTarget)}>
     <MailAvatar {...sender} />
-    <span className="mail-summary">
+    <span className={'mail-summary' + (source ? ' has-source' : '')}>
       <span className="mail-summary-meta"><strong title={item.from}>{sender.name}</strong>
         <time dateTime={item.date} title={mailDate(item.date)}>{mailDate(item.date, true)}</time></span>
       <span className="mail-summary-subject">
         <span>{item.subject || t('client.mail.noSubject')}</span>
         {item.unread && <i className="mail-dot" role="img" aria-label={t('client.mail.unread')} />}
       </span>
+      {source && <small className="mail-row-source" aria-label={t('client.mail.sourceAccount', { email: source.email })}
+        title={t('client.mail.sourceAccount', { email: source.email })}>
+        <Inbox size={12} aria-hidden="true" /><span>{source.email}</span></small>}
     </span>
   </button>;
 }
 
-function MessageReader({ message, reply, title }: {
-  message: MailMessage; reply: () => void; title: Ref<HTMLHeadingElement>;
+function MessageReader({ message, source, reply, title }: {
+  message: MailMessage; source?: MailAccount; reply: () => void; title: Ref<HTMLHeadingElement>;
 }) {
   const sender = mailSender(message.from);
   return <article className="mail-reader">
@@ -42,6 +48,8 @@ function MessageReader({ message, reply, title }: {
         <strong>{sender.name}</strong>
         {sender.address && sender.address !== sender.name && <small>{sender.address}</small>}
         {message.date && <time dateTime={message.date}>{mailDate(message.date)}</time>}
+        {source && <small className="mail-received-by">
+          {t('client.mail.sourceAccount', { email: source.email })}</small>}
       </div></div>
       <div className="mail-body">{message.body}</div>
       {message.truncated && <p className="mail-note">{t('client.mail.truncated')}</p>}
@@ -51,15 +59,29 @@ function MessageReader({ message, reply, title }: {
   </article>;
 }
 
+function InboxStatus({ mail }: { mail: MailboxState }) {
+  if (!mail.allInboxes || !mail.partialAccountIds.length || mail.error) return null;
+  const unavailable = !mail.messages.length && mail.partialAccountIds.length === mail.accounts.length;
+  return <div className={'mail-feedback mail-inbox-notice' + (unavailable ? '' : ' mail-partial')}
+    role={unavailable ? 'alert' : 'status'}>
+    <CircleAlert size={16} />{t(unavailable ? 'client.mail.unavailable' : 'client.mail.partialInbox')}
+    <button type="button" onClick={() => void mail.retryInboxes()} disabled={mail.busy}>
+      {t('client.mail.retryInboxes')}</button>
+  </div>;
+}
+
 function FolderRail({ mail, account, compose, manage, exitReader }: Pick<InboxProps,
   'mail' | 'account' | 'compose' | 'manage' | 'exitReader'>) {
   return <aside className="mail-rail">
     <AccountSwitch account={account} onClick={manage} disabled={mail.busy} />
     <button type="button" className="mail-primary mail-compose" onClick={compose} disabled={mail.busy}>
       <PencilLine size={17} />{t('client.mail.compose')}</button>
-    <div className="mail-rail-label">{t('client.mail.folders')}</div>
-    <nav className="mail-folders" aria-label={t('client.mail.folders')}>
-      {mail.folders.map(folder => <button type="button" key={folder.id} disabled={mail.busy}
+    <div className="mail-rail-label">{t(mail.allInboxes ? 'client.mail.accounts' : 'client.mail.folders')}</div>
+    <nav className="mail-folders" aria-label={t(mail.allInboxes ? 'client.mail.accounts' : 'client.mail.folders')}>
+      {mail.allInboxes ? mail.accounts.map(item => <button type="button" key={item.id} disabled={mail.busy}
+        title={item.email} onClick={() => { exitReader(); void mail.selectAccount(item.id); }}>
+        <AccountMark account={item} /><span className="mail-rail-address">{item.email}</span></button>)
+        : mail.folders.map(folder => <button type="button" key={folder.id} disabled={mail.busy}
         aria-current={mail.folderId === folder.id ? 'true' : undefined}
         onClick={() => { exitReader(); void mail.selectFolder(folder.id); }}>
         <MailFolderIcon id={folder.id} /><span>{folder.name}</span></button>)}
@@ -80,31 +102,38 @@ export function MailInbox(props: InboxProps) {
       origin.current.row.focus({ preventScroll: true });
     }
     wasReading.current = reading;
-  }, [reading, mail.message?.id]);
+  }, [reading, mail.message?.key]);
+  const source = (id?: string) => mail.allInboxes ? mail.accounts.find(item => item.id === id) : undefined;
   const folder = mail.folders.find(item => item.id === mail.folderId)?.name ?? t('client.mail.folders');
   return <div className={'mail-workspace' + (reading ? ' is-reading' : '')}>
     {desktop && <FolderRail {...props} />}
     <div className="mail-inbox">
       <div className="mail-folder-head"><div>
-        {desktop ? <h2>{folder}</h2> : <MailFolderChoice folders={mail.folders} value={mail.folderId}
+        {desktop || mail.allInboxes ? <h2>{mail.allInboxes ? t('client.mail.allAccounts') : folder}</h2>
+          : <MailFolderChoice folders={mail.folders} value={mail.folderId}
           disabled={mail.busy} change={id => { props.exitReader(); void mail.selectFolder(id); }} />}
-        {!desktop && <small>{account.email}</small>}
+        {mail.allInboxes && <small>{t('client.mail.allInboxesHint')}</small>}
+        {!mail.allInboxes && !desktop && <small>{account?.email}</small>}
       </div><MailButton label={t('client.mail.refresh')} disabled={mail.busy} action={() => {
         props.exitReader(); void mail.refresh();
       }}><RefreshCw size={16} /></MailButton></div>
-      <div className="mail-list" ref={list} key={account.id + '/' + mail.folderId} aria-busy={mail.busy}>
-        {mail.messages.map(item => <MailRow key={item.id} item={item} selected={reading && mail.message?.id === item.id}
+      {!reading && <InboxStatus mail={mail} />}
+      <div className="mail-list" ref={list} key={mail.accountId + '/' + mail.folderId} aria-busy={mail.busy}>
+        {mail.messages.map(item => <MailRow key={item.key} item={item} source={source(item.accountId)}
+          selected={reading && mail.message?.key === item.key}
           busy={mail.busy} open={row => {
             origin.current = { row, offset: list.current?.scrollTop ?? 0 };
-            read(item.id);
+            read(item);
           }} />)}
-        {!mail.messages.length && !mail.busy && !mail.error && <div className="mail-empty-folder">
-          <Inbox aria-hidden="true" /><p>{t('client.mail.empty')}</p></div>}
+        {!mail.messages.length && !mail.busy && !mail.error && !mail.partialAccountIds.length &&
+          <div className="mail-empty-folder"><Inbox aria-hidden="true" />
+            <p>{t(mail.allInboxes ? 'client.mail.allInboxesEmpty' : 'client.mail.empty')}</p></div>}
         {mail.next && <button type="button" className="mail-more" disabled={mail.busy} onClick={() => void mail.more()}>
           {t('client.mail.more')}</button>}
       </div>
     </div>
-    {reading && mail.message && <MessageReader message={mail.message} reply={reply} title={title} />}
+    {reading && mail.message && <MessageReader message={mail.message} reply={reply} title={title}
+      source={source(mail.message.accountId)} />}
     {!desktop && !reading && <button type="button" className="mail-primary mail-compose-fab"
       onClick={compose} disabled={mail.busy}><PencilLine size={18} />{t('client.mail.compose')}</button>}
   </div>;

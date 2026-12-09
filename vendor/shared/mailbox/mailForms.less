@@ -48,6 +48,9 @@
   .mail-draft-account, .mail-line-field, .mail-draft footer { display: flex; align-items: center; gap: 12px; }
   .mail-draft-account { border-bottom: 1px solid var(--mail-rule); padding: 15px 22px;
     strong { overflow-wrap: anywhere; } }
+  .mail-from-choice { width: 100%; border: 0; border-bottom: 1px solid var(--mail-rule); text-align: start;
+    background: transparent; svg { flex: none; color: var(--mail-muted); } strong { flex: 1; min-width: 0; } }
+  .mail-from-choice:hover { background: var(--mail-canvas); }
   .mail-line-field {
     margin-inline: 22px; min-height: 3.6em; border-bottom: 1px solid var(--mail-rule);
     > span { flex: none; color: var(--mail-muted); min-width: 3em; }

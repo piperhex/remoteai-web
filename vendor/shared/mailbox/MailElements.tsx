@@ -5,12 +5,14 @@ import { getInterfaceLanguage } from '../localization/interfaceLanguage';
 import { formatMailDate, mailTones, type MailTone } from './presentation';
 import welcomeEnvelope from './welcome-envelope.webp';
 
-export function MailAvatar({ initial, tone, square }: { initial: string; tone: MailTone; square?: boolean }) {
+export function MailAvatar({ initial, tone, square, children }: {
+  initial?: string; tone: MailTone; square?: boolean; children?: ReactNode;
+}) {
   const { light, dark } = mailTones[tone];
   const colors = { '--avatar-light': light[0], '--avatar-ink': light[1],
     '--avatar-dark': dark[0], '--avatar-dark-ink': dark[1] } as CSSProperties;
   return <span className={'mail-avatar' + (square ? ' is-square' : '')} aria-hidden="true" style={colors}>
-    {initial || <Mail size={16} />}</span>;
+    {children || initial || <Mail size={16} />}</span>;
 }
 
 export function MailButton({ label, children, action, disabled }: {

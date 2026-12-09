@@ -3,6 +3,7 @@ import { ArrowUpRight, CircleCheck, ExternalLink, Link2, LockKeyhole, Send } fro
 import { displayText as t } from '../localization/messages';
 import { isOAuthProvider, providerLabels, type MailProvider } from './client';
 import { MailAvatar } from './MailElements';
+import { MailFromAccount } from './MailFromAccount';
 import { providerMarks } from './presentation';
 import { useDesktopLayout } from '../layout/useDesktopLayout';
 import type { MailboxState } from './useMailbox';
@@ -66,22 +67,25 @@ export function ConnectMail({ mail, openUrl, onDone }: {
   </form></div>;
 }
 
-export function ComposeMail({ mail, recipient, initialSubject, inReplyTo, onSent }: {
-  mail: MailboxState; recipient: string; initialSubject: string; inReplyTo?: string; onSent: () => void;
+export function ComposeMail({ mail, recipient, initialSubject, inReplyTo, replyAccountId, onSent }: {
+  mail: MailboxState; recipient: string; initialSubject: string; inReplyTo?: string;
+  replyAccountId?: string; onSent: () => void;
 }) {
   const [to, setTo] = useState(recipient);
   const desktop = useDesktopLayout();
   const [subject, setSubject] = useState(initialSubject);
   const [body, setBody] = useState('');
-  const account = mail.accounts.find(item => item.id === mail.accountId);
+  const [from, setFrom] = useState(replyAccountId || mail.accountId || mail.accounts[0]?.id);
+  const account = mail.accounts.find(item => item.id === from);
+  const changeFrom = mail.allInboxes && !replyAccountId && mail.accounts.length > 1 ? setFrom : undefined;
   const submit = async (event: FormEvent) => {
     event.preventDefault();
-    if (await mail.send(to, subject, body, inReplyTo)) onSent();
+    if (account && await mail.sendFrom(account.id, { to, subject, body, inReplyTo })) onSent();
   };
   return <div className="mail-editor-scroll"><form className="mail-form mail-draft" onSubmit={submit}>
     <fieldset disabled={mail.busy}>
-      {account && <div className="mail-draft-account">
-        <MailAvatar {...providerMarks[account.provider]} square /><strong>{account.email}</strong></div>}
+      {account && <MailFromAccount accounts={mail.accounts} account={account}
+        change={changeFrom} disabled={mail.busy} />}
       <label className="mail-line-field"><span>{t('client.mail.to')}</span><input value={to} required inputMode="email"
         autoFocus={desktop && !recipient} onChange={event => setTo(event.target.value)} /></label>
       <label className="mail-line-field mail-subject-field"><span>{t('client.mail.subject')}</span>
@@ -90,7 +94,7 @@ export function ComposeMail({ mail, recipient, initialSubject, inReplyTo, onSent
           onChange={event => setSubject(event.target.value)} /></label>
       <textarea aria-label={t('client.mail.body')} placeholder={t('client.mail.body')} value={body}
         required autoFocus={desktop && !!recipient} onChange={event => setBody(event.target.value)} />
-      <footer><button className="mail-primary" type="submit" disabled={!to.trim() || !body.trim()}>
+      <footer><button className="mail-primary" type="submit" disabled={!account || !to.trim() || !body.trim()}>
         <Send size={16} />{t('client.mail.send')}</button></footer>
     </fieldset>
   </form></div>;

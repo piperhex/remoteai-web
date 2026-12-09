@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { CheckCircle2, CircleAlert, Plus } from 'lucide-react';
 import { displayText as t } from '../localization/messages';
 import { useDesktopLayout } from '../layout/useDesktopLayout';
-import { replySubject, type MailboxClient } from './client';
+import { replySubject, type LocatedMailSummary, type MailboxClient } from './client';
 import { ComposeMail, ConnectMail } from './MailForms';
 import { AccountSwitch, MailAccounts } from './MailAccounts';
 import { MailHeading, MailWelcome } from './MailElements';
@@ -38,13 +38,17 @@ export function MailboxPage({ client, openUrl, onBack }: Props) {
     if (panel === 'compose' && isReply && mail.message) { setPanel('read'); return; }
     list();
   };
-  const read = async (id: string) => { if (await mail.openMessage(id)) { setSent(false); setPanel('read'); } };
-  const actions = inbox && account && (desktop
+  const read = async (item: LocatedMailSummary) => {
+    if (await mail.openMessage(item)) { setSent(false); setPanel('read'); }
+  };
+  const hasInbox = Boolean(account || mail.allInboxes);
+  const actions = inbox && hasInbox && (desktop
     ? <button className="mail-secondary" type="button" onClick={add} disabled={mail.busy}>
       <Plus size={16} />{t('client.mail.addAccount')}</button>
     : panel === 'list' && <AccountSwitch account={account} compact disabled={mail.busy} onClick={manage} />);
   return <section className="mailbox-page" aria-label={t('client.mail.title')}>
-    <MailHeading title={t(panelTitles[panel])} back={back} busy={mail.busy} nested={panel !== 'list'} actions={actions} />
+    <MailHeading title={t(panelTitles[panel])} back={back} busy={mail.busy}
+      nested={panel !== 'list'} actions={actions} />
     {mail.busy && <progress className="mail-progress" aria-label={t('client.projectBrowser.loading')} />}
     {mail.error && <div className="mail-feedback" role="alert"><CircleAlert size={16} />{t(mail.error)}
       {panel === 'list' && <button onClick={() => void mail.refresh()} disabled={mail.busy}>
@@ -54,13 +58,14 @@ export function MailboxPage({ client, openUrl, onBack }: Props) {
       <CheckCircle2 size={16} />{t('client.mail.sent')}</div>}
     {panel === 'connect' && <ConnectMail mail={mail} openUrl={openUrl} onDone={() => setPanel('list')} />}
     {panel === 'compose' && <ComposeMail mail={mail}
+      replyAccountId={isReply ? mail.message?.accountId : undefined}
       recipient={isReply ? mail.message?.replyTo || mail.message?.from || '' : ''}
       inReplyTo={isReply ? mail.message?.internetMessageId : undefined}
       initialSubject={isReply ? replySubject(mail.message?.subject ?? '') : ''} onSent={() => {
         mail.closeMessage(); setSent(true); setPanel('list'); void mail.refresh();
       }} />}
-    {inbox && account && <MailInbox mail={mail} account={account} desktop={desktop} reading={panel === 'read'}
-      manage={manage} compose={() => compose(false)} read={id => void read(id)}
+    {inbox && hasInbox && <MailInbox mail={mail} account={account} desktop={desktop} reading={panel === 'read'}
+      manage={manage} compose={() => compose(false)} read={item => void read(item)}
       reply={() => compose(true)} exitReader={list} />}
     {panel === 'list' && !mail.accounts.length && !mail.busy && !mail.error && <MailWelcome action={add} />}
     {accountsOpen && <MailAccounts mail={mail} onClose={() => setAccountsOpen(false)} add={add} changed={list} />}
