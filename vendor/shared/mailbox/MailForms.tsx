@@ -7,6 +7,8 @@ import {
 } from './client';
 import { MailAvatar } from './MailElements';
 import { MailFromAccount } from './MailFromAccount';
+import { MailRichEditor } from './MailRichEditor';
+import { sanitizeMailHtml } from './richText';
 import { MailSignInMethod } from './MailSignInMethod';
 import { MailServerFields } from './MailServerFields';
 import { providerMarks } from './presentation';
@@ -104,12 +106,14 @@ export function ComposeMail({ mail, recipient, initialSubject, inReplyTo, replyA
   const desktop = useDesktopLayout();
   const [subject, setSubject] = useState(initialSubject);
   const [body, setBody] = useState('');
+  const [html, setHtml] = useState('');
   const [from, setFrom] = useState(replyAccountId || mail.accountId || mail.accounts[0]?.id);
   const account = mail.accounts.find(item => item.id === from);
   const changeFrom = mail.allInboxes && !replyAccountId && mail.accounts.length > 1 ? setFrom : undefined;
   const submit = async (event: FormEvent) => {
     event.preventDefault();
-    if (account && await mail.sendFrom(account.id, { to, subject, body, inReplyTo })) onSent();
+    const formatted = mail.features.richText && html ? sanitizeMailHtml(html) : undefined;
+    if (account && await mail.sendFrom(account.id, { to, subject, body, html: formatted, inReplyTo })) onSent();
   };
   return <div className="mail-editor-scroll"><form className="mail-form mail-draft" onSubmit={submit}>
     <fieldset disabled={mail.busy}>
@@ -121,8 +125,10 @@ export function ComposeMail({ mail, recipient, initialSubject, inReplyTo, replyA
         <input value={subject} aria-label={t('client.mail.subject')}
           placeholder={desktop ? undefined : t('client.mail.subject')}
           onChange={event => setSubject(event.target.value)} /></label>
-      <textarea aria-label={t('client.mail.body')} placeholder={t('client.mail.body')} value={body}
-        required autoFocus={desktop && !!recipient} onChange={event => setBody(event.target.value)} />
+      {mail.features.richText ? <MailRichEditor disabled={mail.busy} autoFocus={desktop && !!recipient}
+        change={(text, markup) => { setBody(text); setHtml(markup); }} />
+        : <textarea aria-label={t('client.mail.body')} placeholder={t('client.mail.body')} value={body}
+          required autoFocus={desktop && !!recipient} onChange={event => setBody(event.target.value)} />}
       <footer><button className="mail-primary" type="submit" disabled={!account || !to.trim() || !body.trim()}>
         <Send size={16} />{t('client.mail.send')}</button></footer>
     </fieldset>

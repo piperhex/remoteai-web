@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { CheckCircle2, CircleAlert, Plus } from 'lucide-react';
 import { displayText as t } from '../localization/messages';
 import { useDesktopLayout } from '../layout/useDesktopLayout';
@@ -8,6 +8,7 @@ import { AccountSwitch, MailAccounts } from './MailAccounts';
 import { MailHeading, MailWelcome } from './MailElements';
 import { MailInbox } from './MailInbox';
 import { useMailbox } from './useMailbox';
+import type { MailboxCacheStorage } from './cache';
 import './mailbox.less';
 
 const panelTitles = {
@@ -17,24 +18,30 @@ const panelTitles = {
   connect: 'client.mail.addAccount',
 } as const;
 type Panel = keyof typeof panelTitles;
-interface Props { client: MailboxClient; openUrl: (url: string) => Promise<void>; onBack: () => void }
+interface Props {
+  client: MailboxClient; openUrl: (url: string) => Promise<void>; onBack: () => void; cache?: MailboxCacheStorage;
+}
 
-export function MailboxPage({ client, openUrl, onBack }: Props) {
-  const mail = useMailbox(client, openUrl);
+export function MailboxPage({ client, openUrl, onBack, cache }: Props) {
+  const mail = useMailbox(client, openUrl, cache);
   const desktop = useDesktopLayout();
   const [panel, setPanel] = useState<Panel>('list');
   const [sent, setSent] = useState(false);
   const [isReply, setIsReply] = useState(false);
   const [accountsOpen, setAccountsOpen] = useState(false);
+  useEffect(() => { if (panel === 'read' && !mail.message) setPanel('list'); }, [panel, mail.message]);
   const account = mail.accounts.find(item => item.id === mail.accountId);
   const inbox = panel === 'list' || panel === 'read';
+  const hasReader = panel === 'read' && !!mail.message;
+  const cachedListError = mail.showingCached && (mail.error === 'client.mail.unavailable' || mail.error === 'client.mail.failed');
   const manage = () => { setSent(false); setAccountsOpen(true); };
   const add = () => { mail.clearError(); setSent(false); setPanel('connect'); };
   const compose = (reply: boolean) => { mail.clearError(); setSent(false); setIsReply(reply); setPanel('compose'); };
   const list = () => { mail.closeMessage(); setSent(false); setPanel('list'); };
   const back = () => {
     if (panel === 'list') { onBack(); return; }
-    mail.clearError(); mail.cancelOAuth();
+    if (panel !== 'read' || !mail.showingCached) mail.clearError();
+    mail.cancelOAuth();
     if (panel === 'compose' && isReply && mail.message) { setPanel('read'); return; }
     list();
   };
@@ -47,10 +54,12 @@ export function MailboxPage({ client, openUrl, onBack }: Props) {
       <Plus size={16} />{t('client.mail.addAccount')}</button>
     : panel === 'list' && <AccountSwitch account={account} compact disabled={mail.busy} onClick={manage} />);
   return <section className="mailbox-page" aria-label={t('client.mail.title')}>
-    <MailHeading title={t(panelTitles[panel])} back={back} busy={mail.busy}
+    <MailHeading title={t(panelTitles[panel])} back={back} busy={mail.busy && !(mail.showingCached && inbox)}
       nested={panel !== 'list'} actions={actions} />
-    {mail.busy && <progress className="mail-progress" aria-label={t('client.projectBrowser.loading')} />}
-    {mail.error && <div className="mail-feedback" role="alert"><CircleAlert size={16} />{t(mail.error)}
+    {mail.busy && !hasReader &&
+      <progress className="mail-progress" aria-label={t('client.projectBrowser.loading')} />}
+    {mail.error && !(hasReader && cachedListError) && <div className="mail-feedback" role="alert"><CircleAlert size={16} />
+      {t(cachedListError && inbox ? 'client.mail.showingCached' : mail.error)}
       {panel === 'list' && <button onClick={() => void mail.refresh()} disabled={mail.busy}>
         {t('client.mail.refresh')}</button>}
     </div>}
@@ -65,7 +74,7 @@ export function MailboxPage({ client, openUrl, onBack }: Props) {
         mail.closeMessage(); setSent(true); setPanel('list'); void mail.refresh();
       }} />}
     {inbox && hasInbox && <MailInbox mail={mail} account={account} desktop={desktop} reading={panel === 'read'}
-      manage={manage} compose={() => compose(false)} read={item => void read(item)}
+      manage={manage} compose={() => compose(false)} read={item => void read(item)} openUrl={openUrl}
       reply={() => compose(true)} exitReader={list} />}
     {panel === 'list' && !mail.accounts.length && !mail.busy && !mail.error && <MailWelcome action={add} />}
     {accountsOpen && <MailAccounts mail={mail} onClose={() => setAccountsOpen(false)} add={add} changed={list} />}

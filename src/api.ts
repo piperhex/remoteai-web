@@ -1,6 +1,7 @@
 import { remoteProviderCommand, type RemoteModelTarget } from '../../../shared/remote-chat/modelTarget';
 import { remoteControlCapabilities } from '../../../shared/realtime/remoteControlCapabilities';
 import { t } from '../../../shared/localization/browserClient';
+import { clearBrowserMailboxCache, mailboxCacheScope } from '../../../shared/mailbox/browserCache';
 import {
   fetchBufferedResponse, SESSION_REFRESH_TIMEOUT_MS, throwIfAborted, waitWithSignal, withRequestDeadline,
   type DeadlineRequestInit,
@@ -45,18 +46,32 @@ export function normalizeBaseUrl(value: string) {
   return `${url.origin}${url.pathname.replace(/\/+$/, "")}`;
 }
 
-export function loadStoredSession(): AuthSession | null {
+function readStoredSession(): AuthSession | null {
   try {
     const raw = localStorage.getItem(SESSION_KEY);
     if (!raw) return null;
     const parsed = JSON.parse(raw) as Partial<AuthSession>;
-    if (!parsed.baseUrl || !parsed.accessToken || !parsed.refreshToken || !parsed.email) return null;
-    sessionEpoch += 1;
-    activeSession = parsed as AuthSession;
-    return activeSession;
+    if (typeof parsed?.baseUrl !== 'string' || typeof parsed.email !== 'string' ||
+        !parsed.baseUrl || !parsed.accessToken || !parsed.refreshToken || !parsed.email) return null;
+    return parsed as AuthSession;
   } catch {
     return null;
   }
+}
+
+export function loadStoredSession(): AuthSession | null {
+  const session = readStoredSession();
+  if (session) {
+    sessionEpoch += 1;
+    activeSession = session;
+  }
+  return session;
+}
+
+export function webMailboxScope(session: AuthSession | null) {
+  if (!session) return '';
+  const owner = session.profile?.id || `email:${session.email.trim().toLowerCase()}`;
+  return mailboxCacheScope(session.baseUrl, owner);
 }
 
 export function getActiveSession() {
@@ -68,12 +83,30 @@ export function setActiveSession(session: AuthSession | null) {
   publishSession(session);
 }
 
-function publishSession(session: AuthSession | null) {
+function publishSession(session: AuthSession | null, persist = true) {
+  const previous = webMailboxScope(activeSession);
+  if (previous && previous !== webMailboxScope(session)) {
+    void clearBrowserMailboxCache(previous).catch(() => undefined);
+  }
   activeSession = session;
-  if (session) localStorage.setItem(SESSION_KEY, JSON.stringify(session));
-  else localStorage.removeItem(SESSION_KEY);
+  if (persist) {
+    if (session) localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+    else localStorage.removeItem(SESSION_KEY);
+  }
   sessionListeners.forEach((listener) => listener(session));
 }
+
+function revokeReplacedSession() {
+  if (!activeSession || webMailboxScope(readStoredSession()) === webMailboxScope(activeSession)) return;
+  sessionEpoch += 1;
+  publishSession(null, false);
+}
+
+if (typeof window !== 'undefined') window.addEventListener('storage', event => {
+  if ((event.key !== SESSION_KEY && event.key !== null) || event.storageArea !== localStorage) return;
+  // Events can arrive after another login. Always check the current record.
+  revokeReplacedSession();
+});
 
 export function subscribeSession(listener: (session: AuthSession | null) => void) {
   sessionListeners.add(listener);
@@ -105,6 +138,8 @@ async function performSessionRefresh(session: AuthSession, epoch: number) {
     assertSessionEpoch(epoch);
     if (!response.ok) {
       if (response.status === 401 || response.status === 403) {
+        revokeReplacedSession();
+        assertSessionEpoch(epoch);
         setActiveSession(null);
         throw Object.assign(new Error(t('client.app.yourSessionHasExpiredPleaseSignInAgain')),
           { status: response.status });
@@ -113,6 +148,8 @@ async function performSessionRefresh(session: AuthSession, epoch: number) {
     }
     const payload = await response.json() as AuthResponse;
     throwIfAborted(signal);
+    // A refresh response can arrive before the storage event for another tab's logout or switch.
+    revokeReplacedSession();
     assertSessionEpoch(epoch);
     if (!payload.accessToken || !payload.refreshToken) throw new Error(t('client.app.couldNotRefreshYourSession'));
     const next = { ...session, accessToken: payload.accessToken, refreshToken: payload.refreshToken };
@@ -159,6 +196,8 @@ export async function authorizedFetch(
     const refreshed = activeSession !== session ? activeSession! : await refreshSession({ signal });
     const retry = await request(refreshed);
     if (retry.status === 401) {
+      revokeReplacedSession();
+      assertSessionEpoch(epoch);
       if (activeSession !== refreshed) throw new Error(t('client.app.couldNotRefreshYourSession'));
       setActiveSession(null);
       throw new Error(t('client.app.yourSessionHasExpiredPleaseSignInAgain'));
