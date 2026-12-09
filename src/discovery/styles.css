@@ -35,6 +35,8 @@
 .mailbox-active .mailbox-page { height: 100dvh; }
 @media (max-width: 860px) {
   .mailbox-active .mobile-tabbar { display: none; }
+  .app-shell.mailbox-active { position: fixed; inset: var(--chat-top, 0) 0 auto;
+    height: var(--chat-height, 100dvh); overflow: hidden; }
   .mailbox-active .content-shell { padding-bottom: 0; }
   .mailbox-active .mailbox-page { height: var(--chat-height, 100dvh); padding-top: env(safe-area-inset-top); }
 }

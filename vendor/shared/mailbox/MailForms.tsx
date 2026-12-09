@@ -1,9 +1,28 @@
 import { useState, type FormEvent } from 'react';
-import { ArrowUpRight, Send } from 'lucide-react';
+import { ArrowUpRight, CircleCheck, ExternalLink, Link2, LockKeyhole, Send } from 'lucide-react';
 import { displayText as t } from '../localization/messages';
 import { isOAuthProvider, providerLabels, type MailProvider } from './client';
+import { MailAvatar } from './MailElements';
+import { providerMarks } from './presentation';
+import { useDesktopLayout } from '../layout/useDesktopLayout';
 import type { MailboxState } from './useMailbox';
-import { MailChoice } from './MailChoice';
+
+function ProviderPicker({ providers, selected, disabled, choose }: {
+  providers: MailProvider[]; selected: string; disabled: boolean; choose: (provider: MailProvider) => void;
+}) {
+  const label = t('client.mail.chooseProvider');
+  return <div className="mail-field">
+    <h2>{label}</h2><div className="mail-providers" role="radiogroup" aria-label={label}>
+      {providers.map(id => <label className={'mail-provider' + (id === selected ? ' is-selected' : '')} key={id}>
+        <input type="radio" name="mail-provider" value={id} disabled={disabled}
+          checked={id === selected} onChange={() => choose(id)} />
+        <MailAvatar {...providerMarks[id]} square />
+        <strong>{t(providerLabels[id])}</strong>
+        {id === selected && <CircleCheck className="mail-provider-check" size={15} />}
+      </label>)}
+    </div>
+  </div>;
+}
 
 export function ConnectMail({ mail, openUrl, onDone }: {
   mail: MailboxState; openUrl: (url: string) => Promise<void>; onDone: () => void;
@@ -13,56 +32,66 @@ export function ConnectMail({ mail, openUrl, onDone }: {
   const [code, setCode] = useState('');
   const [reopenError, setReopenError] = useState(false);
   const oauth = provider && isOAuthProvider(provider);
+  const connectAction = oauth ? 'client.mail.continueConnection' : 'client.mail.connect';
+  const action = mail.oauthPending ? 'client.mail.finishConnection' : connectAction;
   const submit = async (event: FormEvent) => {
     event.preventDefault();
     if (!provider) return;
     const connected = mail.oauthPending ? await mail.finishOAuth(code) : await mail.connect(provider, email, code);
     if (connected) onDone();
   };
-  return <form className="mail-form" onSubmit={submit}>
+  return <div className="mail-editor-scroll"><form className="mail-form mail-connect" onSubmit={submit}>
     <fieldset disabled={mail.busy}>
-      <div className="mail-field">{t('client.mail.chooseProvider')}
-        <MailChoice label={t('client.mail.chooseProvider')} options={mail.providers.map(id => ({ id, name: t(providerLabels[id]) }))}
-          value={provider} disabled={mail.oauthPending || mail.busy}
-          change={id => { setProvider(id); setCode(''); mail.clearError(); }} /></div>
-      <label>{t('client.mail.email')}<input required type="email" value={email} autoComplete="email"
+      <ProviderPicker providers={mail.providers} selected={provider} disabled={mail.oauthPending || mail.busy}
+        choose={id => { setProvider(id); setCode(''); mail.clearError(); }} />
+      <label className="mail-field">{t('client.mail.email')}
+        <input required type="email" value={email} autoComplete="email"
         disabled={mail.oauthPending} onChange={event => setEmail(event.target.value)} /></label>
-      {provider && (!oauth || mail.oauthPending) && <label>{t(mail.oauthPending ? 'client.mail.confirmationCode'
-        : 'client.mail.authorizationCode')}<input required value={code} type={oauth ? 'text' : 'password'}
-          autoComplete={oauth ? 'one-time-code' : 'off'} onChange={event => setCode(event.target.value)} /></label>}
-      {mail.oauthPending && <><p>{t('client.mail.awaitingAuthorization')}</p>
+      {provider && (!oauth || mail.oauthPending) && <label className="mail-field">{t(mail.oauthPending
+        ? 'client.mail.confirmationCode' : 'client.mail.authorizationCode')}<input required value={code}
+        type={oauth ? 'text' : 'password'} autoComplete={oauth ? 'one-time-code' : 'off'}
+        onChange={event => setCode(event.target.value)} /></label>}
+      {mail.oauthPending && <div className="mail-note"><p>{t('client.mail.awaitingAuthorization')}</p>
         <button type="button" className="mail-link" onClick={() => {
           setReopenError(false); void openUrl(mail.authorizationUrl).catch(() => setReopenError(true));
-        }}>
-          {t('client.mail.continueConnection')}<ArrowUpRight size={15} /></button></>}
-      {reopenError && <p role="alert">{t('client.mail.failed')}</p>}
-      {provider && !oauth && <p>{t('client.mail.authorizationHelp')}</p>}
-      <p>{t('client.mail.credentialPrivacy')}</p>
+        }}>{t('client.mail.continueConnection')}<ArrowUpRight size={15} /></button></div>}
+      {reopenError && <p className="mail-note" role="alert">{t('client.mail.failed')}</p>}
+      {provider && !oauth && <p className="mail-note">{t('client.mail.authorizationHelp')}</p>}
+      <div className="mail-privacy"><LockKeyhole size={16} /><p>{t('client.mail.credentialPrivacy')}</p></div>
       {provider ? <button className="mail-primary" type="submit"
-        disabled={!email.trim() || (!oauth || mail.oauthPending) && !code.trim()}>{t(mail.oauthPending
-        ? 'client.mail.finishConnection' : oauth ? 'client.mail.continueConnection' : 'client.mail.connect')}</button>
-        : <p role="status">{t('client.mail.noProviders')}</p>}
+        disabled={!email.trim() || (!oauth || mail.oauthPending) && !code.trim()}>
+        {oauth ? <ExternalLink size={16} /> : <Link2 size={16} />}{t(action)}</button>
+        : <p className="mail-note" role="status">{t('client.mail.noProviders')}</p>}
     </fieldset>
-  </form>;
+  </form></div>;
 }
 
 export function ComposeMail({ mail, recipient, initialSubject, inReplyTo, onSent }: {
   mail: MailboxState; recipient: string; initialSubject: string; inReplyTo?: string; onSent: () => void;
 }) {
   const [to, setTo] = useState(recipient);
+  const desktop = useDesktopLayout();
   const [subject, setSubject] = useState(initialSubject);
   const [body, setBody] = useState('');
+  const account = mail.accounts.find(item => item.id === mail.accountId);
   const submit = async (event: FormEvent) => {
     event.preventDefault();
     if (await mail.send(to, subject, body, inReplyTo)) onSent();
   };
-  return <form className="mail-form" onSubmit={submit}><fieldset disabled={mail.busy}>
-    <label>{t('client.mail.to')}<input value={to} required inputMode="email" autoFocus={!recipient}
-      onChange={event => setTo(event.target.value)} /></label>
-    <label>{t('client.mail.subject')}<input value={subject} onChange={event => setSubject(event.target.value)} /></label>
-    <label>{t('client.mail.body')}<textarea rows={9} value={body} required autoFocus={!!recipient}
-      onChange={event => setBody(event.target.value)} /></label>
-    <button className="mail-primary" type="submit" disabled={!to.trim() || !body.trim()}>
-      <Send size={16} />{t('client.mail.send')}</button>
-  </fieldset></form>;
+  return <div className="mail-editor-scroll"><form className="mail-form mail-draft" onSubmit={submit}>
+    <fieldset disabled={mail.busy}>
+      {account && <div className="mail-draft-account">
+        <MailAvatar {...providerMarks[account.provider]} square /><strong>{account.email}</strong></div>}
+      <label className="mail-line-field"><span>{t('client.mail.to')}</span><input value={to} required inputMode="email"
+        autoFocus={desktop && !recipient} onChange={event => setTo(event.target.value)} /></label>
+      <label className="mail-line-field mail-subject-field"><span>{t('client.mail.subject')}</span>
+        <input value={subject} aria-label={t('client.mail.subject')}
+          placeholder={desktop ? undefined : t('client.mail.subject')}
+          onChange={event => setSubject(event.target.value)} /></label>
+      <textarea aria-label={t('client.mail.body')} placeholder={t('client.mail.body')} value={body}
+        required autoFocus={desktop && !!recipient} onChange={event => setBody(event.target.value)} />
+      <footer><button className="mail-primary" type="submit" disabled={!to.trim() || !body.trim()}>
+        <Send size={16} />{t('client.mail.send')}</button></footer>
+    </fieldset>
+  </form></div>;
 }

@@ -1,26 +1,24 @@
 import { useState } from 'react';
-import { ChevronDown, Circle, CircleDot } from 'lucide-react';
+import { Check, ChevronDown, Folder } from 'lucide-react';
 import { AdaptiveSheet } from '../layout/AdaptiveSheet';
-import { useDesktopLayout } from '../layout/useDesktopLayout';
+import { displayText as t } from '../localization/messages';
+import type { MailFolder } from './client';
 
-export function MailChoice<T extends string>({ label, options, value, disabled, change }: {
-  label: string; options: { id: T; name: string }[]; value: string; disabled: boolean; change: (value: T) => void;
+export function MailFolderChoice({ folders, value, change, disabled }: {
+  folders: MailFolder[]; value: string; change: (id: string) => void; disabled: boolean;
 }) {
-  const desktop = useDesktopLayout();
   const [open, setOpen] = useState(false);
-  if (desktop) return <select aria-label={label} disabled={disabled} value={value}
-    onChange={event => change(event.target.value as T)}>
-    {options.map(option => <option key={option.id} value={option.id}>{option.name}</option>)}
-  </select>;
+  const label = t('client.mail.folders');
   return <>
-    <button type="button" className="mail-choice" aria-label={label} aria-expanded={open}
-      disabled={disabled || !options.length} onClick={() => setOpen(true)}>
-      <span>{options.find(item => item.id === value)?.name ?? label}</span><ChevronDown size={16} /></button>
-    {open && <AdaptiveSheet title={label} open onClose={() => setOpen(false)}>
+    <button type="button" className="mail-folder-choice" aria-label={label} aria-expanded={open}
+      disabled={disabled || !folders.length} onClick={() => setOpen(true)}>
+      <span>{folders.find(item => item.id === value)?.name ?? label}</span><ChevronDown size={18} /></button>
+    {open && <AdaptiveSheet className="mail-choice-sheet" title={label} open onClose={() => setOpen(false)}>
       <div className="mail-options" role="radiogroup" aria-label={label}>
-        {options.map(item => <button type="button" key={item.id} role="radio" aria-checked={item.id === value}
-          onClick={() => { setOpen(false); change(item.id); }}>
-          {item.id === value ? <CircleDot size={18} /> : <Circle size={18} />}{item.name}</button>)}
+        {folders.map(item => <button type="button" key={item.id} role="radio" aria-checked={item.id === value}
+          onClick={() => { setOpen(false); if (item.id !== value) change(item.id); }}>
+          <Folder size={19} aria-hidden="true" /><span>{item.name}</span>
+          {item.id === value && <Check size={18} />}</button>)}
       </div>
     </AdaptiveSheet>}
   </>;
