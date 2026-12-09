@@ -1,9 +1,9 @@
 {
   "repository": "https://github.com/piperhex/remoteai",
-  "revision": "59e658f6fb42941acc2b2dd3500864259b5af3c4",
+  "revision": "b3ea1f7f23e207125b3630d35e6e771b06c06bf4",
   "sharedSource": {
     "repository": "https://github.com/piperhex/remoteai-shared",
-    "revision": "38bc8aba6cc71f908ba8cf01e56a0e547971e407"
+    "revision": "b010ed3862aae301a4c361640ceba3b1fadfebb5"
   },
   "nativeSource": {
     "repository": "https://github.com/piperhex/remoteai-native.git",
@@ -2340,7 +2340,7 @@
     "shared/navigation/DiscoveryCard.tsx": "cb608e5dd2cfdf3f39728cd8b9314e6f1e88c67fb1f229b8e1c62d00d21b777e",
     "shared/navigation/DiscoveryCard.module.less": "3da7d4b84337033a03bfd5ae3273104fffdc67a0be42af6effa54948b5950673",
     "shared/terminal/workspace/SshX11SetupButton.tsx": "7fce575352dd10f0d8cb0c9b3bc3ae189124f95eb250481e2bd22e615109f032",
-    "shared/accounts/ChatGptMenu.tsx": "c0079a2f7c95a3d6d15be13d45b32e6f53ce4f6598424f56569c424c86f4fd0f",
+    "shared/accounts/ChatGptMenu.tsx": "0b5a60b299612748a5dd3a626b0196c54865b7cbd8dff6422475b4d18c9f340f",
     "shared/downloads/chatGptInstaller.ts": "c3b27127ccc028407fe686245731a979383c00762b7bd96ce716fb2a6774c688",
     "shared/downloads/InstallerReadyPrompt.tsx": "25b68d6abec3c72ad2c82be6eac10806967bbb18de6ae4ed262cbaaf137c5b02",
     "shared/downloads/installerPrompts.ts": "73949bc11b6e5f7376cf51957e4ef2268ea29716fb1c534bef36395bc0a3582a",

@@ -38,5 +38,5 @@ export function ChatGptMenu({ children, owner, buildArch, actions = [], notify }
       { key: 'arm64', label: 'ARM64', onClick: () => void download('arm64') },
     ] } : { ...item, onClick: () => void download(arch) });
   }
-  return items.length ? <Dropdown trigger={['hover', 'click']} menu={{ items }}>{children}</Dropdown> : null;
+  return items.length ? <Dropdown trigger={['click']} menu={{ items }}>{children}</Dropdown> : null;
 }
