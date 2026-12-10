@@ -93,9 +93,10 @@ function FolderRail({ mail, account, compose, manage, exitReader }: Pick<InboxPr
         title={item.email} onClick={() => { exitReader(); void mail.selectAccount(item.id); }}>
         <AccountMark account={item} /><span className="mail-rail-address">{item.email}</span></button>)
         : mail.folders.map(folder => <button type="button" key={folder.id}
-        aria-current={mail.folderId === folder.id ? 'true' : undefined}
+        aria-label={folder.accessibleLabel} aria-current={mail.folderId === folder.id ? 'true' : undefined}
         onClick={() => { exitReader(); void mail.selectFolder(folder.id); }}>
-        <MailFolderIcon id={folder.id} /><span>{folder.label}</span></button>)}
+        <MailFolderIcon id={folder.id} /><span>{folder.label}</span>
+        {folder.count !== undefined && <small className="mail-folder-count">{folder.count}</small>}</button>)}
     </nav>
   </aside>;
 }

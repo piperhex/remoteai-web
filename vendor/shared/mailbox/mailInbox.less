@@ -3,7 +3,7 @@
 .mailbox-page {
   .mail-workspace {
     display: grid; flex: 1; min-height: 0; min-width: 0; overflow: hidden;
-    grid-template-columns: minmax(148px, clamp(16%, 17em, 21%)) minmax(0, 1fr);
+    grid-template-columns: minmax(max(148px, 12em), clamp(16%, 17em, 21%)) minmax(0, 1fr);
   }
   .mail-rail {
     display: flex; flex-direction: column; min-width: 0; min-height: 0; padding: 20px 0 0;
@@ -40,6 +40,8 @@
     button[aria-current='true'] { background: var(--mail-tint); font-weight: 650; }
     button svg { flex: none; color: var(--mail-muted); }
     button[aria-current='true'] svg { color: var(--mail-action); }
+    .mail-folder-count { flex: none; margin-inline-start: auto; color: var(--mail-muted);
+      font-size: .89em; font-variant-numeric: tabular-nums; }
     button span { min-width: 0; overflow-wrap: anywhere; }
   }
   .mail-inbox { min-width: 0; min-height: 0; display: flex; flex-direction: column; background: var(--mail-bg); }
@@ -122,7 +124,7 @@
     }
     .mail-workspace:not(.is-reading) .has-source .mail-row-source { grid-column: 3; grid-row: 1; }
     .mail-workspace:not(.is-reading) .has-source time { grid-column: 4; }
-    .mail-workspace.is-reading { grid-template-columns: minmax(152px, 16%) minmax(230px, 30%) minmax(0, 1fr); }
+    .mail-workspace.is-reading { grid-template-columns: minmax(max(152px, 12em), 16%) minmax(230px, 30%) minmax(0, 1fr); }
     .mail-workspace.is-reading .mail-inbox { display: flex; border-inline-end: 1px solid var(--mail-line); }
     .is-reading .mail-row { padding-inline: 12px; gap: .65em; }
   }
