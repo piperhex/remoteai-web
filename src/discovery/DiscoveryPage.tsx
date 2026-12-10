@@ -5,7 +5,7 @@ import type { DiscoveryPins } from '../../../../shared/navigation/useDiscoveryPi
 import type { DiscoveryPage as DiscoveryDestination } from '../../../../shared/navigation/discovery';
 import { t, useLanguage } from '../../../../shared/localization/browserClient';
 import { DownloadCountIcon } from '../../../../shared/downloads/DownloadCountIcon';
-import { LoungeIcon } from '../../../../shared/lounge/LoungeIcon';
+import { LoungeIcon, UnreadNavigationIcon } from '../../../../shared/lounge/LoungeIcon';
 import { useDesktopLayout } from '../../../../shared/layout/useDesktopLayout';
 import {
   desktopDiscoveryEntries, desktopDiscoveryIcons, discoveryIcons, discoveryPreferences, webDiscoveryEntries,
@@ -13,9 +13,10 @@ import {
 } from './tools';
 import './styles.css';
 
-export function DiscoveryPage({ owner, loungeUnread = 0, pins, onOpen }: {
+export function DiscoveryPage({ owner, loungeUnread = 0, mailUnread = 0, pins, onOpen }: {
   owner?: string;
   loungeUnread?: number;
+  mailUnread?: number;
   pins: DiscoveryPins<DesktopDiscoveryTool>;
   onOpen: (page: Exclude<DiscoveryDestination, 'port-mappings'>) => void;
 }) {
@@ -32,11 +33,15 @@ export function DiscoveryPage({ owner, loungeUnread = 0, pins, onOpen }: {
       {entries.map(({ page, label }) => {
         const Icon = icons[page];
         const name = t(label);
+        const count = !desktop && page === 'mailbox' ? mailUnread : 0;
         const open = <button key={page} type="button" className={`discovery-row discovery-${page}`}
+          aria-label={name} aria-description={count > 0 ? String(count) : undefined}
           aria-keyshortcuts={desktop ? 'Shift+F10' : undefined} onClick={() => onOpen(page)}>
           {page === 'downloads'
             ? <DownloadCountIcon owners={[owner]} target><Icon size={25} aria-hidden="true" /></DownloadCountIcon>
-            : page === 'lounge' ? <LoungeIcon unread={loungeUnread} /> : <Icon size={25} aria-hidden="true" />}
+            : page === 'lounge' ? <LoungeIcon unread={loungeUnread} />
+            : count > 0 ? <UnreadNavigationIcon unread={count}><Icon size={25} /></UnreadNavigationIcon>
+            : <Icon size={25} aria-hidden="true" />}
           <span>{name}</span>
           <ChevronRight className="discovery-chevron" size={20} aria-hidden="true" />
         </button>;

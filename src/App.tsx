@@ -36,7 +36,7 @@ import { AccountsPage } from "./accounts/AccountsPage";
 import { SettingsPage } from "./settings/SettingsPage";
 import { DownloadManagerPage } from './downloads/DownloadManagerPage';
 import { LoungePage } from '../../../shared/lounge/LoungePage';
-import { LoungeIcon } from '../../../shared/lounge/LoungeIcon';
+import { LoungeIcon, UnreadNavigationIcon } from '../../../shared/lounge/LoungeIcon';
 import { useWebLounge } from './lounge/useWebLounge';
 import { ExtensionMarketContext } from "../../../shared/browser/extensions/market";
 import { BookmarkProvider } from '../../../shared/browser/bookmarks/context';
@@ -57,7 +57,8 @@ import { loadRefreshMinutes, REFRESH_INTERVAL_EVENT } from "./settings/refreshIn
 import { useTotpVault } from "./useTotpVault";
 import { ChatPage } from "./chat/ChatPage";
 import { PrimaryPagePager } from './navigation/PrimaryPagePager';
-import { WebMailbox } from './discovery/WebMailbox';
+import { WebMailbox, useWebMailboxClient } from './discovery/WebMailbox';
+import { useInboxUnread } from '../../../shared/mailbox/useInboxUnread';
 import type { PrimaryPage } from '../../../shared/navigation/pageSwipe';
 import { useDesktopLayout, usePanelVisibility } from "../../../shared/layout/useDesktopLayout";
 import { useChatViewport } from './chat/useChatViewport';
@@ -323,7 +324,10 @@ function AppShell() {
   useMailDownloads(session);
   const desktopLayout = useDesktopLayout();
   const pins = useDiscoveryPins(discoveryPreferences);
-  const unreadBadge = useUnreadBadge(session ? JSON.stringify([session.baseUrl, session.email]) : '', lounge.state);
+  const mailbox = useWebMailboxClient(session);
+  const mailUnread = useInboxUnread(mailbox?.inboxUnread);
+  const unreadBadge = useUnreadBadge(session ? JSON.stringify([session.baseUrl, session.email]) : '', lounge.state, mailUnread);
+  const discoveryUnread = lounge.state.unread + mailUnread;
   useAppBadge(unreadBadge.count, !desktopLayout);
   const [browserTabBarHost, setBrowserTabBarHost] = useState<HTMLDivElement | null>(null);
   const browserFromMail = page === 'browser' && previousPage === 'mailbox';
@@ -412,7 +416,7 @@ function AppShell() {
     dispatch(pageChanged(destination));
   };
   const discoveryPage = <DiscoveryPage owner={downloadScope} loungeUnread={lounge.state.unread}
-    pins={pins} onOpen={openDiscoveryTool} />;
+    mailUnread={mailUnread} pins={pins} onOpen={openDiscoveryTool} />;
   const otherPages = {
     mailbox: null,
     browser: null,
@@ -444,6 +448,7 @@ function AppShell() {
   const toggleInBrowser = page === 'browser' && desktopLayout;
   const pinnedTools = desktopDiscoveryEntries.filter(entry => pins.pinned.includes(entry.page) && entry.page !== 'browser')
     .map(entry => ({ key: entry.page, label: t(entry.label), icon: desktopDiscoveryIcons[entry.page] }));
+  const mailBadgePage = pins.pinned.includes('mailbox') ? 'mailbox' : 'discover';
   const sidebarItems = [
     ...navItems.filter(item => item.key !== 'browser' || pins.pinned.includes('browser')),
     { key: 'remote-desktop', label: t('client.remoteDesktop.remoteDesktop'), icon: Monitor },
@@ -466,9 +471,12 @@ function AppShell() {
       <nav>{sidebarItems.map((item) => <Tooltip key={item.key} placement="right"
         title={menuVisible ? undefined : item.label}>
         <button type="button" aria-label={item.label} aria-current={activeNavigationPage === item.key ? 'page' : undefined}
+          aria-description={item.key === mailBadgePage && mailUnread > 0 ? String(mailUnread) : undefined}
           className={`sidebar-nav-${item.key}${activeNavigationPage === item.key ? ' active' : ''}`}
           onClick={() => openDiscoveryTool(item.key)}>
-          {item.key === 'discover' || item.key === 'downloads'
+          {item.key === mailBadgePage && mailUnread > 0
+            ? <UnreadNavigationIcon unread={mailUnread}><item.icon size={19} /></UnreadNavigationIcon>
+            : item.key === 'discover' || item.key === 'downloads'
             ? <DownloadCountIcon owners={[downloadScope]}><item.icon size={19} /></DownloadCountIcon>
             : item.key === 'lounge' ? <LoungeIcon unread={lounge.state.unread} /> : <item.icon size={19} />}
           <span>{item.label}</span>
@@ -519,9 +527,9 @@ function AppShell() {
         {isDiscoveryPage(page)
           && !['files', 'downloads', 'token-summary', 'lounge', 'totp', 'devices', 'ssh', 'browser', 'mailbox'].includes(page)
           && <DiscoveryBackButton onBack={() => dispatch(pageChanged('discover'))} />}
-        {session && (page === 'mailbox' || browserFromMail) &&
+        {session && mailbox && (page === 'mailbox' || browserFromMail) &&
           <div style={{ display: page === 'mailbox' ? 'contents' : 'none' }}>
-            <WebMailbox key={JSON.stringify([session.baseUrl, session.email])} session={session}
+            <WebMailbox key={JSON.stringify([session.baseUrl, session.email])} session={session} client={mailbox}
               onBack={() => dispatch(pageChanged('discover'))} />
           </div>}
         <RetainedView active={page === 'browser'}>
@@ -548,9 +556,10 @@ function AppShell() {
       <div className="mobile-tabbar-items" role="tablist">
         {navItems.map(({ key, label, icon, mobileIcon: MobileIcon = icon }) => <button key={key} type="button" role="tab"
           className="mobile-tab" aria-label={label} aria-selected={key === activeNavigationPage}
+          aria-description={key === 'discover' && discoveryUnread > 0 ? String(discoveryUnread) : undefined}
           onClick={() => dispatch(pageChanged(key))}>
           {key === 'discover'
-            ? <DiscoveryIcon owner={downloadScope} unread={lounge.state.unread} size={MOBILE_NAVIGATION_ICON_SIZE} />
+            ? <DiscoveryIcon owner={downloadScope} unread={discoveryUnread} size={MOBILE_NAVIGATION_ICON_SIZE} />
             : <MobileIcon size={MOBILE_NAVIGATION_ICON_SIZE} aria-hidden="true" />}
         </button>)}
       </div><SafeArea position="bottom" />
