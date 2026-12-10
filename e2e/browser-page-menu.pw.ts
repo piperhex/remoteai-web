@@ -8,8 +8,8 @@ for (const dark of [false, true]) {
     const preview = page.locator('.website-browser-stream');
     await preview.click({ button: 'right' });
     const menu = page.getByRole('menu', { name: '标签页操作' });
-    await expect(menu.getByRole('menuitem')).toHaveText(['引用网页', '截图并标注网页', '复制图片', '下载图片']);
-    const annotate = menu.getByRole('menuitem', { name: '截图并标注网页', exact: true });
+    await expect(menu.getByRole('menuitem')).toHaveText(['引用网页', '截图并标注', '复制图片', '下载图片']);
+    const annotate = menu.getByRole('menuitem', { name: '截图并标注', exact: true });
     await annotate.hover();
     const label = `web-${dark ? 'dark-narrow-20px' : 'light-wide-14px'}`;
     await page.screenshot({ path: info.outputPath(`${label}-menu.png`) });
@@ -65,7 +65,7 @@ for (const phone of [false, true]) {
       await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await touch.detach();
     } else await heading.click({ button: 'right' });
     const menu = page.getByRole('menu', { name: '标签页操作' });
-    await expect(menu.getByRole('menuitem')).toHaveText(['引用网页', '截图并标注网页']);
+    await expect(menu.getByRole('menuitem')).toHaveText(['引用网页', '截图并标注']);
     await menu.getByRole('menuitem', { name: '引用网页', exact: true }).hover();
     await page.screenshot({ path: info.outputPath('manual-content-menu.png'), animations: 'disabled' });
     await menu.getByRole('menuitem', { name: '引用网页', exact: true }).click();
@@ -97,3 +97,51 @@ test('web preview menu: quote a background tab and close it from the focused for
   await input.press('Control+w');
   await expect(target).toHaveCount(0);
 });
+
+for (const phone of [false, true]) {
+  test('web preview menu: quote only selected text on ' + (phone ? 'phone' : 'desktop'), async ({ page }, info) => {
+    await page.setViewportSize({ width: phone ? 390 : 1280, height: phone ? 844 : 900 });
+    await page.route('**/e2e/manual-form', route => route.fulfill({ contentType: 'text/html; charset=utf-8',
+      body: '<title>交付清单</title><p>前文 <b>交付时间已确认</b> 后文</p>' }));
+    await page.goto('e2e/browser-page-menu-harness.html?mode=web&kind=manual');
+    await page.getByRole('button', { name: '打开网页', exact: true }).click();
+    const frame = page.frameLocator('iframe[data-browser-frame]').last();
+    const phrase = frame.getByText('交付时间已确认', { exact: true });
+    const selectText = () => phrase.evaluate(node => {
+      const doc = node.ownerDocument;
+      const range = doc.createRange();
+      range.selectNodeContents(node);
+      doc.getSelection()!.removeAllRanges();
+      doc.getSelection()!.addRange(range);
+    });
+    await selectText();
+    if (phone) {
+      const bounds = (await phrase.boundingBox())!;
+      const touch = await page.context().newCDPSession(page);
+      await touch.send('Input.dispatchTouchEvent', { type: 'touchStart',
+        touchPoints: [{ x: bounds.x + bounds.width / 2, y: bounds.y + bounds.height / 2 }] });
+      await expect(page.getByRole('menuitem', { name: '引用选中文本', exact: true })).toBeVisible();
+      await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+      await touch.detach();
+    } else await phrase.click({ button: 'right' });
+    const menu = page.getByRole('menu', { name: '标签页操作' });
+    await expect(menu.getByRole('menuitem')).toHaveText(['引用选中文本', '引用网页', '截图并标注']);
+    await menu.getByRole('menuitem', { name: '引用选中文本', exact: true }).hover();
+    await expect(menu).toBeInViewport();
+    await page.screenshot({ path: info.outputPath('selected-text-menu.png') });
+    await menu.getByRole('menuitem', { name: '引用选中文本' }).click();
+    await expect(page.getByTestId('page-quote')).toHaveText('交付时间已确认');
+    await expect(page.getByTestId('page-quote')).not.toHaveAttribute('data-tab-id');
+    await expect(page.getByTestId('references')).toHaveText('1');
+    await page.screenshot({ path: info.outputPath('selected-text-draft.png') });
+    if (!phone) {
+      await expect(menu).toBeHidden();
+      await selectText();
+      await page.getByRole('tab', { name: '交付清单', exact: true }).click({ button: 'right' });
+      await expect(menu.getByRole('menuitem').nth(-3)).toHaveText('引用选中文本');
+      await page.getByRole('button', { name: '切换草稿' }).evaluate(button => button.click());
+      await menu.getByRole('menuitem', { name: '引用选中文本' }).click();
+      await expect(page.getByTestId('references')).toHaveText('1');
+    }
+  });
+}

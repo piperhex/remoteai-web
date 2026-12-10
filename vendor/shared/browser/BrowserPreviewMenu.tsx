@@ -1,3 +1,4 @@
+import { useMenuSelection, type BrowserReferenceActions } from './references/menuSelection';
 import { useEffect, useState, type ReactElement } from 'react';
 import { message } from 'antd';
 import { ThreadContextMenu } from '../chat/ThreadContextMenu';
@@ -7,10 +8,11 @@ import type { MarketText } from '../provider-market/i18n';
 
 /** Remote page images have no native webpage menu. Retain their copy/save actions here. */
 export function BrowserPreviewMenu({ active, source, annotate, reference, t, children }: {
-  active: boolean; source: string; annotate?: () => void; reference?: () => void; t: MarketText; children: ReactElement;
+  active: boolean; source: string; annotate?: () => void; reference?: BrowserReferenceActions; t: MarketText; children: ReactElement;
 }) {
+  const selection = useMenuSelection();
   const [open, setOpen] = useState(false);
-  const [selected, setSelected] = useState<{ source: string; annotate?: () => void; reference?: () => void }>();
+  const [selected, setSelected] = useState<{ source: string; annotate?: () => void; reference?: BrowserReferenceActions }>();
   useEffect(() => { if (!active) setOpen(false); }, [active]);
   const perform = async (action: 'copy' | 'save') => {
     setOpen(false);
@@ -24,10 +26,13 @@ export function BrowserPreviewMenu({ active, source, annotate, reference, t, chi
     }
   };
   return <ThreadContextMenu open={open && active} disabled={!active} onOpenChange={value => {
+    selection.open(value ? reference : undefined);
     setOpen(value); if (value) setSelected({ source, annotate, reference });
   }} menu={{ 'aria-label': t('market.browserTabActions'), items: [
+    ...(selection.quote ? [{ key: 'selection', label: t('market.browserQuoteSelection'),
+      onClick: () => { setOpen(false); selection.quote?.(); } }] : []),
     { key: 'reference', label: t('market.browserReferencePage'), disabled: !reference,
-      onClick: () => { setOpen(false); selected?.reference?.(); } },
+      onClick: () => { setOpen(false); selected?.reference?.page(); } },
     { key: 'annotate', label: t('market.browserAnnotateAndReference'), disabled: !annotate,
       onClick: () => { setOpen(false); selected?.annotate?.(); } },
     { type: 'divider' },

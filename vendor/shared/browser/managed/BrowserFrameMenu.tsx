@@ -1,3 +1,4 @@
+import { useMenuSelection, type BrowserReferenceActions } from '../references/menuSelection';
 import { useEffect, useRef, useState, type ReactElement, type RefObject } from 'react';
 import { useFrameCloseShortcut } from '../BrowserCloseShortcut';
 import { ThreadContextMenu } from '../../chat/ThreadContextMenu';
@@ -5,12 +6,13 @@ import type { MarketText } from '../../provider-market/i18n';
 
 /** DOM events do not bubble out of an iframe. Forward the gesture only from readable documents. */
 export function BrowserFrameMenu({ frame, active, reference, annotate, t, children }: {
-  frame: RefObject<HTMLIFrameElement>; active: boolean; reference?: () => void; annotate?: () => void;
+  frame: RefObject<HTMLIFrameElement>; active: boolean; reference?: BrowserReferenceActions; annotate?: () => void;
   t: MarketText; children: ReactElement;
 }) {
   const close = useFrameCloseShortcut();
   const shortcut = useRef(close);
   shortcut.current = close;
+  const selection = useMenuSelection();
   const [open, setOpen] = useState(false);
   const selected = useRef({ reference, annotate });
   useEffect(() => {
@@ -54,10 +56,13 @@ export function BrowserFrameMenu({ frame, active, reference, annotate, t, childr
     return () => { remove?.(); element.removeEventListener('load', bind); };
   }, [active, frame]);
   return <ThreadContextMenu open={active && open} disabled={!active} onOpenChange={value => {
+    selection.open(value ? reference : undefined);
     if (value) selected.current = { reference, annotate }; setOpen(value);
   }} menu={{ 'aria-label': t('market.browserTabActions'), items: [
+    ...(selection.quote ? [{ key: 'selection', label: t('market.browserQuoteSelection'),
+      onClick: () => { setOpen(false); selection.quote?.(); } }] : []),
     { key: 'reference', label: t('market.browserReferencePage'), disabled: !reference,
-      onClick: () => { setOpen(false); selected.current.reference?.(); } },
+      onClick: () => { setOpen(false); selected.current.reference?.page(); } },
     { key: 'annotate', label: t('market.browserAnnotateAndReference'), disabled: !annotate,
       onClick: () => { setOpen(false); selected.current.annotate?.(); } },
   ] }}>{children}</ThreadContextMenu>;

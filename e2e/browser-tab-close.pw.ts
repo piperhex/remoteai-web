@@ -52,7 +52,7 @@ for (const enlarged of [false, true]) test(`closing last and all mobile tabs ret
     await browser.getByRole('button', { name: '管理标签页（3）' }).click();
     await longPress(page, browser.locator('.browser-tab-select').first(), '标签页操作');
     const tabMenu = page.getByRole('menu', { name: '标签页操作' });
-    await expect(tabMenu.getByRole('menuitem').last()).toHaveText('截图并标注网页');
+    await expect(tabMenu.getByRole('menuitem').last()).toHaveText('截图并标注');
     await page.screenshot({ path: info.outputPath('tab-context-menu.png'), animations: 'disabled' });
     await tabMenu.getByRole('menuitem', { name: '关闭', exact: true }).click();
     await expect(manager).toBeVisible(); await expect(browser.locator('.pm-browser-page')).toHaveCount(2);

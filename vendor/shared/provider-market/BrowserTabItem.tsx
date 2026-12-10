@@ -1,3 +1,4 @@
+import type { BrowserReferenceActions } from '../browser/references/menuSelection';
 import { X } from 'lucide-react';
 import { BrowserTabContextMenu } from './BrowserTabContextMenu';
 import type { BrowserTab } from './browserState';
@@ -8,7 +9,7 @@ interface Props {
   tab: BrowserTab; tabs: BrowserTab[]; active: boolean; loading: boolean; menuOpen: boolean; t: MarketText;
   select: (id: string) => void; close: (id: string) => void; closeTabs: (ids: string[]) => void;
   setMenuOpen: (open: boolean) => void;
-  reference?: () => void; descriptionId?: string; annotate?: (id: string) => void;
+  reference?: BrowserReferenceActions; descriptionId?: string; annotate?: (id: string) => void;
 }
 
 export function BrowserTabItem({ tab, tabs, active, loading, menuOpen, t, select, close, closeTabs, setMenuOpen,

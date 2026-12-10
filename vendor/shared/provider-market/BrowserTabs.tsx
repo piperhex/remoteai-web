@@ -1,3 +1,4 @@
+import type { BrowserReferenceActions } from '../browser/references/menuSelection';
 import { useEffect, useState } from 'react';
 import { Dropdown } from 'antd';
 import { isTauri } from '@tauri-apps/api/core';
@@ -18,7 +19,7 @@ interface Props {
   language: Language; visits: ReadonlyMap<string, BrowserTabPage>; loadingTabs: ReadonlySet<string>;
   select: (id: string) => void; close: (id: string) => void; menuChanged: (open: boolean) => void;
   closeTabs: (ids: string[]) => void; annotate?: (id: string) => void;
-  reference?: (tab: BrowserTab) => (() => void) | undefined;
+  reference?: (tab: BrowserTab) => BrowserReferenceActions | undefined;
   windowDragRegion?: boolean;
   dragging?: boolean;
 }

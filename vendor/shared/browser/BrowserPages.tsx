@@ -1,3 +1,4 @@
+import type { BrowserReferenceActions } from './references/menuSelection';
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { BrowserTabContextMenu } from '../provider-market/BrowserTabContextMenu';
 import { BrowserTabCanvas } from './zoom/BrowserTabCanvas';
@@ -21,7 +22,7 @@ import { ExtensionOptionsSurface } from './extensions/ExtensionOptionsSurface';
 /** Keep tab cards and navigation available when an older mobile page releases its renderer. */
 export function BrowserPages({ browser, t, manager, compact, query, blocked, select, loadingChanged, desktopTabs, annotate, reference,
   home, bookmarks, recordVisit, updatePage, zoomAnchor, mouseEnabled, renderDataPage }: {
-  reference?: (tab: BrowserWindowProps['tabs'][number]) => (() => void) | undefined;
+  reference?: (tab: BrowserWindowProps['tabs'][number]) => BrowserReferenceActions | undefined;
   mouseEnabled?: boolean; annotate?: (id: string) => void;
   zoomAnchor: HTMLSpanElement | null;
   browser: BrowserWindowProps & { embedded?: boolean; onPageNavigate?: (id: string, url: string) => void };

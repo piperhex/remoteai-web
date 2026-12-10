@@ -212,7 +212,7 @@ for (const dark of [false, true]) test(`mobile browser retains pages and opens b
   const menuButtons = popup.getByRole('button');
   await expect(menuButtons.nth(0)).toHaveAccessibleName('刷新');
   await expect(menuButtons.nth(1)).toHaveAccessibleName('引用网页');
-  await expect(menuButtons.nth(2)).toHaveAccessibleName('截图并标注网页');
+  await expect(menuButtons.nth(2)).toHaveAccessibleName('截图并标注');
   await expect(menuButtons.nth(3)).toHaveAccessibleName('添加书签');
   await page.screenshot({ path: info.outputPath(`web-mobile-${dark ? 'dark-20px' : 'light-14px'}-refresh-menu.png`),
     animations: 'disabled' });

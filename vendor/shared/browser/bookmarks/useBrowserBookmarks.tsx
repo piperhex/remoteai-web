@@ -1,9 +1,10 @@
+import { useMenuSelection, type BrowserReferenceActions } from '../references/menuSelection';
 import { IncognitoIcon } from '../IncognitoIcon';
 import { randomUUID } from '../../crypto/randomUUID';
 import { useState, type ReactNode } from 'react';
 import { Button, Modal, Popover, Switch, theme } from 'antd';
 import { isTauri } from '@tauri-apps/api/core';
-import { BookMarked, Link, PencilLine, Check, ChevronRight, Cloud, PanelTop, RotateCw, Settings, Star } from 'lucide-react';
+import { BookMarked, Link, Quote, PencilLine, Check, ChevronRight, Cloud, PanelTop, RotateCw, Settings, Star } from 'lucide-react';
 import type { BrowserTab } from '../../provider-market/browserState';
 import type { MarketText } from '../../provider-market/i18n';
 import { bookmarkUrl, pageBookmark, type Bookmark } from './model';
@@ -24,7 +25,7 @@ export function useBrowserBookmarks(options: {
   owner?: Document;
   newIncognitoTab?: () => void;
   tab?: BrowserTab; t: MarketText; navigate: (url: string) => void; newTab: (url: string) => void;
-  reference?: () => void;
+  reference?: BrowserReferenceActions;
   annotation?: { enabled: boolean; open: () => void };
   reload?: () => void; newFolderLabel: string; openManager: () => void;
   settingsContent?: (dismiss: () => void) => ReactNode;
@@ -34,6 +35,7 @@ export function useBrowserBookmarks(options: {
   const compact = narrow && !isTauri();
   const { token } = theme.useToken();
   const { entries, showBar, status, store } = useBookmarks();
+  const selection = useMenuSelection();
   const [settings, setSettings] = useState(false);
   const [menu, setMenu] = useState(false);
   const [drawer, setDrawer] = useState(false);
@@ -67,7 +69,9 @@ export function useBrowserBookmarks(options: {
       title={t(saved ? 'market.bookmarkEdit' : 'market.bookmarkAdd')} disabled={!address} aria-pressed={!!saved}
       className="browser-bookmark-star" onClick={() => saved ? edit(saved) : create('link', true)}>
       <Star size={17} fill={saved ? 'currentColor' : 'none'} /></button>,
-    settings: <Popover trigger="click" placement="bottomRight" open={settings} onOpenChange={setSettings} destroyOnHidden
+    settings: <Popover trigger="click" placement="bottomRight" open={settings} destroyOnHidden onOpenChange={value => {
+      selection.open(value ? options.reference : undefined); setSettings(value);
+    }}
       overlayClassName="browser-bookmark-settings-popup" zIndex={1700} arrow={false}
       styles={{ body: { padding: 6, borderRadius: 12, border: `1px solid ${token.colorBorderSecondary}` } }}
       content={<BrowserSettingsPanel footer={<>
@@ -80,8 +84,11 @@ export function useBrowserBookmarks(options: {
         {options.reload && <BrowserSettingsAction icon={RotateCw} disabled={!tab?.url} onClick={() => {
           setSettings(false); options.reload?.();
         }}>{t('market.browserReload')}</BrowserSettingsAction>}
+        {options.reload && options.annotation && selection.quote && <BrowserSettingsAction icon={Quote} onClick={() => {
+          setSettings(false); selection.quote?.();
+        }}>{t('market.browserQuoteSelection')}</BrowserSettingsAction>}
         {options.reload && options.annotation && <BrowserSettingsAction icon={Link} disabled={!options.reference} onClick={() => {
-          setSettings(false); options.reference?.();
+          setSettings(false); options.reference?.page();
         }}>{t('market.browserReferencePage')}</BrowserSettingsAction>}
         {options.annotation && <BrowserSettingsAction icon={PencilLine} disabled={!options.annotation.enabled}
           onClick={() => { setSettings(false); options.annotation?.open(); }}>

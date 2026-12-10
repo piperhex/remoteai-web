@@ -1,3 +1,4 @@
+import type { BrowserReferenceActions } from '../browser/references/menuSelection';
 import { useCallback, useContext, useEffect, useRef, useState, type ComponentType, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { Download, ExternalLink, History, KeyRound, Maximize2, Mouse, Plus, X } from 'lucide-react';
@@ -64,7 +65,7 @@ const useMousePreference = mousePreference(() => localStorage);
 export interface BrowserSurfaceProps {
   ownerDocument?: Document;
   onAnnotate?: () => void;
-  onReference?: () => void;
+  onReference?: BrowserReferenceActions;
   tab: BrowserTab; active: boolean; command: { sequence: number; action: BrowserAction } | null;
   onNavigate: (url: string) => void; t: MarketText;
   onPopup: (url: string) => void;
@@ -127,7 +128,7 @@ function BrowserContentsView(props: Parameters<typeof BrowserContents>[0]) {
   const reference = useBrowserPageReference({ tabs, pages: annotation.pages, enabled: open && !!props.embedded,
     referenced: props.onReferenced });
   useNativePageAnnotation({ tab: open ? tab : undefined, client, label: t('market.browserAnnotateAndReference'),
-    referenceLabel: t('market.browserReferencePage'), reference: tab && reference(tab),
+    selectionLabel: t('market.browserQuoteSelection'), referenceLabel: t('market.browserReferencePage'), reference: tab && reference(tab),
     close: () => props.onCloseTab(activeId), enabled: annotation.enabled, capture: annotation.open });
   const managingExtensions = tab?.dataPage?.kind === 'extensions';
   const extensionSource = managingExtensions ? tabs.find(entry => entry.id === tab.dataPage?.sourceId) : undefined;

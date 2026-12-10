@@ -1,3 +1,4 @@
+import type { BrowserReferenceActions } from './references/menuSelection';
 import { useLayoutEffect, useRef, useSyncExternalStore } from 'react';
 import { isTauri } from '@tauri-apps/api/core';
 import { useImageAnnotationTarget } from '../chat/ImageAnnotations';
@@ -9,7 +10,7 @@ const noSubscription = () => () => {};
 
 export function useNativePageAnnotation(options: {
   tab?: BrowserTab; client: BrowserClient; label: string; enabled: boolean; capture: () => void;
-  close: () => void; referenceLabel: string; reference?: () => void;
+  close: () => void; referenceLabel: string; selectionLabel: string; reference?: BrowserReferenceActions;
 }) {
   const target = useImageAnnotationTarget();
   const receiver = useSyncExternalStore(target?.subscribe ?? noSubscription, () => target?.current);
@@ -23,10 +24,11 @@ export function useNativePageAnnotation(options: {
   useLayoutEffect(() => {
     if (!native || !tab) return;
     return registerPageAnnotation({ id: tab.id, kind, label, enabled, referenceLabel: options.referenceLabel,
-      canReference }, action => {
+      canReference, selectionLabel: options.selectionLabel }, (action, text) => {
       if (action === 'close') { actions.current.close(); return; }
       if (target?.current !== receiver) return;
-      if (action === 'reference') actions.current.reference?.(); else actions.current.capture();
+      if (action === 'selection') { if (text) actions.current.reference?.quoteSelection(text); return; }
+      if (action === 'reference') actions.current.reference?.page(); else actions.current.capture();
     });
-  }, [native, tab?.id, tab?.url, kind, label, enabled, canReference, options.referenceLabel, receiver, target]);
+  }, [native, tab?.id, tab?.url, kind, label, enabled, canReference, options.referenceLabel, options.selectionLabel, receiver, target]);
 }
