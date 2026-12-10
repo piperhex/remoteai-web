@@ -103,7 +103,7 @@ function FolderRail({ mail, account, compose, manage, exitReader }: Pick<InboxPr
 export function MailInbox(props: InboxProps) {
   const { mail, account, compose, read, reply, reading, desktop } = props;
   const list = useRef<HTMLDivElement>(null);
-  const end = useMailPagination(mail, list, !reading);
+  const end = useMailPagination(mail, list);
   const title = useRef<HTMLHeadingElement>(null);
   const origin = useRef<{ row: HTMLButtonElement; offset: number } | null>(null);
   const wasReading = useRef(false);

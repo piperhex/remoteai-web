@@ -1,9 +1,9 @@
 import { useEffect, useRef, type RefObject } from 'react';
 import type { MailboxState } from './useMailbox';
 
-export function useMailPagination(mail: MailboxState, list: RefObject<HTMLDivElement>, enabled: boolean) {
+export function useMailPagination(mail: MailboxState, list: RefObject<HTMLDivElement>) {
   const end = useRef<HTMLButtonElement>(null);
-  const eligible = enabled && !!mail.next && !mail.busy && !mail.error;
+  const eligible = !!mail.next && !mail.busy && !mail.error;
   useEffect(() => {
     if (!eligible || !end.current || !list.current || typeof IntersectionObserver === 'undefined') return;
     const observer = new IntersectionObserver(entries => {
