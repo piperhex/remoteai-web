@@ -1,13 +1,13 @@
 {
   "repository": "https://github.com/piperhex/remoteai",
-  "revision": "5aedfcef061b3b34efe450310adf4ffff510fb2e",
+  "revision": "429fa458610e7a22d8ca7b2d98df4117e5ff0e05",
   "sharedSource": {
     "repository": "https://github.com/piperhex/remoteai-shared",
-    "revision": "d330d967792a039fe3c4a394bf1fa214ea679781"
+    "revision": "448070e46923d666a01726ff96ada4d02cbc5ef7"
   },
   "nativeSource": {
     "repository": "https://github.com/piperhex/remoteai-native.git",
-    "revision": "eed2abd5f9caf8d8e3f999ea4a0211a865cfdccd"
+    "revision": "52d47ac94ea90b6ece2993b55e76091b72030cc9"
   },
   "i18n": "https://github.com/piperhex/remoteai-i18n/releases/download/i18n-v0.1.95/remoteai-i18n-0.1.95.tgz",
   "files": {
@@ -745,7 +745,7 @@
     "shared/terminal/views/TerminalLinkMenu.tsx": "461903345fc60a554d8f380ae4c1588bf8fe164c025a3ab1c3119860a304f828",
     "shared/terminal/SshMenu.tsx": "a43fb6df7b4c97cbfd5cecf97ea548ae1ccc6c6a519f5d781cb812a88517cefe",
     "shared/terminal/SshFiles.tsx": "c67be601bc96266ac6aa6fa7ba2e968b744a9439618a5f99328c4a6305c85758",
-    "shared/terminal/SshProjectBrowser.tsx": "8730ae7822b53c07f7679cab8506518f578d49ded7ce794d00bd8b5a3071134d",
+    "shared/terminal/SshProjectBrowser.tsx": "3ac063a172949eff3897b6753d68cb600a0334e0edb0f6be94a17b633eddb9c1",
     "shared/terminal/views/TerminalTabStrip.tsx": "e6dd32fd91f0825188a4c2de4ff998f0fc178e1805944ae4ea494fe0ad82bc1d",
     "shared/terminal/SshDropTarget.tsx": "e61ac698c41a0b42b6d6eee0ca75881bdde30625d483a14d87812f633401e3e2",
     "shared/terminal/useSshDropQueue.ts": "d8d7f3cb93b1a32daa9847759d507601e78a5acad17309a1a08420449987b7ed",

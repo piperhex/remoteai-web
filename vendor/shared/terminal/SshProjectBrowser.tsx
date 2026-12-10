@@ -19,6 +19,8 @@ import type { SshApi } from './ssh';
 import './sshProjectBrowser.css';
 import { browserFileRenderer } from '../file-preview/BrowserFilePreview';
 import { sshPreviewLoader } from '../file-preview/sshLoader';
+import { useDesktopLayout } from '../layout/useDesktopLayout';
+import { ProjectDownloadCard } from '../project-browser/views/ProjectDownloadCard';
 
 export function SshProjectBrowser({ api, id, active, nativeDrop, pendingUpload, download: managedDownload }: {
   api: SshApi; id: string; active: boolean; nativeDrop?: SshNativeDrop; pendingUpload?: PendingSshUpload;
@@ -31,11 +33,15 @@ export function SshProjectBrowser({ api, id, active, nativeDrop, pendingUpload, 
   const uploadInput = useRef<HTMLInputElement>(null);
   const uploadDirectory = useRef('');
   const { client, download } = useMemo(() => getSshProjectClient(api, id), [api, id]);
-  const renderPreview = useMemo(() => browserFileRenderer(sshPreviewLoader(api, id)), [api, id]);
+  const desktopLayout = useDesktopLayout();
   const host = useMemo<BrowserHost>(() => ({
     copyPath: path => copyText(path), download: managedDownload ?? download, downloadDirectory: false,
     entryActions: ['createFile', 'createFolder', 'rename', 'move', 'delete'],
   }), [download, managedDownload]);
+  const renderPreview = useMemo(() => browserFileRenderer(sshPreviewLoader(api, id),
+    desktopLayout ? undefined : ({ document, connected }) =>
+      <ProjectDownloadCard file={{ cwd: '/', path: document.path }} connected={connected} download={host.download} />
+  ), [api, id, desktopLayout, host.download]);
   useEffect(() => {
     if (pendingUpload && !files.loaded && files.error) { pendingUpload.complete(); return; }
     if (!pendingUpload || accepted.current === pendingUpload || files.busy || !files.loaded) return;
