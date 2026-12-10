@@ -27,6 +27,7 @@ test('sending keeps the inbox interactive while the next list response is outsta
   await navigate(page, '发现');
   await page.getByRole('button', { name: '邮箱', exact: true }).click();
   const box = page.locator('.mailbox-page:visible');
+  await expect(box.locator('.mail-list-footer').getByRole('status')).toHaveText('没有更多邮件了');
   const compose = box.getByRole('button', { name: '写邮件', exact: true });
   await compose.click();
   await box.locator('.mail-line-field input').first().fill(account.email);
@@ -44,19 +45,22 @@ test('sending keeps the inbox interactive while the next list response is outsta
       await page.getByRole('radio', { name: '已发送邮件' }).click();
     } else await box.locator('.mail-folders').getByRole('button', { name: '已发送邮件' }).click();
     await expect(box.locator('.mail-empty-folder')).toBeVisible();
+    await expect(box.locator('.mail-page-status')).toHaveCount(0);
     release();
     await expect(box.locator('.mail-row')).toHaveCount(0);
     expect(sends).toBe(1);
   } finally { release(); }
 });
 
-test('the inbox loads older messages while reading in split view', async ({ page }, info) => {
-  test.skip(info.project.name !== 'desktop', 'The split view requires a wide mailbox');
+test('the inbox shows loading and end-of-list feedback when scrolling for older messages', async ({ page }, info) => {
+  const splitView = info.project.name === 'desktop';
   const messages = Array.from({ length: 34 }, (_, index) => ({
     id: `1.${34 - index}`, from: 'sender@example.test', subject: `Message ${index + 1}`, date: '', unread: false,
   }));
   const pages: string[] = [];
-  await page.route('**/api/mailbox/**', route => {
+  let release!: () => void;
+  const pending = new Promise<void>(resolve => { release = resolve; });
+  await page.route('**/api/mailbox/**', async route => {
     const url = new URL(route.request().url());
     const path = url.pathname;
     if (path.endsWith('/unread')) return route.fulfill({ json: { counts: {} } });
@@ -68,6 +72,7 @@ test('the inbox loads older messages while reading in split view', async ({ page
     if (path.endsWith('/messages')) {
       const before = url.searchParams.get('before') ?? '';
       pages.push(before);
+      if (before) await pending;
       return route.fulfill({ json: { messages: before ? messages.slice(30) : messages.slice(0, 30),
         total: messages.length, next: before ? '' : messages[29].id } });
     }
@@ -81,14 +86,27 @@ test('the inbox loads older messages while reading in split view', async ({ page
   await page.getByRole('button', { name: '邮箱', exact: true }).click();
   const rows = page.locator('.mail-row');
   await expect(rows).toHaveCount(30);
-  await rows.first().click();
   const reader = page.locator('.mail-reader');
-  await expect(reader).toContainText('Opened message');
+  if (splitView) {
+    await rows.first().click();
+    await expect(reader).toContainText('Opened message');
+  }
+  const footer = page.locator('.mail-list-footer');
+  await expect(footer.getByRole('status')).toHaveCount(0);
   await page.locator('.mail-list').hover();
   await page.mouse.wheel(0, 3000);
+  try {
+    const loading = footer.getByRole('status');
+    await expect(loading).toHaveText('正在加载更多邮件…');
+    await expect(loading.locator('svg')).toBeInViewport();
+    await expect(rows).toHaveCount(30);
+  } finally { release(); }
   await expect(rows).toHaveCount(messages.length);
   await rows.last().scrollIntoViewIfNeeded();
   await expect(rows.last()).toBeInViewport();
-  await expect(reader).toContainText('Opened message');
+  await footer.scrollIntoViewIfNeeded();
+  await expect(footer.getByRole('status')).toHaveText('没有更多邮件了');
+  await expect(footer.locator('svg')).toHaveCount(0);
+  if (splitView) await expect(reader).toContainText('Opened message');
   expect(pages).toEqual(['', messages[29].id]);
 });

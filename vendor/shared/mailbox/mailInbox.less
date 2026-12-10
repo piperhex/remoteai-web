@@ -89,6 +89,12 @@
   .mail-received-by { overflow-wrap: anywhere; }
   .is-unread .mail-summary strong, .is-unread .mail-summary-subject { font-weight: 650; color: var(--mail-ink); }
   .mail-more { display: flex; margin: .8em auto; }
+  .mail-list-footer, .mail-page-status { display: flex; align-items: center; justify-content: center; }
+  .mail-list-footer { min-height: 3em; padding-inline: 1em; }
+  .mail-page-status { gap: .55em; padding-block: .65em; color: var(--mail-muted); }
+  .mail-page-status svg { width: 1.15em; height: 1.15em; flex: none; animation: mail-page-spin .9s linear infinite; }
+  @keyframes mail-page-spin { to { transform: rotate(1turn); } }
+  @media (prefers-reduced-motion: reduce) { .mail-page-status svg { animation: none; } }
   .mail-empty-folder { display: grid; justify-items: center; gap: 7px; padding: 4em 1.5em; color: var(--mail-muted);
     svg { width: 30px; height: 30px; } p { margin: 0; } }
   .mail-reader {

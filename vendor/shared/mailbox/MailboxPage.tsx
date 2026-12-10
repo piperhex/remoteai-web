@@ -54,7 +54,7 @@ export function MailboxPage({ client, openUrl, openConnectionUrl, openMessageUrl
     if (await mail.openMessage(item)) { setSent(false); setPanel('read'); }
   };
   const hasInbox = Boolean(account || mail.allInboxes);
-  const loading = inbox && (mail.busy || !!mail.openingKey)
+  const loading = inbox && ((mail.busy && !mail.loadingMore) || !!mail.openingKey)
     || panel === 'connect' && mail.changingAccount || panel === 'compose' && mail.sending;
   const actions = inbox && hasInbox && (desktop
     ? <button className="mail-secondary" type="button" onClick={add} disabled={mail.changingAccount}>

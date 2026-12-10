@@ -1,4 +1,4 @@
-import { CircleAlert, Inbox, PencilLine, RefreshCw, Reply } from 'lucide-react';
+import { CircleAlert, Inbox, LoaderCircle, PencilLine, RefreshCw, Reply } from 'lucide-react';
 import { useLayoutEffect, useRef, type Ref } from 'react';
 import { displayText as t } from '../localization/messages';
 import type { LocatedMailMessage, LocatedMailSummary, MailAccount, MailAttachmentDownload } from './client';
@@ -134,20 +134,25 @@ export function MailInbox(props: InboxProps) {
         mail={mail} exitReader={props.exitReader} />}
       {!reading && <InboxStatus mail={mail} />}
       <div className="mail-list" ref={list} key={JSON.stringify([mail.accountId, mail.folderId, mail.query])}
-        aria-busy={mail.busy}>
+        aria-busy={mail.busy && !mail.loadingMore}>
         {mail.messages.map(item => <MailRow key={item.key} item={item} source={source(item.accountId)}
           selected={reading && mail.message?.key === item.key}
           busy={!mail.canOpenMessage(item)} open={row => {
             origin.current = { row, offset: list.current?.scrollTop ?? 0 };
             read(item);
           }} />)}
-        {!mail.messages.length && !mail.busy && !mail.error && !mail.partialAccountIds.length &&
+        {!mail.messages.length && !mail.next && !mail.busy && !mail.error && !mail.partialAccountIds.length &&
           <div className="mail-empty-folder"><Inbox aria-hidden="true" />
             <p>{t(mail.query ? 'client.mail.noSearchResults'
               : mail.allInboxes ? 'client.mail.allInboxesEmpty' : 'client.mail.empty')}</p></div>}
-        {mail.next && <button type="button" ref={end} disabled={mail.busy} onClick={() => void mail.more()}
-          className={'mail-more' + (!mail.error && typeof IntersectionObserver !== 'undefined' ? ' is-automatic' : '')}>
-          {t('client.mail.more')}</button>}
+        {(mail.next || mail.paginationLabel) && <div className="mail-list-footer">
+          {mail.paginationLabel ? <div role="status" className="mail-page-status">
+            {mail.loadingMore && <LoaderCircle aria-hidden="true" />}
+            {t(mail.paginationLabel)}
+          </div> : <button type="button" ref={end} disabled={mail.busy} onClick={() => void mail.more()}
+            className={'mail-more' + (!mail.error && typeof IntersectionObserver !== 'undefined' ? ' is-automatic' : '')}>
+            {t('client.mail.more')}</button>}
+        </div>}
       </div>
     </div>
     {reading && mail.message && <MessageReader message={mail.message} reply={reply} title={title} openUrl={props.openUrl}
