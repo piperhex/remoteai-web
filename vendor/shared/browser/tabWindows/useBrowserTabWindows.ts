@@ -137,7 +137,7 @@ export function useBrowserTabWindows(browser: Browser, root: () => HTMLElement |
       onOpenDataPage: (kind: BrowserDataPageKind, opener: string, client?: BrowserClient) =>
         show(openBrowserDataTab(tabs, kind, opener, client)),
       onOpenExtensionOptions: (page: ExtensionOptionsPage, url: string) => show(openExtensionOptionsTab(tabs, page, url)),
-      onPopup: (tab: string, url: string) => claim(browser.onPopup(tab, url)) };
+      onPopup: (tab: string, url: string, popupId?: string) => claim(browser.onPopup(tab, url, popupId)) };
   };
   return { popups: state.popups, forWindow };
 }

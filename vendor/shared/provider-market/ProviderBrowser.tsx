@@ -68,7 +68,8 @@ export interface BrowserSurfaceProps {
   onReference?: BrowserReferenceActions;
   tab: BrowserTab; active: boolean; command: { sequence: number; action: BrowserAction } | null;
   onNavigate: (url: string) => void; t: MarketText;
-  onPopup: (url: string) => void;
+  onPopup: (url: string, popupId?: string) => void;
+  onWindowClose?: () => void;
   onLoadingChange?: (loading: boolean) => void;
   onVisit?: (page: BrowserPageTitle) => void;
   onPageTitle?: (page: BrowserPageTitle, requested?: string) => void;
@@ -89,7 +90,7 @@ export interface BrowserWindowProps {
   onOpenDataPage: (kind: BrowserDataPageKind, opener: string, client?: BrowserClient) => void;
   onOpenExtensionOptions: (page: ExtensionOptionsPage, url: string) => void;
   onNavigate: (id: string, url: string) => void; onAction: (id: string, action: BrowserAction) => void;
-  onPopup: (id: string, url: string) => void;
+  onPopup: (id: string, url: string, popupId?: string) => void;
   onOpenFile: (id: string, address: BrowserFileAddress) => void;
   commands: Record<string, BrowserSurfaceProps['command']>; Surface: ComponentType<BrowserSurfaceProps>;
 }

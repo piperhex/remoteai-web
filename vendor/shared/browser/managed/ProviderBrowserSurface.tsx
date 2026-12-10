@@ -48,7 +48,7 @@ function PlatformBrowserSurface(props: BrowserSurfaceProps) {
     target="_blank" rel="noopener noreferrer">{uiText('client.workspaceActions.openInBrowser')}</a>;
   const { image, preview } = useNativeBrowserPreview();
   const latest = { tab, active, pageFullscreen, onNavigate, onPopup, onLoadingChange, obscured,
-    onVisit: props.onVisit, onPageTitle: props.onPageTitle };
+    onVisit: props.onVisit, onPageTitle: props.onPageTitle, onWindowClose: props.onWindowClose };
   const state = useRef(latest);
   state.current = latest;
   const refresh = useRef<() => void>();
@@ -82,12 +82,14 @@ function PlatformBrowserSurface(props: BrowserSurfaceProps) {
     };
     refresh.current = sync;
     const stopMappings = browserMappings.subscribe(sync);
-    const unlisten = listen<{ url?: string; title?: string; popup?: boolean; loading?: boolean;
+    const unlisten = listen<{ url?: string; title?: string; popup?: boolean; popupId?: string;
+      closeRequested?: boolean; loading?: boolean;
       visited?: boolean; icons?: string[]; pageTitle?: BrowserPageTitle } & NativeZoomEvent & NativePageFullscreenEvent>(
       `provider-browser-${tab.id}`, ({ payload }) => {
         zoom?.(payload);
         if (typeof payload.pageFullscreen === 'boolean') setPageFullscreen(payload.pageFullscreen);
-        if (payload.popup && payload.url) { state.current.onPopup(payload.url); return; }
+        if (payload.closeRequested) { state.current.onWindowClose?.(); return; }
+        if (payload.popup && payload.url) { state.current.onPopup(payload.url, payload.popupId); return; }
         if (typeof payload.loading === 'boolean') state.current.onLoadingChange?.(payload.loading);
         if (payload.url) {
           if (!state.current.tab.incognito) rememberWebsiteIcons(payload.url, payload.icons);

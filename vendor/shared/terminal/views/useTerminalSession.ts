@@ -2,6 +2,7 @@ import { uiText } from "../../localization/uiText";
 import { useEffect, useRef, useState } from "react";
 import { Terminal } from "@xterm/xterm";
 import { FitAddon } from "@xterm/addon-fit";
+import { createTerminalGrid } from '../grid';
 import { WebLinksAddon } from '@xterm/addon-web-links';
 import { websiteUrl } from '../links';
 import type { TerminalLinkTarget } from './TerminalLinkMenu';
@@ -43,10 +44,16 @@ export function useTerminalSession({ cwd, visible, api, session, npmScript, onEx
       theme: terminalTheme(darkScreen || document.documentElement.dataset.theme === "dark") });
     terminalRef.current = terminal;
     const fit = new FitAddon(); terminal.loadAddon(fit); terminal.open(element);
+    const grid = createTerminalGrid(terminal);
+    const measure = () => {
+      if (!element.clientWidth || !element.clientHeight) return;
+      const size = fit.proposeDimensions();
+      if (size) return grid.fit(size);
+    };
     terminal.loadAddon(new WebLinksAddon(activate));
     const unbindPaths = api.files && !session?.ssh
       ? bindTerminalPathLinks(terminal, path => pathHandler.current?.(path)) : undefined;
-    if (element.clientWidth && element.clientHeight) fit.fit();
+    measure();
     const directory = session?.ssh ? bindSshDirectory({ id: session.id, terminal,
       write: data => connection.input(data) }) : undefined;
     const output = (data: number[]) => {
@@ -60,7 +67,8 @@ export function useTerminalSession({ cwd, visible, api, session, npmScript, onEx
         if (event.type === "output") {
           if (zmodem) zmodem.output(event.data); else output(event.data);
         }
-        if (event.type === 'reset') { zmodem?.disconnect(); directory?.disconnect(); terminal.reset(); }
+        if (event.type === 'grid') grid.apply(event.size);
+        if (event.type === 'reset') { zmodem?.disconnect(); directory?.disconnect(); grid.reset(); }
         if (event.type === 'connection') {
           if (!event.connected) { zmodem?.disconnect(); directory?.disconnect(); }
           terminal.options.disableStdin = !event.connected;
@@ -68,6 +76,7 @@ export function useTerminalSession({ cwd, visible, api, session, npmScript, onEx
         }
         if (event.type === "error") setStatus(event.message);
         if (event.type === "exit") {
+          grid.finish();
           exitHandler.current?.();
           zmodem?.disconnect();
           directory?.disconnect();
@@ -79,12 +88,13 @@ export function useTerminalSession({ cwd, visible, api, session, npmScript, onEx
       if (zmodem?.busy) { if (data === '\x03') zmodem.cancel(); return; }
       directory?.input(); connection.input(data);
     });
-    // xterm also emits internal flags that the terminal request does not accept.
-    const resize = terminal.onResize(({ cols, rows }) => connection.resize({ cols, rows }));
     let frame = 0;
     const observer = new ResizeObserver(() => {
       cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(() => { if (element.clientWidth && element.clientHeight) fit.fit(); });
+      frame = requestAnimationFrame(() => {
+        const size = measure();
+        if (size) connection.resize(size);
+      });
     });
     observer.observe(element);
     const themeObserver = new MutationObserver(() => {
@@ -97,7 +107,7 @@ export function useTerminalSession({ cwd, visible, api, session, npmScript, onEx
       unbindClipboard();
       unbindPaths?.();
       cancelAnimationFrame(frame); observer.disconnect(); themeObserver.disconnect();
-      zmodem?.dispose(); directory?.dispose(); input.dispose(); resize.dispose(); connection.dispose();
+      zmodem?.dispose(); directory?.dispose(); input.dispose(); connection.dispose();
       terminal.dispose(); terminalRef.current = undefined;
     };
   }, [cwd, api, session, npmScript, transfer.bind, darkScreen]);

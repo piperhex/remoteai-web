@@ -224,8 +224,13 @@ export function useWebsiteTabs({ reuseTabs = true }: { reuseTabs?: boolean } = {
       setState(current => ({ ...current, ...openBrowserDataTab(current.tabs, kind, opener, owner) })),
     onSelect: (activeId: string) => setState(current => ({ ...current, activeId })),
     onNavigate: (id: string, url: string) => { void navigate(id, url); }, onPageNavigate: pageNavigate,
-    onPopup: (id: string, url: string) => {
+    onPopup: (id: string, url: string, popupId?: string) => {
       const opener = currentTabs.current.find(tab => tab.id === id);
-      return opener && pageUrl(url) ? add(url, { resolved: true, incognito: opener.incognito }) : undefined;
+      if (!opener || !(pageUrl(url) || (popupId && url === 'about:blank'))) return;
+      if (!popupId) return add(url, { resolved: true, incognito: opener.incognito });
+      const tab = { ...createBrowserTab(), id: popupId, url, title: pageTitle(url), incognito: opener.incognito,
+        history: [url], historyIndex: 0, headers: opener.headers, headerOrigin: opener.headerOrigin };
+      setState(current => ({ ...current, tabs: [...current.tabs, tab], activeId: tab.id }));
+      return tab.id;
     }, onAction: action };
 }

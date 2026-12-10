@@ -113,7 +113,8 @@ export function BrowserPages({ browser, t, manager, compact, query, blocked, sel
             active={open && entry.id === activeId && !blocked && !manager && !home(entry.id)}
             command={commands[entry.id] ?? null} hideForModal={browser.embedded} obscured={blocked}
             onNavigate={url => (browser.onPageNavigate ?? browser.onNavigate)(entry.id, url)}
-            onPopup={url => browser.onPopup(entry.id, url)}
+            onPopup={(url, popupId) => browser.onPopup(entry.id, url, popupId)}
+            onWindowClose={() => browser.onCloseTab(entry.id)}
             onPageTitle={(page, requested = page.url) => {
               updatePage(entry.id, { ...page, requested }); browser.onTabTitle?.(entry.id, page, requested);
             }}
