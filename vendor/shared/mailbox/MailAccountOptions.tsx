@@ -13,7 +13,7 @@ export function AccountMark({ account }: { account?: MailAccount }) {
 
 export function MailAccountOptions({ accounts, selected, choose, includeAll, disabled, label }: {
   accounts: MailAccount[]; selected?: string; choose: (id?: string) => void;
-  includeAll?: boolean; disabled: boolean; label: string;
+  includeAll?: boolean; disabled?: boolean; label: string;
 }) {
   const options: (MailAccount | undefined)[] = includeAll ? [undefined, ...accounts] : accounts;
   return <div className="mail-options" role="radiogroup" aria-label={label}>

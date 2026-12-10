@@ -84,15 +84,15 @@ function InboxStatus({ mail }: { mail: MailboxState }) {
 function FolderRail({ mail, account, compose, manage, exitReader }: Pick<InboxProps,
   'mail' | 'account' | 'compose' | 'manage' | 'exitReader'>) {
   return <aside className="mail-rail">
-    <AccountSwitch account={account} onClick={manage} disabled={mail.busy} />
-    <button type="button" className="mail-primary mail-compose" onClick={compose} disabled={mail.busy}>
+    <AccountSwitch account={account} onClick={manage} />
+    <button type="button" className="mail-primary mail-compose" onClick={compose}>
       <PencilLine size={17} />{t('client.mail.compose')}</button>
     <div className="mail-rail-label">{t(mail.allInboxes ? 'client.mail.accounts' : 'client.mail.folders')}</div>
     <nav className="mail-folders" aria-label={t(mail.allInboxes ? 'client.mail.accounts' : 'client.mail.folders')}>
-      {mail.allInboxes ? mail.accounts.map(item => <button type="button" key={item.id} disabled={mail.busy}
+      {mail.allInboxes ? mail.accounts.map(item => <button type="button" key={item.id}
         title={item.email} onClick={() => { exitReader(); void mail.selectAccount(item.id); }}>
         <AccountMark account={item} /><span className="mail-rail-address">{item.email}</span></button>)
-        : mail.folders.map(folder => <button type="button" key={folder.id} disabled={mail.busy}
+        : mail.folders.map(folder => <button type="button" key={folder.id}
         aria-current={mail.folderId === folder.id ? 'true' : undefined}
         onClick={() => { exitReader(); void mail.selectFolder(folder.id); }}>
         <MailFolderIcon id={folder.id} /><span>{folder.label}</span></button>)}
@@ -123,7 +123,7 @@ export function MailInbox(props: InboxProps) {
       <div className="mail-folder-head"><div>
         {desktop || mail.allInboxes ? <h2>{mail.allInboxes ? t('client.mail.allAccounts') : folder}</h2>
           : <MailFolderChoice folders={mail.folders} value={mail.folderId}
-          disabled={mail.busy} change={id => { props.exitReader(); void mail.selectFolder(id); }} />}
+          change={id => { props.exitReader(); void mail.selectFolder(id); }} />}
         {mail.allInboxes && <small>{t('client.mail.allInboxesHint')}</small>}
         {!mail.allInboxes && !desktop && <small>{account?.email}</small>}
       </div><MailButton label={t('client.mail.refresh')} disabled={mail.busy} action={() => {
@@ -153,6 +153,6 @@ export function MailInbox(props: InboxProps) {
       handleAuxClick={props.handleAuxClick}
       downloadAttachment={props.downloadAttachment} source={source(mail.message.accountId)} />}
     {!desktop && !reading && <button type="button" className="mail-primary mail-compose-fab"
-      onClick={compose} disabled={mail.busy}><PencilLine size={18} />{t('client.mail.compose')}</button>}
+      onClick={compose}><PencilLine size={18} />{t('client.mail.compose')}</button>}
   </div>;
 }

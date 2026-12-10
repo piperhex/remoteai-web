@@ -25,7 +25,6 @@ export function MailAccounts({ mail, onClose, add, changed }: {
   mail: MailboxState; onClose: () => void; add: () => void; changed: () => void;
 }) {
   const [confirm, setConfirm] = useState(false);
-  const close = () => { if (!mail.busy) onClose(); };
   const choose = (id?: string) => {
     onClose();
     if (id ? id === mail.accountId : mail.allInboxes) return;
@@ -34,22 +33,22 @@ export function MailAccounts({ mail, onClose, add, changed }: {
     else void mail.selectAllInboxes();
   };
   return <AdaptiveSheet title={t(confirm ? 'client.mail.disconnect' : 'client.mail.accounts')}
-    className="mail-choice-sheet" open onClose={close} width={380}>
+    className="mail-choice-sheet" open onClose={onClose} width={380}>
     {confirm ? <div className="mail-confirm-sheet" role="group" aria-label={t('client.mail.disconnect')}>
       <p>{t('client.mail.confirmDisconnect')}</p>
       <strong>{mail.accounts.find(account => account.id === mail.accountId)?.email}</strong>
-      <div><button onClick={() => setConfirm(false)} disabled={mail.busy}>{t('client.mail.cancel')}</button>
-        <button className="is-danger" disabled={mail.busy} onClick={() => {
+      <div><button onClick={() => setConfirm(false)}>{t('client.mail.cancel')}</button>
+        <button className="is-danger" disabled={mail.changingAccount} onClick={() => {
           onClose(); changed(); void mail.disconnect();
         }}>{t('client.mail.disconnect')}</button></div>
     </div> : <div className="mail-sheet">
       <MailAccountOptions accounts={mail.accounts} includeAll={mail.accounts.length > 1}
-        selected={mail.allInboxes ? undefined : mail.accountId} disabled={mail.busy}
+        selected={mail.allInboxes ? undefined : mail.accountId}
         label={t('client.mail.accounts')} choose={choose} />
       <div className="mail-sheet-actions">
-        <button onClick={() => { onClose(); add(); }} disabled={mail.busy}>
+        <button onClick={() => { onClose(); add(); }} disabled={mail.changingAccount}>
           <CirclePlus size={19} />{t('client.mail.addAccount')}</button>
-        {!mail.allInboxes && <button className="is-danger" onClick={() => setConfirm(true)} disabled={mail.busy}>
+        {!mail.allInboxes && <button className="is-danger" onClick={() => setConfirm(true)} disabled={mail.changingAccount}>
           <CircleMinus size={19} />{t('client.mail.disconnect')}</button>}
       </div>
     </div>}

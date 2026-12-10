@@ -53,13 +53,13 @@ export function DraftFileList({ files, remove }: { files: File[]; remove?: (inde
         title={t('client.mail.removeAttachment', { name: file.name })} onClick={() => remove(index)}><X size={16} /></button>}
     </li>)}</ul>;
 }
-export function AddMailFiles({ input, choose, add }: {
-  input: Ref<HTMLInputElement>; choose: () => void; add: (items: File[]) => void;
+export function AddMailFiles({ input, choose, add, disabled }: {
+  input: Ref<HTMLInputElement>; choose: () => void; add: (items: File[]) => void; disabled?: boolean;
 }) {
-  return <><input ref={input} type="file" hidden multiple onChange={event => {
+  return <><input ref={input} type="file" hidden multiple disabled={disabled} onChange={event => {
     const items = Array.from(event.currentTarget.files ?? []);
     event.currentTarget.value = '';
     if (items.length) add(items);
-  }} /><button type="button" className="mail-secondary mail-add-file" onClick={choose}>
+  }} /><button type="button" className="mail-secondary mail-add-file" onClick={choose} disabled={disabled}>
     <Paperclip size={16} />{t('client.mail.addAttachments')}</button></>;
 }

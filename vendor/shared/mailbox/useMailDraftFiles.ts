@@ -30,13 +30,13 @@ export function useMailDraftFiles() {
     setFiles([...files, ...items]); setError('');
   };
   const remove = (index: number) => { setFiles(current => current.filter((_, i) => i !== index)); setError(''); };
-  const submit = async (send: (files: MailDraftAttachment[]) => Promise<void>) => {
+  const submit = async (send: (files: MailDraftAttachment[]) => Promise<boolean>, onSent: () => void) => {
     if (locked.current) return;
     locked.current = true;
     setError(''); setPreparing(true);
     try {
       const encoded = await Promise.all(files.map(encodeFile));
-      if (active.current) await send(encoded);
+      if (active.current && await send(encoded) && active.current) onSent();
     } catch { if (active.current) setError('read'); }
     finally { locked.current = false; if (active.current) setPreparing(false); }
   };

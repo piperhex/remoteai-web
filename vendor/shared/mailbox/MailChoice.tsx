@@ -4,8 +4,8 @@ import { AdaptiveSheet } from '../layout/AdaptiveSheet';
 import { displayText as t } from '../localization/messages';
 import type { MailboxState } from './useMailbox';
 
-export function MailFolderChoice({ folders, value, change, disabled }: {
-  folders: MailboxState['folders']; value: string; change: (id: string) => void; disabled: boolean;
+export function MailFolderChoice({ folders, value, change }: {
+  folders: MailboxState['folders']; value: string; change: (id: string) => void;
 }) {
   const [open, setOpen] = useState(false);
   const label = t('client.mail.folders');
@@ -13,7 +13,7 @@ export function MailFolderChoice({ folders, value, change, disabled }: {
   return <>
     <button type="button" className="mail-folder-choice" aria-label={[label, current].filter(Boolean).join(', ')}
       aria-expanded={open}
-      disabled={disabled || !folders.length} onClick={() => setOpen(true)}>
+      disabled={!folders.length} onClick={() => setOpen(true)}>
       <span>{current ?? label}</span><ChevronDown size={18} /></button>
     {open && <AdaptiveSheet className="mail-choice-sheet" title={label} open onClose={() => setOpen(false)}>
       <div className="mail-options" role="radiogroup" aria-label={label}>

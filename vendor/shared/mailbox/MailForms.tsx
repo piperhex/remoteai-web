@@ -63,10 +63,10 @@ export function ConnectMail({ mail, onDone }: {
     if (connected) onDone();
   };
   return <div className="mail-editor-scroll"><form className="mail-form mail-connect" onSubmit={submit}>
-    <fieldset disabled={mail.busy}>
-      <ProviderPicker providers={mail.providers} selected={provider} disabled={mail.oauthPending || mail.busy}
+    <fieldset disabled={mail.changingAccount}>
+      <ProviderPicker providers={mail.providers} selected={provider} disabled={mail.oauthPending || mail.changingAccount}
         choose={chooseProvider} />
-      <MailSignInMethod methods={methods} value={method} disabled={mail.oauthPending || mail.busy} choose={chooseMethod} />
+      <MailSignInMethod methods={methods} value={method} disabled={mail.oauthPending || mail.changingAccount} choose={chooseMethod} />
       <label className="mail-field">{t('client.mail.email')}
         <input required type="email" value={email} autoComplete="email"
         disabled={mail.oauthPending} onChange={event => setEmail(event.target.value)} /></label>
