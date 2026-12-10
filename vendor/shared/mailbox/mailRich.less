@@ -32,7 +32,6 @@
   .mail-editable {
     display: block; min-height: clamp(150px, 30dvh, 360px); padding: 12px 22px 20px;
     outline: none; font-size: 1.05em; line-height: 1.65; overflow-wrap: anywhere;
-    &:focus-visible { box-shadow: inset 3px 0 var(--mail-accent); }
     &:empty::before { content: attr(data-placeholder); color: var(--mail-muted); pointer-events: none; }
   }
   .mail-rich-content {

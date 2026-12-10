@@ -99,6 +99,13 @@
       display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
     }
     .mail-heading-actions { flex: none; align-items: center; gap: 4px; }
+    .mail-heading h1:has(> .mail-folder-choice) { display: flex; overflow: visible; }
+    .mail-folder-choice {
+      display: inline-flex; align-items: center; gap: 4px; min-width: 0; max-width: 100%; min-height: 44px;
+      padding: 0; border: 0; background: transparent; font: inherit;
+      span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      svg { flex: none; color: var(--mail-muted); }
+    }
     .mail-feedback.mail-inbox-notice { background: var(--mail-bg); color: var(--mail-muted); padding: 7px 16px; }
     .mail-inbox-notice button {
       flex: none; margin-inline-start: auto; min-height: 44px; padding-inline: 18px; border: 1px solid var(--mail-line);
