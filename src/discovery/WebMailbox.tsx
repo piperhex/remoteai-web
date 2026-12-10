@@ -1,4 +1,4 @@
-import { useContext, useMemo } from 'react';
+import { useContext, useMemo, type ReactNode } from 'react';
 import { BrowserNavigationContext } from '../../../../shared/browser/BrowserNavigationProvider';
 import { enqueueMailAttachment } from '../../../../shared/downloads/mailAttachments';
 import { createMailboxClient, requireSecureMailServer, type MailboxClient } from '../../../../shared/mailbox/client';
@@ -27,7 +27,9 @@ export function useWebMailboxClient(session: AuthSession | null) {
   }) : undefined, [baseUrl, scope]);
 }
 
-export function WebMailbox({ session, client, onBack }: { session: AuthSession; client: MailboxClient; onBack: () => void }) {
+export function WebMailbox({ session, client, onBack, notificationAction }: {
+  session: AuthSession; client: MailboxClient; onBack: () => void; notificationAction?: ReactNode;
+}) {
   const browser = useContext(BrowserNavigationContext);
   const scope = webMailboxScope(session);
   const cache = useMemo(() => browserMailboxCache(scope), [scope]);
@@ -38,6 +40,6 @@ export function WebMailbox({ session, client, onBack }: { session: AuthSession; 
     browser.openWebsite(url, { resolved: true });
   };
   return <MailboxPage key={scope} client={client} cache={cache} openUrl={openUrl}
-    openConnectionUrl={openConnectionUrl} onBack={onBack}
+    notificationAction={notificationAction} openConnectionUrl={openConnectionUrl} onBack={onBack}
     downloadAttachment={(message, file) => enqueueMailAttachment(scope, message, file)} />;
 }

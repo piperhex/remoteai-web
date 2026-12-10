@@ -1,3 +1,4 @@
+import { revokeMailPush } from './notifications/mailPush';
 import { remoteProviderCommand, type RemoteModelTarget } from '../../../shared/remote-chat/modelTarget';
 import { remoteControlCapabilities } from '../../../shared/realtime/remoteControlCapabilities';
 import { t } from '../../../shared/localization/browserClient';
@@ -86,6 +87,7 @@ export function setActiveSession(session: AuthSession | null) {
 function publishSession(session: AuthSession | null, persist = true) {
   const previous = webMailboxScope(activeSession);
   if (previous && previous !== webMailboxScope(session)) {
+    if (activeSession) revokeMailPush(previous, activeSession);
     void clearBrowserMailboxCache(previous).catch(() => undefined);
   }
   activeSession = session;

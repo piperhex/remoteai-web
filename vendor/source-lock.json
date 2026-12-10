@@ -7,7 +7,7 @@
   },
   "nativeSource": {
     "repository": "https://github.com/piperhex/remoteai-native.git",
-    "revision": "5139b1ca8893542271024fd44f3604ec0bc7f918"
+    "revision": "e358dcd9823a7f8420495b6bb951ebd866b229c7"
   },
   "i18n": "https://github.com/piperhex/remoteai-i18n/releases/download/i18n-v0.1.94/remoteai-i18n-0.1.94.tgz",
   "files": {

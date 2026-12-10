@@ -10,7 +10,7 @@ import { Dropdown, Tooltip, type MenuProps } from "antd";
 import { ChevronRight, CircleGauge, Compass, LayoutDashboard, LogOut, Menu, MessageSquare, MonitorCog,
   PanelLeftClose, PanelLeftOpen, RefreshCw, Server, Settings, ShieldCheck, Sparkles, SquareTerminal, UserRound,
   type LucideIcon } from "lucide-react";
-import { defaultApiBaseUrl, deviceStatusWebSocketUrl, getActiveSession, parseDeviceStatusMessage } from "./api";
+import { defaultApiBaseUrl, deviceStatusWebSocketUrl, getActiveSession, parseDeviceStatusMessage, webMailboxScope } from "./api";
 import { useAppDispatch, useAppSelector } from "./hooks";
 import { bootstrapApp, clearAuthError, clearDataError, deviceSocketMessage, pageChanged, refreshAll,
   removeDevice, setDeviceOpenAiAuthAccount, signIn, signOut, switchDeviceAccount,
@@ -58,6 +58,7 @@ import { useTotpVault } from "./useTotpVault";
 import { ChatPage } from "./chat/ChatPage";
 import { PrimaryPagePager } from './navigation/PrimaryPagePager';
 import { WebMailbox, useWebMailboxClient } from './discovery/WebMailbox';
+import { useMailPush } from './notifications/useMailPush';
 import { useInboxUnread } from '../../../shared/mailbox/useInboxUnread';
 import type { PrimaryPage } from '../../../shared/navigation/pageSwipe';
 import { useDesktopLayout, usePanelVisibility } from "../../../shared/layout/useDesktopLayout";
@@ -325,6 +326,12 @@ function AppShell() {
   const desktopLayout = useDesktopLayout();
   const pins = useDiscoveryPins(discoveryPreferences);
   const mailbox = useWebMailboxClient(session);
+  const [mailOpenCount, setMailOpenCount] = useState(0);
+  const openMail = useCallback(() => {
+    setMailOpenCount(count => count + 1);
+    dispatch(pageChanged('mailbox'));
+  }, [dispatch]);
+  const mailNotificationAction = useMailPush(webMailboxScope(session), mailbox?.inboxUnread, openMail);
   const mailUnread = useInboxUnread(mailbox?.inboxUnread);
   const unreadBadge = useUnreadBadge(session ? JSON.stringify([session.baseUrl, session.email]) : '', lounge.state, mailUnread);
   const discoveryUnread = lounge.state.unread + mailUnread;
@@ -529,7 +536,7 @@ function AppShell() {
           && <DiscoveryBackButton onBack={() => dispatch(pageChanged('discover'))} />}
         {session && mailbox && (page === 'mailbox' || browserFromMail) &&
           <div style={{ display: page === 'mailbox' ? 'contents' : 'none' }}>
-            <WebMailbox key={JSON.stringify([session.baseUrl, session.email])} session={session} client={mailbox}
+            <WebMailbox key={JSON.stringify([session.baseUrl, session.email, mailOpenCount])} session={session} client={mailbox} notificationAction={mailNotificationAction}
               onBack={() => dispatch(pageChanged('discover'))} />
           </div>}
         <RetainedView active={page === 'browser'}>
