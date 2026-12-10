@@ -152,7 +152,8 @@ export function MailInbox(props: InboxProps) {
             {mail.loadingMore && <LoaderCircle aria-hidden="true" />}
             {t(mail.paginationLabel)}
           </div> : <button type="button" ref={end} disabled={mail.busy} onClick={() => void mail.more()}
-            className={'mail-more' + (!mail.error && typeof IntersectionObserver !== 'undefined' ? ' is-automatic' : '')}>
+            className={'mail-more' + (desktop && !mail.error && typeof IntersectionObserver !== 'undefined'
+              ? ' is-automatic' : '')}>
             {t('client.mail.more')}</button>}
         </div>}
       </div>

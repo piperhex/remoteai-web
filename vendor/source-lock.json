@@ -1,13 +1,13 @@
 {
   "repository": "https://github.com/piperhex/remoteai",
-  "revision": "6c69a69009f3d8aa4a5a00aad574ea38d46efba2",
+  "revision": "5aedfcef061b3b34efe450310adf4ffff510fb2e",
   "sharedSource": {
     "repository": "https://github.com/piperhex/remoteai-shared",
-    "revision": "4368efc3890c0aaedf2df4d3c4c45a74fc22b81a"
+    "revision": "d330d967792a039fe3c4a394bf1fa214ea679781"
   },
   "nativeSource": {
     "repository": "https://github.com/piperhex/remoteai-native.git",
-    "revision": "e513f0f99fbeab6dae79778460c83145c7e126f0"
+    "revision": "eed2abd5f9caf8d8e3f999ea4a0211a865cfdccd"
   },
   "i18n": "https://github.com/piperhex/remoteai-i18n/releases/download/i18n-v0.1.95/remoteai-i18n-0.1.95.tgz",
   "files": {
@@ -2366,7 +2366,7 @@
     "shared/mailbox/store.ts": "5a6c50ba68d811bd06c14ae0ccdc088f53862eb1054c0b09512b04382a8f8bb4",
     "shared/mailbox/MailAccounts.tsx": "5eb8a41e8d493b58d0bd2819d3126a1fd22cee541b262bc55f8d84a232f48022",
     "shared/mailbox/MailElements.tsx": "4a304fa61e9328c8af7b1f39e32081c522576d263063b9a41752bb95fb04ab7c",
-    "shared/mailbox/MailInbox.tsx": "8202b2fa8c23540788835951277164bed09ccc961468044c08801e9ed90c5f97",
+    "shared/mailbox/MailInbox.tsx": "ba2826acaaeb8e4ec0ae6ba88ab0920e8d6d2488c620f37579610b2808cf7e29",
     "shared/mailbox/presentation.ts": "c83b830a93e65640cb5bb5610a88138cb1d8bf1d1dd1a05a713ccdb657612420",
     "shared/mailbox/welcome-envelope.webp": "91a1dcfc7b1ec515e90893cde5c64c32f7c129986f37f382a71a7b73adbee1d6",
     "shared/mailbox/mailInbox.less": "6bae24d7362b11b529ba41b2886e2b2ca2063ca4768683a70802c3afa205b874",

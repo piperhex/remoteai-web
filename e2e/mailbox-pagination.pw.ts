@@ -54,8 +54,8 @@ test('sending keeps the inbox interactive while the next list response is outsta
 
 test('the inbox shows loading and end-of-list feedback when scrolling for older messages', async ({ page }, info) => {
   const splitView = info.project.name === 'desktop';
-  const messages = Array.from({ length: 34 }, (_, index) => ({
-    id: `1.${34 - index}`, from: 'sender@example.test', subject: `Message ${index + 1}`, date: '', unread: false,
+  const messages = Array.from({ length: 95 }, (_, index) => ({
+    id: `1.${95 - index}`, from: 'sender@example.test', subject: `Message ${index + 1}`, date: '', unread: false,
   }));
   const pages: string[] = [];
   let release!: () => void;
@@ -71,10 +71,13 @@ test('the inbox shows loading and end-of-list feedback when scrolling for older 
     if (path.endsWith('/folders')) return route.fulfill({ json: { folders: [{ id: 'INBOX', name: 'INBOX' }] } });
     if (path.endsWith('/messages')) {
       const before = url.searchParams.get('before') ?? '';
+      const offset = before ? messages.findIndex(item => item.id === before) + 1 : 0;
+      const failOnce = offset === 60 && !pages.includes(before);
       pages.push(before);
-      if (before) await pending;
-      return route.fulfill({ json: { messages: before ? messages.slice(30) : messages.slice(0, 30),
-        total: messages.length, next: before ? '' : messages[29].id } });
+      if (failOnce) return route.fulfill({ status: 503, json: { code: 'client.mail.unavailable' } });
+      if (offset === 30) await pending;
+      return route.fulfill({ json: { messages: messages.slice(offset, offset + 30), total: messages.length,
+        next: offset + 30 < messages.length ? messages[offset + 29].id : '' } });
     }
     if (path.endsWith('/messages/' + messages[0].id)) {
       return route.fulfill({ json: { ...messages[0], body: 'Opened message' } });
@@ -101,12 +104,21 @@ test('the inbox shows loading and end-of-list feedback when scrolling for older 
     await expect(loading.locator('svg')).toBeInViewport();
     await expect(rows).toHaveCount(30);
   } finally { release(); }
+  await expect(rows).toHaveCount(60);
+  await rows.last().scrollIntoViewIfNeeded();
+  await expect.poll(() => pages.length).toBe(3);
+  const retry = footer.getByRole('button', { name: '加载更多邮件' });
+  if (splitView) await retry.click();
+  else await retry.tap();
+  await expect(rows).toHaveCount(90);
+  await rows.last().scrollIntoViewIfNeeded();
   await expect(rows).toHaveCount(messages.length);
   await rows.last().scrollIntoViewIfNeeded();
+  await expect(rows.last()).toContainText('Message 95');
   await expect(rows.last()).toBeInViewport();
   await footer.scrollIntoViewIfNeeded();
   await expect(footer.getByRole('status')).toHaveText('没有更多邮件了');
   await expect(footer.locator('svg')).toHaveCount(0);
   if (splitView) await expect(reader).toContainText('Opened message');
-  expect(pages).toEqual(['', messages[29].id]);
+  expect(pages).toEqual(['', messages[29].id, messages[59].id, messages[59].id, messages[89].id]);
 });
