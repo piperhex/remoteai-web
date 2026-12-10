@@ -100,14 +100,14 @@ export function ConnectMail({ mail, openUrl, onDone }: {
   </form></div>;
 }
 
-export function ComposeMail({ mail, recipient, initialSubject, inReplyTo, replyAccountId, onSent }: {
-  mail: MailboxState; recipient: string; initialSubject: string; inReplyTo?: string;
+export function ComposeMail({ mail, recipient, initialSubject, initialBody = '', inReplyTo, replyAccountId, onSent }: {
+  mail: MailboxState; recipient: string; initialSubject: string; initialBody?: string; inReplyTo?: string;
   replyAccountId?: string; onSent: () => void;
 }) {
   const [to, setTo] = useState(recipient);
   const desktop = useDesktopLayout();
   const [subject, setSubject] = useState(initialSubject);
-  const [body, setBody] = useState('');
+  const [body, setBody] = useState(initialBody);
   const [html, setHtml] = useState('');
   const files = useMailDraftFiles();
   const busy = mail.busy || files.preparing;
@@ -132,7 +132,7 @@ export function ComposeMail({ mail, recipient, initialSubject, inReplyTo, replyA
         <input value={subject} aria-label={t('client.mail.subject')}
           placeholder={desktop ? undefined : t('client.mail.subject')}
           onChange={event => setSubject(event.target.value)} /></label>
-      {mail.features.richText ? <MailRichEditor disabled={busy} autoFocus={desktop && !!recipient}
+      {mail.features.richText ? <MailRichEditor initialBody={initialBody} disabled={busy} autoFocus={desktop && !!recipient}
         change={(text, markup) => { setBody(text); setHtml(markup); }} />
         : <textarea aria-label={t('client.mail.body')} placeholder={t('client.mail.body')} value={body}
           required={!files.files.length} autoFocus={desktop && !!recipient} onChange={event => setBody(event.target.value)} />}

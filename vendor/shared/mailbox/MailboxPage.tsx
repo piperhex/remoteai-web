@@ -21,9 +21,10 @@ type Panel = keyof typeof panelTitles;
 interface Props {
   client: MailboxClient; openUrl: (url: string) => Promise<void>; onBack: () => void; cache?: MailboxCacheStorage;
   downloadAttachment?: MailAttachmentDownload;
+  openMessageUrl?: (url: string) => Promise<void>;
 }
 
-export function MailboxPage({ client, openUrl, onBack, cache, downloadAttachment }: Props) {
+export function MailboxPage({ client, openUrl, openMessageUrl, onBack, cache, downloadAttachment }: Props) {
   const mail = useMailbox(client, openUrl, cache);
   const desktop = useDesktopLayout();
   const [panel, setPanel] = useState<Panel>('list');
@@ -75,7 +76,8 @@ export function MailboxPage({ client, openUrl, onBack, cache, downloadAttachment
         mail.closeMessage(); setSent(true); setPanel('list'); void mail.refresh();
       }} />}
     {inbox && hasInbox && <MailInbox mail={mail} account={account} desktop={desktop} reading={panel === 'read'}
-      manage={manage} compose={() => compose(false)} read={item => void read(item)} openUrl={openUrl}
+      manage={manage} compose={() => compose(false)} read={item => void read(item)} openUrl={openMessageUrl ?? openUrl}
+      handleAuxClick={!!openMessageUrl}
       downloadAttachment={mail.features.attachments ? downloadAttachment : undefined} reply={() => compose(true)} exitReader={list} />}
     {panel === 'list' && !mail.accounts.length && !mail.busy && !mail.error && <MailWelcome action={add} />}
     {accountsOpen && <MailAccounts mail={mail} onClose={() => setAccountsOpen(false)} add={add} changed={list} />}

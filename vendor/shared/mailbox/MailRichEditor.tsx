@@ -8,13 +8,15 @@ const formatIcons = { bold: Bold, italic: Italic, underline: Underline, insertUn
 interface Props {
   disabled: boolean;
   autoFocus: boolean;
+  initialBody?: string;
   change: (text: string, html: string) => void;
 }
 
-export function MailRichEditor({ disabled, autoFocus, change }: Props) {
+export function MailRichEditor({ disabled, autoFocus, initialBody, change }: Props) {
   const editor = useRef<HTMLDivElement>(null);
   const selection = useRef<Range>();
   const [active, setActive] = useState<MailFormatCommand[]>([]);
+  useEffect(() => { if (editor.current && initialBody) editor.current.innerText = initialBody; }, [initialBody]);
   useEffect(() => { if (autoFocus) editor.current?.focus(); }, [autoFocus]);
   useEffect(() => {
     const remember = () => {

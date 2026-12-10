@@ -18,6 +18,7 @@ interface InboxProps {
   read: (item: LocatedMailSummary) => void; reply: () => void; exitReader: () => void;
   desktop: boolean; reading: boolean;
   openUrl: (url: string) => Promise<void>;
+  handleAuxClick?: boolean;
   downloadAttachment?: MailAttachmentDownload;
 }
 
@@ -43,9 +44,10 @@ function MailRow({ item, source, selected, open, busy }: {
   </button>;
 }
 
-function MessageReader({ message, source, reply, title, openUrl, downloadAttachment }: {
+function MessageReader({ message, source, reply, title, openUrl, handleAuxClick, downloadAttachment }: {
   message: LocatedMailMessage; source?: MailAccount; reply: () => void; title: Ref<HTMLHeadingElement>;
   openUrl: (url: string) => Promise<void>; downloadAttachment?: MailAttachmentDownload;
+  handleAuxClick?: boolean;
 }) {
   const sender = mailSender(message.from);
   return <article className="mail-reader">
@@ -58,7 +60,7 @@ function MessageReader({ message, source, reply, title, openUrl, downloadAttachm
         {source && <small className="mail-received-by">
           {t('client.mail.sourceAccount', { email: source.email })}</small>}
       </div></div>
-      <MailMessageBody message={message} openUrl={openUrl} key={message.id} />
+      <MailMessageBody message={message} openUrl={openUrl} handleAuxClick={handleAuxClick} key={message.id} />
       {message.truncated && <p className="mail-note">{t('client.mail.truncated')}</p>}
       <MailAttachments key={message.key} message={message} download={downloadAttachment} />
       <button type="button" className="mail-secondary mail-reply" onClick={reply}>
@@ -148,6 +150,7 @@ export function MailInbox(props: InboxProps) {
       </div>
     </div>
     {reading && mail.message && <MessageReader message={mail.message} reply={reply} title={title} openUrl={props.openUrl}
+      handleAuxClick={props.handleAuxClick}
       downloadAttachment={props.downloadAttachment} source={source(mail.message.accountId)} />}
     {!desktop && !reading && <button type="button" className="mail-primary mail-compose-fab"
       onClick={compose} disabled={mail.busy}><PencilLine size={18} />{t('client.mail.compose')}</button>}
