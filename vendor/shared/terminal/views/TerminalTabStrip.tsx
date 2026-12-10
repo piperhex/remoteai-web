@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react';
 import { Dropdown } from 'antd';
-import { Ellipsis, X } from 'lucide-react';
+import { Ellipsis, SquareTerminal, X } from 'lucide-react';
 import type { TerminalTab } from './useTerminalPanel';
 import { useTabOverflow } from '../../project-browser/useTabOverflow';
 import { sshLabel } from '../sshProfiles';
+import { useDocumentThemeMode } from '../../theme/useDocumentThemeMode';
+import { terminalTheme } from '../theme';
 import styles from './terminal.module.less';
 import { TerminalTabItem } from './TerminalTabItem';
 
@@ -12,6 +14,9 @@ export function TerminalTabStrip({ tabs, selected, select, remove, removeTabs, v
   removeTabs: (ids: string[]) => void; visible: boolean;
   translate: (key: string, values?: { number: number }) => string;
 }) {
+  const colors = terminalTheme(useDocumentThemeMode() === 'dark');
+  const icon = (tab: TerminalTab) => <SquareTerminal size={15} aria-hidden="true"
+    color={tab.exited || tab.session?.exited ? colors.brightBlack : colors.green} />;
   const overflow = useTabOverflow(tabs.map(tab => ({ path: tab.id })), selected ?? undefined);
   const hidden = tabs.filter(tab => overflow.hiddenPaths.includes(tab.id));
   const [open, setOpen] = useState(false);
@@ -37,7 +42,7 @@ export function TerminalTabStrip({ tabs, selected, select, remove, removeTabs, v
     <div ref={overflow.viewport} className={styles.tabs} role="tablist"
       aria-label={translate('client.chat.terminalTabs')}>
       {tabs.map(tab => <TerminalTabItem key={tab.id} tab={tab} tabs={tabs} selected={selected === tab.id}
-        label={label(tab)} closeLabel={closeLabel(tab)} menuOpen={menuId === tab.id} visible={visible}
+        icon={icon(tab)} label={label(tab)} closeLabel={closeLabel(tab)} menuOpen={menuId === tab.id} visible={visible}
         choose={choose} remove={closeTab} removeTabs={closeGroup}
         setMenuOpen={value => { setMenuId(value ? tab.id : null); if (value) setOpen(false); }} />)}
     </div>
@@ -45,6 +50,7 @@ export function TerminalTabStrip({ tabs, selected, select, remove, removeTabs, v
       onOpenChange={value => { setOpen(value); if (value) setMenuId(null); }}
       overlayStyle={{ maxWidth: 'min(400px, calc(100vw - 16px))' }} menu={{
         items: hidden.map(tab => ({ key: tab.id, label: <div className={styles.overflowItem}>
+          {icon(tab)}
           <span>{label(tab)}{tab.subtitle && <small className={styles.tabSubtitle}>{tab.subtitle}</small>}</span>
           <button type="button" aria-label={closeLabel(tab)}
             onClick={event => { event.stopPropagation(); remove(tab.id); }}><X size={16} /></button>

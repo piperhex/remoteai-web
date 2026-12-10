@@ -3,7 +3,7 @@
   "revision": "cb4c5b2a419399e252e74fe2e7c4781d3b66bbb9",
   "sharedSource": {
     "repository": "https://github.com/piperhex/remoteai-shared",
-    "revision": "1606b5007032b45eb0638ef7365fc335e969c5df"
+    "revision": "6b3167856b7641e30568e46284cb5bfe03a44f1b"
   },
   "retainedTestSources": {
     "repository": "https://github.com/piperhex/remoteai",
@@ -753,7 +753,7 @@
     "shared/terminal/SshMenu.tsx": "a43fb6df7b4c97cbfd5cecf97ea548ae1ccc6c6a519f5d781cb812a88517cefe",
     "shared/terminal/SshFiles.tsx": "c67be601bc96266ac6aa6fa7ba2e968b744a9439618a5f99328c4a6305c85758",
     "shared/terminal/SshProjectBrowser.tsx": "8730ae7822b53c07f7679cab8506518f578d49ded7ce794d00bd8b5a3071134d",
-    "shared/terminal/views/TerminalTabStrip.tsx": "afed150646f689b17fca074c11de5636ffe3ebdc69516a34e7f2ca90980ff5ee",
+    "shared/terminal/views/TerminalTabStrip.tsx": "e6dd32fd91f0825188a4c2de4ff998f0fc178e1805944ae4ea494fe0ad82bc1d",
     "shared/terminal/SshDropTarget.tsx": "e61ac698c41a0b42b6d6eee0ca75881bdde30625d483a14d87812f633401e3e2",
     "shared/terminal/useSshDropQueue.ts": "d8d7f3cb93b1a32daa9847759d507601e78a5acad17309a1a08420449987b7ed",
     "shared/terminal/sshDrop.ts": "c4b028cc23c0c2d8804ed23cbe1885cd1f7cd91208530d32202d1216676c397f",
@@ -1294,7 +1294,7 @@
     "shared/terminal/sshProjectBrowser.css": "b1898e1a5f118dd72b6d02eb1035da9318964ca0c33c5006031f514464efaae4",
     "shared/file-preview/sshLoader.ts": "6bdd91ccee554cbdd89bbd5962a6edd6e00ff0e4909a8c8631a04dbf2f32d619",
     "shared/project-browser/useTabOverflow.ts": "12d93dc703533cec4f09a9b6d0eb6637dd91faca8c9c36a2e3e8c6ec1d2bdbcf",
-    "shared/terminal/views/TerminalTabItem.tsx": "9686f304d71453073327619b6babf8d62c80fe6e34682a3309a41544e92a60de",
+    "shared/terminal/views/TerminalTabItem.tsx": "a1e710df1a93b6106ebdaf166120909306a8ae143eb6ad79b401aeb87c585656",
     "shared/terminal/zmodemMessage.ts": "8d1a316f008f17079acfcdb7a90ab2febd7a742fb583698e9897fb9795b4ed77",
     "shared/remote-chat/gitFiles.ts": "545e134feed068d493d10ea972a41cf0a82488a35e3fd50247c9746eccae52bb",
     "shared/remote-chat/gitActions.ts": "9422e8b8b782a04c02528abbf697dc464651004971127b5e69f5e6f82f58805c",

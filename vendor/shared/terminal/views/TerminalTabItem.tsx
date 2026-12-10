@@ -1,15 +1,15 @@
-import { useRef } from 'react';
+import { useRef, type ReactElement } from 'react';
 import { Dropdown, Tooltip } from 'antd';
-import { SquareTerminal, X } from 'lucide-react';
+import { X } from 'lucide-react';
 import { useThreadLongPress } from '../../chat/useThreadLongPress';
 import { guiLanguage } from '../../localization/uiText';
 import { marketText } from '../../provider-market/i18n';
 import type { TerminalTab } from './useTerminalPanel';
 import styles from './terminal.module.less';
 
-export function TerminalTabItem({ tab, tabs, selected, label, closeLabel, menuOpen, visible,
+export function TerminalTabItem({ tab, tabs, selected, icon, label, closeLabel, menuOpen, visible,
   choose, remove, removeTabs, setMenuOpen }: {
-  tab: TerminalTab; tabs: TerminalTab[]; selected: boolean; label: string; closeLabel: string;
+  tab: TerminalTab; tabs: TerminalTab[]; selected: boolean; icon: ReactElement; label: string; closeLabel: string;
   menuOpen: boolean; visible: boolean; choose: (id: string) => void; remove: (id: string) => void;
   removeTabs: (ids: string[]) => void; setMenuOpen: (open: boolean) => void;
 }) {
@@ -48,7 +48,7 @@ export function TerminalTabItem({ tab, tabs, selected, label, closeLabel, menuOp
         <button ref={button} type="button" role="tab" id={`terminal-tab-${tab.id}`} aria-selected={selected}
           aria-controls={`terminal-pane-${tab.id}`} aria-haspopup="menu" aria-expanded={menuOpen}
           onClick={() => choose(tab.id)}>
-          <SquareTerminal size={15} />{subtitle
+          {icon}{subtitle
             ? <span className={styles.tabLines}><span>{label}</span>
               <small className={styles.tabSubtitle}>{subtitle}</small></span>
             : <span>{label}</span>}
