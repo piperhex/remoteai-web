@@ -3,7 +3,7 @@
   "revision": "cb4c5b2a419399e252e74fe2e7c4781d3b66bbb9",
   "sharedSource": {
     "repository": "https://github.com/piperhex/remoteai-shared",
-    "revision": "6b3167856b7641e30568e46284cb5bfe03a44f1b"
+    "revision": "25324f6ff79602a3f9d02a8e09c0a9a5a94abc25"
   },
   "retainedTestSources": {
     "repository": "https://github.com/piperhex/remoteai",
@@ -2364,13 +2364,13 @@
     "shared/provider-market/browserTabDragScroll.ts": "e5e004fde7c18a7754d1267bc6f5d18d1f7ad88067d3e150e33fc62471931366",
     "shared/browser/tabWindows/dockPreview.ts": "9a853dd7c2ca85611593e296dcd5e764a7f1bb5a6b4a1c19b2627fc23e38c5b7",
     "shared/browser/tabWindows/dragVisibility.ts": "bf0b3b911802ebdb64d6d0b61bdc183e6af95ed6884caf4bfaeb4d2e570d46f3",
-    "shared/mailbox/client.ts": "fd96e994276aee3bce734a6b5e5ea68dc55b53e4fd769fb436093fef41205427",
+    "shared/mailbox/client.ts": "d26d64e89490d89015cf8d15f03b001fb857fa40277d0ada5a4b845a610acc17",
     "shared/mailbox/MailboxPage.tsx": "9daa616c509bbf31712bb7c9b764fc525fe49c5ee9d96db300614f89f7362c21",
     "shared/mailbox/MailForms.tsx": "56b7bce58f8df0e416ededeb4f549a58d7ca2ceb1a989da259f48cca1811ac43",
     "shared/mailbox/useMailbox.ts": "5c9faf09d6a271f0c7d65f9bed7bc19651566b7f7eff1b8d1d1f24afce979206",
     "shared/mailbox/MailChoice.tsx": "47f4f87cff73814990a7736ca2c9b7d924c445c2270888fb4b94aac3d21b2aa2",
     "shared/mailbox/mailbox.less": "9b75ef20ab0092dfdd012d5ae28067e9533dd39993325363cab3e12bd9a0f05c",
-    "shared/mailbox/store.ts": "e42e6464ce10b17ff07adaf09200c83378f4b0221f051ba029fe15586a0d4d1e",
+    "shared/mailbox/store.ts": "71e4628b268a8f896b8134e2ed04a1e488d5da83765cf0639d2c5ca6d4aec3f6",
     "shared/mailbox/MailAccounts.tsx": "2f89b2af717f348e79afa878c7c61a9c5ffa7aff92f3777d3e74a9d5ca2a7432",
     "shared/mailbox/MailElements.tsx": "d8bb0bdbbb7aa39d3af9492ad5f5a7ed14164901d394a1a40b48320a19297f77",
     "shared/mailbox/MailInbox.tsx": "d2459cd1114d6b48fd62fe9c68d642019919b6a4bb788358d8330796ead61415",
