@@ -56,8 +56,8 @@ export function MailboxPage({ client, openUrl, openMessageUrl, onBack, cache, do
       <Plus size={16} />{t('client.mail.addAccount')}</button>
     : panel === 'list' && <AccountSwitch account={account} compact disabled={mail.busy} onClick={manage} />);
   return <section className="mailbox-page" aria-label={t('client.mail.title')}>
-    <MailHeading title={t(panelTitles[panel])} back={back} busy={mail.busy && !(mail.showingCached && inbox)}
-      nested={panel !== 'list'} actions={actions} />
+    {!(desktop && panel === 'compose') && <MailHeading title={t(panelTitles[panel])} back={back} busy={mail.busy && !(mail.showingCached && inbox)}
+      nested={panel !== 'list'} actions={actions} />}
     {mail.busy && !hasReader &&
       <progress className="mail-progress" aria-label={t('client.projectBrowser.loading')} />}
     {mail.error && !(hasReader && cachedListError) && <div className="mail-feedback" role="alert"><CircleAlert size={16} />
@@ -68,7 +68,8 @@ export function MailboxPage({ client, openUrl, openMessageUrl, onBack, cache, do
     {sent && panel === 'list' && <div className="mail-feedback is-success" role="status">
       <CheckCircle2 size={16} />{t('client.mail.sent')}</div>}
     {panel === 'connect' && <ConnectMail mail={mail} openUrl={openUrl} onDone={() => setPanel('list')} />}
-    {panel === 'compose' && <ComposeMail mail={mail}
+    {panel === 'compose' && <ComposeMail mail={mail} onBack={back} openUrl={openMessageUrl ?? openUrl}
+      handleAuxClick={!!openMessageUrl}
       replyAccountId={isReply ? mail.message?.accountId : undefined}
       recipient={isReply ? mail.message?.replyTo || mail.message?.from || '' : ''}
       inReplyTo={isReply ? mail.message?.internetMessageId : undefined}

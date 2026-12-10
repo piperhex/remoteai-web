@@ -44,13 +44,13 @@ export function MailAttachments({ message, download }: { message: LocatedMailMes
       <ReceivedFile key={file.id} message={message} file={file} download={download} />)}</ul>
   </section>;
 }
-export function DraftFileList({ files, remove }: { files: File[]; remove: (index: number) => void }) {
+export function DraftFileList({ files, remove }: { files: File[]; remove?: (index: number) => void }) {
   if (!files.length) return null;
   return <ul className="mail-files mail-draft-files" aria-label={t('client.mail.attachments')}>
     {files.map((file, index) => <li className="mail-file" key={index}>
       <FileText size={18} aria-hidden="true" /><FileLabel name={file.name} size={file.size} />
-      <button className="mail-file-action" type="button" aria-label={t('client.mail.removeAttachment', { name: file.name })}
-        title={t('client.mail.removeAttachment', { name: file.name })} onClick={() => remove(index)}><X size={16} /></button>
+      {remove && <button className="mail-file-action" type="button" aria-label={t('client.mail.removeAttachment', { name: file.name })}
+        title={t('client.mail.removeAttachment', { name: file.name })} onClick={() => remove(index)}><X size={16} /></button>}
     </li>)}</ul>;
 }
 export function AddMailFiles({ input, choose, add }: {

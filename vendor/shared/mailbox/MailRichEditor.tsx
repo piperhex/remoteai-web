@@ -1,21 +1,21 @@
-import { Bold, Italic, List, ListOrdered, Underline } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { displayText as t } from '../localization/messages';
-import { MAIL_FORMAT_COMMANDS, mailFormatLabels, sanitizeMailHtml, type MailFormatCommand } from './richText';
+import { MAIL_FORMAT_COMMANDS, sanitizeMailHtml, type MailFormatCommand } from './richText';
+import { blockLabels, MailEditorTools, type BlockTag, type EditorCommand } from './MailEditorTools';
 
-const formatIcons = { bold: Bold, italic: Italic, underline: Underline, insertUnorderedList: List,
-  insertOrderedList: ListOrdered };
 interface Props {
   disabled: boolean;
   autoFocus: boolean;
+  desktop: boolean;
   initialBody?: string;
   change: (text: string, html: string) => void;
 }
 
-export function MailRichEditor({ disabled, autoFocus, initialBody, change }: Props) {
+export function MailRichEditor({ disabled, desktop, autoFocus, initialBody, change }: Props) {
   const editor = useRef<HTMLDivElement>(null);
   const selection = useRef<Range>();
   const [active, setActive] = useState<MailFormatCommand[]>([]);
+  const [block, setBlock] = useState<BlockTag>('p');
   useEffect(() => { if (editor.current && initialBody) editor.current.innerText = initialBody; }, [initialBody]);
   useEffect(() => { if (autoFocus) editor.current?.focus(); }, [autoFocus]);
   useEffect(() => {
@@ -23,6 +23,8 @@ export function MailRichEditor({ disabled, autoFocus, initialBody, change }: Pro
       const current = window.getSelection();
       if (!current?.rangeCount || !editor.current?.contains(current.getRangeAt(0).commonAncestorContainer)) return;
       selection.current = current.getRangeAt(0).cloneRange();
+      const tag = String(document.queryCommandValue('formatBlock')).toLowerCase();
+      setBlock(Object.hasOwn(blockLabels, tag) ? tag as BlockTag : 'p');
       setActive(MAIL_FORMAT_COMMANDS.filter(command => document.queryCommandState(command)));
     };
     document.addEventListener('selectionchange', remember);
@@ -31,7 +33,8 @@ export function MailRichEditor({ disabled, autoFocus, initialBody, change }: Pro
   const update = () => {
     if (editor.current) change(editor.current.innerText, editor.current.innerHTML);
   };
-  const format = (command: MailFormatCommand) => {
+  const format = (command: EditorCommand, value?: string) => {
+    if (disabled) return;
     const saved = selection.current;
     editor.current?.focus();
     const current = window.getSelection();
@@ -39,20 +42,18 @@ export function MailRichEditor({ disabled, autoFocus, initialBody, change }: Pro
       current.removeAllRanges();
       current.addRange(saved);
     }
-    document.execCommand(command, false);
+    if (command === 'createLink' && value && current?.isCollapsed) {
+      const anchor = document.createElement('a');
+      anchor.href = value;
+      anchor.textContent = value;
+      document.execCommand('insertHTML', false, anchor.outerHTML);
+    } else document.execCommand(command, false, value);
+    if (command === 'formatBlock' && value && Object.hasOwn(blockLabels, value)) setBlock(value as BlockTag);
     setActive(MAIL_FORMAT_COMMANDS.filter(item => document.queryCommandState(item)));
     update();
   };
   return <div className="mail-rich-editor">
-    <div role="toolbar" aria-label={t('client.mail.formatting')} className="mail-format-tools">
-      {MAIL_FORMAT_COMMANDS.map(command => {
-        const Icon = formatIcons[command];
-        const label = t(mailFormatLabels[command]);
-        return <button type="button" key={command} aria-label={label} title={label} aria-pressed={active.includes(command)}
-          disabled={disabled} onMouseDown={event => event.preventDefault()} onClick={() => format(command)}>
-          <Icon size={16} aria-hidden="true" /></button>;
-      })}
-    </div>
+    <MailEditorTools desktop={desktop} disabled={disabled} active={active} block={block} run={format} />
     <div ref={editor} className="mail-editable mail-rich-content" role="textbox" aria-multiline="true"
       aria-label={t('client.mail.body')} data-placeholder={t('client.mail.body')} contentEditable={!disabled}
       aria-disabled={disabled} suppressContentEditableWarning onInput={update}

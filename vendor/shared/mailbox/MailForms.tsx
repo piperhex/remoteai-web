@@ -1,21 +1,15 @@
 import { useState, type FormEvent } from 'react';
-import { ArrowUpRight, CircleCheck, ExternalLink, Link2, LockKeyhole, Send } from 'lucide-react';
+import { ArrowUpRight, CircleCheck, ExternalLink, Link2, LockKeyhole } from 'lucide-react';
 import { displayText as t } from '../localization/messages';
 import {
   DEFAULT_MAIL_SERVERS, isValidGmailAppPassword, isValidMailServers, mailCredentialGuides, providerLabels,
   type MailAuthMethod, type MailProvider,
 } from './client';
 import { MailAvatar } from './MailElements';
-import { MailFromAccount } from './MailFromAccount';
-import { MailRichEditor } from './MailRichEditor';
-import { sanitizeMailHtml } from './richText';
 import { MailSignInMethod } from './MailSignInMethod';
 import { MailServerFields } from './MailServerFields';
 import { providerMarks } from './presentation';
-import { useDesktopLayout } from '../layout/useDesktopLayout';
 import type { MailboxState } from './useMailbox';
-import { AddMailFiles, DraftFileList } from './MailAttachments';
-import { useMailDraftFiles } from './useMailDraftFiles';
 
 function ProviderPicker({ providers, selected, disabled, choose }: {
   providers: MailProvider[]; selected: string; disabled: boolean; choose: (provider: MailProvider) => void;
@@ -100,47 +94,4 @@ export function ConnectMail({ mail, openUrl, onDone }: {
   </form></div>;
 }
 
-export function ComposeMail({ mail, recipient, initialSubject, initialBody = '', inReplyTo, replyAccountId, onSent }: {
-  mail: MailboxState; recipient: string; initialSubject: string; initialBody?: string; inReplyTo?: string;
-  replyAccountId?: string; onSent: () => void;
-}) {
-  const [to, setTo] = useState(recipient);
-  const desktop = useDesktopLayout();
-  const [subject, setSubject] = useState(initialSubject);
-  const [body, setBody] = useState(initialBody);
-  const [html, setHtml] = useState('');
-  const files = useMailDraftFiles();
-  const busy = mail.busy || files.preparing;
-  const [from, setFrom] = useState(replyAccountId || mail.accountId || mail.accounts[0]?.id);
-  const account = mail.accounts.find(item => item.id === from);
-  const changeFrom = mail.allInboxes && !replyAccountId && mail.accounts.length > 1 ? setFrom : undefined;
-  const submit = async (event: FormEvent) => {
-    event.preventDefault();
-    if (!account) return;
-    const formatted = mail.features.richText && html && body.trim() ? sanitizeMailHtml(html) : undefined;
-    await files.submit(async attachments => {
-      if (await mail.sendFrom(account.id, { to, subject, body, html: formatted, inReplyTo, attachments })) onSent();
-    });
-  };
-  return <div className="mail-editor-scroll"><form className="mail-form mail-draft" onSubmit={submit}>
-    <fieldset disabled={busy}>
-      {account && <MailFromAccount accounts={mail.accounts} account={account}
-        change={changeFrom} disabled={busy} />}
-      <label className="mail-line-field"><span>{t('client.mail.to')}</span><input value={to} required inputMode="email"
-        autoFocus={desktop && !recipient} onChange={event => setTo(event.target.value)} /></label>
-      <label className="mail-line-field mail-subject-field"><span>{t('client.mail.subject')}</span>
-        <input value={subject} aria-label={t('client.mail.subject')}
-          placeholder={desktop ? undefined : t('client.mail.subject')}
-          onChange={event => setSubject(event.target.value)} /></label>
-      {mail.features.richText ? <MailRichEditor initialBody={initialBody} disabled={busy} autoFocus={desktop && !!recipient}
-        change={(text, markup) => { setBody(text); setHtml(markup); }} />
-        : <textarea aria-label={t('client.mail.body')} placeholder={t('client.mail.body')} value={body}
-          required={!files.files.length} autoFocus={desktop && !!recipient} onChange={event => setBody(event.target.value)} />}
-      <DraftFileList files={files.files} remove={files.remove} />
-      {files.notice && <p className="mail-file-error" role="alert">{files.notice}</p>}
-      <footer>{mail.features.attachments && <AddMailFiles input={files.input} add={files.add} choose={files.choose} />}
-        <button className="mail-primary" type="submit" disabled={!account || !to.trim() || (!body.trim() && !files.files.length)}>
-        <Send size={16} />{t('client.mail.send')}</button></footer>
-    </fieldset>
-  </form></div>;
-}
+export { ComposeMail } from './ComposeMail';

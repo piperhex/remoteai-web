@@ -1,0 +1,84 @@
+@import (reference) '../chat/threadScrollbar.less';
+
+.mailbox-page .mail-compose-desktop {
+  --compose-inset: clamp(16px, 2.4%, 32px);
+  display: flex; padding: 0; background: var(--mail-bg);
+  .mail-draft {
+    flex: 1; width: 100%; max-width: none; min-width: 0; height: 100%; margin: 0;
+    border: 0; border-radius: 0; box-shadow: none;
+  }
+  fieldset {
+    display: flex; flex-direction: column; min-width: 0; min-height: 100%; height: 100%;
+    padding: 0 var(--compose-inset); overflow: auto; .thread-scrollbar(var(--mail-muted));
+  }
+  .mail-compose-actions {
+    flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 7px;
+    padding: 12px 0 10px; background: var(--mail-bg);
+    button { min-height: 2.5em; border-radius: 5px; font-weight: 500; }
+    .mail-primary { min-width: 6.3em; color: var(--mail-action); background: var(--mail-tint);
+      border-color: color-mix(in srgb, var(--mail-accent) 40%, var(--mail-line)); }
+    .mail-primary:hover:not(:disabled) { background: color-mix(in srgb, var(--mail-accent) 22%, var(--mail-bg)); }
+    .mail-compose-back { margin-inline-start: auto; color: var(--mail-muted); border-color: transparent; }
+  }
+  .mail-compose-fields { flex: none; }
+  .mail-line-field {
+    margin: 0; gap: 1.2em; min-height: 3.35em;
+    > span { min-width: 3.5em; color: var(--mail-ink); }
+    > input { min-width: 0; padding-inline: 0; box-shadow: none; outline: none; }
+    &:focus-within { border-color: color-mix(in srgb, var(--mail-accent) 55%, var(--mail-line)); }
+  }
+  .mail-rich-editor {
+    display: flex; flex: 1 0 10em; flex-direction: column; min-width: 0; min-height: 10em;
+  }
+  .mail-edit-commands, .mail-format-tools {
+    flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 3px;
+    button { display: inline-flex; align-items: center; justify-content: center; gap: .4em;
+      min-width: 2.3em; height: 2.25em; padding: 0 .55em; border: 0; border-radius: 4px;
+      background: transparent; color: var(--mail-ink); }
+    button:hover:not(:disabled) { background: var(--mail-rule); }
+    button[aria-pressed='true'], .mail-format-toggle[aria-expanded='true'] {
+      color: var(--mail-action); background: var(--mail-tint);
+    }
+  }
+  .mail-edit-commands { padding: 7px 0; }
+  .mail-format-toggle[aria-expanded='true'] svg:last-child { transform: rotate(180deg); }
+  .mail-tool-divider { height: 1.25em; width: 1px; margin-inline: .4em; background: var(--mail-line); }
+  .mail-format-tools {
+    margin: 0; padding: 5px 8px; border-radius: 6px; background: var(--mail-canvas);
+    select { width: auto; max-width: 100%; padding: .25em .3em; border: 0; color: var(--mail-ink);
+      background: var(--mail-canvas); cursor: pointer; }
+  }
+  .mail-compose-link {
+    flex: none; display: flex; gap: 6px; align-items: center; max-width: 400px; margin-bottom: 8px;
+    input { flex: 1; min-width: 0; padding: .4em .6em; }
+    button { white-space: nowrap; padding: .45em .7em; border: 1px solid var(--mail-line);
+      border-radius: 5px; background: var(--mail-bg); }
+  }
+  .mail-editable, textarea {
+    flex: 1; min-height: 6em; border: 0; padding: 16px 0; font: inherit; line-height: 1.65;
+    overflow: auto; resize: none; .thread-scrollbar(var(--mail-muted));
+    &:focus-visible { outline: none; box-shadow: none; }
+  }
+  textarea::placeholder { color: var(--mail-muted); }
+  .mail-draft-files { max-height: 23%; flex: none; padding: 6px 0; overflow: auto; .thread-scrollbar(var(--mail-muted)); }
+  .mail-file-error { margin: 4px 0; padding: 0; }
+  .mail-compose-sender {
+    flex: none; justify-content: flex-start; gap: .8em; padding: 8px 0; color: var(--mail-muted);
+    > span { flex: none; }
+    .mail-draft-account { width: auto; min-width: 0; gap: .5em; padding: 4px 6px; border: 0; border-radius: 5px; }
+    .mail-avatar { width: 1.65em; height: 1.65em; }
+    strong { color: var(--mail-ink); font-weight: 500; }
+  }
+}
+
+.mailbox-page.mail-draft-preview-body {
+  display: block; height: auto; max-height: 68dvh; overflow: auto; overflow-wrap: anywhere;
+  background: transparent; .thread-scrollbar(var(--mail-muted));
+  h2 { margin: .8em 0; font-size: 1.2em; line-height: 1.4; }
+  dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .35em 1em;
+    margin: 0; padding-bottom: 1em; border-bottom: 1px solid var(--mail-rule); }
+  dt { color: var(--mail-muted); }
+  dd { margin: 0; }
+  .mail-body { margin: 1.2em 0; }
+  .mail-files { padding: 0; }
+}

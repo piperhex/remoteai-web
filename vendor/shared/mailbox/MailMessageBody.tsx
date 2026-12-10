@@ -5,7 +5,7 @@ import { renderMailBody } from './messageBody';
 import { fitMailTemplate } from './fitMailTemplate';
 
 export function MailMessageBody({ message, openUrl, handleAuxClick }: {
-  message: MailMessage; openUrl: (url: string) => Promise<void>; handleAuxClick?: boolean;
+  message: Pick<MailMessage, 'body' | 'html'>; openUrl: (url: string) => Promise<void>; handleAuxClick?: boolean;
 }) {
   const html = useMemo(() => ({ __html: renderMailBody(message.body, message.html) }), [message.body, message.html]);
   const reader = useRef<HTMLDivElement>(null);
