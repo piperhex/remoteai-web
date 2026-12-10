@@ -3,6 +3,7 @@ import { expect, type Page, type TestInfo } from '@playwright/test';
 async function prepareBrowser(page: Page, dark: boolean) {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.addInitScript(dark => {
+    if (window !== window.top) return;
     localStorage.setItem('codex-switch.web.theme.v1', dark ? 'dark' : 'light');
     localStorage.setItem('codex-switch:global-font-size', dark ? '20' : '14');
     localStorage.setItem('codex-switch.web.session.v1', JSON.stringify({

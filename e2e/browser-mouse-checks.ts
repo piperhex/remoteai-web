@@ -2,9 +2,12 @@ import { expect, type Page, type TestInfo } from '@playwright/test';
 
 export async function openMouseBrowser(page: Page) {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.addInitScript(() => localStorage.setItem('codex-switch.web.session.v1', JSON.stringify({
-    baseUrl: location.origin + '/mouse-account', email: 'mouse@example.test', accessToken: 'fixture', refreshToken: 'fixture',
-  })));
+  await page.addInitScript(() => {
+    if (window !== window.top) return;
+    localStorage.setItem('codex-switch.web.session.v1', JSON.stringify({
+      baseUrl: location.origin + '/mouse-account', email: 'mouse@example.test', accessToken: 'fixture', refreshToken: 'fixture',
+    }));
+  });
   await page.route('**/mouse-account/**', route => route.fulfill({ json: {
     accounts: [], devices: [], providers: [], id: 'mouse', email: 'mouse@example.test', ticket: 'fixture',
   } }));

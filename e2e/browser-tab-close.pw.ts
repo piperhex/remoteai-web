@@ -4,6 +4,7 @@ import { longPress } from '../../desktop/e2e/project-browser-touch';
 async function openBrowser(page: Page, enlarged: boolean) {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.addInitScript(enlarged => {
+    if (window !== window.top) return;
     localStorage.setItem('codex-switch.web.theme.v1', enlarged ? 'dark' : 'light');
     localStorage.setItem('codex-switch:global-font-size', enlarged ? '20' : '14');
     localStorage.setItem('codex-switch.web.session.v1', JSON.stringify({ baseUrl: `${location.origin}/tab-fixture`,
@@ -51,7 +52,7 @@ for (const enlarged of [false, true]) test(`closing last and all mobile tabs ret
     await browser.getByRole('button', { name: '管理标签页（3）' }).click();
     await longPress(page, browser.locator('.browser-tab-select').first(), '标签页操作');
     const tabMenu = page.getByRole('menu', { name: '标签页操作' });
-    await expect(tabMenu.getByRole('menuitem').last()).toHaveText('标注并引用');
+    await expect(tabMenu.getByRole('menuitem').last()).toHaveText('截图并标注网页');
     await page.screenshot({ path: info.outputPath('tab-context-menu.png'), animations: 'disabled' });
     await tabMenu.getByRole('menuitem', { name: '关闭', exact: true }).click();
     await expect(manager).toBeVisible(); await expect(browser.locator('.pm-browser-page')).toHaveCount(2);

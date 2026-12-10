@@ -42,6 +42,7 @@ for (const dark of [false, true]) test(`mobile browser retains five recent pages
 test('mobile browser sends readable website downloads to the app manager', async ({ page }, info) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.addInitScript(() => {
+    if (window !== window.top) return;
     Object.defineProperty(window, 'showSaveFilePicker', { value: undefined, configurable: true });
     localStorage.setItem('codex-switch.web.session.v1', JSON.stringify({
       baseUrl: `${location.origin}/website-download-fixture`, email: 'download@example.test',
@@ -135,6 +136,7 @@ test('mobile browser sends readable website downloads to the app manager', async
 for (const dark of [false, true]) test(`mobile browser retains pages and opens bookmark drawer ${dark}`, async ({ page }, info) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.addInitScript(dark => {
+    if (window !== window.top) return;
     localStorage.setItem('codex-switch.web.theme.v1', dark ? 'dark' : 'light');
     localStorage.setItem('codex-switch:global-font-size', dark ? '20' : '14');
     localStorage.setItem('codex-switch.web.session.v1', JSON.stringify({ baseUrl: `${location.origin}/bookmark-fixture`,
@@ -209,8 +211,8 @@ for (const dark of [false, true]) test(`mobile browser retains pages and opens b
   await expect(popup.getByRole('button', { name: /^关\s*闭$/ })).toHaveCount(0);
   const menuButtons = popup.getByRole('button');
   await expect(menuButtons.nth(0)).toHaveAccessibleName('刷新');
-  await expect(menuButtons.nth(1)).toHaveAccessibleName('引用');
-  await expect(menuButtons.nth(2)).toHaveAccessibleName('标注并引用');
+  await expect(menuButtons.nth(1)).toHaveAccessibleName('引用网页');
+  await expect(menuButtons.nth(2)).toHaveAccessibleName('截图并标注网页');
   await expect(menuButtons.nth(3)).toHaveAccessibleName('添加书签');
   await page.screenshot({ path: info.outputPath(`web-mobile-${dark ? 'dark-20px' : 'light-14px'}-refresh-menu.png`),
     animations: 'disabled' });

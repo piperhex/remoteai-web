@@ -1,5 +1,4 @@
 import { useRef, useState, type ReactElement } from 'react';
-import { uiText } from '../localization/uiText';
 import { Dropdown } from 'antd';
 import { useThreadLongPress } from '../chat/useThreadLongPress';
 import { browserTabsToClose, type BrowserTabCloseAction } from './browserTabCommands';
@@ -40,7 +39,7 @@ export function BrowserTabContextMenu({ tab, tabs, t, closeTabs, annotate, refer
         return { key: action, disabled: !ids.length, 'aria-keyshortcuts': action === 'close' ? 'Control+w' : undefined,
           label: action === 'close' ? <span className="pm-browser-menu-shortcut">{t(label)}<kbd aria-hidden>Ctrl+W</kbd>
           </span> : t(label), onClick: () => { change(false); closeTabs(ids); } };
-      }), { key: 'reference', label: uiText('client.chat.quote'), disabled: !reference,
+      }), { key: 'reference', label: t('market.browserReferencePage'), disabled: !reference,
         onClick: () => { change(false); selectedReference.current?.(); } }, { key: 'annotate', label: t('market.browserAnnotateAndReference'), disabled: !annotate,
         onClick: () => { change(false); annotate?.(tab.id); } }],
     }}>

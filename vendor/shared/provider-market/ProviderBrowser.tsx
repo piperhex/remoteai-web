@@ -127,7 +127,7 @@ function BrowserContentsView(props: Parameters<typeof BrowserContents>[0]) {
   const reference = useBrowserPageReference({ tabs, pages: annotation.pages, enabled: open && !!props.embedded,
     referenced: props.onReferenced });
   useNativePageAnnotation({ tab: open ? tab : undefined, client, label: t('market.browserAnnotateAndReference'),
-    referenceLabel: uiText('client.chat.quote', {}, props.language), reference: tab && reference(tab),
+    referenceLabel: t('market.browserReferencePage'), reference: tab && reference(tab),
     close: () => props.onCloseTab(activeId), enabled: annotation.enabled, capture: annotation.open });
   const managingExtensions = tab?.dataPage?.kind === 'extensions';
   const extensionSource = managingExtensions ? tabs.find(entry => entry.id === tab.dataPage?.sourceId) : undefined;

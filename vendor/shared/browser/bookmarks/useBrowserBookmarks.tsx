@@ -1,5 +1,4 @@
 import { IncognitoIcon } from '../IncognitoIcon';
-import { uiText } from '../../localization/uiText';
 import { randomUUID } from '../../crypto/randomUUID';
 import { useState, type ReactNode } from 'react';
 import { Button, Modal, Popover, Switch, theme } from 'antd';
@@ -83,7 +82,7 @@ export function useBrowserBookmarks(options: {
         }}>{t('market.browserReload')}</BrowserSettingsAction>}
         {options.reload && options.annotation && <BrowserSettingsAction icon={Link} disabled={!options.reference} onClick={() => {
           setSettings(false); options.reference?.();
-        }}>{uiText('client.chat.quote')}</BrowserSettingsAction>}
+        }}>{t('market.browserReferencePage')}</BrowserSettingsAction>}
         {options.annotation && <BrowserSettingsAction icon={PencilLine} disabled={!options.annotation.enabled}
           onClick={() => { setSettings(false); options.annotation?.open(); }}>
           {t('market.browserAnnotateAndReference')}</BrowserSettingsAction>}

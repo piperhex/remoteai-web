@@ -26,7 +26,7 @@ export function BrowserPreviewMenu({ active, source, annotate, reference, t, chi
   return <ThreadContextMenu open={open && active} disabled={!active} onOpenChange={value => {
     setOpen(value); if (value) setSelected({ source, annotate, reference });
   }} menu={{ 'aria-label': t('market.browserTabActions'), items: [
-    { key: 'reference', label: uiText('client.chat.quote'), disabled: !reference,
+    { key: 'reference', label: t('market.browserReferencePage'), disabled: !reference,
       onClick: () => { setOpen(false); selected?.reference?.(); } },
     { key: 'annotate', label: t('market.browserAnnotateAndReference'), disabled: !annotate,
       onClick: () => { setOpen(false); selected?.annotate?.(); } },

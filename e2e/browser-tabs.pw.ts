@@ -24,14 +24,14 @@ for (const dark of [false, true]) {
     await tabs.nth(1).click({ button: 'right' });
     const menu = page.getByRole('menu', { name: '标签页操作', exact: true });
     await expect(menu.getByRole('menuitem')).toHaveCount(5);
-    await expect(menu.getByRole('menuitem').last()).toHaveText('标注并引用');
+    await expect(menu.getByRole('menuitem').last()).toHaveText('截图并标注网页');
     await menu.getByRole('menuitem', { name: '关闭', exact: true }).hover();
     await page.screenshot({ path: info.outputPath('right-click-menu.png'), animations: 'disabled' });
     await menu.getByRole('menuitem', { name: '关闭右侧标签页', exact: true }).click();
     await expect(tabs).toHaveCount(2); await expect(tabs.last()).toHaveAttribute('aria-selected', 'true');
     await expect(menu).toBeHidden();
     await longPress(page, tabs.first(), '标签页操作');
-    await expect(menu.getByRole('menuitem').last()).toHaveText('标注并引用');
+    await expect(menu.getByRole('menuitem').last()).toHaveText('截图并标注网页');
     await menu.getByRole('menuitem', { name: '关闭', exact: true }).hover();
     await page.screenshot({ path: info.outputPath('long-press-menu.png'), animations: 'disabled' });
     await menu.getByRole('menuitem', { name: '关闭其他标签页', exact: true }).click();

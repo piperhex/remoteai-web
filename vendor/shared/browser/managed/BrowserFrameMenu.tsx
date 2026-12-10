@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState, type ReactElement, type RefObject } from 'react';
 import { useFrameCloseShortcut } from '../BrowserCloseShortcut';
 import { ThreadContextMenu } from '../../chat/ThreadContextMenu';
-import { uiText } from '../../localization/uiText';
 import type { MarketText } from '../../provider-market/i18n';
 
 /** DOM events do not bubble out of an iframe. Forward the gesture only from readable documents. */
@@ -57,7 +56,7 @@ export function BrowserFrameMenu({ frame, active, reference, annotate, t, childr
   return <ThreadContextMenu open={active && open} disabled={!active} onOpenChange={value => {
     if (value) selected.current = { reference, annotate }; setOpen(value);
   }} menu={{ 'aria-label': t('market.browserTabActions'), items: [
-    { key: 'reference', label: uiText('client.chat.quote'), disabled: !reference,
+    { key: 'reference', label: t('market.browserReferencePage'), disabled: !reference,
       onClick: () => { setOpen(false); selected.current.reference?.(); } },
     { key: 'annotate', label: t('market.browserAnnotateAndReference'), disabled: !annotate,
       onClick: () => { setOpen(false); selected.current.annotate?.(); } },
