@@ -106,9 +106,10 @@ export function MailInbox(props: InboxProps) {
   const end = useMailPagination(mail, list);
   const title = useRef<HTMLHeadingElement>(null);
   const origin = useRef<{ row: HTMLButtonElement; offset: number } | null>(null);
+  const loading = useRef<HTMLDivElement>(null);
   const wasReading = useRef(false);
   useLayoutEffect(() => {
-    if (reading) title.current?.focus({ preventScroll: true });
+    if (reading) (title.current ?? loading.current)?.focus({ preventScroll: true });
     else if (wasReading.current && origin.current?.row.isConnected && list.current) {
       list.current.scrollTop = origin.current.offset;
       origin.current.row.focus({ preventScroll: true });
@@ -135,7 +136,7 @@ export function MailInbox(props: InboxProps) {
       <div className="mail-list" ref={list} key={JSON.stringify([mail.accountId, mail.folderId, mail.query])}
         aria-busy={mail.busy && !mail.loadingMore}>
         {mail.messages.map(item => <MailRow key={item.key} item={item} source={source(item.accountId)}
-          selected={reading && mail.message?.key === item.key}
+          selected={reading && (mail.openingKey || mail.message?.key) === item.key}
           busy={!mail.canOpenMessage(item)} open={row => {
             origin.current = { row, offset: list.current?.scrollTop ?? 0 };
             read(item);
@@ -154,6 +155,8 @@ export function MailInbox(props: InboxProps) {
         </div>}
       </div>
     </div>
+    {reading && !mail.message && mail.openingKey && <div className="mail-reader mail-reader-loading"
+      ref={loading} tabIndex={-1} role="status" aria-label={t('client.projectBrowser.loading')} />}
     {reading && mail.message && <MessageReader message={mail.message} reply={reply} title={title} openUrl={props.openUrl}
       handleAuxClick={props.handleAuxClick}
       downloadAttachment={props.downloadAttachment} source={source(mail.message.accountId)} />}

@@ -33,10 +33,11 @@ export function MailboxPage({ client, openUrl, openConnectionUrl, openMessageUrl
   const [panel, setPanel] = useState<Panel>('list');
   const [sent, setSent] = useState(false);
   const [isReply, setIsReply] = useState(false);
-  useEffect(() => { if (panel === 'read' && !mail.message) setPanel('list'); }, [panel, mail.message]);
+  const readerActive = Boolean(mail.openingKey || mail.message);
+  useEffect(() => { if (panel === 'read' && !readerActive) setPanel('list'); }, [panel, readerActive]);
   const account = mail.accounts.find(item => item.id === mail.accountId);
   const inbox = panel === 'list' || panel === 'read';
-  const hasReader = panel === 'read' && !!mail.message;
+  const hasReader = panel === 'read' && readerActive;
   const cachedListError = mail.showingCached && (mail.error === 'client.mail.unavailable' || mail.error === 'client.mail.failed');
   const manage = () => { mail.cancelOpen(); setSent(false); };
   const add = () => { mail.cancelOpen(); mail.clearError(); setSent(false); setPanel('connect'); };
@@ -49,11 +50,13 @@ export function MailboxPage({ client, openUrl, openConnectionUrl, openMessageUrl
     if (panel === 'compose' && isReply && mail.message) { setPanel('read'); return; }
     list();
   };
-  const read = async (item: LocatedMailSummary) => {
-    if (await mail.openMessage(item)) { setSent(false); setPanel('read'); }
+  const read = (item: LocatedMailSummary) => {
+    void mail.openMessage(item);
+    setSent(false);
+    setPanel('read');
   };
   const hasInbox = Boolean(account || mail.allInboxes);
-  const loading = inbox && ((mail.busy && !mail.loadingMore) || !!mail.openingKey)
+  const loading = inbox && (mail.busy && !mail.loadingMore)
     || panel === 'connect' && mail.changingAccount || panel === 'compose' && mail.sending;
   const accountSwitch = <MailAccounts mail={mail} account={account} compact={!desktop}
     onOpen={manage} add={add} changed={list} />;
@@ -83,7 +86,7 @@ export function MailboxPage({ client, openUrl, openConnectionUrl, openMessageUrl
       }} />}
     {inbox && hasInbox && <MailInbox mail={mail} account={account} refreshLoading={refreshLoading}
       desktop={desktop} reading={panel === 'read'}
-      accountSwitch={accountSwitch} compose={() => compose(false)} read={item => void read(item)} openUrl={openMessageUrl ?? openUrl}
+      accountSwitch={accountSwitch} compose={() => compose(false)} read={read} openUrl={openMessageUrl ?? openUrl}
       handleAuxClick={!!openMessageUrl}
       downloadAttachment={mail.features.attachments ? downloadAttachment : undefined} reply={() => compose(true)} exitReader={list} />}
     {panel === 'list' && !mail.accounts.length && !mail.busy && !mail.error && <MailWelcome action={add} />}

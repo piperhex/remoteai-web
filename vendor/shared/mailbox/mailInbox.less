@@ -66,7 +66,7 @@
     padding: .95em clamp(14px, 2.5%, 26px); min-height: 4.7em; border: 0;
     border-bottom: 1px solid var(--mail-rule); background: var(--mail-bg); text-align: start;
     @media (hover: hover) { &:hover:not(:disabled) { background: var(--mail-canvas); } }
-    &[aria-current='true'] { background: var(--mail-tint); box-shadow: inset 3px 0 var(--mail-accent); }
+    &[aria-current='true'] { opacity: 1; background: var(--mail-tint); box-shadow: inset 3px 0 var(--mail-accent); }
     > .mail-avatar { width: 2.6em; height: 2.6em; }
     &:focus-visible { z-index: 1; outline-offset: -2px; }
   }
@@ -100,6 +100,14 @@
   .mail-reader {
     min-width: 0; min-height: 0; overflow: auto; .thread-scrollbar(var(--mail-muted)); background: var(--mail-bg);
   }
+  .mail-reader-loading {
+    display: grid; place-items: center;
+    &::after { content: ''; width: 1.7em; height: 1.7em; border-radius: 50%;
+      border: 2px solid var(--mail-line); border-top-color: var(--mail-accent);
+      animation: mail-reader-spin .8s linear infinite; }
+    @media (prefers-reduced-motion: reduce) { &::after { animation: none; } }
+  }
+  @keyframes mail-reader-spin { to { transform: rotate(1turn); } }
   .mail-letter { max-width: 80ch; padding: clamp(20px, 3.5%, 40px); margin-inline: auto; }
   .mail-letter h2 { margin: 0 0 .85em; font-size: 1.85em; font-weight: 650;
     line-height: 1.32; overflow-wrap: anywhere; }
