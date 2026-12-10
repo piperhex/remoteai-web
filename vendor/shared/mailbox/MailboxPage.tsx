@@ -5,6 +5,7 @@ import { useDesktopLayout } from '../layout/useDesktopLayout';
 import { replySubject, type LocatedMailSummary, type MailAttachmentDownload, type MailboxClient } from './client';
 import { ComposeMail, ConnectMail } from './MailForms';
 import { MailAccounts } from './MailAccounts';
+import { MailFolderChoice } from './MailChoice';
 import { MailHeading, MailWelcome } from './MailElements';
 import { MailInbox } from './MailInbox';
 import { useMailbox } from './useMailbox';
@@ -60,10 +61,16 @@ export function MailboxPage({ client, openUrl, openConnectionUrl, openMessageUrl
     || panel === 'connect' && mail.changingAccount || panel === 'compose' && mail.sending;
   const accountSwitch = <MailAccounts mail={mail} account={account} compact={!desktop}
     onOpen={manage} add={add} changed={list} />;
-  const actions = !desktop && panel === 'list' && hasInbox && accountSwitch;
+  const mobileInbox = !desktop && panel === 'list' && hasInbox;
+  const heading = mobileInbox ? account?.email ?? t('client.mail.allAccounts') : t(panelTitles[panel]);
+  const actions = mobileInbox && <>
+    {!mail.allInboxes && <MailFolderChoice folders={mail.folders} value={mail.folderId}
+      change={id => { list(); void mail.selectFolder(id); }} />}
+    {accountSwitch}
+  </>;
   const refreshLoading = loading && !desktop && panel === 'list' && hasInbox;
   return <section className="mailbox-page" aria-label={t('client.mail.title')}>
-    {!(desktop && panel === 'compose') && <MailHeading title={t(panelTitles[panel])} back={back} busy={panel === 'connect' && mail.changingAccount}
+    {!(desktop && panel === 'compose') && <MailHeading title={heading} back={back} busy={panel === 'connect' && mail.changingAccount}
       nested={panel !== 'list'} actions={panel === 'list' && hasInbox && notificationAction
         ? <>{notificationAction}{actions}</> : actions} />}
     {loading && !hasReader && !refreshLoading &&
@@ -84,7 +91,7 @@ export function MailboxPage({ client, openUrl, openConnectionUrl, openMessageUrl
       initialSubject={isReply ? replySubject(mail.message?.subject ?? '') : ''} onSent={() => {
         mail.closeMessage(); setSent(true); setPanel('list'); void mail.refreshMessages();
       }} />}
-    {inbox && hasInbox && <MailInbox mail={mail} account={account} refreshLoading={refreshLoading}
+    {inbox && hasInbox && <MailInbox mail={mail} refreshLoading={refreshLoading}
       desktop={desktop} reading={panel === 'read'}
       accountSwitch={accountSwitch} compose={() => compose(false)} read={read} openUrl={openMessageUrl ?? openUrl}
       handleAuxClick={!!openMessageUrl}

@@ -1,9 +1,11 @@
 import { Search, X } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { displayText as t } from '../localization/messages';
 import type { MailboxState } from './useMailbox';
 
-export function MailSearch({ mail, exitReader }: { mail: MailboxState; exitReader: () => void }) {
+export function MailSearch({ mail, exitReader, refresh }: {
+  mail: MailboxState; exitReader: () => void; refresh: ReactNode;
+}) {
   const [draft, setDraft] = useState(mail.query);
   useEffect(() => { setDraft(mail.query); }, [mail.query]);
   const submit = (value: string) => {
@@ -25,5 +27,6 @@ export function MailSearch({ mail, exitReader }: { mail: MailboxState; exitReade
         <X size={15} /></button>}
     </form>}
     {mail.total !== null && <small className="mail-total">{t('client.mail.messageCount', { count: mail.total })}</small>}
+    {refresh}
   </div>;
 }

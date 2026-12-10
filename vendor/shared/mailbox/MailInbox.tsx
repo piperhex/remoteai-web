@@ -6,14 +6,13 @@ import { MailAttachments } from './MailAttachments';
 import { mailSender } from './presentation';
 import { AccountMark } from './MailAccountOptions';
 import { MailAvatar, MailButton, mailDate, MailFolderIcon } from './MailElements';
-import { MailFolderChoice } from './MailChoice';
 import { MailMessageBody } from './MailMessageBody';
 import { MailSearch } from './MailSearch';
 import { useMailPagination } from './useMailPagination';
 import type { MailboxState } from './useMailbox';
 
 interface InboxProps {
-  mail: MailboxState; account?: MailAccount; accountSwitch: ReactNode; compose: () => void;
+  mail: MailboxState; accountSwitch: ReactNode; compose: () => void;
   read: (item: LocatedMailSummary) => void; reply: () => void; exitReader: () => void;
   desktop: boolean; reading: boolean; refreshLoading: boolean;
   openUrl: (url: string) => Promise<void>;
@@ -101,7 +100,7 @@ function FolderRail({ mail, accountSwitch, compose, exitReader }: Pick<InboxProp
 }
 
 export function MailInbox(props: InboxProps) {
-  const { mail, account, compose, read, reply, reading, desktop } = props;
+  const { mail, compose, read, reply, reading, desktop } = props;
   const list = useRef<HTMLDivElement>(null);
   const end = useMailPagination(mail, list);
   const title = useRef<HTMLHeadingElement>(null);
@@ -118,20 +117,19 @@ export function MailInbox(props: InboxProps) {
   }, [reading, mail.message?.key]);
   const source = (id?: string) => mail.allInboxes ? mail.accounts.find(item => item.id === id) : undefined;
   const folder = mail.folders.find(item => item.id === mail.folderId)?.label ?? t('client.mail.folders');
+  const refresh = <MailButton label={t('client.mail.refresh')} disabled={mail.busy}
+    loading={props.refreshLoading} action={() => { props.exitReader(); void mail.refresh(); }}>
+    <RefreshCw size={16} /></MailButton>;
   return <div className={'mail-workspace' + (reading ? ' is-reading' : '')}>
     {desktop && <FolderRail {...props} />}
     <div className="mail-inbox">
-      <div className="mail-folder-head"><div>
-        {desktop || mail.allInboxes ? <h2>{mail.allInboxes ? t('client.mail.allAccounts') : folder}</h2>
-          : <MailFolderChoice folders={mail.folders} value={mail.folderId}
-          change={id => { props.exitReader(); void mail.selectFolder(id); }} />}
+      {desktop && <div className="mail-folder-head"><div>
+        <h2>{mail.allInboxes ? t('client.mail.allAccounts') : folder}</h2>
         {mail.allInboxes && <small>{t('client.mail.allInboxesHint')}</small>}
-        {!mail.allInboxes && !desktop && <small>{account?.email}</small>}
-      </div><MailButton label={t('client.mail.refresh')} disabled={mail.busy} loading={props.refreshLoading} action={() => {
-        props.exitReader(); void mail.refresh();
-      }}><RefreshCw size={16} /></MailButton></div>
-      {(mail.features.search || mail.total !== null) && <MailSearch key={JSON.stringify([mail.accountId, mail.folderId])}
-        mail={mail} exitReader={props.exitReader} />}
+      </div>{refresh}</div>}
+      {(!desktop || mail.features.search || mail.total !== null) &&
+        <MailSearch key={JSON.stringify([mail.accountId, mail.folderId])}
+          mail={mail} exitReader={props.exitReader} refresh={!desktop && refresh} />}
       {!reading && <InboxStatus mail={mail} />}
       <div className="mail-list" ref={list} key={JSON.stringify([mail.accountId, mail.folderId, mail.query])}
         aria-busy={mail.busy && !mail.loadingMore}>

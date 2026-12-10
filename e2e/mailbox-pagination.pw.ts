@@ -39,7 +39,7 @@ test('sending keeps the inbox interactive while the next list response is outsta
     await expect(compose).toBeEnabled();
     await box.locator('.mail-row').click();
     await expect(box.locator('.mail-reader')).toContainText('Visible body');
-    if (await box.locator('.mail-folder-choice').count()) {
+    if (await page.locator('.mobile-tabbar').isVisible()) {
       await box.locator('.mail-heading button').first().click();
       await box.locator('.mail-folder-choice').click();
       await page.getByRole('radio', { name: '已发送邮件' }).click();

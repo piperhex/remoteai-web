@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { login, navigate } from './chat-helpers';
 
-test('the mailbox switcher opens below its trigger and keeps Add visible while scrolling', async ({ page }) => {
+test('the mailbox switcher opens below its trigger and keeps Add visible while scrolling', async ({ page }, info) => {
   const accounts = Array.from({ length: 24 }, (_, index) => ({
     id: String(index + 1), provider: 'gmail', email: `mail${index + 1}@example.test`,
   }));
@@ -18,6 +18,14 @@ test('the mailbox switcher opens below its trigger and keeps Add visible while s
   await page.getByRole('button', { name: '邮箱', exact: true }).click();
   const mailbox = page.locator('.mailbox-page:visible');
   const trigger = mailbox.getByRole('button', { name: '我的邮箱', exact: true });
+  const mobile = info.project.name === 'mobile';
+  if (mobile) {
+    await expect(mailbox.getByRole('heading', { level: 1 })).toHaveText(accounts[0].email);
+    await expect(trigger.locator('svg.lucide-chevron-down')).toHaveCount(0);
+    await expect(mailbox.locator('.mail-folder-head')).toHaveCount(0);
+    await expect(mailbox.locator('.mail-total + button')).toHaveAccessibleName('刷新');
+    await expect(page.getByRole('tab', { name: '发现' })).toHaveAttribute('aria-selected', 'true');
+  }
   const menu = mailbox.locator('.mail-account-menu');
   const open = async () => {
     await trigger.click();
@@ -38,6 +46,7 @@ test('the mailbox switcher opens below its trigger and keeps Add visible while s
   await expect(add).toBeInViewport();
   await last.click();
   await expect(trigger).toHaveAttribute('title', accounts[accounts.length - 1].email);
+  if (mobile) await expect(mailbox.getByRole('heading', { level: 1 })).toHaveText(accounts[accounts.length - 1].email);
   await expect(menu).toBeHidden();
   await open();
   await add.click();

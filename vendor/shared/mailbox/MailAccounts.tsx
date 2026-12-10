@@ -70,7 +70,7 @@ export function MailAccounts({ mail, account, compact, onOpen, add, changed }: P
         {!compact && <span className="mail-account-text">
           <strong>{account ? t(providerLabels[account.provider]) : t('client.mail.allAccounts')}</strong>
           {account && <small>{account.email}</small>}</span>}
-        <ChevronDown size={15} aria-hidden="true" />
+        {!compact && <ChevronDown size={15} aria-hidden="true" />}
       </button>
     </Popover>
     {confirm && account && <AdaptiveSheet title={t('client.mail.disconnect')} className="mail-choice-sheet"

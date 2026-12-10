@@ -34,11 +34,15 @@
 .mailbox-active .main-content { padding: 0; min-width: 0; }
 .mailbox-active .mailbox-page { height: 100dvh; }
 @media (max-width: 860px) {
-  .mailbox-active .mobile-tabbar { display: none; }
   .app-shell.mailbox-active { position: fixed; inset: var(--chat-top, 0) 0 auto;
-    height: var(--chat-height, 100dvh); overflow: hidden; }
+    height: var(--chat-height, 100dvh); min-height: 0; overflow: hidden; display: flex; flex-direction: column; }
+  .mailbox-active .content-shell, .mailbox-active .main-content,
+  .mailbox-active .primary-page-viewport, .mailbox-active .primary-page-track {
+    flex: 1; min-height: 0; display: flex; flex-direction: column;
+  }
   .mailbox-active .content-shell { padding-bottom: 0; }
-  .mailbox-active .mailbox-page { height: var(--chat-height, 100dvh); padding-top: env(safe-area-inset-top); }
+  .mailbox-active .mailbox-page { flex: 1; height: auto; padding-top: env(safe-area-inset-top); }
+  .mailbox-active .mobile-tabbar { position: static; flex: none; }
 }
 @media (min-width: 861px) {
   .lounge-active .discovery-back { display: none; }

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Check, ChevronDown, Folder } from 'lucide-react';
+import { Check, Folder } from 'lucide-react';
 import { AdaptiveSheet } from '../layout/AdaptiveSheet';
 import { displayText as t } from '../localization/messages';
 import type { MailboxState } from './useMailbox';
@@ -10,11 +10,12 @@ export function MailFolderChoice({ folders, value, change }: {
   const [open, setOpen] = useState(false);
   const label = t('client.mail.folders');
   const current = folders.find(item => item.id === value)?.label;
+  const buttonLabel = [label, current].filter(Boolean).join(', ');
   return <>
-    <button type="button" className="mail-folder-choice" aria-label={[label, current].filter(Boolean).join(', ')}
+    <button type="button" className="mail-icon mail-folder-choice" aria-label={buttonLabel} title={buttonLabel}
       aria-expanded={open}
       disabled={!folders.length} onClick={() => setOpen(true)}>
-      <span>{current ?? label}</span><ChevronDown size={18} /></button>
+      <Folder size={21} aria-hidden="true" /></button>
     {open && <AdaptiveSheet className="mail-choice-sheet" title={label} open onClose={() => setOpen(false)}>
       <div className="mail-options" role="radiogroup" aria-label={label}>
         {folders.map(item => <button type="button" key={item.id} role="radio" aria-label={item.accessibleLabel} aria-checked={item.id === value}

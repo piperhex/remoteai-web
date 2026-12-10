@@ -24,7 +24,7 @@
     small { color: var(--mail-muted); font-size: .88em; }
   }
   .mail-account-switch.is-compact {
-    align-items: center; gap: 5px; margin: 0; min-height: 44px; padding: 4px 0 4px 8px; border: 0;
+    justify-content: center; margin: 0; min-width: 44px; min-height: 44px; padding: 4px; border: 0;
     .mail-avatar { width: 32px; height: 32px; font-size: 14px; border-radius: 10px; }
   }
   .mail-account-switch.is-all .mail-account-text strong { white-space: normal; overflow-wrap: anywhere; }
@@ -52,12 +52,6 @@
     > div { min-width: 0; }
     small { display: block; overflow: hidden; text-overflow: ellipsis; color: var(--mail-muted); white-space: nowrap; }
     > button { flex: none; }
-  }
-  .mail-folder-choice {
-    display: inline-flex; align-items: center; gap: 6px; max-width: 100%; padding: 0; border: 0;
-    background: transparent; text-align: start;
-    span { min-width: 0; overflow-wrap: anywhere; font-size: 23px; font-weight: 700; line-height: 1.25; }
-    svg { flex: none; color: var(--mail-muted); }
   }
   .mail-list { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain;
     .thread-scrollbar(var(--mail-muted)); }
@@ -145,13 +139,6 @@
   @media (max-width: 860px) {
     .mail-workspace { display: flex; flex-direction: column; position: relative; background: var(--mail-bg); }
     .mail-workspace > .mail-reader, .mail-workspace > .mail-inbox { flex: 1; }
-    .mail-folder-head { min-height: 0; padding: 15px 20px 13px; }
-    .mail-folder-choice { min-height: 42px; gap: 7px; }
-    .mail-folder-choice span { font-size: 25px; }
-    .mail-folder-head h2 { display: flex; align-items: center; min-height: 42px; font-size: 25px; font-weight: 700; }
-    .mail-folder-head small { margin-top: 2px; font-size: 13px; line-height: 1.4; }
-    .mail-folder-head .mail-icon { height: 44px; width: 44px; border: 0; border-radius: 14px; }
-    .mail-folder-head .mail-icon svg { width: 21px; height: 21px; }
     .mail-list { padding-bottom: calc(74px + env(safe-area-inset-bottom)); }
     .mail-list .mail-more { display: flex; width: fit-content; margin: 8px auto;
       min-height: 44px; border: 1px solid var(--mail-line); border-radius: 13px; padding-inline: 18px; }
