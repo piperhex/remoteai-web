@@ -1,13 +1,13 @@
 {
   "repository": "https://github.com/piperhex/remoteai",
-  "revision": "ac9ae77ca15f1e2f00e850fee0d3910d0efc304f",
+  "revision": "1cef7a69d122806da24813b19c48d638fb0db17e",
   "sharedSource": {
     "repository": "https://github.com/piperhex/remoteai-shared",
-    "revision": "4eb27dbd38c109143981fb583223f16db7d73d1c"
+    "revision": "511cc937ed8375e1f1f39efcfbb7f27b9fcad9e5"
   },
   "nativeSource": {
     "repository": "https://github.com/piperhex/remoteai-native.git",
-    "revision": "2d82e82fff45dcfed3a6e746f33d2339ba8c5f0d"
+    "revision": "f0b1d032cec41eee741decf520b056f8fc0e081b"
   },
   "i18n": "https://github.com/piperhex/remoteai-i18n/releases/download/i18n-v0.1.94/remoteai-i18n-0.1.94.tgz",
   "files": {
@@ -2357,13 +2357,13 @@
     "shared/provider-market/browserTabDragScroll.ts": "e5e004fde7c18a7754d1267bc6f5d18d1f7ad88067d3e150e33fc62471931366",
     "shared/browser/tabWindows/dockPreview.ts": "9a853dd7c2ca85611593e296dcd5e764a7f1bb5a6b4a1c19b2627fc23e38c5b7",
     "shared/browser/tabWindows/dragVisibility.ts": "bf0b3b911802ebdb64d6d0b61bdc183e6af95ed6884caf4bfaeb4d2e570d46f3",
-    "shared/mailbox/client.ts": "5891ffb9c48add170d06bb3cfbb141c57bdbeb397bfab9efeb49cf93d7cf19bc",
+    "shared/mailbox/client.ts": "450faafa82e596fa416f72211adfcddb58657e00172a054054ce6c0939c3039a",
     "shared/mailbox/MailboxPage.tsx": "0e45a6553f1a30bff00979e50f0789ff30e37a5968887f4adf048da1dfb36a52",
     "shared/mailbox/MailForms.tsx": "fd64d67f7b11ef741e52572ec61d44b717aea72b512c5b071ad7a59e1795bb68",
-    "shared/mailbox/useMailbox.ts": "36d1742483d9f5d091ead1358ebab07200d4d4cbe899f5a128e51f06390c8c5d",
+    "shared/mailbox/useMailbox.ts": "2a3901ea2f0bb37c3a9cc91fb142bc59a3f0f992f59dbfd8b745612134525fdf",
     "shared/mailbox/MailChoice.tsx": "95ef2e5729b0b1ae00ba3634f3f774eb66876cb9672afeaa8c45ed6f0a5d475a",
     "shared/mailbox/mailbox.less": "934a9dcdfadef46f5cdb7e13d164c09f458f788f169bcc97ec98e8d81bb3ba3b",
-    "shared/mailbox/store.ts": "c6ddf3ebce5b5e32b210cfe5d04d224f30dfecfb8c6277496cf83f3c30c5b7df",
+    "shared/mailbox/store.ts": "04910b8c8f28bc936e0154ffbd65883c9cefcbe8a61010a0edb0b396844221a2",
     "shared/mailbox/MailAccounts.tsx": "1cd820be5c0c50d402abf8a948c3d8c54b6314157cfe400f07f51853fa9d3e1e",
     "shared/mailbox/MailElements.tsx": "d8bb0bdbbb7aa39d3af9492ad5f5a7ed14164901d394a1a40b48320a19297f77",
     "shared/mailbox/MailInbox.tsx": "ef63bd76109aa02617caa87427472c2b74f38e06b5511835a7d991ba5d0b6029",
@@ -2381,7 +2381,7 @@
     "shared/mailbox/browserCache.ts": "f4842d4ce9aeac4dca9a784752e23f065d53a106e2faf26b4665a24da11a2c9b",
     "shared/chat/threadScrollPosition.ts": "eb8e70684d042e9c97b7f883ec435c3fe3b6bac71672d229491abccbf560a2b4",
     "apps/desktop/src/pages/codexGui/guiReadingPosition.ts": "6927cc0a0b8f0c81469a27f4074066fd47583922e18f161a76ff3d77968ceda6",
-    "shared/mailbox/cache.ts": "24b9f58ade7ee5f0a788da9de6e10cd334f628f18aa9231324777c86b5c98e83",
+    "shared/mailbox/cache.ts": "892d7e5e8a6f8f95a470caa0574a451223f7503968046aedc462f83b883e4869",
     "shared/mailbox/browserCacheRecords.ts": "819d5b15e7c0fe6a1f553e5708995a556ad928a00fbdbb3c7412ba13c2c8fe2f",
     "apps/desktop/src/pages/codexGui/useMessageViewport.ts": "fc3a8f2c7ba1b24683db9cf62b5a7b915f8ce2cafcc6d1d45ea3405afb5082af",
     "shared/remote-chat/views/useReadingPosition.ts": "79679c6afbb4aba7ed9cc98815ed994c71e7a8b3d8d2c82fe47052843d83e47f",
@@ -2413,6 +2413,7 @@
     "apps/desktop/src/remoteChat/conversationToolProtocol.ts": "d82961d39fc4e73ba25e13d5a8a41d1f0a3dbb8cfe28b64cfe0a8d8e6c566a3e",
     "shared/terminal/grid.ts": "4ef4d955959302b25b780d6ce1c343ea7d776387f44799adc41ab4e904acae03",
     "shared/mailbox/useInboxUnread.ts": "0a0a6cebc49f6721ec2bb29fc45cf0f2c4917b62a3fd8cb3dee69856aa510319",
-    "shared/mailbox/inboxUnread.ts": "9645e37d137e488fc0120aa0581d0dd5e3e10dbac01d0c7256f1eea922eb9503"
+    "shared/mailbox/inboxUnread.ts": "9645e37d137e488fc0120aa0581d0dd5e3e10dbac01d0c7256f1eea922eb9503",
+    "shared/mailbox/detailPreloader.ts": "582767c6829b965fc5aeb1ad54a222d2cd31d787e56a33f9752b8a57626c70ba"
   }
 }
