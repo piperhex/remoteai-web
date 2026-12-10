@@ -36,6 +36,7 @@ test('sending keeps the inbox interactive while the next list response is outsta
   try {
     await expect(box.locator('.mail-feedback.is-success')).toBeVisible();
     await expect.poll(() => refreshStarted).toBe(true);
+    await expect(box.locator('.mail-list-footer').getByRole('status')).toHaveText('正在加载…');
     await expect(compose).toBeEnabled();
     await box.locator('.mail-row').click();
     await expect(box.locator('.mail-reader')).toContainText('Visible body');
@@ -54,6 +55,14 @@ test('sending keeps the inbox interactive while the next list response is outsta
 
 test('the inbox shows loading and end-of-list feedback when scrolling for older messages', async ({ page }, info) => {
   const splitView = info.project.name === 'desktop';
+  // A fast scroll must start paging even if the browser has not delivered footer visibility yet.
+  await page.addInitScript(() => {
+    window.IntersectionObserver = class extends IntersectionObserver {
+      override observe(target: Element) {
+        if (!target.closest('.mail-list-footer')) super.observe(target);
+      }
+    };
+  });
   const messages = Array.from({ length: 95 }, (_, index) => ({
     id: `1.${95 - index}`, from: 'sender@example.test', subject: `Message ${index + 1}`, date: '', unread: false,
   }));
@@ -105,13 +114,13 @@ test('the inbox shows loading and end-of-list feedback when scrolling for older 
     await expect(rows).toHaveCount(30);
   } finally { release(); }
   await expect(rows).toHaveCount(60);
-  await rows.last().scrollIntoViewIfNeeded();
+  await footer.scrollIntoViewIfNeeded();
   await expect.poll(() => pages.length).toBe(3);
   const retry = footer.getByRole('button', { name: '加载更多邮件' });
   if (splitView) await retry.click();
   else await retry.tap();
   await expect(rows).toHaveCount(90);
-  await rows.last().scrollIntoViewIfNeeded();
+  await footer.scrollIntoViewIfNeeded();
   await expect(rows).toHaveCount(messages.length);
   await rows.last().scrollIntoViewIfNeeded();
   await expect(rows.last()).toContainText('Message 95');

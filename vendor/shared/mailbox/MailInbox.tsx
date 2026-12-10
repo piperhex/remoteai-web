@@ -106,7 +106,7 @@ function FolderRail({ mail, accountSwitch, compose, exitReader }: Pick<InboxProp
 export function MailInbox(props: InboxProps) {
   const { mail, compose, read, reply, reading, desktop } = props;
   const list = useRef<HTMLDivElement>(null);
-  const end = useMailPagination(mail, list);
+  const { end, onScroll } = useMailPagination(mail, list);
   const title = useRef<HTMLHeadingElement>(null);
   const origin = useRef<{ row: HTMLButtonElement; offset: number } | null>(null);
   const loading = useRef<HTMLDivElement>(null);
@@ -136,7 +136,7 @@ export function MailInbox(props: InboxProps) {
           mail={mail} exitReader={props.exitReader} refresh={!desktop && refresh} />}
       {!reading && <InboxStatus mail={mail} />}
       <div className="mail-list" ref={list} key={JSON.stringify([mail.accountId, mail.folderId, mail.query])}
-        aria-busy={mail.busy && !mail.loadingMore}>
+        onScroll={onScroll} aria-busy={mail.busy && !mail.loadingMore}>
         {mail.messages.map(item => <MailRow key={item.key} item={item} source={source(item.accountId)}
           selected={reading && (mail.openingKey || mail.message?.key) === item.key}
           busy={!mail.canOpenMessage(item)} open={row => {
@@ -149,7 +149,7 @@ export function MailInbox(props: InboxProps) {
               : mail.allInboxes ? 'client.mail.allInboxesEmpty' : 'client.mail.empty')}</p></div>}
         {(mail.next || mail.paginationLabel) && <div className="mail-list-footer">
           {mail.paginationLabel ? <div role="status" className="mail-page-status">
-            {mail.loadingMore && <LoaderCircle aria-hidden="true" />}
+            {mail.busy && <LoaderCircle aria-hidden="true" />}
             {t(mail.paginationLabel)}
           </div> : <button type="button" ref={end} disabled={mail.busy} onClick={() => void mail.more()}
             className={'mail-more' + (desktop && !mail.error && typeof IntersectionObserver !== 'undefined'
