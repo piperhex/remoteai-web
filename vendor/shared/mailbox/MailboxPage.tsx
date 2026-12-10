@@ -22,10 +22,11 @@ interface Props {
   client: MailboxClient; openUrl: (url: string) => Promise<void>; onBack: () => void; cache?: MailboxCacheStorage;
   downloadAttachment?: MailAttachmentDownload;
   openMessageUrl?: (url: string) => Promise<void>;
+  openConnectionUrl?: (url: string) => Promise<void>;
 }
 
-export function MailboxPage({ client, openUrl, openMessageUrl, onBack, cache, downloadAttachment }: Props) {
-  const mail = useMailbox(client, openUrl, cache);
+export function MailboxPage({ client, openUrl, openConnectionUrl, openMessageUrl, onBack, cache, downloadAttachment }: Props) {
+  const mail = useMailbox(client, openConnectionUrl ?? openUrl, cache);
   const desktop = useDesktopLayout();
   const [panel, setPanel] = useState<Panel>('list');
   const [sent, setSent] = useState(false);
@@ -67,7 +68,7 @@ export function MailboxPage({ client, openUrl, openMessageUrl, onBack, cache, do
     </div>}
     {sent && panel === 'list' && <div className="mail-feedback is-success" role="status">
       <CheckCircle2 size={16} />{t('client.mail.sent')}</div>}
-    {panel === 'connect' && <ConnectMail mail={mail} openUrl={openUrl} onDone={() => setPanel('list')} />}
+    {panel === 'connect' && <ConnectMail mail={mail} onDone={() => setPanel('list')} />}
     {panel === 'compose' && <ComposeMail mail={mail} onBack={back} openUrl={openMessageUrl ?? openUrl}
       handleAuxClick={!!openMessageUrl}
       replyAccountId={isReply ? mail.message?.accountId : undefined}

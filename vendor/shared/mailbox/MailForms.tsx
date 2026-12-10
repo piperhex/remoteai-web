@@ -28,8 +28,8 @@ function ProviderPicker({ providers, selected, disabled, choose }: {
   </div>;
 }
 
-export function ConnectMail({ mail, openUrl, onDone }: {
-  mail: MailboxState; openUrl: (url: string) => Promise<void>; onDone: () => void;
+export function ConnectMail({ mail, onDone }: {
+  mail: MailboxState; onDone: () => void;
 }) {
   const [provider, setProvider] = useState<MailProvider | ''>(mail.providers[0] ?? '');
   const [choice, setChoice] = useState<MailAuthMethod>();
@@ -53,7 +53,7 @@ export function ConnectMail({ mail, openUrl, onDone }: {
   const chooseMethod = (id: MailAuthMethod) => { setChoice(id); clearCredential(); };
   const openLink = (url: string) => {
     setReopenError(false);
-    void openUrl(url).catch(() => setReopenError(true));
+    void mail.openConnectionUrl(url).catch(() => setReopenError(true));
   };
   const submit = async (event: FormEvent) => {
     event.preventDefault();

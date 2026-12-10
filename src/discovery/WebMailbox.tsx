@@ -1,4 +1,5 @@
-import { useMemo } from 'react';
+import { useContext, useMemo } from 'react';
+import { BrowserNavigationContext } from '../../../../shared/browser/BrowserNavigationProvider';
 import { enqueueMailAttachment } from '../../../../shared/downloads/mailAttachments';
 import { createMailboxClient, requireSecureMailServer } from '../../../../shared/mailbox/client';
 import { browserMailboxCache } from '../../../../shared/mailbox/browserCache';
@@ -11,6 +12,7 @@ import { useChatViewport } from '../chat/useChatViewport';
 const openUrl = async (url: string) => { window.open(url, '_blank', 'noopener,noreferrer'); };
 
 export function WebMailbox({ session, onBack }: { session: AuthSession; onBack: () => void }) {
+  const browser = useContext(BrowserNavigationContext);
   const { baseUrl } = session;
   const scope = webMailboxScope(session);
   const cache = useMemo(() => browserMailboxCache(scope), [scope]);
@@ -27,6 +29,11 @@ export function WebMailbox({ session, onBack }: { session: AuthSession; onBack: 
     if (!response.ok) throw new Error(payload?.code ?? payload?.message ?? 'client.mail.failed');
     return payload;
   }), [baseUrl, scope]);
-  return <MailboxPage key={scope} client={client} cache={cache} openUrl={openUrl} onBack={onBack}
+  const openConnectionUrl = async (url: string) => {
+    if (!browser) throw new Error('Browser unavailable');
+    browser.openWebsite(url, { resolved: true });
+  };
+  return <MailboxPage key={scope} client={client} cache={cache} openUrl={openUrl}
+    openConnectionUrl={openConnectionUrl} onBack={onBack}
     downloadAttachment={(message, file) => enqueueMailAttachment(scope, message, file)} />;
 }

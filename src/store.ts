@@ -38,6 +38,7 @@ interface DataState {
   devices: RemoteDevice[];
   profile: UserProfile | null;
   page: AppPage;
+  previousPage?: AppPage;
   loading: boolean;
   refreshing: boolean;
   consumingQuota: boolean;
@@ -229,7 +230,11 @@ const dataSlice = createSlice({
   name: "data",
   initialState: initialDataState,
   reducers: {
-    pageChanged(state, action: PayloadAction<AppPage>) { state.page = action.payload; },
+    pageChanged(state, action: PayloadAction<AppPage>) {
+      if (state.page === action.payload) return;
+      state.previousPage = state.page;
+      state.page = action.payload;
+    },
     accountDeviceSelected(state, action: PayloadAction<string | null>) { state.accountDeviceId = action.payload; },
     deviceSocketMessage(state, action: PayloadAction<DeviceStatusSocketMessage>) {
       const message = action.payload;

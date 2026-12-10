@@ -98,7 +98,7 @@ export interface BrowserWindowProps {
 export function BrowserContents(props: BrowserWindowProps & {
   fullscreen: boolean; toggleFullscreen: () => void; embedded?: boolean; actions?: ReactNode;
   onReferenced?: () => void;
-  mainBrowser?: boolean; windowControls?: ReactNode; tabBarHost?: HTMLElement | null;
+  mainBrowser?: boolean; returnAtStart?: boolean; windowControls?: ReactNode; tabBarHost?: HTMLElement | null;
   onPageNavigate?: (id: string, url: string) => void; tabBarStart?: ReactNode;
 }) {
   return <BrowserOverlayProvider popupDocument={props.popupDocument}><BrowserContentsView {...props} /></BrowserOverlayProvider>;
@@ -115,7 +115,7 @@ function BrowserContentsView(props: Parameters<typeof BrowserContents>[0]) {
   const narrow = useCompactBrowser();
   const compact = narrow && !isTauri();
   const mobileFullscreen = compact && props.fullscreen;
-  const home = useMobileBrowserHome(props, compact);
+  const home = useMobileBrowserHome(props, compact, props.returnAtStart);
   const displayTab = tab && home.isHome(tab.id) ? { ...tab, url: '', title: '' } : tab;
   const [zoomAnchor, setZoomAnchor] = useState<HTMLSpanElement | null>(null);
   const [manager, setManager] = useState(false);
