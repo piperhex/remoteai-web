@@ -1,12 +1,12 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { CheckCircle2, CircleAlert } from 'lucide-react';
+import { CheckCircle2, ChevronLeft, CircleAlert } from 'lucide-react';
 import { displayText as t } from '../localization/messages';
 import { useDesktopLayout } from '../layout/useDesktopLayout';
 import { replySubject, type LocatedMailSummary, type MailAttachmentDownload, type MailboxClient } from './client';
 import { ComposeMail, ConnectMail } from './MailForms';
 import { MailAccounts } from './MailAccounts';
 import { MailFolderChoice } from './MailChoice';
-import { MailHeading, MailWelcome } from './MailElements';
+import { MailButton, MailHeading, MailWelcome } from './MailElements';
 import { MailInbox } from './MailInbox';
 import { useMailbox } from './useMailbox';
 import type { MailboxCacheStorage } from './cache';
@@ -64,15 +64,17 @@ export function MailboxPage({ client, openUrl, openConnectionUrl, openMessageUrl
   const mobileInbox = !desktop && panel === 'list' && hasInbox;
   const heading = mobileInbox ? account?.email ?? t('client.mail.allAccounts') : t(panelTitles[panel]);
   const actions = mobileInbox && <>
+    {notificationAction}
     {!mail.allInboxes && <MailFolderChoice folders={mail.folders} value={mail.folderId}
       change={id => { list(); void mail.selectFolder(id); }} />}
     {accountSwitch}
   </>;
-  const refreshLoading = loading && !desktop && panel === 'list' && hasInbox;
+  const refreshLoading = loading && mobileInbox;
+  const readerBack = desktop && hasReader &&
+    <MailButton label={t('client.mail.back')} action={back}><ChevronLeft size={18} /></MailButton>;
   return <section className="mailbox-page" aria-label={t('client.mail.title')}>
-    {!(desktop && panel === 'compose') && <MailHeading title={heading} back={back} busy={panel === 'connect' && mail.changingAccount}
-      nested={panel !== 'list'} actions={panel === 'list' && hasInbox && notificationAction
-        ? <>{notificationAction}{actions}</> : actions} />}
+    {(!desktop || panel === 'connect') && <MailHeading title={heading} back={back}
+      busy={panel === 'connect' && mail.changingAccount} nested={panel !== 'list'} actions={actions} />}
     {loading && !hasReader && !refreshLoading &&
       <progress className="mail-progress" aria-label={t('client.projectBrowser.loading')} />}
     {mail.error && !(hasReader && cachedListError) && <div className="mail-feedback" role="alert"><CircleAlert size={16} />
@@ -92,7 +94,7 @@ export function MailboxPage({ client, openUrl, openConnectionUrl, openMessageUrl
         mail.closeMessage(); setSent(true); setPanel('list'); void mail.refreshMessages();
       }} />}
     {inbox && hasInbox && <MailInbox mail={mail} refreshLoading={refreshLoading}
-      desktop={desktop} reading={panel === 'read'}
+      desktop={desktop} reading={panel === 'read'} readerBack={readerBack} notificationAction={notificationAction}
       accountSwitch={accountSwitch} compose={() => compose(false)} read={read} openUrl={openMessageUrl ?? openUrl}
       handleAuxClick={!!openMessageUrl}
       downloadAttachment={mail.features.attachments ? downloadAttachment : undefined} reply={() => compose(true)} exitReader={list} />}

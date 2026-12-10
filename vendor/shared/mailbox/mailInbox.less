@@ -48,11 +48,11 @@
   .mail-folder-head {
     display: flex; align-items: center; flex: none; justify-content: space-between; gap: 8px;
     min-height: 62px; padding: 12px clamp(14px, 2.5%, 26px); border-bottom: 1px solid var(--mail-line);
-    h2 { margin: 0; font-size: 1.42em; line-height: 1.35; letter-spacing: -.02em; }
+    h1 { margin: 0; font-size: 1.42em; line-height: 1.35; letter-spacing: -.02em; }
     > div { min-width: 0; }
     small { display: block; overflow: hidden; text-overflow: ellipsis; color: var(--mail-muted); white-space: nowrap; }
-    > button { flex: none; }
   }
+  .mail-folder-actions { flex: none; display: flex; align-items: center; gap: 8px; }
   .mail-list { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain;
     .thread-scrollbar(var(--mail-muted)); }
   .mail-row {
@@ -96,7 +96,8 @@
   }
   .mail-reader-loading {
     display: grid; place-items: center;
-    &::after { content: ''; width: 1.7em; height: 1.7em; border-radius: 50%;
+    > button { grid-area: 1 / 1; place-self: start; margin: clamp(20px, 3.5%, 40px); }
+    &::after { grid-area: 1 / 1; content: ''; width: 1.7em; height: 1.7em; border-radius: 50%;
       border: 2px solid var(--mail-line); border-top-color: var(--mail-accent);
       animation: mail-reader-spin .8s linear infinite; }
     @media (prefers-reduced-motion: reduce) { &::after { animation: none; } }
@@ -111,6 +112,7 @@
     small, time { color: var(--mail-muted); font-size: .92em; }
   }
   @media (min-width: 861px) {
+    .mail-letter-heading { display: flex; align-items: baseline; gap: 10px; }
     .mail-from { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; row-gap: 3px; }
     .mail-from > .mail-avatar { grid-row: 1 / span 2; }
     .mail-from > div { display: contents; }

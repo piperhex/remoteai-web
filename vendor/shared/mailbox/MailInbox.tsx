@@ -15,6 +15,7 @@ interface InboxProps {
   mail: MailboxState; accountSwitch: ReactNode; compose: () => void;
   read: (item: LocatedMailSummary) => void; reply: () => void; exitReader: () => void;
   desktop: boolean; reading: boolean; refreshLoading: boolean;
+  readerBack?: ReactNode; notificationAction?: ReactNode;
   openUrl: (url: string) => Promise<void>;
   handleAuxClick?: boolean;
   downloadAttachment?: MailAttachmentDownload;
@@ -42,15 +43,18 @@ function MailRow({ item, source, selected, open, busy }: {
   </button>;
 }
 
-function MessageReader({ message, source, reply, title, openUrl, handleAuxClick, downloadAttachment }: {
+function MessageReader({ message, source, reply, title, back, openUrl, handleAuxClick, downloadAttachment }: {
   message: LocatedMailMessage; source?: MailAccount; reply: () => void; title: Ref<HTMLHeadingElement>;
+  back?: ReactNode;
   openUrl: (url: string) => Promise<void>; downloadAttachment?: MailAttachmentDownload;
   handleAuxClick?: boolean;
 }) {
   const sender = mailSender(message.from);
   return <article className="mail-reader">
     <div className="mail-letter">
-      <h2 ref={title} tabIndex={-1}>{message.subject || t('client.mail.noSubject')}</h2>
+      <div className="mail-letter-heading">{back}
+        <h2 ref={title} tabIndex={-1}>{message.subject || t('client.mail.noSubject')}</h2>
+      </div>
       <div className="mail-from"><MailAvatar {...sender} /><div>
         <strong>{sender.name}</strong>
         {sender.address && sender.address !== sender.name && <small>{sender.address}</small>}
@@ -124,9 +128,9 @@ export function MailInbox(props: InboxProps) {
     {desktop && <FolderRail {...props} />}
     <div className="mail-inbox">
       {desktop && <div className="mail-folder-head"><div>
-        <h2>{mail.allInboxes ? t('client.mail.allAccounts') : folder}</h2>
+        <h1>{mail.allInboxes ? t('client.mail.allAccounts') : folder}</h1>
         {mail.allInboxes && <small>{t('client.mail.allInboxesHint')}</small>}
-      </div>{refresh}</div>}
+      </div><div className="mail-folder-actions">{!reading && props.notificationAction}{refresh}</div></div>}
       {(!desktop || mail.features.search || mail.total !== null) &&
         <MailSearch key={JSON.stringify([mail.accountId, mail.folderId])}
           mail={mail} exitReader={props.exitReader} refresh={!desktop && refresh} />}
@@ -154,8 +158,9 @@ export function MailInbox(props: InboxProps) {
       </div>
     </div>
     {reading && !mail.message && mail.openingKey && <div className="mail-reader mail-reader-loading"
-      ref={loading} tabIndex={-1} role="status" aria-label={t('client.projectBrowser.loading')} />}
-    {reading && mail.message && <MessageReader message={mail.message} reply={reply} title={title} openUrl={props.openUrl}
+      ref={loading} tabIndex={-1} role="status" aria-label={t('client.projectBrowser.loading')}>{props.readerBack}</div>}
+    {reading && mail.message && <MessageReader message={mail.message} reply={reply} title={title} back={props.readerBack}
+      openUrl={props.openUrl}
       handleAuxClick={props.handleAuxClick}
       downloadAttachment={props.downloadAttachment} source={source(mail.message.accountId)} />}
     {!desktop && !reading && <button type="button" className="mail-primary mail-compose-fab"

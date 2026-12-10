@@ -30,10 +30,15 @@ test('opens the reader while the body is pending and respects the latest selecti
   const box = page.locator('.mailbox-page:visible');
   const buttons = box.locator('.mail-row');
   const reader = box.locator('.mail-reader');
-  const back = box.locator('.mail-heading button').first();
+  const back = box.getByRole('button', { name: '返回', exact: true });
+  if (desktop) {
+    await expect(box.locator('.mail-heading')).toHaveCount(0);
+    await expect(box.getByRole('heading', { level: 1 })).toHaveText('收件箱');
+  }
   await buttons.first().click();
   await expect(reader).toContainText('First letter body');
-  if (!desktop) await back.click();
+  await back.click();
+  await expect(buttons.first()).toBeFocused();
   try {
     await buttons.last().click();
     await expect(reader).toBeVisible();
@@ -41,6 +46,7 @@ test('opens the reader while the body is pending and respects the latest selecti
     await expect(reader).not.toContainText('First letter body');
     await expect.poll(() => bodies).toEqual(['1.1', '1.2']);
     if (desktop) {
+      await expect(reader.getByRole('button', { name: '返回', exact: true })).toBeVisible();
       await expect(buttons.last()).toHaveAttribute('aria-current', 'true');
       await buttons.first().click();
     } else {
