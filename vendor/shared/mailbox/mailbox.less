@@ -34,6 +34,13 @@
   .mail-secondary, .mail-icon { background: var(--mail-bg); border-color: var(--mail-line); }
   .mail-secondary:hover:not(:disabled), .mail-icon:hover:not(:disabled) { background: var(--mail-canvas); }
   .mail-icon { width: 2.65em; padding: 0; }
+  .mail-icon[aria-busy='true'] {
+    color: var(--mail-accent); opacity: 1;
+    @media (prefers-reduced-motion: no-preference) {
+      svg { animation: mail-refresh-spin .9s linear infinite; }
+    }
+  }
+  @keyframes mail-refresh-spin { to { transform: rotate(1turn); } }
   .mail-link, .mail-more { background: transparent; color: var(--mail-action); }
   .mail-heading {
     display: flex; align-items: center; flex: none; gap: 12px; padding: 10px clamp(14px, 2.2%, 26px);

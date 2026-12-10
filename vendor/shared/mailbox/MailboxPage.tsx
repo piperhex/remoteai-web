@@ -60,11 +60,12 @@ export function MailboxPage({ client, openUrl, openConnectionUrl, openMessageUrl
     ? <button className="mail-secondary" type="button" onClick={add} disabled={mail.changingAccount}>
       <Plus size={16} />{t('client.mail.addAccount')}</button>
     : panel === 'list' && <AccountSwitch account={account} compact onClick={manage} />);
+  const refreshLoading = loading && !desktop && panel === 'list' && hasInbox;
   return <section className="mailbox-page" aria-label={t('client.mail.title')}>
     {!(desktop && panel === 'compose') && <MailHeading title={t(panelTitles[panel])} back={back} busy={panel === 'connect' && mail.changingAccount}
       nested={panel !== 'list'} actions={panel === 'list' && hasInbox && notificationAction
         ? <>{notificationAction}{actions}</> : actions} />}
-    {loading && !hasReader &&
+    {loading && !hasReader && !refreshLoading &&
       <progress className="mail-progress" aria-label={t('client.projectBrowser.loading')} />}
     {mail.error && !(hasReader && cachedListError) && <div className="mail-feedback" role="alert"><CircleAlert size={16} />
       {t(cachedListError && inbox ? 'client.mail.showingCached' : mail.error)}
@@ -82,7 +83,8 @@ export function MailboxPage({ client, openUrl, openConnectionUrl, openMessageUrl
       initialSubject={isReply ? replySubject(mail.message?.subject ?? '') : ''} onSent={() => {
         mail.closeMessage(); setSent(true); setPanel('list'); void mail.refreshMessages();
       }} />}
-    {inbox && hasInbox && <MailInbox mail={mail} account={account} desktop={desktop} reading={panel === 'read'}
+    {inbox && hasInbox && <MailInbox mail={mail} account={account} refreshLoading={refreshLoading}
+      desktop={desktop} reading={panel === 'read'}
       manage={manage} compose={() => compose(false)} read={item => void read(item)} openUrl={openMessageUrl ?? openUrl}
       handleAuxClick={!!openMessageUrl}
       downloadAttachment={mail.features.attachments ? downloadAttachment : undefined} reply={() => compose(true)} exitReader={list} />}

@@ -16,7 +16,7 @@ import type { MailboxState } from './useMailbox';
 interface InboxProps {
   mail: MailboxState; account?: MailAccount; manage: () => void; compose: () => void;
   read: (item: LocatedMailSummary) => void; reply: () => void; exitReader: () => void;
-  desktop: boolean; reading: boolean;
+  desktop: boolean; reading: boolean; refreshLoading: boolean;
   openUrl: (url: string) => Promise<void>;
   handleAuxClick?: boolean;
   downloadAttachment?: MailAttachmentDownload;
@@ -127,7 +127,7 @@ export function MailInbox(props: InboxProps) {
           change={id => { props.exitReader(); void mail.selectFolder(id); }} />}
         {mail.allInboxes && <small>{t('client.mail.allInboxesHint')}</small>}
         {!mail.allInboxes && !desktop && <small>{account?.email}</small>}
-      </div><MailButton label={t('client.mail.refresh')} disabled={mail.busy} action={() => {
+      </div><MailButton label={t('client.mail.refresh')} disabled={mail.busy} loading={props.refreshLoading} action={() => {
         props.exitReader(); void mail.refresh();
       }}><RefreshCw size={16} /></MailButton></div>
       {(mail.features.search || mail.total !== null) && <MailSearch key={JSON.stringify([mail.accountId, mail.folderId])}

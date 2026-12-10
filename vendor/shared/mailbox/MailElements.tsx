@@ -1,5 +1,5 @@
 import { type CSSProperties, type ReactNode } from 'react';
-import { Archive, ChevronLeft, FilePenLine, Folder, Inbox, Mail, Plus, Send, Trash2 } from 'lucide-react';
+import { Archive, ChevronLeft, FilePenLine, Folder, Inbox, LoaderCircle, Mail, Plus, Send, Trash2 } from 'lucide-react';
 import { displayText as t } from '../localization/messages';
 import { getInterfaceLanguage } from '../localization/interfaceLanguage';
 import { formatMailDate, mailTones, type MailTone } from './presentation';
@@ -15,11 +15,13 @@ export function MailAvatar({ initial, tone, square, children }: {
     {children || initial || <Mail size={16} />}</span>;
 }
 
-export function MailButton({ label, children, action, disabled }: {
-  label: string; children: ReactNode; action: () => void; disabled?: boolean;
+export function MailButton({ label, children, action, disabled, loading }: {
+  label: string; children: ReactNode; action: () => void; disabled?: boolean; loading?: boolean;
 }) {
-  return <button className="mail-icon" type="button" aria-label={label} title={label} disabled={disabled}
-    onClick={action}>{children}</button>;
+  return <button className="mail-icon" type="button" aria-label={label} title={label} disabled={disabled || loading}
+    aria-busy={loading || undefined} onClick={action}>
+    {loading ? <LoaderCircle size={16} aria-hidden="true" /> : children}
+  </button>;
 }
 
 export function MailHeading({ title, back, actions, nested, busy }: {
