@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { testText } from '../../../scripts/i18n-fixture.mjs';
 import { openChatList, connect, send, state, fixtureUrl, operationCount, login, navigate } from './chat-helpers';
 
 test('shows local messages and clears the composer while acknowledgements are delayed', async ({ page, request }, info) => {
@@ -37,7 +38,10 @@ test('desktop web remembers the queue setting and sends directly while a task is
   await page.getByRole('button', { name: '移动端聊天体验', exact: true }).click();
   await send(page, 'slow queue settings');
   await expect(page.getByRole('button', { name: '暂停生成' })).toBeVisible();
-  await page.getByRole('button', { name: 'Codex GUI 设置', exact: true }).click();
+  const settings = page.getByRole('button', {
+    name: testText('client.workspaceSettings.codexGuiSettings'), exact: true,
+  });
+  await settings.click();
   const toggle = page.getByRole('switch', { name: '待发送', exact: true });
   await expect(toggle).toBeChecked();
   await toggle.uncheck();
@@ -53,7 +57,7 @@ test('desktop web remembers the queue setting and sends directly while a task is
   expect(await operationCount(request, 'queueEnqueue')).toBe(before);
   await expect(page.getByRole('region', { name: '待发送消息', exact: true })).toHaveCount(0);
   await page.reload();
-  await page.getByRole('button', { name: 'Codex GUI 设置', exact: true }).click();
+  await settings.click();
   await expect(toggle).not.toBeChecked();
 });
 
