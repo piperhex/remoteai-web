@@ -1,4 +1,5 @@
 @import (reference) '../chat/threadScrollbar.less';
+@import (inline) './template.css';
 
 .mailbox-page {
   .mail-list .mail-more.is-automatic:not(:focus-visible) {
@@ -36,7 +37,7 @@
   }
   .mail-rich-content {
     white-space: normal; overflow-wrap: anywhere; overflow-x: auto; .thread-scrollbar(var(--mail-muted));
-    :is(p, ul, ol, blockquote, pre, table) { margin: .65em 0; }
+    :is(p, ul, ol, blockquote, pre, table):not(:where(.mail-template *)) { margin: .65em 0; }
     > :first-child { margin-block-start: 0; }
     > :last-child { margin-block-end: 0; }
     h1, h2, h3, h4, h5, h6 { margin: .8em 0 .4em; line-height: 1.35; }
@@ -44,8 +45,8 @@
     ul { list-style: disc; } ol { list-style: decimal; }
     ul, ol { padding-inline-start: 1.65em; }
     blockquote { border-inline-start: 3px solid var(--mail-line); padding-inline-start: .9em; color: var(--mail-muted); }
-    table { border-collapse: collapse; max-width: 100%; }
-    td, th { padding: .3em .65em; border: 1px solid var(--mail-line); }
+    table:not(:where(.mail-template *)) { border-collapse: collapse; max-width: 100%; }
+    :is(td, th):not(:where(.mail-template *)) { padding: .3em .65em; border: 1px solid var(--mail-line); }
     pre { white-space: pre-wrap; }
     a[href] { color: var(--mail-action); text-decoration: underline; }
   }

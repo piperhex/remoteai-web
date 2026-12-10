@@ -1,12 +1,15 @@
-import { useMemo, useState, type MouseEvent } from 'react';
+import { useLayoutEffect, useMemo, useRef, useState, type MouseEvent } from 'react';
 import { displayText as t } from '../localization/messages';
 import type { MailMessage } from './client';
 import { renderMailBody } from './messageBody';
+import { fitMailTemplate } from './fitMailTemplate';
 
 export function MailMessageBody({ message, openUrl, handleAuxClick }: {
   message: MailMessage; openUrl: (url: string) => Promise<void>; handleAuxClick?: boolean;
 }) {
-  const html = useMemo(() => renderMailBody(message.body, message.html), [message.body, message.html]);
+  const html = useMemo(() => ({ __html: renderMailBody(message.body, message.html) }), [message.body, message.html]);
+  const reader = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => { if (reader.current) return fitMailTemplate(reader.current); }, [html]);
   const [failed, setFailed] = useState(false);
   const follow = (event: MouseEvent) => {
     const link = event.target instanceof Element ? event.target.closest<HTMLAnchorElement>('a[href]') : null;
@@ -16,9 +19,9 @@ export function MailMessageBody({ message, openUrl, handleAuxClick }: {
     void openUrl(link.href).catch(() => setFailed(true));
   };
   return <>
-    <div className="mail-body mail-rich-content" onClick={follow}
+    <div ref={reader} className="mail-body mail-rich-content" onClick={follow}
       onAuxClick={handleAuxClick ? event => { if (event.button === 1) follow(event); } : undefined}
-      dangerouslySetInnerHTML={{ __html: html }} />
+      dangerouslySetInnerHTML={html} />
     {failed && <p className="mail-note" role="alert">{t('client.officialAccounts.openBrowserFailed')}</p>}
   </>;
 }
