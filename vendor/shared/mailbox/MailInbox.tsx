@@ -1,10 +1,9 @@
 import { CircleAlert, Inbox, LoaderCircle, PencilLine, RefreshCw, Reply } from 'lucide-react';
-import { useLayoutEffect, useRef, type Ref } from 'react';
+import { useLayoutEffect, useRef, type ReactNode, type Ref } from 'react';
 import { displayText as t } from '../localization/messages';
 import type { LocatedMailMessage, LocatedMailSummary, MailAccount, MailAttachmentDownload } from './client';
 import { MailAttachments } from './MailAttachments';
 import { mailSender } from './presentation';
-import { AccountSwitch } from './MailAccounts';
 import { AccountMark } from './MailAccountOptions';
 import { MailAvatar, MailButton, mailDate, MailFolderIcon } from './MailElements';
 import { MailFolderChoice } from './MailChoice';
@@ -14,7 +13,7 @@ import { useMailPagination } from './useMailPagination';
 import type { MailboxState } from './useMailbox';
 
 interface InboxProps {
-  mail: MailboxState; account?: MailAccount; manage: () => void; compose: () => void;
+  mail: MailboxState; account?: MailAccount; accountSwitch: ReactNode; compose: () => void;
   read: (item: LocatedMailSummary) => void; reply: () => void; exitReader: () => void;
   desktop: boolean; reading: boolean; refreshLoading: boolean;
   openUrl: (url: string) => Promise<void>;
@@ -81,10 +80,10 @@ function InboxStatus({ mail }: { mail: MailboxState }) {
   </div>;
 }
 
-function FolderRail({ mail, account, compose, manage, exitReader }: Pick<InboxProps,
-  'mail' | 'account' | 'compose' | 'manage' | 'exitReader'>) {
+function FolderRail({ mail, accountSwitch, compose, exitReader }: Pick<InboxProps,
+  'mail' | 'accountSwitch' | 'compose' | 'exitReader'>) {
   return <aside className="mail-rail">
-    <AccountSwitch account={account} onClick={manage} />
+    {accountSwitch}
     <button type="button" className="mail-primary mail-compose" onClick={compose}>
       <PencilLine size={17} />{t('client.mail.compose')}</button>
     <div className="mail-rail-label">{t(mail.allInboxes ? 'client.mail.accounts' : 'client.mail.folders')}</div>

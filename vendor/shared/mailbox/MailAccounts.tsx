@@ -1,56 +1,87 @@
-import { useState } from 'react';
-import { ChevronDown, CircleMinus, CirclePlus } from 'lucide-react';
+import { useId, useRef, useState, type KeyboardEvent } from 'react';
+import { Popover } from 'antd';
+import { ChevronDown, CirclePlus } from 'lucide-react';
 import { AdaptiveSheet } from '../layout/AdaptiveSheet';
 import { displayText as t } from '../localization/messages';
 import { type MailAccount, providerLabels } from './client';
 import { AccountMark, MailAccountOptions } from './MailAccountOptions';
 import type { MailboxState } from './useMailbox';
 
-export function AccountSwitch({ account, onClick, compact, disabled }: {
-  account?: MailAccount; onClick: () => void; compact?: boolean; disabled?: boolean;
-}) {
-  const className = ['mail-account-switch', compact && 'is-compact', !account && 'is-all'].filter(Boolean).join(' ');
-  return <button type="button" className={className}
-    disabled={disabled} aria-label={t('client.mail.accounts')} title={account?.email ?? t('client.mail.allAccounts')}
-    onClick={onClick}>
-    <AccountMark account={account} />
-    {!compact && <span className="mail-account-text">
-      <strong>{account ? t(providerLabels[account.provider]) : t('client.mail.allAccounts')}</strong>
-      {account && <small>{account.email}</small>}</span>}
-    <ChevronDown size={15} aria-hidden="true" />
-  </button>;
+interface Props {
+  mail: MailboxState; account?: MailAccount; compact: boolean;
+  onOpen: () => void; add: () => void; changed: () => void;
 }
 
-export function MailAccounts({ mail, onClose, add, changed }: {
-  mail: MailboxState; onClose: () => void; add: () => void; changed: () => void;
-}) {
+function moveFocus(event: KeyboardEvent<HTMLDivElement>) {
+  const step = event.key === 'ArrowDown' ? 1 : event.key === 'ArrowUp' ? -1 : 0;
+  if (!step) return;
+  const options = Array.from(event.currentTarget.querySelectorAll<HTMLButtonElement>('button:not(:disabled)'));
+  const index = options.indexOf(event.target as HTMLButtonElement);
+  if (!options.length) return;
+  event.preventDefault();
+  options[(index + step + options.length) % options.length].focus();
+}
+
+export function MailAccounts({ mail, account, compact, onOpen, add, changed }: Props) {
+  const [open, setOpen] = useState(false);
   const [confirm, setConfirm] = useState(false);
-  const choose = (id?: string) => {
-    onClose();
-    if (id ? id === mail.accountId : mail.allInboxes) return;
+  const trigger = useRef<HTMLButtonElement>(null);
+  const menu = useRef<HTMLDivElement>(null);
+  const id = useId();
+  const label = t('client.mail.accounts');
+  const toggle = (next: boolean) => { if (next) onOpen(); setOpen(next); };
+  const close = () => { setOpen(false); trigger.current?.focus({ preventScroll: true }); };
+  const choose = (accountId?: string) => {
+    close();
+    if (accountId ? accountId === mail.accountId : mail.allInboxes) return;
     changed();
-    if (id) void mail.selectAccount(id);
+    if (accountId) void mail.selectAccount(accountId);
     else void mail.selectAllInboxes();
   };
-  return <AdaptiveSheet title={t(confirm ? 'client.mail.disconnect' : 'client.mail.accounts')}
-    className="mail-choice-sheet" open onClose={onClose} width={380}>
-    {confirm ? <div className="mail-confirm-sheet" role="group" aria-label={t('client.mail.disconnect')}>
-      <p>{t('client.mail.confirmDisconnect')}</p>
-      <strong>{mail.accounts.find(account => account.id === mail.accountId)?.email}</strong>
-      <div><button onClick={() => setConfirm(false)}>{t('client.mail.cancel')}</button>
-        <button className="is-danger" disabled={mail.changingAccount} onClick={() => {
-          onClose(); changed(); void mail.disconnect();
-        }}>{t('client.mail.disconnect')}</button></div>
-    </div> : <div className="mail-sheet">
-      <MailAccountOptions accounts={mail.accounts} includeAll={mail.accounts.length > 1}
-        selected={mail.allInboxes ? undefined : mail.accountId}
-        label={t('client.mail.accounts')} choose={choose} />
-      <div className="mail-sheet-actions">
-        <button onClick={() => { onClose(); add(); }} disabled={mail.changingAccount}>
-          <CirclePlus size={19} />{t('client.mail.addAccount')}</button>
-        {!mail.allInboxes && <button className="is-danger" onClick={() => setConfirm(true)} disabled={mail.changingAccount}>
-          <CircleMinus size={19} />{t('client.mail.disconnect')}</button>}
+  const content = <div className="mail-account-menu" id={id} ref={menu} onBlur={event => {
+    if (!event.currentTarget.contains(event.relatedTarget) && event.relatedTarget !== trigger.current) setOpen(false);
+  }} onKeyDown={event => {
+    if (event.key === 'Escape') { event.stopPropagation(); close(); }
+    else moveFocus(event);
+  }}>
+    <MailAccountOptions accounts={mail.accounts} includeAll={mail.accounts.length > 1} label={label}
+      selected={account?.id} choose={choose} disabled={mail.changingAccount}
+      remove={() => { close(); setConfirm(true); }} />
+    <button type="button" className="mail-add-account" disabled={mail.changingAccount}
+      onClick={() => { close(); add(); }}><CirclePlus size={19} />{t('client.mail.addAccount')}</button>
+  </div>;
+  const className = ['mail-account-switch', compact && 'is-compact', !account && 'is-all'].filter(Boolean).join(' ');
+  return <>
+    <Popover open={open} onOpenChange={toggle} trigger="click" placement={compact ? 'bottomRight' : 'bottomLeft'}
+      arrow={false} destroyOnHidden classNames={{ root: 'mail-account-popup' }} content={content}
+      getPopupContainer={element => element.closest<HTMLElement>('.mailbox-page') ?? document.body}
+      afterOpenChange={visible => {
+        if (visible && document.activeElement === trigger.current) {
+          menu.current?.querySelector<HTMLButtonElement>('[aria-checked="true"]')?.focus({ preventScroll: true });
+        }
+      }}>
+      <button ref={trigger} type="button" className={className} aria-label={label}
+        title={account?.email ?? t('client.mail.allAccounts')} aria-expanded={open} aria-controls={open ? id : undefined}
+        onKeyDown={event => {
+          if (event.key === 'ArrowDown') { event.preventDefault(); toggle(true); }
+          if (event.key === 'Escape' && open) { event.stopPropagation(); close(); }
+        }}>
+        <AccountMark account={account} />
+        {!compact && <span className="mail-account-text">
+          <strong>{account ? t(providerLabels[account.provider]) : t('client.mail.allAccounts')}</strong>
+          {account && <small>{account.email}</small>}</span>}
+        <ChevronDown size={15} aria-hidden="true" />
+      </button>
+    </Popover>
+    {confirm && account && <AdaptiveSheet title={t('client.mail.disconnect')} className="mail-choice-sheet"
+      open onClose={() => setConfirm(false)} width={380}>
+      <div className="mail-confirm-sheet">
+        <p>{t('client.mail.confirmDisconnect')}</p><strong>{account.email}</strong>
+        <div><button onClick={() => setConfirm(false)}>{t('client.mail.cancel')}</button>
+          <button className="is-danger" disabled={mail.changingAccount} onClick={() => {
+            setConfirm(false); changed(); void mail.disconnect();
+          }}>{t('client.mail.disconnect')}</button></div>
       </div>
-    </div>}
-  </AdaptiveSheet>;
+    </AdaptiveSheet>}
+  </>;
 }

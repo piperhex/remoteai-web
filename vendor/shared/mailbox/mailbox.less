@@ -133,15 +133,44 @@
   .mail-folder-count { flex: none; font-variant-numeric: tabular-nums; }
   button > svg { flex: none; color: var(--green-dark, var(--green)); }
 }
-.mail-sheet-actions, .mail-confirm-sheet {
+.mail-account-popup {
+  width: min(22em, 320px, calc(100vw - 16px)); max-width: 100%;
+  @media (max-width: 860px) { width: min(320px, calc(100vw - 16px)); }
+  .ant-popover-inner { padding: 0; overflow: hidden; background: var(--mail-bg); border: 1px solid var(--mail-line);
+    border-radius: 12px; }
+}
+.mailbox-page .mail-account-menu {
+  color: var(--mail-ink);
+  .mail-options { max-height: min(48dvh, 24rem); padding-block: 4px; overscroll-behavior: contain;
+    .thread-scrollbar(var(--mail-muted)); }
+  .mail-options button { color: inherit; border-radius: 0; gap: 9px; }
+  .mail-options button small { color: var(--mail-muted); }
+  .mail-options button > svg { color: var(--mail-accent); }
+  .mail-selected-account, button[aria-checked='true'] { background: var(--mail-tint); }
+  .mail-selected-account { display: flex; align-items: center; }
+  .mail-selected-account > [role='radio'] { min-width: 0; flex: 1; padding-inline-end: 4px; }
+  .mail-options .mail-remove-account {
+    flex: none; justify-content: center; width: 2.65em; padding-inline: 0;
+    svg { color: var(--mail-muted); }
+  }
+  .mail-add-account { display: flex; align-items: center; gap: 9px; width: 100%; min-height: 44px;
+    padding: 8px 12px; border: 0; border-top: 1px solid var(--mail-line); background: transparent;
+    color: var(--mail-action); font-weight: 600; text-align: start; }
+  @media (hover: hover) {
+    button:hover { background: var(--mail-canvas); }
+    .mail-remove-account:hover svg { color: var(--app-danger, var(--danger)); }
+  }
+  button:focus-visible { outline-offset: -2px; }
+  @media (max-width: 860px) {
+    .mail-options { max-height: calc(100dvh - 12rem); }
+    .mail-add-account { min-height: 52px; padding-inline: 20px; }
+    .mail-options .mail-remove-account { width: 44px; }
+  }
+}
+.mail-account-switch[aria-expanded='true'] > svg { transform: rotate(180deg); }
+.mail-confirm-sheet {
   button { border: 1px solid var(--line); background: transparent; border-radius: 8px; font: inherit; color: var(--ink);
     cursor: pointer; padding: .65em .8em; }
-}
-.mail-sheet-actions {
-  display: flex; flex-wrap: wrap; gap: 8px; border-top: 1px solid var(--line); margin-top: 10px; padding: 12px 0 0;
-  button { display: flex; align-items: center; gap: 5px; }
-}
-.mail-confirm-sheet {
   p { margin-block: 0 .7em; max-width: 400px; }
   strong { display: block; overflow-wrap: anywhere; }
   > div { display: flex; gap: 8px; margin-top: 16px; justify-content: end; }
@@ -157,9 +186,5 @@
   .mail-options button { min-height: 52px; padding-inline: 20px; font-size: 16px; border-radius: 0; }
   .mail-options button > svg:first-child { color: var(--app-muted, #586c65); }
   .mail-options .mail-avatar { width: 32px; height: 32px; font-size: 12px; }
-  .mail-sheet-actions { display: grid; gap: 0; margin-top: 6px; padding: 5px 0 0; }
-  .mail-sheet-actions button { border: 0; gap: 12px; min-height: 52px; font-weight: 600; padding: 6px 20px;
-    color: var(--app-accent, #0c7357); }
-  .mail-sheet-actions .is-danger { color: var(--app-danger, #a23e43); }
   .mail-confirm-sheet { padding: 0 16px 16px; }
 }

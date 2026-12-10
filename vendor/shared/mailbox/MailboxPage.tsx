@@ -1,10 +1,10 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { CheckCircle2, CircleAlert, Plus } from 'lucide-react';
+import { CheckCircle2, CircleAlert } from 'lucide-react';
 import { displayText as t } from '../localization/messages';
 import { useDesktopLayout } from '../layout/useDesktopLayout';
 import { replySubject, type LocatedMailSummary, type MailAttachmentDownload, type MailboxClient } from './client';
 import { ComposeMail, ConnectMail } from './MailForms';
-import { AccountSwitch, MailAccounts } from './MailAccounts';
+import { MailAccounts } from './MailAccounts';
 import { MailHeading, MailWelcome } from './MailElements';
 import { MailInbox } from './MailInbox';
 import { useMailbox } from './useMailbox';
@@ -33,13 +33,12 @@ export function MailboxPage({ client, openUrl, openConnectionUrl, openMessageUrl
   const [panel, setPanel] = useState<Panel>('list');
   const [sent, setSent] = useState(false);
   const [isReply, setIsReply] = useState(false);
-  const [accountsOpen, setAccountsOpen] = useState(false);
   useEffect(() => { if (panel === 'read' && !mail.message) setPanel('list'); }, [panel, mail.message]);
   const account = mail.accounts.find(item => item.id === mail.accountId);
   const inbox = panel === 'list' || panel === 'read';
   const hasReader = panel === 'read' && !!mail.message;
   const cachedListError = mail.showingCached && (mail.error === 'client.mail.unavailable' || mail.error === 'client.mail.failed');
-  const manage = () => { mail.cancelOpen(); setSent(false); setAccountsOpen(true); };
+  const manage = () => { mail.cancelOpen(); setSent(false); };
   const add = () => { mail.cancelOpen(); mail.clearError(); setSent(false); setPanel('connect'); };
   const compose = (reply: boolean) => { mail.cancelOpen(); mail.clearError(); setSent(false); setIsReply(reply); setPanel('compose'); };
   const list = () => { mail.closeMessage(); setSent(false); setPanel('list'); };
@@ -56,10 +55,9 @@ export function MailboxPage({ client, openUrl, openConnectionUrl, openMessageUrl
   const hasInbox = Boolean(account || mail.allInboxes);
   const loading = inbox && ((mail.busy && !mail.loadingMore) || !!mail.openingKey)
     || panel === 'connect' && mail.changingAccount || panel === 'compose' && mail.sending;
-  const actions = inbox && hasInbox && (desktop
-    ? <button className="mail-secondary" type="button" onClick={add} disabled={mail.changingAccount}>
-      <Plus size={16} />{t('client.mail.addAccount')}</button>
-    : panel === 'list' && <AccountSwitch account={account} compact onClick={manage} />);
+  const accountSwitch = <MailAccounts mail={mail} account={account} compact={!desktop}
+    onOpen={manage} add={add} changed={list} />;
+  const actions = !desktop && panel === 'list' && hasInbox && accountSwitch;
   const refreshLoading = loading && !desktop && panel === 'list' && hasInbox;
   return <section className="mailbox-page" aria-label={t('client.mail.title')}>
     {!(desktop && panel === 'compose') && <MailHeading title={t(panelTitles[panel])} back={back} busy={panel === 'connect' && mail.changingAccount}
@@ -85,10 +83,9 @@ export function MailboxPage({ client, openUrl, openConnectionUrl, openMessageUrl
       }} />}
     {inbox && hasInbox && <MailInbox mail={mail} account={account} refreshLoading={refreshLoading}
       desktop={desktop} reading={panel === 'read'}
-      manage={manage} compose={() => compose(false)} read={item => void read(item)} openUrl={openMessageUrl ?? openUrl}
+      accountSwitch={accountSwitch} compose={() => compose(false)} read={item => void read(item)} openUrl={openMessageUrl ?? openUrl}
       handleAuxClick={!!openMessageUrl}
       downloadAttachment={mail.features.attachments ? downloadAttachment : undefined} reply={() => compose(true)} exitReader={list} />}
     {panel === 'list' && !mail.accounts.length && !mail.busy && !mail.error && <MailWelcome action={add} />}
-    {accountsOpen && <MailAccounts mail={mail} onClose={() => setAccountsOpen(false)} add={add} changed={list} />}
   </section>;
 }

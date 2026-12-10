@@ -1,0 +1,45 @@
+import { expect, test } from '@playwright/test';
+import { login, navigate } from './chat-helpers';
+
+test('the mailbox switcher opens below its trigger and keeps Add visible while scrolling', async ({ page }) => {
+  const accounts = Array.from({ length: 24 }, (_, index) => ({
+    id: String(index + 1), provider: 'gmail', email: `mail${index + 1}@example.test`,
+  }));
+  await page.route('**/api/mailbox/**', route => {
+    const endpoint = new URL(route.request().url()).pathname.split('/').pop();
+    const responses: Record<string, unknown> = {
+      unread: { counts: {} }, providers: { providers: ['gmail'] }, accounts: { accounts },
+      folders: { folders: [{ id: 'INBOX', name: 'INBOX' }] }, messages: { messages: [], next: '', total: 0 },
+    };
+    return endpoint && responses[endpoint] ? route.fulfill({ json: responses[endpoint] }) : route.abort();
+  });
+  await login(page);
+  await navigate(page, '发现');
+  await page.getByRole('button', { name: '邮箱', exact: true }).click();
+  const mailbox = page.locator('.mailbox-page:visible');
+  const trigger = mailbox.getByRole('button', { name: '我的邮箱', exact: true });
+  const menu = mailbox.locator('.mail-account-menu');
+  const open = async () => {
+    await trigger.click();
+    await expect(trigger).toHaveAttribute('aria-expanded', 'true');
+    await expect(menu).toBeVisible();
+  };
+  await open();
+  await expect(menu.getByRole('radio', { name: accounts[0].email })).toBeChecked();
+  await expect.poll(async () => {
+    const anchor = await trigger.boundingBox();
+    const panel = await menu.boundingBox();
+    return anchor && panel ? Math.abs(panel.y - anchor.y - anchor.height) : Infinity;
+  }).toBeLessThan(16);
+  const last = menu.getByRole('radio', { name: accounts[accounts.length - 1].email });
+  const add = menu.getByRole('button', { name: '添加邮箱' });
+  await expect(add).toBeInViewport();
+  await last.scrollIntoViewIfNeeded();
+  await expect(add).toBeInViewport();
+  await last.click();
+  await expect(trigger).toHaveAttribute('title', accounts[accounts.length - 1].email);
+  await expect(menu).toBeHidden();
+  await open();
+  await add.click();
+  await expect(mailbox.locator('.mail-connect')).toBeVisible();
+});
