@@ -7,14 +7,14 @@ import { displayText } from '../../localization/uiText';
 import type { TerminalFiles } from '../pathFiles';
 import type { useTerminalPath } from '../useTerminalPath';
 
-const Browser = lazy(() => import('../../project-browser/ProjectBrowser').then(module => ({ default: module.ProjectBrowser })));
+const Browser = lazy(() => import('../../project-browser/views/ProjectBrowserWithPreview'));
 
 export function TerminalPathBrowser({ files, navigation, active, mobile }: {
   files: TerminalFiles; navigation: ReturnType<typeof useTerminalPath>; active: boolean; mobile: boolean;
 }) {
   const workspace = useContext(WorkspaceDrawerContext);
   const scope = useId();
-  const host = useMemo(() => browserHost(files.browser), [files.browser]);
+  const host = useMemo(() => files.host ?? browserHost(files.browser), [files.host, files.browser]);
   const open = workspace?.tabs.open;
   useEffect(() => {
     if (!mobile && navigation.directory) open?.(`${scope}:files:${navigation.directory}`);
@@ -28,5 +28,5 @@ export function TerminalPathBrowser({ files, navigation, active, mobile }: {
         host={host} t={displayText} onClose={navigation.close} /></Suspense>
     </Drawer>
     : <ProjectBrowserDrawer key={cwd} client={files.browser} cwd={cwd} connected active={active}
-      tabId={`${scope}:files:${cwd}`} onClose={navigation.close} />)}</>;
+      tabId={`${scope}:files:${cwd}`} host={host} onClose={navigation.close} />)}</>;
 }
