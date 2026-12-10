@@ -30,7 +30,7 @@ export function EditableChatMessage({ item, turn, state, controller, active }: {
           ? [{ name: part.name ?? '', path: part.path }] : [])}
         disabled={disabled} active={active} onCancel={() => setEditing(false)}
         onSubmit={content => controller.messageEditor.submit({ ...target, ...content })}
-        onDelete={() => controller.messageEditor.remove(target)}
+        onDelete={canEditRemoteMessage(state, 'delete') ? () => controller.messageEditor.remove(target) : undefined}
         renderInput={props => <MessageEditInput {...props} controller={controller} cwd={state.selected?.cwd ?? ''} />}
         renderImage={(image, index) => <ChatImage source={image.url || image.path}
           description={t('client.conversation.imageAttachment', { value1: index + 1 })} />} />
