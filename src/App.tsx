@@ -537,7 +537,7 @@ function AppShell() {
         {session && mailbox && (page === 'mailbox' || browserFromMail) &&
           <div style={{ display: page === 'mailbox' ? 'contents' : 'none' }}>
             <WebMailbox key={JSON.stringify([session.baseUrl, session.email, mailOpenCount])} session={session} client={mailbox} notificationAction={mailNotificationAction}
-              onBack={() => dispatch(pageChanged('discover'))} />
+              active={page === 'mailbox'} onBack={() => dispatch(pageChanged('discover'))} />
           </div>}
         <RetainedView active={page === 'browser'}>
           <WebsiteDownloadsContext.Provider value={websiteDownloads}>

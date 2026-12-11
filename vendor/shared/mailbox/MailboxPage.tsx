@@ -21,7 +21,7 @@ const panelTitles = {
 } as const;
 type Panel = keyof typeof panelTitles;
 interface Props {
-  notificationAction?: ReactNode;
+  notificationAction?: ReactNode; active?: boolean;
   client: MailboxClient | MailboxSession; cache?: MailboxCacheStorage;
   openUrl: (url: string) => Promise<void>; onBack: () => void;
   downloadAttachment?: MailAttachmentDownload;
@@ -30,8 +30,8 @@ interface Props {
 }
 
 export function MailboxPage({ client, openUrl, openConnectionUrl, openMessageUrl, onBack, cache,
-  downloadAttachment, notificationAction }: Props) {
-  const mail = useMailbox(client, openConnectionUrl ?? openUrl, cache);
+  downloadAttachment, notificationAction, active = true }: Props) {
+  const mail = useMailbox(client, openConnectionUrl ?? openUrl, cache, active);
   const desktop = useDesktopLayout();
   const [panel, setPanel] = useState<Panel>('list');
   const [sent, setSent] = useState(false);

@@ -44,17 +44,18 @@ test('saves the refresh interval and shows new mail while the inbox stays open',
   await expect(field).toHaveValue('7');
 });
 
-test('preloads mail outside the mailbox and restores the selected account before the network responds', async ({ page }, info) => {
+test('preloads mail, discovers a linked account on refresh and restores it offline', async ({ page }, info) => {
   const accounts = [{ id: 'qq', provider: 'qq', email: 'team@example.test' },
     { id: 'gmail', provider: 'gmail', email: 'design@example.test' }];
   const loaded: string[] = [];
   let offline = false;
+  let linked = accounts.slice(0, 1);
   await page.route('**/api/mailbox/**', route => {
     const path = new URL(route.request().url()).pathname;
     if (offline) return route.fulfill({ status: 503, json: { code: 'client.mail.unavailable' } });
     if (path.endsWith('/unread')) return route.fulfill({ json: { counts: {} } });
     if (path.endsWith('/providers')) return route.fulfill({ json: { providers: ['qq', 'gmail'] } });
-    if (path.endsWith('/accounts')) return route.fulfill({ json: { accounts } });
+    if (path.endsWith('/accounts')) return route.fulfill({ json: { accounts: linked } });
     if (path.endsWith('/folders')) return route.fulfill({ json: { folders: [{ id: 'INBOX', name: 'INBOX' }] } });
     const account = accounts.find(item => path.endsWith('/' + item.id + '/messages'));
     if (!account) return route.abort();
@@ -71,13 +72,15 @@ test('preloads mail outside the mailbox and restores the selected account before
   await open();
   const box = page.locator('.mailbox-page:visible');
   const switcher = box.getByRole('button', { name: '我的邮箱' });
+  linked = accounts;
+  await box.getByRole('button', { name: '刷新', exact: true }).click();
   await switcher.click();
   await box.getByRole('radio', { name: accounts[1].email }).click();
   await expect(box.locator('.mail-row')).toContainText('周五设计评审');
   await navigate(page, '设置');
   await open();
   await expect(switcher).toHaveAttribute('title', accounts[1].email);
-  expect(loaded).toEqual(['qq', 'gmail']);
+  expect(loaded).toEqual(['qq', 'qq', 'gmail']);
   await screenshot(page, info, 'reopened-inbox');
   offline = true;
   await page.reload();

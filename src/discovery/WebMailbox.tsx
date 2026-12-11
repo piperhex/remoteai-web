@@ -30,8 +30,8 @@ export function useWebMailbox(session: AuthSession | null) {
   return useMailboxSession(client, cache);
 }
 
-export function WebMailbox({ session, client, onBack, notificationAction }: {
-  session: AuthSession; client: MailboxSession; onBack: () => void; notificationAction?: ReactNode;
+export function WebMailbox({ session, client, onBack, notificationAction, active }: {
+  session: AuthSession; client: MailboxSession; onBack: () => void; notificationAction?: ReactNode; active?: boolean;
 }) {
   const browser = useContext(BrowserNavigationContext);
   const scope = webMailboxScope(session);
@@ -41,7 +41,7 @@ export function WebMailbox({ session, client, onBack, notificationAction }: {
     if (!browser) throw new Error('Browser unavailable');
     browser.openWebsite(url, { resolved: true });
   };
-  return <MailboxPage key={scope} client={client} openUrl={openUrl}
+  return <MailboxPage key={scope} client={client} openUrl={openUrl} active={active}
     notificationAction={notificationAction} openConnectionUrl={openConnectionUrl} onBack={onBack}
     downloadAttachment={(message, file) => enqueueMailAttachment(scope, message, file)} />;
 }
