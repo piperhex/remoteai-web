@@ -1,10 +1,11 @@
 import { useId, useRef, useState, type KeyboardEvent } from 'react';
 import { Popover } from 'antd';
-import { ChevronDown, CirclePlus } from 'lucide-react';
+import { ChevronDown, CirclePlus, Settings } from 'lucide-react';
 import { AdaptiveSheet } from '../layout/AdaptiveSheet';
 import { displayText as t } from '../localization/messages';
 import { type MailAccount, providerLabels } from './client';
 import { AccountMark, MailAccountOptions } from './MailAccountOptions';
+import { MailRefreshSettings } from './MailRefreshSettings';
 import type { MailboxState } from './useMailbox';
 
 interface Props {
@@ -25,6 +26,7 @@ function moveFocus(event: KeyboardEvent<HTMLDivElement>) {
 export function MailAccounts({ mail, account, compact, onOpen, add, changed }: Props) {
   const [open, setOpen] = useState(false);
   const [confirm, setConfirm] = useState(false);
+  const [settings, setSettings] = useState(false);
   const trigger = useRef<HTMLButtonElement>(null);
   const menu = useRef<HTMLDivElement>(null);
   const id = useId();
@@ -49,6 +51,8 @@ export function MailAccounts({ mail, account, compact, onOpen, add, changed }: P
       remove={() => { close(); setConfirm(true); }} />
     <button type="button" className="mail-add-account" disabled={mail.changingAccount}
       onClick={() => { close(); add(); }}><CirclePlus size={19} />{t('client.mail.addAccount')}</button>
+    <button type="button" className="mail-add-account" onClick={() => { close(); setSettings(true); }}>
+      <Settings size={19} />{t('client.app.settings')}</button>
   </div>;
   const className = ['mail-account-switch', compact && 'is-compact', !account && 'is-all'].filter(Boolean).join(' ');
   return <>
@@ -73,6 +77,7 @@ export function MailAccounts({ mail, account, compact, onOpen, add, changed }: P
         {!compact && <ChevronDown size={15} aria-hidden="true" />}
       </button>
     </Popover>
+    {settings && <MailRefreshSettings interval={mail.interval} close={() => setSettings(false)} />}
     {confirm && account && <AdaptiveSheet title={t('client.mail.disconnect')} className="mail-choice-sheet"
       open onClose={() => setConfirm(false)} width={380}>
       <div className="mail-confirm-sheet">

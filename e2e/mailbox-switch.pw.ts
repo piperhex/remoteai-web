@@ -1,6 +1,49 @@
 import { expect, test } from '@playwright/test';
 import { login, navigate, screenshot } from './chat-helpers';
 
+test('saves the refresh interval and shows new mail while the inbox stays open', async ({ page }) => {
+  let seconds = 10;
+  let uid = 1;
+  await page.route('**/api/mailbox/**', route => {
+    const endpoint = new URL(route.request().url()).pathname.split('/').pop();
+    if (endpoint === 'settings') {
+      expect(route.request().method()).toBe('POST');
+      seconds = route.request().postDataJSON().refreshSeconds;
+      return route.fulfill({ json: { refreshSeconds: seconds } });
+    }
+    const responses: Record<string, unknown> = {
+      unread: { counts: { team: 1 }, versions: { team: String(uid) }, refreshSeconds: seconds },
+      providers: { providers: ['gmail'] }, accounts: { accounts: [{ id: 'team', email: 'team@example.test', provider: 'gmail' }] },
+      folders: { folders: [{ id: 'INBOX', name: 'INBOX' }] },
+      messages: { next: '', messages: [{ id: '1.' + uid, subject: 'Review ' + uid, from: 'Team', date: '', unread: true }] },
+    };
+    return endpoint && responses[endpoint] ? route.fulfill({ json: responses[endpoint] }) : route.abort();
+  });
+  await login(page);
+  await navigate(page, '发现');
+  await page.getByRole('button', { name: '邮箱', exact: true }).click();
+  const mailbox = page.locator('.mailbox-page:visible');
+  await expect(mailbox.getByText('Review 1')).toBeVisible();
+  async function settings() {
+    await mailbox.getByRole('button', { name: '我的邮箱' }).click();
+    await mailbox.locator('.mail-account-menu').getByRole('button', { name: '设置' }).click();
+  }
+  await settings();
+  const field = page.getByLabel('刷新周期（秒）', { exact: true });
+  await expect(field).toHaveValue('10');
+  await field.fill('4');
+  const save = page.getByRole('button', { name: '保存', exact: true });
+  await expect(save).toBeDisabled();
+  await field.fill('7');
+  await save.click();
+  await expect(field).toBeHidden();
+  expect(seconds).toBe(7);
+  uid++;
+  await expect(mailbox.getByText('Review 2')).toBeVisible({ timeout: 15_000 });
+  await settings();
+  await expect(field).toHaveValue('7');
+});
+
 test('preloads mail outside the mailbox and restores the selected account before the network responds', async ({ page }, info) => {
   const accounts = [{ id: 'qq', provider: 'qq', email: 'team@example.test' },
     { id: 'gmail', provider: 'gmail', email: 'design@example.test' }];

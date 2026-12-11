@@ -176,12 +176,27 @@
   }
   button:focus-visible { outline-offset: -2px; }
   @media (max-width: 860px) {
-    .mail-options { max-height: calc(100dvh - 12rem); }
+    .mail-options { max-height: max(52px, calc(100dvh - 12rem - 52px)); }
     .mail-add-account { min-height: 52px; padding-inline: 20px; }
     .mail-options .mail-remove-account { width: 44px; }
   }
 }
 .mail-account-switch[aria-expanded='true'] > svg { transform: rotate(180deg); }
+.mail-refresh-settings {
+  display: grid; gap: 8px;
+  small { color: var(--app-muted, var(--muted)); font-variant-numeric: tabular-nums; }
+  [role='alert'] { color: var(--app-danger, var(--danger)); }
+  footer { display: flex; justify-content: end; gap: 8px; margin-top: 12px; }
+  @media (max-width: 860px) {
+    padding: 0 20px 10px; gap: 6px;
+    label { font-size: 14px; font-weight: 600; }
+    input { min-height: 46px; border-radius: 10px; font-size: 16px; padding-inline: 12px; }
+    small { font-size: 13px; }
+    footer { margin-top: 10px; gap: 10px; }
+    footer button { flex: 1; min-height: 48px; border-radius: 14px; font-size: 15px; font-weight: 700; }
+    footer .ant-btn-default { background: var(--app-canvas, #eef3f0); border-color: transparent; box-shadow: none; }
+  }
+}
 .mail-confirm-sheet {
   button { border: 1px solid var(--line); background: transparent; border-radius: 8px; font: inherit; color: var(--ink);
     cursor: pointer; padding: .65em .8em; }
@@ -196,6 +211,11 @@
     .sheet-header { padding: 0; margin-inline: 20px; border-bottom: 0; }
     .sheet-header h2 { font-size: 21px; }
     .adaptive-sheet-content { padding-top: 19px; }
+  }
+  .mobile-popup.mail-refresh-sheet {
+    .sheet-header h2 { font-weight: 800; }
+    .sheet-close { border-radius: 50%; }
+    .sheet-handle { width: 44px; height: 5px; }
   }
   .mail-options button { min-height: 52px; padding-inline: 20px; font-size: 16px; border-radius: 0; }
   .mail-options button > svg:first-child { color: var(--app-muted, #586c65); }

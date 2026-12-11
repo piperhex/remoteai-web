@@ -19,7 +19,7 @@ interface AdaptiveSheetProps {
   width?: number;
   className?: string;
   style?: CSSProperties;
-  presentation?: "adaptive" | "drawer";
+  presentation?: "adaptive" | "drawer" | "bottom";
   afterOpenChange?: (open: boolean) => void;
   tabId?: string;
   hideMobileHeader?: boolean;
@@ -73,7 +73,7 @@ export function AdaptiveSheet({
       {children}
     </Drawer>;
   }
-  if (screens.md) {
+  if (screens.md && presentation !== "bottom") {
     return <Modal open={open} onCancel={onClose} footer={null} width={width} centered destroyOnClose
       className={className} style={style}
       closable={{ 'aria-label': t("client.projectBrowser.close") }}
