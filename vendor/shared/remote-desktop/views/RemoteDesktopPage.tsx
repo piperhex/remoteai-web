@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { Alert, Button, Spin, Tabs, Tooltip } from 'antd';
-import { ChevronRight, Monitor, MonitorOff, RefreshCw, X } from 'lucide-react';
+import { Alert, Button, message, Spin, Tabs, Tooltip } from 'antd';
+import { Monitor, MonitorOff, RefreshCw, X } from 'lucide-react';
 import type { ChatComputer } from '../../remote-chat/devices';
 import { ComputerIdentity } from '../../remote-chat/ComputerIdentity';
 import type { ComputerListRefresh } from '../../remote-chat/ComputerSearchBar';
@@ -10,6 +10,9 @@ import { isDesktopApp } from '../../platform/localBackend';
 import { useViewActive } from '../../RetainedView';
 import { ConnectedDesktop, type DesktopConnectionFactory } from './ConnectedDesktop';
 import { AddDesktopMenu } from './AddDesktopMenu';
+import { DirectoryComputerCard } from './DirectoryComputerCard';
+import { usePageVisibility } from './usePageVisibility';
+import type { DesktopDeviceActions } from '../deviceActions';
 import type { LocalDesktopClipboard } from '../clipboard';
 import './remoteDesktopPage.css';
 
@@ -18,10 +21,11 @@ interface Props {
   directory: ComputerListRefresh;
   login?: () => void;
   connect: DesktopConnectionFactory;
+  actions: DesktopDeviceActions | undefined;
   localClipboard?: LocalDesktopClipboard;
 }
 
-export function RemoteDesktopPage({ devices, directory, login, connect, localClipboard }: Props) {
+export function RemoteDesktopPage({ devices, directory, login, connect, actions, localClipboard }: Props) {
   const active = useViewActive();
   const desktopLayout = useDesktopLayout();
   const [workspace, setWorkspace] = useState<{ tabs: ChatComputer[]; selected?: string }>({ tabs: [] });
@@ -54,29 +58,32 @@ export function RemoteDesktopPage({ devices, directory, login, connect, localCli
             localClipboard={localClipboard} close={() => close(deviceId)} /> };
       })} /> : <>
       <header className="rd-page-header"><Monitor size={21} aria-hidden="true" /><h1>{title}</h1></header>
-      <DesktopDirectory devices={devices} directory={directory} login={login} open={open} />
+      <DesktopDirectory devices={devices} directory={directory} login={login} actions={actions} open={open} />
     </>}
   </section>;
 }
 
-function DesktopDirectory({ devices, directory, login, open }: Pick<Props, 'devices' | 'directory' | 'login'> & {
+type DirectoryProps = Pick<Props, 'devices' | 'directory' | 'login' | 'actions'> & {
   open: (device: ChatComputer) => void;
-}) {
+};
+
+function DesktopDirectory({ devices, directory, login, actions, open }: DirectoryProps) {
   const refresh = t('client.app.refreshDeviceList');
+  const active = useViewActive();
+  const visible = usePageVisibility();
+  const [notice, holder] = message.useMessage({ maxCount: 1 });
   return <div className="rd-page-directory">
+    {holder}
     <div className="rd-page-directory-heading"><h2>{t('client.settings.chooseAComputer')}</h2>
       {!login && <Tooltip title={refresh}><Button aria-label={refresh} icon={<RefreshCw size={15} />}
         disabled={directory.loading} onClick={directory.refresh} /></Tooltip>}
     </div>
     {directory.error && <Alert type="warning" showIcon message={displayError(directory.error)} />}
-    {devices.length > 0 ? <div className="rd-device-list">
-      {devices.map(device => <button type="button" key={device.deviceId} disabled={!device.online}
-        className="rd-device-card" onClick={() => open(device)}>
-        <span className="rd-device-icon"><Monitor size={21} aria-hidden="true" /></span>
-        <span className="rd-device-label"><ComputerIdentity name={<strong>{device.name}</strong>} device={device} /></span>
-        <span className="rd-device-presence">{t(device.online ? 'client.chat.online' : 'client.chat.offline')}</span>
-        {device.online && <ChevronRight className="rd-device-open" size={16} aria-hidden="true" />}
-      </button>)}
+    {devices.length > 0 && actions ? <div className="rd-device-list">
+      {devices.map(device => <DirectoryComputerCard key={device.deviceId} device={device} active={active && visible}
+        actions={actions} open={open} refresh={directory.refresh}
+        notify={(text, failed) => void notice.open({ type: failed ? 'error' : 'success',
+          content: <span className="rd-device-notice">{text}</span> })} />)}
     </div> : <div className="rd-device-empty">
       {directory.loading ? <Spin /> : <><MonitorOff size={28} aria-hidden="true" />
         <p>{t(login ? 'client.app.pleaseSignInFirst' : 'client.mappingHub.noDevices')}</p>

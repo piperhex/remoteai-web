@@ -1,13 +1,20 @@
 {
   "repository": "https://github.com/piperhex/remoteai",
-  "revision": "2da33a9fac4972fdaeb4bde9d861231e5039f3ae",
+  "revision": "35a99c8f33cd70d64ebb4d25ce1b7f14215313ca",
   "sharedSource": {
     "repository": "https://github.com/piperhex/remoteai-shared",
-    "revision": "a3fa9e8e71275159cb238ba9df153c61311ef561"
+    "revision": "16c6cb37b2f74bdf39e2b6c9cd77ffe2d3d02054"
+  },
+  "retainedTestSources": {
+    "repository": "https://github.com/piperhex/remoteai",
+    "revision": "2da33a9fac4972fdaeb4bde9d861231e5039f3ae",
+    "paths": [
+      "apps/desktop/e2e/"
+    ]
   },
   "nativeSource": {
     "repository": "https://github.com/piperhex/remoteai-native.git",
-    "revision": "245effaa66c8a6b2d181083258ed31b9d34ceb5e"
+    "revision": "a80783132631bd6ea6510456acdd91be75eb5c99"
   },
   "i18n": "https://github.com/piperhex/remoteai-i18n/releases/download/i18n-v0.1.95/remoteai-i18n-0.1.95.tgz",
   "files": {
@@ -20,7 +27,7 @@
     "apps/desktop/e2e/mobile-fixture.mjs": "f83bb07f42ae663aa07a14580902f859584707b52aeffba51ffa292f4d909493",
     "apps/desktop/src-tauri/icons/32x32.png": "f1ef425afd70853a3f0b4abd58163ef5614d707d7e5e210f27e7077b352c02b0",
     "apps/desktop/src-tauri/icons/128x128.png": "7bddfd1a2388c61fc938654c7693453b737b609fe3646e6af34ee9c3cef1e132",
-    "apps/desktop/src-tauri/tauri.conf.json": "c3954051f16fb5be8eee8c18ed94066a0ae1721ac98b2f4d0c5610e31a0be1ff",
+    "apps/desktop/src-tauri/tauri.conf.json": "2d1efa1a7a77c9e2def767517602b13449ca923e068cada514dccae20c068c58",
     "shared/localization/testLocale.ts": "6ca4daa3a6a5d9442013a8b5861803edfafebf20d2bd875d6a2608158dc53e35",
     "apps/desktop/e2e/browser-chrome-checks.ts": "fa6e849fb44f9d95d53f0e970260170e36078382c2a0efb6f749e08e02d94452",
     "apps/desktop/e2e/browser-loading-checks.ts": "5f4de7daccff9a8ba701c9fc451b67a078c780e8beb6dd9f1cec909efe3fa759",
@@ -230,8 +237,8 @@
     "shared/conversation/sync/remote.ts": "4aae71577e1031194edc00eb06963baae53e1ad703cfaca2f887d3c24e6e0471",
     "shared/conversation/sync/downloads.ts": "bd2fda3efaf6c0624da3f1d79eb6093f939a9e2ee096a4a165a61da4f2f7293f",
     "shared/totp/entryList.ts": "c831f5edc2618d038a31c35070e22b5c2f7de889fdfa56b9237801b90b7b6664",
-    "shared/remote-desktop/screenControl.ts": "a31f3502b7f4493c754cda3bb32fb103fca3e69f6a0e39003085fdee65ba0f58",
-    "shared/remote-desktop/useDeviceScreenControl.ts": "b42cf3cbe4cc8fc935b715ba9c88477b57a51c6dd8cea695a27483ff37f88f7d",
+    "shared/remote-desktop/screenControl.ts": "78ad2f8c2d502b65dec6c74f7220b809ec9a611c61b4b56babc8839f8da76637",
+    "shared/remote-desktop/useDeviceScreenControl.ts": "f1a724949193cfa132f3998ecdd50ee479c60df0e1d969ca95be29e67dd8e644",
     "shared/terminal/useSshDiscovery.ts": "e5a5c312fb95d34a19480f4f7b4875a09ad5fa8e6d5b7cac6ffdaa6a681b9d23",
     "shared/terminal/SshQuickConnectDialog.tsx": "27ba2b1e4dfd5069ae5907d1af809d3e8fb7c2b34999e690c24ecec4b34f4ae3",
     "shared/terminal/SshConnectionDialog.tsx": "4d0c6a3fe000395e0fdc263d0b2d576f5fff7456b35975a078a85336efee8327",
@@ -318,7 +325,7 @@
     "shared/remote-chat/client/useGuiAccounts.ts": "f6f592ff62a43b5477fa5985c328963aa980b59c06b79b2d754f2ee6e1c4e14d",
     "shared/remote-chat/views/ChatGuiUpdateSheet.tsx": "e950c112c917d09e20475cdb72d000fddbab7ced6fd905bd18c68c7ccfada6a6",
     "shared/remote-chat/views/ChatSettingsConnection.tsx": "c1ff367740ea9ff6c82a714e8636947499119b0ada964dd02c585c6d4b2b781b",
-    "shared/remote-chat/devices.ts": "a2b921240db64466cf653123aa9687e2e2f6a42ff928f1380c9b330c453c2168",
+    "shared/remote-chat/devices.ts": "b265f25382bdd1c520223632edfcb884219ac32fee0c93c86aa990864f74afdd",
     "shared/remote-chat/views/chatDesktopAccountPicker.css": "c90dcc827abd278796791080d91db1ab993f458012f38bf058f1a213e00ee5f1",
     "shared/localization/errors.ts": "d37dd71462a0f6615ffb0f533e53cd743659d6eb50cb742290282d05d61ab74f",
     "shared/accounts/privacy.ts": "a62c6eb89d1559a0750ad3a28c2edcb8e4500880be6a3453d0b9f6b67c22cdf0",
@@ -2014,7 +2021,7 @@
     "shared/browser/downloads/frameDownloads.ts": "38280c24a29dcbf43928c1ecbd68efaff2684cb32049e4c7c594969201bf1c37",
     "shared/chat/DownloadedFileContext.tsx": "3bd3cab8a0cbebb578bf3f88d11d8d7a7af4a64cedd1db3841695aa66ac1a157",
     "shared/downloads/previewCompletedDownload.ts": "fa35b5a91f9403c689bebdbd0f25542f8fd5f4e0bc5f7a0c1a04fd6d0c14126a",
-    "shared/remote-desktop/useScreenPowerStatus.ts": "58e3cb258910dd6dde15a855e0a8c59acb8e5c871f4eed22fd93725a50718e97",
+    "shared/remote-desktop/useScreenPowerStatus.ts": "f8d47478ccb479c80fb358a511e1265a73f112255cf6bc8ba1eb3cb778cd8462",
     "shared/remote-chat/client/residentHistory.ts": "8c2277e3ce49a5aac83d4b22f550a0eb2b9e35196b4e8f2bc8820c8a64a304b6",
     "shared/chat/useDeferredDetails.ts": "2b9e440e190dcfa0ea847d849c96f177641152923c0b09899e46817796b189e5",
     "shared/chat/historyBudget.ts": "09aee770b3cca870f710b127694517b69f893046c0f3b2177fcb3985acbe6c65",
@@ -2058,9 +2065,9 @@
     "shared/conversation/savedReview.ts": "ac076bbed5060f351cee3bad1a1e722eceb2700b84ab7acd38665ad44d958f42",
     "shared/conversation/SavedReviewFiles.tsx": "431235ddac1d341ef04dc548dc3a9274f4e2eaa9d88e44cec69c25aa3ab4c6bf",
     "shared/remote-chat/views/MobileChatDiff.tsx": "7f23f57fca3ff0c09bd3eff663504bcae41fad01fff675daa00b3fb5cbf8c7ca",
-    "shared/remote-desktop/views/RemoteDesktopPage.tsx": "0f528858828b22f5033872f6b6a91addb587bdcd37bf211b7024237438d404d2",
+    "shared/remote-desktop/views/RemoteDesktopPage.tsx": "fcadb0a9eaeb6f16288927e1549ea7c466d3fd31631fc2529a1f4c5742598972",
     "shared/remote-desktop/views/ConnectedDesktop.tsx": "70c88c9e260ae52b46547cf33ad1f904aa636473e10d316716e0d99b22c96e80",
-    "shared/remote-desktop/views/remoteDesktopPage.css": "91f12ad836e1507ac7fbcc2251256d6e364a9ecba86e30171bfbc33a241cddbc",
+    "shared/remote-desktop/views/remoteDesktopPage.css": "1076dac25376edb1878c0e7adf191f12df05e59e466e1cea3486c8eb30fdfd7e",
     "shared/conversation/SavedReviewSummary.tsx": "b43a8a8ab0b111195cb6a525567f60ebe3738ccbc7b07a559c93506e5e77d945",
     "shared/layout/ResizableSidebar.tsx": "4150ded9b422dce5c6d0e378714bb5d3b0bb1cc7a8adbee96c2fd3904cfc9141",
     "shared/layout/useSidebarResize.ts": "c87a08718f5ae20920025d7a1b83bdcbb1b7b1172fd85a92dbe718fdd86df3ca",
@@ -2418,6 +2425,11 @@
     "apps/desktop/e2e/browser-preview-fixture.ts": "a7123767a08d65504897207e24c336ed9b21420b80643e54781947b97935245a",
     "apps/desktop/e2e/mock-desktop-file-actions.ts": "7c1bd2f1bc335d5286de5008dd9c0b07519f09e8e5ad6ea74d33bd47e9c96de8",
     "shared/project-browser/views/ProjectBrowserWithPreview.tsx": "45313136714407fa605e2e42d1f0b2af3f1965b77736ca21062c684cc72dfa74",
-    "apps/desktop/src/pages/codexGui/localProjectBrowserHost.tsx": "5755256969ef3da1f2634515d77ad5af793d1e0019ab4779c30e12dbcb913929"
+    "apps/desktop/src/pages/codexGui/localProjectBrowserHost.tsx": "5755256969ef3da1f2634515d77ad5af793d1e0019ab4779c30e12dbcb913929",
+    "shared/remote-desktop/deviceActions.ts": "8eb39df8e943bc7294471ee5e2a222b7e4f77f9c13f05fdccc45c227f608d599",
+    "shared/remote-desktop/views/DirectoryComputerCard.tsx": "fb15fc01b1aa96b13945bdae85326cb5192997834484bff2f13fc78f9a0aba55",
+    "shared/remote-desktop/views/ComputerScreenIcon.tsx": "5e59a43d0c33f24fb4b6a0b11526f3dcd729c661ca9c6b0de1cca2fbf2959455",
+    "shared/remote-desktop/views/DeviceActionConfirmation.tsx": "127539f684e1063e07655a17a4f30850a7ca83c787b3a0925fdcce6028944b27",
+    "shared/remote-desktop/views/directoryComputerMenu.less": "90949129f03c50948b3b5fb1d921f93a7bada26282a1bba61d80593b8c866f52"
   }
 }
