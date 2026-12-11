@@ -57,7 +57,7 @@ import { loadRefreshMinutes, REFRESH_INTERVAL_EVENT } from "./settings/refreshIn
 import { useTotpVault } from "./useTotpVault";
 import { ChatPage } from "./chat/ChatPage";
 import { PrimaryPagePager } from './navigation/PrimaryPagePager';
-import { WebMailbox, useWebMailboxClient } from './discovery/WebMailbox';
+import { WebMailbox, useWebMailbox } from './discovery/WebMailbox';
 import { useMailPush } from './notifications/useMailPush';
 import { useInboxUnread } from '../../../shared/mailbox/useInboxUnread';
 import type { PrimaryPage } from '../../../shared/navigation/pageSwipe';
@@ -325,14 +325,14 @@ function AppShell() {
   useMailDownloads(session);
   const desktopLayout = useDesktopLayout();
   const pins = useDiscoveryPins(discoveryPreferences);
-  const mailbox = useWebMailboxClient(session);
+  const mailbox = useWebMailbox(session);
   const [mailOpenCount, setMailOpenCount] = useState(0);
   const openMail = useCallback(() => {
     setMailOpenCount(count => count + 1);
     dispatch(pageChanged('mailbox'));
   }, [dispatch]);
-  const mailNotificationAction = useMailPush(webMailboxScope(session), mailbox?.inboxUnread, openMail);
-  const mailUnread = useInboxUnread(mailbox?.inboxUnread);
+  const mailNotificationAction = useMailPush(webMailboxScope(session), mailbox?.client.inboxUnread, openMail);
+  const mailUnread = useInboxUnread(mailbox?.client.inboxUnread);
   const unreadBadge = useUnreadBadge(session ? JSON.stringify([session.baseUrl, session.email]) : '', lounge.state, mailUnread);
   const discoveryUnread = lounge.state.unread + mailUnread;
   useAppBadge(unreadBadge.count, !desktopLayout);

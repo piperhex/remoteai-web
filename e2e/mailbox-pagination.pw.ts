@@ -81,9 +81,10 @@ test('the inbox shows loading and end-of-list feedback when scrolling for older 
     if (path.endsWith('/messages')) {
       const before = url.searchParams.get('before') ?? '';
       const offset = before ? messages.findIndex(item => item.id === before) + 1 : 0;
-      const failOnce = offset === 60 && !pages.includes(before);
+      // Keep the page unavailable through the automatic retry so the manual retry is exercised.
+      const unavailable = offset === 60 && pages.filter(cursor => cursor === before).length < 2;
       pages.push(before);
-      if (failOnce) return route.fulfill({ status: 503, json: { code: 'client.mail.unavailable' } });
+      if (unavailable) return route.fulfill({ status: 503, json: { code: 'client.mail.unavailable' } });
       if (offset === 30) await pending;
       return route.fulfill({ json: { messages: messages.slice(offset, offset + 30), total: messages.length,
         next: offset + 30 < messages.length ? messages[offset + 29].id : '' } });
@@ -115,7 +116,7 @@ test('the inbox shows loading and end-of-list feedback when scrolling for older 
   } finally { release(); }
   await expect(rows).toHaveCount(60);
   await footer.scrollIntoViewIfNeeded();
-  await expect.poll(() => pages.length).toBe(3);
+  await expect.poll(() => pages.length).toBe(4);
   const retry = footer.getByRole('button', { name: '加载更多邮件' });
   if (splitView) await retry.click();
   else await retry.tap();
@@ -129,5 +130,5 @@ test('the inbox shows loading and end-of-list feedback when scrolling for older 
   await expect(footer.getByRole('status')).toHaveText('没有更多邮件了');
   await expect(footer.locator('svg')).toHaveCount(0);
   if (splitView) await expect(reader).toContainText('Opened message');
-  expect(pages).toEqual(['', messages[29].id, messages[59].id, messages[59].id, messages[89].id]);
+  expect(pages).toEqual(['', messages[29].id, messages[59].id, messages[59].id, messages[59].id, messages[89].id]);
 });

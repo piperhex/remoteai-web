@@ -1,7 +1,8 @@
 import { useContext, useMemo, type ReactNode } from 'react';
 import { BrowserNavigationContext } from '../../../../shared/browser/BrowserNavigationProvider';
 import { enqueueMailAttachment } from '../../../../shared/downloads/mailAttachments';
-import { createMailboxClient, requireSecureMailServer, type MailboxClient } from '../../../../shared/mailbox/client';
+import { createMailboxClient, requireSecureMailServer } from '../../../../shared/mailbox/client';
+import { useMailboxSession, type MailboxSession } from '../../../../shared/mailbox/useMailboxSession';
 import { browserMailboxCache } from '../../../../shared/mailbox/browserCache';
 import { MailboxPage } from '../../../../shared/mailbox/MailboxPage';
 import { authorizedFetch, webMailboxScope } from '../api';
@@ -11,10 +12,10 @@ import { useChatViewport } from '../chat/useChatViewport';
 
 const openUrl = async (url: string) => { window.open(url, '_blank', 'noopener,noreferrer'); };
 
-export function useWebMailboxClient(session: AuthSession | null) {
+export function useWebMailbox(session: AuthSession | null) {
   const baseUrl = session?.baseUrl;
   const scope = webMailboxScope(session);
-  return useMemo(() => baseUrl && scope ? createMailboxClient(async (path, method, body) => {
+  const client = useMemo(() => baseUrl && scope ? createMailboxClient(async (path, method, body) => {
     requireSecureMailServer(baseUrl);
     const response = await authorizedFetch(path, { method, body: body ? JSON.stringify(body) : undefined,
       cache: 'no-store', redirect: 'error', timeoutMs: 60_000 }, current => {
@@ -25,21 +26,22 @@ export function useWebMailboxClient(session: AuthSession | null) {
     if (!response.ok) throw new Error(payload?.code ?? payload?.message ?? 'client.mail.failed');
     return payload;
   }) : undefined, [baseUrl, scope]);
+  const cache = useMemo(() => browserMailboxCache(scope), [scope]);
+  return useMailboxSession(client, cache);
 }
 
 export function WebMailbox({ session, client, onBack, notificationAction }: {
-  session: AuthSession; client: MailboxClient; onBack: () => void; notificationAction?: ReactNode;
+  session: AuthSession; client: MailboxSession; onBack: () => void; notificationAction?: ReactNode;
 }) {
   const browser = useContext(BrowserNavigationContext);
   const scope = webMailboxScope(session);
-  const cache = useMemo(() => browserMailboxCache(scope), [scope]);
   const desktop = useDesktopLayout();
   useChatViewport(!desktop);
   const openConnectionUrl = async (url: string) => {
     if (!browser) throw new Error('Browser unavailable');
     browser.openWebsite(url, { resolved: true });
   };
-  return <MailboxPage key={scope} client={client} cache={cache} openUrl={openUrl}
+  return <MailboxPage key={scope} client={client} openUrl={openUrl}
     notificationAction={notificationAction} openConnectionUrl={openConnectionUrl} onBack={onBack}
     downloadAttachment={(message, file) => enqueueMailAttachment(scope, message, file)} />;
 }

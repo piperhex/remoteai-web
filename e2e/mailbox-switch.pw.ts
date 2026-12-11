@@ -1,5 +1,48 @@
 import { expect, test } from '@playwright/test';
-import { login, navigate } from './chat-helpers';
+import { login, navigate, screenshot } from './chat-helpers';
+
+test('preloads mail outside the mailbox and restores the selected account before the network responds', async ({ page }, info) => {
+  const accounts = [{ id: 'qq', provider: 'qq', email: 'team@example.test' },
+    { id: 'gmail', provider: 'gmail', email: 'design@example.test' }];
+  const loaded: string[] = [];
+  let offline = false;
+  await page.route('**/api/mailbox/**', route => {
+    const path = new URL(route.request().url()).pathname;
+    if (offline) return route.fulfill({ status: 503, json: { code: 'client.mail.unavailable' } });
+    if (path.endsWith('/unread')) return route.fulfill({ json: { counts: {} } });
+    if (path.endsWith('/providers')) return route.fulfill({ json: { providers: ['qq', 'gmail'] } });
+    if (path.endsWith('/accounts')) return route.fulfill({ json: { accounts } });
+    if (path.endsWith('/folders')) return route.fulfill({ json: { folders: [{ id: 'INBOX', name: 'INBOX' }] } });
+    const account = accounts.find(item => path.endsWith('/' + item.id + '/messages'));
+    if (!account) return route.abort();
+    loaded.push(account.id);
+    return route.fulfill({ json: { next: '', total: 1, messages: [{ id: '1.1', unread: true,
+      from: 'editor@example.test', subject: account.id === 'gmail' ? '周五设计评审' : '本周会议安排', date: '' }] } });
+  });
+  const open = async () => {
+    await navigate(page, '发现');
+    await page.getByRole('button', { name: '邮箱', exact: true }).click();
+  };
+  await login(page);
+  await expect.poll(() => loaded).toEqual(['qq']);
+  await open();
+  const box = page.locator('.mailbox-page:visible');
+  const switcher = box.getByRole('button', { name: '我的邮箱' });
+  await switcher.click();
+  await box.getByRole('radio', { name: accounts[1].email }).click();
+  await expect(box.locator('.mail-row')).toContainText('周五设计评审');
+  await navigate(page, '设置');
+  await open();
+  await expect(switcher).toHaveAttribute('title', accounts[1].email);
+  expect(loaded).toEqual(['qq', 'gmail']);
+  await screenshot(page, info, 'reopened-inbox');
+  offline = true;
+  await page.reload();
+  await open();
+  await expect(switcher).toHaveAttribute('title', accounts[1].email);
+  await expect(box.locator('.mail-row')).toContainText('周五设计评审');
+  await screenshot(page, info, 'restored-offline');
+});
 
 test('the mailbox switcher opens below its trigger and keeps Add visible while scrolling', async ({ page }, info) => {
   const accounts = Array.from({ length: 24 }, (_, index) => ({

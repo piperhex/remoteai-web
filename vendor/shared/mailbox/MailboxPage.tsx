@@ -3,6 +3,7 @@ import { CheckCircle2, ChevronLeft, CircleAlert } from 'lucide-react';
 import { displayText as t } from '../localization/messages';
 import { useDesktopLayout } from '../layout/useDesktopLayout';
 import { replySubject, type LocatedMailSummary, type MailAttachmentDownload, type MailboxClient } from './client';
+import type { MailboxSession } from './useMailboxSession';
 import { ComposeMail, ConnectMail } from './MailForms';
 import { MailAccounts } from './MailAccounts';
 import { MailFolderChoice } from './MailChoice';
@@ -21,7 +22,8 @@ const panelTitles = {
 type Panel = keyof typeof panelTitles;
 interface Props {
   notificationAction?: ReactNode;
-  client: MailboxClient; openUrl: (url: string) => Promise<void>; onBack: () => void; cache?: MailboxCacheStorage;
+  client: MailboxClient | MailboxSession; cache?: MailboxCacheStorage;
+  openUrl: (url: string) => Promise<void>; onBack: () => void;
   downloadAttachment?: MailAttachmentDownload;
   openMessageUrl?: (url: string) => Promise<void>;
   openConnectionUrl?: (url: string) => Promise<void>;
