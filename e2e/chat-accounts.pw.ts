@@ -32,7 +32,7 @@ test('keeps chat usable after service takeover and recovers from incomplete acco
   expect(errors).toEqual([]);
 });
 
-async function mockAccounts(page: Page) {
+async function mockAccounts(page: Page, extraAccounts = 0) {
   let selection = { kind: 'account', id: 'first' };
   const choices = [
     { kind: 'account', id: 'first', name: 'first@example.test', detail: 'pro', plan: 'pro',
@@ -41,6 +41,9 @@ async function mockAccounts(page: Page) {
       primaryRemainingPercent: 0, secondaryRemainingPercent: 100, available: true },
     { kind: 'provider', id: 'provider', name: 'Codex Switch-local', detail: 'gpt-6-astra', available: true },
     { kind: 'aggregate', id: 'aggregate', name: 'Aggregate', detail: 'gpt-6', available: true },
+    ...Array.from({ length: extraAccounts }, (_, index) => ({
+      kind: 'account', id: `extra-${index}`, name: `extra${index}@example.test`, detail: 'pro', available: true,
+    })),
   ];
   await page.route('**/accounts-fixture.json', route => route.fulfill({
     json: { running: true, selection, choices },
@@ -51,6 +54,38 @@ async function mockAccounts(page: Page) {
   });
   return () => selection;
 }
+
+test('a scrolling account popup keeps the chat viewport stable throughout opening and closing',
+  async ({ page }, info) => {
+    test.skip(info.project.name !== 'desktop', 'The account popup belongs to the desktop layout');
+    await mockAccounts(page, 8);
+    await page.goto('/web/e2e/chat-accounts-harness.html');
+    await page.getByRole('button', { name: '打开聊天列表' }).click();
+    const trigger = page.getByRole('button', { name: /^切换 GUI 账户：/ });
+    const frames = await page.evaluateHandle(() => {
+      const root = document.documentElement;
+      const width = root.clientWidth;
+      const result = { widthShift: 0, verticalOverflow: 0, frame: 0 };
+      const sample = () => {
+        result.widthShift = Math.max(result.widthShift, Math.abs(root.clientWidth - width));
+        result.verticalOverflow = Math.max(result.verticalOverflow, root.scrollHeight - root.clientHeight);
+        result.frame = requestAnimationFrame(sample);
+      };
+      sample();
+      return result;
+    });
+    await trigger.click();
+    const accounts = page.getByRole('region', { name: '账户列表' });
+    const last = accounts.getByRole('button').last();
+    await last.scrollIntoViewIfNeeded();
+    await expect(last).toBeInViewport();
+    await trigger.click();
+    await expect(page.locator('.ant-popover:visible')).toHaveCount(0);
+    expect(await frames.evaluate(({ frame, widthShift, verticalOverflow }) => {
+      cancelAnimationFrame(frame);
+      return { widthShift, verticalOverflow };
+    })).toEqual({ widthShift: 0, verticalOverflow: 0 });
+  });
 
 async function expectAccountAppearance(page: Page) {
   const popup = page.locator('.ant-popover:visible').first();

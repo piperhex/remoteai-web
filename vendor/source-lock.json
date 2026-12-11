@@ -1,9 +1,9 @@
 {
   "repository": "https://github.com/piperhex/remoteai",
-  "revision": "35a99c8f33cd70d64ebb4d25ce1b7f14215313ca",
+  "revision": "720af60eba18cd1709c5b09ee9c948a82680a494",
   "sharedSource": {
     "repository": "https://github.com/piperhex/remoteai-shared",
-    "revision": "16c6cb37b2f74bdf39e2b6c9cd77ffe2d3d02054"
+    "revision": "4495f625c73baeb29e0750b1f24067651f3a6a86"
   },
   "retainedTestSources": {
     "repository": "https://github.com/piperhex/remoteai",
@@ -329,11 +329,11 @@
     "shared/remote-chat/views/chatDesktopAccountPicker.css": "c90dcc827abd278796791080d91db1ab993f458012f38bf058f1a213e00ee5f1",
     "shared/localization/errors.ts": "d37dd71462a0f6615ffb0f533e53cd743659d6eb50cb742290282d05d61ab74f",
     "shared/accounts/privacy.ts": "a62c6eb89d1559a0750ad3a28c2edcb8e4500880be6a3453d0b9f6b67c22cdf0",
-    "shared/conversation/GuiAccountMenu.tsx": "babe5680886c0f10b2e2bd91b353ec67e74fdd58521d31bd5bf5fafb542e1e73",
+    "shared/conversation/GuiAccountMenu.tsx": "ee23602339f23c5596720d1e3c70d9e51746e091310de6e0b541a30a45a6f3ef",
     "shared/conversation/GuiAccountList.tsx": "fa3d29efe92a8be7af4cd0a936a0fa290c12e14393902091f847d63db3ecbdca",
     "shared/conversation/remote/RemoteAccountSummary.tsx": "df3e6f0484a229a972463c15ee38db515eabb4724cbc7214b56cb09d11b976c3",
     "shared/conversation/remote/types.ts": "17ee0fc1e331500c5d0290a04116e30fe07d2a98316e10b770e2c23ac07b2cfd",
-    "shared/conversation/ProxyAccountPicker.module.less": "b10511aacde6ecec5ff044c8ea137a392253a594e13b8d13b9e268d7e14aef02",
+    "shared/conversation/ProxyAccountPicker.module.less": "8be921dc4eb802972e688f9dc87aa822ff0360872844fb7654b47c9dfee398e8",
     "shared/chat/ResizableThreadSidebar.tsx": "f9e15791a8b0ecd580a8d8184ed5422b504fa3a248b7a088d281237c4f6055ec",
     "shared/remote-chat/views/useDrawerMotion.ts": "00b8e0d87d3223d8340f58eb8f5c7faa3e67c3a71a1ec7b6910f88995ffafd79",
     "shared/remote-chat/views/chat-sidebar.less": "db3f24681b8bfd52ba7a1575f6cfab49a680e14bb2384764a70f2fed0605474e",
