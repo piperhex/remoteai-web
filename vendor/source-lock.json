@@ -1,6 +1,6 @@
 {
   "repository": "https://github.com/piperhex/remoteai",
-  "revision": "24872d76a3cf0d46278b219e206942d0b8d16385",
+  "revision": "169392208878414135961af13a3ee6db3fdb0edb",
   "sharedSource": {
     "repository": "https://github.com/piperhex/remoteai-shared",
     "revision": "842bc63872e436692e60b3b929761985f20ab478"
@@ -2449,8 +2449,8 @@
     "shared/mind-map/bridge.ts": "ae28eed97bab8dc33da02f4898d6d683f5e5e5e2160802e8423187441f5434b7",
     "shared/mind-map/browserAssets.ts": "e44296e61d17027ed56acbd295f27cbf4249c47d22685eb4f972198aa3312961",
     "shared/mind-map/transfer.ts": "0a9729490cf229f889a3362ad65d28067d694956bdc11d4b5d36e0879ec0869c",
-    "packages/mind-elixir/browser.js": "a91c19a391bd04a8c7e5df91c7bd10f10c285337331df517fa4f2ecdc168148d",
-    "packages/mind-elixir/runtime.js": "b409e44007c04bc41bea34f040074e233ced3990129dc80fa51a792891bde5c5",
+    "packages/mind-elixir/browser.js": "3f04a655532de4ff476ef02f0ee8eac4878edcb2452d9d7cc2df9cf29b45742b",
+    "packages/mind-elixir/runtime.js": "f69ad333160b8a85ee1c9fb0e628604bcaca295e640fa12523a6a746f865322c",
     "packages/mind-elixir/browser.d.ts": "6dc1dc885f8c50a33b1c8bc0be4814735f1abc6ef57dc4da367dd8ac4d5ea4a7"
   }
 }
