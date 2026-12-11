@@ -26,7 +26,8 @@ export function WebsiteBrowserSurface(props: BrowserSurfaceProps) {
     : <ManagedBrowserSurface {...props} />;
 }
 
-function ManagedBrowserSurface({ tab, active, onNavigate, onLoadingChange, onPageTitle, onAnnotate, onReference, t, obscured }:
+function ManagedBrowserSurface({ tab, active, onNavigate, onLoadingChange, onPageTitle, onAnnotate, onReference,
+  onPopup, t, obscured }:
   BrowserSurfaceProps) {
   const client = useContext(BrowserClientContext);
   const host = useRef<HTMLDivElement>(null);
@@ -169,7 +170,11 @@ function ManagedBrowserSurface({ tab, active, onNavigate, onLoadingChange, onPag
       alt="" aria-hidden draggable={false} />}
     {failure && !tab.commandError && <div className="pm-browser-feedback" role="status">
       <Globe size={32} /><p>{t(failure)}</p></div>}
-    {!client.native && image && !failure && <BrowserPreviewMenu active={active} source={image} reference={onReference} annotate={onAnnotate} t={t}>
+    {!client.native && image && !failure && <BrowserPreviewMenu active={active} source={image}
+      reference={onReference} annotate={onAnnotate} onPopup={onPopup} t={t} readSelection={async () => {
+        const reply = await client.request({ threadId: tab.automationThread!, tabId: tab.id, command: { action: 'selectedText' } });
+        return reply.result?.selectedText ?? '';
+      }}>
       <img className="website-browser-stream" src={image} alt={tab.title} tabIndex={0} />
     </BrowserPreviewMenu>}
   </div></BrowserInspector>;

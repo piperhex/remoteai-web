@@ -13,6 +13,8 @@ import { useBrowserPageReference } from '../browser/references/useBrowserPageRef
 import { useNativePageAnnotation } from '../browser/useNativePageAnnotation';
 import { useBrowserAnnotation } from '../browser/useBrowserAnnotation';
 import { useSearchEngine } from '../browser/useSearchEngine';
+import { selectionSearchLabel } from '../browser/selectionSearch';
+import { searchUrl } from '../browser/searchEngine';
 import { SearchEngineManager } from '../browser/SearchEngineManager';
 import { BrowserAgentSetting } from '../browser/BrowserAgentSetting';
 import { localBrowserClient } from '../file-preview/workspace/browserClient';
@@ -129,6 +131,8 @@ function BrowserContentsView(props: Parameters<typeof BrowserContents>[0]) {
   const reference = useBrowserPageReference({ tabs, pages: annotation.pages, enabled: open && !!props.embedded,
     referenced: props.onReferenced });
   useNativePageAnnotation({ tab: open ? tab : undefined, client, label: t('market.browserAnnotateAndReference'),
+    searchLabel: selectionSearchLabel(t, search.engine, '\0'),
+    search: text => props.onPopup(activeId, searchUrl(text, search.engine).href),
     selectionLabel: t('market.browserQuoteSelection'), referenceLabel: t('market.browserReferencePage'), reference: tab && reference(tab),
     close: () => props.onCloseTab(activeId), enabled: annotation.enabled, capture: annotation.open });
   const managingExtensions = tab?.dataPage?.kind === 'extensions';

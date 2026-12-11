@@ -11,6 +11,7 @@ const noSubscription = () => () => {};
 export function useNativePageAnnotation(options: {
   tab?: BrowserTab; client: BrowserClient; label: string; enabled: boolean; capture: () => void;
   close: () => void; referenceLabel: string; selectionLabel: string; reference?: BrowserReferenceActions;
+  searchLabel: string; search: (text: string) => void;
 }) {
   const target = useImageAnnotationTarget();
   const receiver = useSyncExternalStore(target?.subscribe ?? noSubscription, () => target?.current);
@@ -24,11 +25,14 @@ export function useNativePageAnnotation(options: {
   useLayoutEffect(() => {
     if (!native || !tab) return;
     return registerPageAnnotation({ id: tab.id, kind, label, enabled, referenceLabel: options.referenceLabel,
+      searchLabel: options.searchLabel.split('\0'),
       canReference, selectionLabel: options.selectionLabel }, (action, text) => {
       if (action === 'close') { actions.current.close(); return; }
+      if (action === 'search') { if (text) actions.current.search(text); return; }
       if (target?.current !== receiver) return;
       if (action === 'selection') { if (text) actions.current.reference?.quoteSelection(text); return; }
       if (action === 'reference') actions.current.reference?.page(); else actions.current.capture();
     });
-  }, [native, tab?.id, tab?.url, kind, label, enabled, canReference, options.referenceLabel, options.selectionLabel, receiver, target]);
+  }, [native, tab?.id, tab?.url, kind, label, enabled, canReference, options.referenceLabel,
+    options.selectionLabel, options.searchLabel, receiver, target]);
 }

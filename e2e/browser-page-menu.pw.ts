@@ -105,8 +105,7 @@ for (const phone of [false, true]) {
       body: '<title>交付清单</title><p>前文 <b>交付时间已确认</b> 后文</p>' }));
     await page.goto('e2e/browser-page-menu-harness.html?mode=web&kind=manual');
     await page.getByRole('button', { name: '打开网页', exact: true }).click();
-    const frame = page.frameLocator('iframe[data-browser-frame]').last();
-    const phrase = frame.getByText('交付时间已确认', { exact: true });
+    const phrase = page.frameLocator('.browser-tab-selected iframe[data-browser-frame]').getByText('交付时间已确认', { exact: true });
     const selectText = () => phrase.evaluate(node => {
       const doc = node.ownerDocument;
       const range = doc.createRange();
@@ -125,10 +124,21 @@ for (const phone of [false, true]) {
       await touch.detach();
     } else await phrase.click({ button: 'right' });
     const menu = page.getByRole('menu', { name: '标签页操作' });
-    await expect(menu.getByRole('menuitem')).toHaveText(['引用选中文本', '引用网页', '截图并标注']);
+    await expect(menu.getByRole('menuitem')).toHaveText(['引用选中文本', '引用网页', '截图并标注', '用谷歌搜索“交付时间已确认”']);
     await menu.getByRole('menuitem', { name: '引用选中文本', exact: true }).hover();
     await expect(menu).toBeInViewport();
     await page.screenshot({ path: info.outputPath('selected-text-menu.png') });
+    await page.route('https://www.google.com/search?**', route => route.fulfill({ contentType: 'text/html',
+      body: '<title>搜索结果</title><p>搜索结果</p>' }));
+    await menu.getByRole('menuitem', { name: '用谷歌搜索“交付时间已确认”' }).click();
+    const result = page.locator('.browser-tab-selected iframe[data-browser-frame]');
+    await expect(result).toHaveAttribute('data-browser-frame', 'https://www.google.com/search?q=' + encodeURIComponent('交付时间已确认'));
+    if (phone) {
+      await page.getByRole('button', { name: /管理标签页/ }).click();
+      await page.getByRole('button', { name: '交付清单', exact: true }).click();
+    } else await page.getByRole('tab', { name: '交付清单', exact: true }).click();
+    await selectText();
+    await phrase.click({ button: 'right' });
     await menu.getByRole('menuitem', { name: '引用选中文本' }).click();
     await expect(page.getByTestId('page-quote')).toHaveText('交付时间已确认');
     await expect(page.getByTestId('page-quote')).not.toHaveAttribute('data-tab-id');

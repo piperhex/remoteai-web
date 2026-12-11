@@ -57,6 +57,7 @@ const client: BrowserClient = {
     }) : (() => { listeners.add(callback); return () => listeners.delete(callback); })(),
   request: async request => {
     if (isTauri()) return invoke<BrowserReply>('codex_gui_browser', { request });
+    if (request.command.action === 'selectedText') return { result: { selectedText: params.get('selection') ?? '' } };
     if (request.command.action === 'reference') {
       const message = request.command.request;
       if (message.type === 'take' && pending?.operation === message.operation) return { command: pending.command };

@@ -15,7 +15,8 @@ export function BrowserFrame(props: BrowserSurfaceProps & { onError: () => void 
 }
 
 /** Browser-hosted previews cannot retain a cross-origin document when cancelling its navigation. */
-function WebBrowserFrame({ tab, active, command, onLoadingChange, onVisit, onPageTitle, onReference, onAnnotate, t, onError, ownerDocument }:
+function WebBrowserFrame({ tab, active, command, onLoadingChange, onVisit, onPageTitle, onReference, onAnnotate,
+  onPopup, t, onError, ownerDocument }:
   BrowserSurfaceProps & { onError: () => void }) {
   const frame = useRef<HTMLIFrameElement>(null);
   const titleObserver = useRef<MutationObserver>();
@@ -56,7 +57,8 @@ function WebBrowserFrame({ tab, active, command, onLoadingChange, onVisit, onPag
     }
     current.current.onLoadingChange?.(false);
   }, [command]);
-  return <BrowserFrameMenu key={attempt} frame={frame} active={active} reference={onReference} annotate={onAnnotate} t={t}>
+  return <BrowserFrameMenu key={attempt} frame={frame} active={active} reference={onReference}
+    annotate={onAnnotate} onPopup={onPopup} t={t}>
     <iframe ref={frame} key={attempt} src={arrival.current.url ?? tab.url}
     data-browser-frame={tab.url} title={tab.title || t('market.browserNewTab')}
     allow="microphone; camera; geolocation; fullscreen"

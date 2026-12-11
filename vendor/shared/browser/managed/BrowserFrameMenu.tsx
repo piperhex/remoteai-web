@@ -3,16 +3,22 @@ import { useEffect, useRef, useState, type ReactElement, type RefObject } from '
 import { useFrameCloseShortcut } from '../BrowserCloseShortcut';
 import { ThreadContextMenu } from '../../chat/ThreadContextMenu';
 import type { MarketText } from '../../provider-market/i18n';
+import { interact } from '../references/page';
+import { pressKey } from '../references/keyboard';
+import { useSearchEngine } from '../useSearchEngine';
+import { selectionSearch } from '../selectionSearch';
 
 /** DOM events do not bubble out of an iframe. Forward the gesture only from readable documents. */
-export function BrowserFrameMenu({ frame, active, reference, annotate, t, children }: {
+export function BrowserFrameMenu({ frame, active, reference, annotate, onPopup, t, children }: {
   frame: RefObject<HTMLIFrameElement>; active: boolean; reference?: BrowserReferenceActions; annotate?: () => void;
-  t: MarketText; children: ReactElement;
+  onPopup: (url: string) => void; t: MarketText; children: ReactElement;
 }) {
   const close = useFrameCloseShortcut();
   const shortcut = useRef(close);
   shortcut.current = close;
   const selection = useMenuSelection();
+  const selectedText = useRef('');
+  const search = selectionSearch(t, useSearchEngine().engine, selection.text, onPopup);
   const [open, setOpen] = useState(false);
   const selected = useRef({ reference, annotate });
   useEffect(() => {
@@ -24,6 +30,8 @@ export function BrowserFrameMenu({ frame, active, reference, annotate, t, childr
       const doc = element.contentDocument;
       if (!doc) return;
       const show = (x: number, y: number) => {
+        const result = interact(doc.defaultView!, { action: 'selectedText' }, pressKey, () => {});
+        selectedText.current = typeof result.selectedText === 'string' ? result.selectedText : '';
         const bounds = element.getBoundingClientRect();
         element.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, button: 2,
           clientX: bounds.left + x * bounds.width / element.clientWidth,
@@ -56,7 +64,7 @@ export function BrowserFrameMenu({ frame, active, reference, annotate, t, childr
     return () => { remove?.(); element.removeEventListener('load', bind); };
   }, [active, frame]);
   return <ThreadContextMenu open={active && open} disabled={!active} onOpenChange={value => {
-    selection.open(value ? reference : undefined);
+    selection.open(value ? reference : undefined, value ? selectedText.current : '');
     if (value) selected.current = { reference, annotate }; setOpen(value);
   }} menu={{ 'aria-label': t('market.browserTabActions'), items: [
     ...(selection.quote ? [{ key: 'selection', label: t('market.browserQuoteSelection'),
@@ -65,5 +73,6 @@ export function BrowserFrameMenu({ frame, active, reference, annotate, t, childr
       onClick: () => { setOpen(false); selected.current.reference?.page(); } },
     { key: 'annotate', label: t('market.browserAnnotateAndReference'), disabled: !annotate,
       onClick: () => { setOpen(false); selected.current.annotate?.(); } },
+    ...(search ? [{ key: 'search', label: search.label, onClick: () => { setOpen(false); search.run(); } }] : []),
   ] }}>{children}</ThreadContextMenu>;
 }
