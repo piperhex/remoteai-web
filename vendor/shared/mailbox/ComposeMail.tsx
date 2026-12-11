@@ -5,6 +5,7 @@ import { useDesktopLayout } from '../layout/useDesktopLayout';
 import { AddMailFiles, DraftFileList } from './MailAttachments';
 import { MailDraftPreview } from './MailDraftPreview';
 import { MailFromAccount } from './MailFromAccount';
+import { MailRecipientField } from './MailRecipientField';
 import { MailRichEditor } from './MailRichEditor';
 import { sanitizeMailHtml } from './richText';
 import { useMailDraftFiles } from './useMailDraftFiles';
@@ -63,9 +64,8 @@ export function ComposeMail({ mail, recipient, initialSubject, initialBody = '',
             aria-label={t('client.mail.back')} title={t('client.mail.back')}><ChevronLeft size={16} /></button>}
         </header> : sender}
         <div className="mail-compose-fields">
-          <label className="mail-line-field"><span>{t('client.mail.to')}</span>
-            <input value={to} disabled={busy} required inputMode="email" autoFocus={desktop && !recipient}
-              onChange={event => setTo(event.target.value)} /></label>
+          <MailRecipientField value={to} disabled={busy} autoFocus={desktop && !recipient}
+            change={setTo} search={mail.searchRecipients} />
           <label className="mail-line-field mail-subject-field"><span>{t('client.mail.subject')}</span>
             <input value={subject} disabled={busy} aria-label={t('client.mail.subject')} placeholder={desktop ? undefined : t('client.mail.subject')}
               onChange={event => setSubject(event.target.value)} /></label>

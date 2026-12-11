@@ -1,9 +1,9 @@
 {
   "repository": "https://github.com/piperhex/remoteai",
-  "revision": "169392208878414135961af13a3ee6db3fdb0edb",
+  "revision": "9449fb3ea4d1deca66f44cc7b1387d877d5e75b1",
   "sharedSource": {
     "repository": "https://github.com/piperhex/remoteai-shared",
-    "revision": "842bc63872e436692e60b3b929761985f20ab478"
+    "revision": "c2d7f026df9c48876540a6f0e1f82b6a1d9f8ba1"
   },
   "retainedTestSources": {
     "repository": "https://github.com/piperhex/remoteai",
@@ -14,7 +14,7 @@
   },
   "nativeSource": {
     "repository": "https://github.com/piperhex/remoteai-native.git",
-    "revision": "21cdee00817769b460b08e168f8ff8c5d377a192"
+    "revision": "4e56837d4bfbd365c1dc4383186e928f87e79e77"
   },
   "i18n": "https://github.com/piperhex/remoteai-i18n/releases/download/i18n-v0.1.99/remoteai-i18n-0.1.99.tgz",
   "files": {
@@ -2364,10 +2364,10 @@
     "shared/provider-market/browserTabDragScroll.ts": "e5e004fde7c18a7754d1267bc6f5d18d1f7ad88067d3e150e33fc62471931366",
     "shared/browser/tabWindows/dockPreview.ts": "9a853dd7c2ca85611593e296dcd5e764a7f1bb5a6b4a1c19b2627fc23e38c5b7",
     "shared/browser/tabWindows/dragVisibility.ts": "bf0b3b911802ebdb64d6d0b61bdc183e6af95ed6884caf4bfaeb4d2e570d46f3",
-    "shared/mailbox/client.ts": "d1cf576ed773dfa9fe670c79a004b5b50495db560cbf2f4e58db395c0cb01cd6",
+    "shared/mailbox/client.ts": "6baae3e26842c02c87b6e146e9b0b8a54803c522475447143fb90691f14b3cd8",
     "shared/mailbox/MailboxPage.tsx": "698c684686be7c3d1f3996020c5680f096d594409ad56b1d21b45798d71bde90",
     "shared/mailbox/MailForms.tsx": "fd64d67f7b11ef741e52572ec61d44b717aea72b512c5b071ad7a59e1795bb68",
-    "shared/mailbox/useMailbox.ts": "23931b70e9a27bd1fb64c8d60bee0e5c0f9e245729d00d35d2457c52ac4185e8",
+    "shared/mailbox/useMailbox.ts": "3d2783bc5bcba242a5428ebd5bd48dc59fe269e8ad95ee00eda35ada118ec6a9",
     "shared/mailbox/MailChoice.tsx": "f365bcd8f560deffed00a45f986f8dd8b891452c9beeb3dc07dea83226e1899c",
     "shared/mailbox/mailbox.less": "61ba15cebe4baf48a8c77e093c3a79e3bcc25e0d8fabf6cf585c5487e6cc7241",
     "shared/mailbox/store.ts": "c8d6b0a900dc88ad392e8ba2ae383b580adccb679aecaf5c3d13ca382204a175",
@@ -2413,8 +2413,8 @@
     "shared/mailbox/fitMailTemplate.ts": "7136f08d2150b370fd52b514ed11687c3c82336dc1374522bcb4e168942b9b3c",
     "shared/mailbox/templateRules.ts": "78e56843ed0b815023799a8a6f278d399e9f41fa62ddd222613a1faa50f224a0",
     "shared/browser/references/menuSelection.ts": "188fa501586d472dc28616144b8f32f5f4ce2bd5803d416eeabd022a224c363b",
-    "shared/mailbox/ComposeMail.tsx": "c648b33a2f1e7e039834b22dc89c7d170af43d7d82df1c538cf49c86d29d339d",
-    "shared/mailbox/mailCompose.less": "995f03b6c41c29f565c221240e24fd8298eec405c1ae791b6cedd63eadcb0717",
+    "shared/mailbox/ComposeMail.tsx": "09bdd5b2d6aef0496d217720d6d3760ce617590ee81b407b7a2cc018b71b7ebc",
+    "shared/mailbox/mailCompose.less": "4183cb7e3c13869d8c635d88525f26ab55ea8bb13089da990cd2477c58e3a83b",
     "shared/mailbox/MailDraftPreview.tsx": "7a8d06075adff8047fc42a8493068343fe35bafccbe75078e75cbfed905c2144",
     "shared/mailbox/MailEditorTools.tsx": "02eb05a0a83e7e58429323d937db7706726b9b693608cd1ff5210e3a71389424",
     "apps/desktop/src/remoteChat/conversationToolProtocol.ts": "d82961d39fc4e73ba25e13d5a8a41d1f0a3dbb8cfe28b64cfe0a8d8e6c566a3e",
@@ -2451,6 +2451,9 @@
     "shared/mind-map/transfer.ts": "0a9729490cf229f889a3362ad65d28067d694956bdc11d4b5d36e0879ec0869c",
     "packages/mind-elixir/browser.js": "3f04a655532de4ff476ef02f0ee8eac4878edcb2452d9d7cc2df9cf29b45742b",
     "packages/mind-elixir/runtime.js": "f69ad333160b8a85ee1c9fb0e628604bcaca295e640fa12523a6a746f865322c",
-    "packages/mind-elixir/browser.d.ts": "6dc1dc885f8c50a33b1c8bc0be4814735f1abc6ef57dc4da367dd8ac4d5ea4a7"
+    "packages/mind-elixir/browser.d.ts": "6dc1dc885f8c50a33b1c8bc0be4814735f1abc6ef57dc4da367dd8ac4d5ea4a7",
+    "shared/mailbox/MailRecipientField.tsx": "274d3dfb0f0c950dde5d7fab3805d7f44b3a7f9e8103bd91db36b857b4d45508",
+    "shared/mailbox/useRecipientSuggestions.ts": "576dd6b309e981f9c262017f709865f61f174ffdfb5ce103a8b005e3ce694763",
+    "shared/mailbox/recipientInput.ts": "e26d364381cfd017535c1eb5c6090e7fc63b7a21e01039382aa4ab03e06f1f9c"
   }
 }
