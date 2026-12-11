@@ -1,6 +1,6 @@
 import { useId, useRef, useState, type KeyboardEvent } from 'react';
 import { Popover } from 'antd';
-import { ChevronDown, CirclePlus, Settings } from 'lucide-react';
+import { ChevronDown, CirclePlus, MailCheck, Settings } from 'lucide-react';
 import { AdaptiveSheet } from '../layout/AdaptiveSheet';
 import { displayText as t } from '../localization/messages';
 import { type MailAccount, providerLabels } from './client';
@@ -49,6 +49,10 @@ export function MailAccounts({ mail, account, compact, onOpen, add, changed }: P
     <MailAccountOptions accounts={mail.accounts} includeAll={mail.accounts.length > 1} label={label}
       selected={account?.id} choose={choose} disabled={mail.changingAccount}
       remove={() => { close(); setConfirm(true); }} />
+    {account && mail.features.markAllRead && mail.folderId.toUpperCase() === 'INBOX' &&
+      <button type="button" className="mail-add-account" disabled={mail.changingAccount}
+        onClick={() => { close(); void mail.markAllRead(); }}>
+        <MailCheck size={19} />{t('client.mail.markAllRead')}</button>}
     <button type="button" className="mail-add-account" disabled={mail.changingAccount}
       onClick={() => { close(); add(); }}><CirclePlus size={19} />{t('client.mail.addAccount')}</button>
     <button type="button" className="mail-add-account" onClick={() => { close(); setSettings(true); }}>
