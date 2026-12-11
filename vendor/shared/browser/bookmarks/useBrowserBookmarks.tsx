@@ -72,6 +72,7 @@ export function useBrowserBookmarks(options: {
     settings: <Popover trigger="click" placement="bottomRight" open={settings} destroyOnHidden onOpenChange={value => {
       selection.open(value ? options.reference : undefined); setSettings(value);
     }}
+      align={{ overflow: { adjustX: true, adjustY: true, shiftY: true } }}
       overlayClassName="browser-bookmark-settings-popup" zIndex={1700} arrow={false}
       styles={{ body: { padding: 6, borderRadius: 12, border: `1px solid ${token.colorBorderSecondary}` } }}
       content={<BrowserSettingsPanel footer={<>

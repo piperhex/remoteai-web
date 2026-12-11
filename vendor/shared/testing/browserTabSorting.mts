@@ -132,6 +132,13 @@ async function verifyWindowTransfer(page: Page, info: TestInfo, browser: Locator
   await expect(popup.frameLocator('iframe[data-browser-frame]').getByRole('textbox')).toHaveValue('draft-0');
   await expect(tabs).toHaveText(TITLES.slice(1));
   await popup.screenshot({ path: info.outputPath('detached.png'), animations: 'disabled' });
+  const settings = popup.getByRole('button', { name: '浏览器设置', exact: true });
+  await settings.click();
+  await expect(popup.locator('.browser-bookmark-settings-popup')).toBeVisible();
+  await expect(page.locator('.browser-bookmark-settings-popup')).toBeHidden();
+  await expect(popup.frameLocator('iframe[data-browser-frame]').getByRole('textbox')).toHaveValue('draft-0');
+  await popup.screenshot({ path: info.outputPath('detached-settings.png'), animations: 'disabled' });
+  await settings.click();
   await popup.getByRole('button', { name: '新标签页', exact: true }).click();
   await expect(popup.getByRole('tab')).toHaveText([TITLES[0], '新标签页']);
   await popup.getByRole('button', { name: '关闭 新标签页', exact: true }).click();

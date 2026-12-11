@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef } from 'react';
 import type { PasswordFocus } from './passwordFocus';
+import { useBrowserOwner } from '../overlays/BrowserOverlayProvider';
 
 const EDGE = 8;
 const FIELD_GAP = 5;
@@ -8,11 +9,14 @@ const MAX_WIDTH = 380;
 
 export function usePasswordPopupPlacement(tabId: string, focus: PasswordFocus, overlay: HTMLElement | null) {
   const container = useRef<HTMLDivElement>(null);
+  const owner = useBrowserOwner();
   useLayoutEffect(() => {
     const popup = container.current;
     if (!popup) return;
-    const surface = document.getElementById(`page-${tabId}`)?.querySelector('.pm-browser-surface');
+    const view = owner.defaultView ?? window;
+    const surface = owner.getElementById(`page-${tabId}`)?.querySelector('.pm-browser-surface');
     const place = () => {
+      const { innerWidth, innerHeight } = view;
       const rect = surface?.getBoundingClientRect();
       const scale = rect ? rect.width / focus.viewport.width : 1;
       const left = (rect?.left ?? EDGE) + focus.bounds.x * scale;
@@ -34,8 +38,8 @@ export function usePasswordPopupPlacement(tabId: string, focus: PasswordFocus, o
     const observer = new ResizeObserver(place);
     if (popup.firstElementChild) observer.observe(popup.firstElementChild);
     if (surface) observer.observe(surface);
-    window.addEventListener('resize', place);
-    return () => { observer.disconnect(); window.removeEventListener('resize', place); };
-  }, [tabId, focus, overlay]);
+    view.addEventListener('resize', place);
+    return () => { observer.disconnect(); view.removeEventListener('resize', place); };
+  }, [tabId, focus, overlay, owner]);
   return container;
 }

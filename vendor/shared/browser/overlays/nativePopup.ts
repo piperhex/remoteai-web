@@ -3,46 +3,73 @@ import { listen } from '@tauri-apps/api/event';
 import { preparePopupDocument } from './popupDocument';
 import { trackPopupPlacement } from './popupPlacement';
 
-let container: HTMLElement | null = null;
-let opening: Promise<void> | undefined;
-const listeners = new Set<() => void>();
-export const popupSnapshot = () => container;
-export const subscribePopup = (listener: () => void) => { listeners.add(listener); return () => { listeners.delete(listener); }; };
+const stores = new WeakMap<Window, ReturnType<typeof createStore>>();
 
-export function prepareNativePopup() {
-  if (!isTauri() || !navigator.userAgent.includes('Windows') || opening) return;
-  opening = open().catch(error => {
-    console.error('Native browser popups unavailable', error);
-    opening = undefined;
-  });
+export function nativePopupStore(owner: Window) {
+  let store = stores.get(owner);
+  if (!store) { store = createStore(owner); stores.set(owner, store); }
+  return store;
 }
 
-async function open() {
-  const ticket = await invoke<string | null>('browser_overlay_prepare');
-  if (!ticket) return;
-  const popup = window.open(ticket, 'remoteai-browser-overlay', 'popup');
+function createStore(owner: Window) {
+  let container: HTMLElement | null = null;
+  let session: AbortController | undefined;
+  const listeners = new Set<() => void>();
+  const publish = (next: HTMLElement | null) => {
+    container = next;
+    listeners.forEach(listener => listener());
+  };
+  const subscribe = (listener: () => void) => {
+    listeners.add(listener);
+    if (isTauri() && navigator.userAgent.includes('Windows') && !session) {
+      const current = new AbortController();
+      session = current;
+      const stop = () => current.abort();
+      owner.addEventListener('pagehide', stop, { once: true });
+      current.signal.addEventListener('abort', () => {
+        owner.removeEventListener('pagehide', stop);
+        session = undefined;
+        publish(null);
+      }, { once: true });
+      void open(owner, current, publish).catch(error => {
+        if (!current.signal.aborted) console.error('Native browser popups unavailable', error);
+        stop();
+      });
+    }
+    return () => {
+      listeners.delete(listener);
+      queueMicrotask(() => { if (!listeners.size) session?.abort(); });
+    };
+  };
+  return { subscribe, snapshot: () => container };
+}
+
+async function open(owner: Window, session: AbortController, publish: (container: HTMLElement) => void) {
+  const { signal } = session;
+  const windowId = owner.document.documentElement.dataset.browserWindow;
+  const ticket = await invoke<string | null>('browser_overlay_prepare', { windowId });
+  if (!ticket || signal.aborted) return;
+  const popup = owner.open(ticket, '_blank', 'popup');
   if (!popup) throw new Error('Browser popup unavailable');
   const cleanups: (() => void)[] = [];
-  const dispose = () => {
+  signal.addEventListener('abort', () => {
     cleanups.splice(0).forEach(stop => stop());
-    container = null;
-    listeners.forEach(listener => listener());
-    popup.close();
-  };
-  try {
-    await waitForPopup(popup, ticket);
-    cleanups.push(preparePopupDocument(popup), connectPopupEvents(popup));
-    cleanups.push(trackPopupPlacement(popup, dispose));
-    cleanups.push(await listen('browser-overlay-dismiss', () => {
-      popup.document.body.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
-      popup.document.body.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
-      window.dispatchEvent(new Event('browser-popup-dismiss'));
-    }));
-    container = popup.document.body;
-    listeners.forEach(listener => listener());
-    window.addEventListener('pagehide', dispose, { once: true });
-    cleanups.push(() => window.removeEventListener('pagehide', dispose));
-  } catch (error) { dispose(); throw error; }
+    if (!popup.closed) popup.close();
+  }, { once: true });
+  await waitForPopup(popup, ticket);
+  if (signal.aborted) return;
+  cleanups.push(preparePopupDocument(popup), connectPopupEvents(owner, popup));
+  cleanups.push(trackPopupPlacement(popup, () => session.abort(), owner));
+  const label = windowId ? `browser-tabs-${windowId}` : 'main';
+  const unlisten = await listen<string>('browser-overlay-dismiss', ({ payload }) => {
+    if (payload !== label || signal.aborted) return;
+    popup.document.body.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+    popup.document.body.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
+    owner.dispatchEvent(new Event('browser-popup-dismiss'));
+  });
+  if (signal.aborted) { unlisten(); return; }
+  cleanups.push(unlisten);
+  publish(popup.document.body);
 }
 
 async function waitForPopup(popup: Window, ticket: string) {
@@ -57,7 +84,7 @@ async function waitForPopup(popup: Window, ticket: string) {
   });
 }
 
-function connectPopupEvents(popup: Window) {
+function connectPopupEvents(owner: Window, popup: Window) {
   // rc-trigger observes its popup's window. Forward owner clicks with their original targets,
   // so clicking a toolbar trigger still toggles it and clicking elsewhere dismisses its menu.
   const forward = (event: MouseEvent) => {
@@ -66,8 +93,8 @@ function connectPopupEvents(popup: Window) {
     Object.defineProperty(forwarded, 'composedPath', { value: () => event.composedPath() });
     popup.dispatchEvent(forwarded);
   };
-  for (const type of ['pointerdown', 'mousedown', 'contextmenu'] as const) window.addEventListener(type, forward, true);
+  for (const type of ['pointerdown', 'mousedown', 'contextmenu'] as const) owner.addEventListener(type, forward, true);
   return () => {
-    for (const type of ['pointerdown', 'mousedown', 'contextmenu'] as const) window.removeEventListener(type, forward, true);
+    for (const type of ['pointerdown', 'mousedown', 'contextmenu'] as const) owner.removeEventListener(type, forward, true);
   };
 }

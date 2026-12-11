@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type HTMLAttributes } from 'react';
+import { useBrowserOwner } from '../browser/overlays/BrowserOverlayProvider';
 
 const OPEN_DELAY = 420;
 const LEAVE_DELAY = 140;
@@ -6,6 +7,7 @@ const tabAt = (node: EventTarget | null) =>
   node instanceof Element ? node.closest<HTMLElement>('.pm-browser-tab') : null;
 
 export function useBrowserTabHover(enabled: boolean) {
+  const owner = useBrowserOwner().defaultView ?? window;
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout>>();
   const cancel = useCallback(() => clearTimeout(timer.current), []);
@@ -19,29 +21,29 @@ export function useBrowserTabHover(enabled: boolean) {
   };
   useEffect(() => {
     if (!enabled) { dismiss(); return; }
-    window.addEventListener('blur', dismiss);
-    window.addEventListener('resize', dismiss);
-    window.addEventListener('scroll', dismiss, true);
-    window.addEventListener('pointerdown', dismiss, true);
-    window.addEventListener('browser-popup-dismiss', dismiss);
+    owner.addEventListener('blur', dismiss);
+    owner.addEventListener('resize', dismiss);
+    owner.addEventListener('scroll', dismiss, true);
+    owner.addEventListener('pointerdown', dismiss, true);
+    owner.addEventListener('browser-popup-dismiss', dismiss);
     return () => {
       cancel();
-      window.removeEventListener('blur', dismiss);
-      window.removeEventListener('resize', dismiss);
-      window.removeEventListener('scroll', dismiss, true);
-      window.removeEventListener('pointerdown', dismiss, true);
-      window.removeEventListener('browser-popup-dismiss', dismiss);
+      owner.removeEventListener('blur', dismiss);
+      owner.removeEventListener('resize', dismiss);
+      owner.removeEventListener('scroll', dismiss, true);
+      owner.removeEventListener('pointerdown', dismiss, true);
+      owner.removeEventListener('browser-popup-dismiss', dismiss);
     };
-  }, [enabled, cancel, dismiss]);
+  }, [enabled, cancel, dismiss, owner]);
   useEffect(() => {
     if (!enabled || !anchor) return;
     const escape = (event: KeyboardEvent) => {
       if (event.key !== 'Escape') return;
       event.preventDefault(); event.stopPropagation(); dismiss();
     };
-    window.addEventListener('keydown', escape, true);
-    return () => window.removeEventListener('keydown', escape, true);
-  }, [enabled, anchor, dismiss]);
+    owner.addEventListener('keydown', escape, true);
+    return () => owner.removeEventListener('keydown', escape, true);
+  }, [enabled, anchor, dismiss, owner]);
   const events: HTMLAttributes<HTMLDivElement> = {
     onPointerOver: event => {
       const target = tabAt(event.target);

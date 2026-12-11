@@ -9,7 +9,7 @@ import { matchingPasswords, type PasswordFill, type PasswordFocus } from './pass
 import type { SavedLogin } from './vault';
 import type { Login } from './model';
 import { VaultUnlock } from './PasswordManager';
-import { useBrowserOverlay } from '../overlays/BrowserOverlayProvider';
+import { useBrowserOverlay, useBrowserOwner } from '../overlays/BrowserOverlayProvider';
 import { usePasswordPopupPlacement } from './usePasswordPopupPlacement';
 import { BrowserWebsiteIcon } from '../icons/BrowserWebsiteIcon';
 import './passwordSuggestions.less';
@@ -20,6 +20,7 @@ export function PasswordSuggestions({ language, tabId, focus, focusFirstEntry, f
 }) {
   const t = marketText(language), { token } = theme.useToken(), { passwords } = useBrowserData();
   const overlay = useBrowserOverlay();
+  const owner = useBrowserOwner();
   const [busy, setBusy] = useState(false), [error, setError] = useState(false);
   const container = usePasswordPopupPlacement(tabId, focus, overlay);
   const entries = matchingPasswords(passwords.entries, focus);
@@ -33,14 +34,14 @@ export function PasswordSuggestions({ language, tabId, focus, focusFirstEntry, f
   useEffect(() => {
     if (!overlay) container.current?.querySelector<HTMLElement>('button, input')?.focus();
     const escape = (event: KeyboardEvent) => { if (event.key === 'Escape') close(); };
-    document.addEventListener('keydown', escape);
+    owner.addEventListener('keydown', escape);
     overlay?.ownerDocument.addEventListener('keydown', escape);
-    window.addEventListener('browser-popup-dismiss', close);
+    owner.defaultView?.addEventListener('browser-popup-dismiss', close);
     return () => {
-      document.removeEventListener('keydown', escape); overlay?.ownerDocument.removeEventListener('keydown', escape);
-      window.removeEventListener('browser-popup-dismiss', close);
+      owner.removeEventListener('keydown', escape); overlay?.ownerDocument.removeEventListener('keydown', escape);
+      owner.defaultView?.removeEventListener('browser-popup-dismiss', close);
     };
-  }, [close, overlay, container]);
+  }, [close, overlay, container, owner]);
   useLayoutEffect(() => {
     if (overlay && focusFirstEntry) {
       container.current?.querySelector<HTMLElement>('[data-browser-password-entry]')?.focus();
@@ -64,7 +65,7 @@ export function PasswordSuggestions({ language, tabId, focus, focusFirstEntry, f
         <KeyRound aria-hidden size="1.25em" />{t('market.browserPasswords')}
       </button>
     </div>
-  </div>, overlay ?? document.body);
+  </div>, overlay ?? owner.body);
 }
 
 function AccountList({ entries, t, busy, choose }: {

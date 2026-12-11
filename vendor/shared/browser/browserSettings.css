@@ -1,4 +1,4 @@
-.browser-bookmark-settings { width: 300px; max-width: calc(100vw - 40px); }
+.browser-bookmark-settings { width: clamp(300px, 21em, 380px); max-width: calc(100vw - 40px); }
 .browser-settings-list { display: grid; gap: 2px; }
 .browser-search-dropdown .browser-agent-dropdown > .ant-dropdown-menu { box-shadow: none; }
 .browser-agent-status { margin-inline: 4px; padding: 6px 12px; border-top: 1px solid var(--browser-settings-border);
@@ -32,7 +32,8 @@
 .browser-settings-footer > div { display: grid; gap: 6px; min-width: 0; overflow-wrap: anywhere; }
 .browser-settings-footer .ant-btn { justify-self: start; }
 /* Reserve the parent menu, popover padding and viewport edges when desktop windows are narrow. */
-.browser-settings-submenu { display: flex; flex-direction: column; width: min(300px, calc(100vw - 360px));
+.browser-settings-submenu { display: flex; flex-direction: column;
+  width: min(300px, calc(100vw - clamp(300px, 21em, 380px) - 60px));
   max-height: min(560px, calc(100dvh - 40px)); }
 .browser-settings-submenu-list { min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
 .browser-settings-submenu-footer { flex-shrink: 0; border-top: 1px solid var(--browser-settings-border);
