@@ -39,10 +39,11 @@ export function useMailPush(scope: string, unread: InboxUnread | undefined, open
         const ready = { scope, key, worker };
         setSetup(ready);
         const saved = await registration();
-        if (Notification.permission === 'granted' && saved?.binding === mailBinding(scope)) {
-          await enableMailPush({ ...ready, current, register });
-          if (active) setEnabled(scope);
-        } else if (active) setEnabled('');
+        if (!active || !current()) return;
+        const canRestore = Notification.permission === 'granted' && saved?.binding === mailBinding(scope);
+        const restored = canRestore && await enableMailPush({ ...ready, current, register })
+          .then(() => true, () => false);
+        if (active && current()) setEnabled(restored ? scope : '');
       } catch { /* Retry when this tab returns to the foreground. */ }
       finally { pending = false; }
     };
