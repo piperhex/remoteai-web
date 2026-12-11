@@ -148,7 +148,7 @@ for (const mode of ['light', 'dark'] as const) {
     await navigate(page, '发现');
     const list = page.locator('.discovery-list');
     const entries = await list.locator('button').allTextContents();
-    expect(entries).toHaveLength(8);
+    expect(entries).toHaveLength(9);
     expect(entries.map(label => label.trim())).toContain('邮箱');
     for (const [index, label] of entries.entries()) {
       for (let repeat = 0; repeat < 2; repeat++) {
@@ -164,7 +164,7 @@ for (const mode of ['light', 'dark'] as const) {
         await back.click();
         await expect(back).toBeHidden();
         await expect(list).toBeVisible();
-        await expect(list.locator('button')).toHaveCount(8);
+        await expect(list.locator('button')).toHaveCount(9);
       }
     }
     await screenshot(page, info, `web-mobile-${mode}-returned-discover`);

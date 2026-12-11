@@ -1,15 +1,22 @@
 {
   "repository": "https://github.com/piperhex/remoteai",
-  "revision": "ef713212d9e67a65a1724738b30c2ddb92ad8cbf",
+  "revision": "24872d76a3cf0d46278b219e206942d0b8d16385",
   "sharedSource": {
     "repository": "https://github.com/piperhex/remoteai-shared",
-    "revision": "75e65e8f3344a6496f64532a670702410a383672"
+    "revision": "842bc63872e436692e60b3b929761985f20ab478"
+  },
+  "retainedTestSources": {
+    "repository": "https://github.com/piperhex/remoteai",
+    "revision": "ef713212d9e67a65a1724738b30c2ddb92ad8cbf",
+    "paths": [
+      "apps/desktop/e2e/"
+    ]
   },
   "nativeSource": {
     "repository": "https://github.com/piperhex/remoteai-native.git",
-    "revision": "cc3c09378d32796b84d7d47b04388f164f4b0fa7"
+    "revision": "21cdee00817769b460b08e168f8ff8c5d377a192"
   },
-  "i18n": "https://github.com/piperhex/remoteai-i18n/releases/download/i18n-v0.1.98/remoteai-i18n-0.1.98.tgz",
+  "i18n": "https://github.com/piperhex/remoteai-i18n/releases/download/i18n-v0.1.99/remoteai-i18n-0.1.99.tgz",
   "files": {
     "scripts/test-browser.mjs": "456d5b867ac937a571630f4a01cd37ded9380d519bee3011e8807480c0739733",
     "scripts/test-browser.d.mts": "0f13ced709be8e097af7d4038400129b64e5d400f62e9bea2a0371125ec4f70f",
@@ -20,7 +27,7 @@
     "apps/desktop/e2e/mobile-fixture.mjs": "f83bb07f42ae663aa07a14580902f859584707b52aeffba51ffa292f4d909493",
     "apps/desktop/src-tauri/icons/32x32.png": "f1ef425afd70853a3f0b4abd58163ef5614d707d7e5e210f27e7077b352c02b0",
     "apps/desktop/src-tauri/icons/128x128.png": "7bddfd1a2388c61fc938654c7693453b737b609fe3646e6af34ee9c3cef1e132",
-    "apps/desktop/src-tauri/tauri.conf.json": "2d1efa1a7a77c9e2def767517602b13449ca923e068cada514dccae20c068c58",
+    "apps/desktop/src-tauri/tauri.conf.json": "966fdf0352d19e4b314f9bf5cb9764a13a09423f116226ec23ff79a444e1d606",
     "shared/localization/testLocale.ts": "6ca4daa3a6a5d9442013a8b5861803edfafebf20d2bd875d6a2608158dc53e35",
     "apps/desktop/e2e/browser-chrome-checks.ts": "fa6e849fb44f9d95d53f0e970260170e36078382c2a0efb6f749e08e02d94452",
     "apps/desktop/e2e/browser-loading-checks.ts": "5f4de7daccff9a8ba701c9fc451b67a078c780e8beb6dd9f1cec909efe3fa759",
@@ -178,7 +185,7 @@
     "shared/realtime/deviceStatusConnection.ts": "a56e4ec79fc1441aa7d8c38c5af6a384e21bd5efa3a69d99bbcd26e57c92b549",
     "shared/totp/TotpSyncSwitch.tsx": "6fa39ad826906051fa6aca4095f3822be55f7e95d9530f0dd23246e9fd5f2e4a",
     "shared/downloads/DownloadCountIcon.tsx": "4d81eecdb5fc97c698c938ec276edd6864e5e910d0dd1b62f83c9c3018964b84",
-    "shared/navigation/discovery.ts": "08716de1bb80b40e5c2236cdd3dc4ad436ddd90a9cd71d2be8ee90ce12f9e8a1",
+    "shared/navigation/discovery.ts": "a015fd6f3e0736c554dccf82079bf3c2b6c8504a37e5d040444b0aa18e3d3e40",
     "shared/lounge/LoungePage.tsx": "e65111b10bb6bc6cc4945e9fabcdad9247b88b46ebf10c5d9e2a4c9b9259274e",
     "shared/lounge/LoungeIcon.tsx": "79132d775b5be9e122e30d6ecc0930bb04b8a939c58645071a1738c0a3162e74",
     "shared/lounge/LoungeAvatar.tsx": "9fd1efd47cd846360f73f27977a971d245e34071e53977d1157f0944d36c6c26",
@@ -868,7 +875,7 @@
     "shared/lounge/deviceSync.ts": "1c72cb8eac465b2b41a258512f40eb7b78a3fe69d57ae9db76f0d2d585c09bed",
     "shared/lounge/syncSnapshot.ts": "97fb66702a47d1964dc25117dbc9e1f28e7fad262407a068ea5049ee19e938d0",
     "shared/lounge/notificationSettings.ts": "56796d9f7ecc787a2e2829f85b407355259b0b01b2c80592368407c764312b01",
-    "shared/lounge/attachmentManager.ts": "bb82ef7e373d6f9771e5db60f6da647b3b6bd43a482a4f79f308748c4f325165",
+    "shared/lounge/attachmentManager.ts": "d47f617161106109264dbad1f5ce8fa4566d47463ac80e0620145b3670c2f330",
     "shared/lounge/groupReadViewport.ts": "f7f764a873f93e62019749f4b7cec1242b7d118604e82c1049b2594536e9824b",
     "shared/lounge/deletions.ts": "b1d67b1a4938bac349be5ed63256017089b6f42063cd0f9de936780fca748b4d",
     "shared/lounge/syncConnection.ts": "08898eff8369eea6a2b2a5ccfdfea9d2041fc63ae64b18900d2c9eeff93b26be",
@@ -1386,7 +1393,7 @@
     "shared/lounge/directPermission.ts": "e334bcd1a0df5c1a0938929c712593e957070c3cadc3f3c42d7b4edc36eb56d3",
     "shared/lounge/avatarCache.ts": "1fc751ff3cdfef5d412cc04b6540ad1016047094d81e298717cb97e3a6b4503c",
     "shared/lounge/syncArchive.ts": "2bf56b0fd07922dc1a38af144b5a8b32b44acd38363125e5281186f3920e0cc8",
-    "shared/lounge/attachmentConnection.ts": "decfde7d3037285cf77e97aa03f766f840e7e0a334616ff64024eb98bd82a610",
+    "shared/lounge/attachmentConnection.ts": "42bcb1544f78c18f1e198bc36c733ab688362a73b62ab673a32866579cdb718a",
     "shared/lounge/syncExchange.ts": "9bb6f3c72d6c199623d56648526f02741b2733b4c0c089fcdd4ad8026f576c1a",
     "shared/lounge/syncAccess.ts": "3bffe2eab141dba67b39624ba7e63434a97291b180a9e727b112d3b095164f95",
     "shared/project-browser/useProjectTree.ts": "97fcd6af0dc613aad00269285202c6eec3f6ddfb2324f23de8ece196f01f95c1",
@@ -2432,6 +2439,18 @@
     "shared/mailbox/refreshInterval.ts": "1042d15109e4cc78354e39e6ec443f09ca16fe9c4e9591c2f32708b6db78393b",
     "shared/mailbox/MailRefreshSettings.tsx": "cfa4fc6638c3036c7fa48578be2f2a53ff0cb49096f6181ed519ffd3687c9379",
     "shared/mailbox/useRefreshSettings.ts": "45f86e538163cc88fd468d0a3fb469600b191a8464b14aaecf25ba32aaf20efa",
-    "shared/mailbox/folderPages.ts": "45e83e6811bfdfad5edbcb78d91a0bca45f9cf73ad241e42e89cbe29cc675fd3"
+    "shared/mailbox/folderPages.ts": "45e83e6811bfdfad5edbcb78d91a0bca45f9cf73ad241e42e89cbe29cc675fd3",
+    "packages/mind-elixir/LICENSE": "945ce1477efcf5e45be0b8901176a5b0361215df462961f6b6d0f7370f8a5a4d",
+    "packages/mind-elixir/src/viselect/LICENSE": "7129bc74b781d3db2979d4617940b00e75885914b8d636a3155a64e57481e5e5",
+    "shared/mind-map/MindMapPage.tsx": "2e9742bd94cc00ef0a20ebb995906acbd296d51de5edced052d82c5910918914",
+    "shared/mind-map/useBrowserMap.ts": "7d05f62bbfc4df56ed08024baed84a8abaecdafb7fbe6abf871e5a1c9a875b06",
+    "shared/mind-map/model.ts": "488ec1d10f7b5fc5c97791f4fa1c4cf1cbb3e885668ea366d502bb38ba072d88",
+    "shared/mind-map/controller.ts": "624558c6b6cf24a77c1ea621e19b1dd1ee754c7433c566473402900b984abcc6",
+    "shared/mind-map/bridge.ts": "ae28eed97bab8dc33da02f4898d6d683f5e5e5e2160802e8423187441f5434b7",
+    "shared/mind-map/browserAssets.ts": "e44296e61d17027ed56acbd295f27cbf4249c47d22685eb4f972198aa3312961",
+    "shared/mind-map/transfer.ts": "0a9729490cf229f889a3362ad65d28067d694956bdc11d4b5d36e0879ec0869c",
+    "packages/mind-elixir/browser.js": "a91c19a391bd04a8c7e5df91c7bd10f10c285337331df517fa4f2ecdc168148d",
+    "packages/mind-elixir/runtime.js": "b409e44007c04bc41bea34f040074e233ced3990129dc80fa51a792891bde5c5",
+    "packages/mind-elixir/browser.d.ts": "6dc1dc885f8c50a33b1c8bc0be4814735f1abc6ef57dc4da367dd8ac4d5ea4a7"
   }
 }

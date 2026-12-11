@@ -24,7 +24,7 @@ export function prepareWorkspace() {
     throw new Error('The generated workspace must not be a link.');
   }
   for (const name of ['apps', 'shared', 'scripts', 'packages']) resetGeneratedDirectory(path.join(workspace, name));
-  for (const name of ['apps', 'shared', 'scripts']) {
+  for (const name of ['apps', 'shared', 'scripts', 'packages']) {
     const source = path.join(root, 'vendor', name);
     if (fs.existsSync(source)) fs.cpSync(source, path.join(workspace, name), { recursive: true });
   }

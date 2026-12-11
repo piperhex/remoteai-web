@@ -38,6 +38,10 @@ import { DownloadManagerPage } from './downloads/DownloadManagerPage';
 import { LoungePage } from '../../../shared/lounge/LoungePage';
 import { LoungeIcon, UnreadNavigationIcon } from '../../../shared/lounge/LoungeIcon';
 import { useWebLounge } from './lounge/useWebLounge';
+import { useWebMap } from './discovery/useWebMap';
+import { browserDocument } from '../../../packages/mind-elixir/browser.js';
+import mapScriptUrl from '../../../packages/mind-elixir/runtime.js?url';
+import { MindMapPage } from '../../../shared/mind-map/MindMapPage';
 import { ExtensionMarketContext } from "../../../shared/browser/extensions/market";
 import { BookmarkProvider } from '../../../shared/browser/bookmarks/context';
 import { BrowserPage } from '../../../shared/browser/BrowserPage';
@@ -318,6 +322,7 @@ function AppShell() {
   const dispatch = useAppDispatch();
   const { session } = useAppSelector((state) => state.auth);
   const lounge = useWebLounge(session);
+  const mindMap = useWebMap(session, lounge.controller.attachments);
   const { page, previousPage, profile, devices, refreshing, error } = useAppSelector((state) => state.data);
   const [desktopDeviceId, setDesktopDeviceId] = useState<string>();
   useEffect(() => { setDesktopDeviceId(undefined); }, [page, session?.baseUrl, session?.email]);
@@ -412,7 +417,7 @@ function AppShell() {
   ];
 
   const pageDescriptions: Record<Exclude<AppPage,
-    'chat' | 'downloads' | 'lounge' | 'browser' | 'mailbox' | 'token-summary' | 'files' | 'ssh' | 'remote-desktop'>, string> = {
+    'chat' | 'downloads' | 'lounge' | 'browser' | 'mailbox' | 'token-summary' | 'files' | 'ssh' | 'mind-map' | 'remote-desktop'>, string> = {
     accounts: t("client.app.welcomeBackYourAccountsAtAGlance"),
     discover: t('client.discovery.title'),
     devices: t("client.app.viewAndControlYourDesktopDevices"), totp: t("client.app.manageAndSyncYour2faCodes"), settings: t("client.app.managePreferencesAndAccountSecurity"),
@@ -426,6 +431,8 @@ function AppShell() {
     mailUnread={mailUnread} pins={pins} onOpen={openDiscoveryTool} />;
   const otherPages = {
     mailbox: null,
+    'mind-map': page === 'mind-map' && <MindMapPage key={mindMap.options.scope} controller={mindMap}
+      html={browserDocument(mapScriptUrl)} onBack={() => dispatch(pageChanged('discover'))} />,
     browser: null,
     'remote-desktop': null,
     lounge: <LoungePage controller={lounge.controller} mobile={!desktopLayout}
@@ -443,7 +450,7 @@ function AppShell() {
   const pageTitle = page === 'devices' ? t('client.app.devices')
     : page === 'totp' ? t('client.discovery.twoFactor') : navItems.find(item => item.key === page)?.label;
   const shellClass = ['app-shell', (page === 'chat' || page === 'ssh' || page === 'files') && 'chat-active',
-    page === 'remote-desktop' && 'remote-desktop-active',
+    page === 'remote-desktop' && 'remote-desktop-active', page === 'mind-map' && 'mind-map-active',
     page === 'lounge' && 'lounge-active', page === 'mailbox' && 'mailbox-active', page === 'browser' && 'browser-active',
     (page === 'discover' || page === 'token-summary') && 'discovery-active',
     !menuVisible && 'main-menu-collapsed', page === 'chat' && chatFocused && 'chat-focused'].filter(Boolean).join(' ');
@@ -503,7 +510,7 @@ function AppShell() {
     </aside>
     <div className="content-shell">
       {page !== 'chat' && page !== 'downloads' && page !== 'lounge' && page !== 'browser' && page !== 'mailbox'
-        && page !== 'token-summary' && page !== 'files' && page !== 'ssh' && page !== 'remote-desktop'
+        && page !== 'token-summary' && page !== 'files' && page !== 'ssh' && page !== 'remote-desktop' && page !== 'mind-map'
         && <header className="desktop-topbar"><div>
         <span>{pageTitle}</span><strong>{pageDescriptions[page]}</strong></div>
         <div>{page === 'totp' && <TotpSyncSwitch enabled={totpManager.cloudSyncEnabled}
@@ -532,7 +539,7 @@ function AppShell() {
           accounts: otherPages.accounts, discover: discoveryPage, settings: otherPages.settings,
         }}>
         {isDiscoveryPage(page)
-          && !['files', 'downloads', 'token-summary', 'lounge', 'totp', 'devices', 'ssh', 'browser', 'mailbox'].includes(page)
+          && !['files', 'downloads', 'token-summary', 'lounge', 'totp', 'devices', 'ssh', 'browser', 'mailbox', 'mind-map'].includes(page)
           && <DiscoveryBackButton onBack={() => dispatch(pageChanged('discover'))} />}
         {session && mailbox && (page === 'mailbox' || browserFromMail) &&
           <div style={{ display: page === 'mailbox' ? 'contents' : 'none' }}>

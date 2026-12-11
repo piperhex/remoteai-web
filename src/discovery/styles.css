@@ -31,6 +31,17 @@
 }
 .discovery-back > svg { flex-shrink: 0; }
 .discovery-back > span { min-width: 0; line-height: 1.5; overflow-wrap: anywhere; }
+.mind-map-active .main-content { padding: 0; min-width: 0; }
+.mind-map-active .content-shell, .mind-map-active .main-content,
+.mind-map-active .primary-page-viewport, .mind-map-active .primary-page-track {
+  display: flex; flex-direction: column; flex: 1; min-height: 0; height: 100%;
+}
+.app-shell.mind-map-active { height: var(--chat-height, 100dvh); min-height: 0; overflow: hidden; }
+@media (max-width: 860px) {
+  .app-shell.mind-map-active { display: flex; flex-direction: column; }
+  .mind-map-active .content-shell { padding-bottom: 0; height: auto; }
+  .mind-map-active .mobile-tabbar { position: static; flex: none; }
+}
 .mailbox-active .main-content { padding: 0; min-width: 0; }
 .mailbox-active .mailbox-page { height: 100dvh; }
 @media (max-width: 860px) {
