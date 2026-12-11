@@ -25,45 +25,49 @@ export function useInspector({ id, kind, enabled, active, pageFullscreen }: Insp
     let received = false;
     const listener = listen<InspectorStatus & { label: string }>('browser-inspector', ({ payload }) => {
       if (stopped || payload.label !== `${kind}-browser-${id}`) return;
-      received = true; setStatus(payload); setFailed(false); setDeviceFailed(false);
       if (!payload.open) setDock('right');
+      else if (!received && payload.dock) setDock(payload.dock);
+      received = true; setStatus(payload); setFailed(false); setDeviceFailed(false);
     });
     // Managed tabs can keep their inspector while the conversation surface unmounts.
     void listener.then(() => inspectorCommand({ id, kind }, { action: 'status' })).then(value => {
-      if (!stopped && !received) setStatus(value);
+      if (!stopped && !received) { received = true; setStatus(value); setDock(value.dock ?? 'right'); }
     }).catch(() => { /* A new native tab may not have been created yet; its open event is authoritative. */ });
     return () => { stopped = true; void listener.then(stop => stop()).catch(() => {}); };
   }, [enabled, id, kind]);
   useEffect(() => {
     if (!enabled || !open || !host.current) return;
     const element = host.current;
+    const doc = element.ownerDocument;
+    const view = doc.defaultView ?? window;
     const session = inspectorSession({ id, kind }, () => setFailed(true));
     let frame = 0;
     const sync = () => {
-      cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(() => {
+      view.cancelAnimationFrame(frame);
+      frame = view.requestAnimationFrame(() => {
         const bounds = element.getBoundingClientRect();
         const { showInspector, dock, mobile, viewport } = current.current;
-        const visible = showInspector && !document.hidden && !hasBrowserOverlay(element)
+        const visible = showInspector && !doc.hidden && !hasBrowserOverlay(element)
           && element.getClientRects().length > 0;
-        session.update({ action: 'place', dock, visible, viewport: mobile ? viewport : undefined, bounds: {
+        session.update({ action: 'place', windowId: doc.documentElement.dataset.browserWindow,
+          dock, visible, viewport: mobile ? viewport : undefined, bounds: {
           x: Math.max(0, bounds.x), y: Math.max(0, bounds.y),
           width: Math.max(1, bounds.width), height: Math.max(1, bounds.height),
-        } }, window.devicePixelRatio);
+        } }, view.devicePixelRatio);
       });
     };
     refresh.current = sync;
     const observer = new ResizeObserver(sync); observer.observe(element);
     const overlays = new MutationObserver(sync);
-    overlays.observe(document.body, { childList: true, subtree: true, attributes: true,
+    overlays.observe(doc.body, { childList: true, subtree: true, attributes: true,
       attributeFilter: browserOverlayAttributes });
-    window.addEventListener('resize', sync); window.addEventListener('scroll', sync, true);
-    document.addEventListener('visibilitychange', sync); sync();
+    view.addEventListener('resize', sync); view.addEventListener('scroll', sync, true);
+    doc.addEventListener('visibilitychange', sync); sync();
     return () => {
-      cancelAnimationFrame(frame); refresh.current = undefined;
+      view.cancelAnimationFrame(frame); refresh.current = undefined;
       observer.disconnect(); overlays.disconnect();
-      window.removeEventListener('resize', sync); window.removeEventListener('scroll', sync, true);
-      document.removeEventListener('visibilitychange', sync);
+      view.removeEventListener('resize', sync); view.removeEventListener('scroll', sync, true);
+      doc.removeEventListener('visibilitychange', sync);
       void session.stop().catch(error => console.debug('Inspector surface already closed', error));
     };
   }, [enabled, open, id, kind]);

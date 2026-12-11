@@ -4,11 +4,11 @@ import type { DeviceViewport } from './deviceViewport';
 export type InspectorDock = 'right' | 'bottom' | 'window';
 export interface InspectorTarget { id: string; kind: 'provider' | 'conversation' }
 export interface InspectorPlacement {
-  action: 'place'; dock: InspectorDock; visible: boolean;
+  action: 'place'; dock: InspectorDock; visible: boolean; windowId?: string;
   bounds: { x: number; y: number; width: number; height: number };
   viewport?: DeviceViewport;
 }
-export interface InspectorStatus { open: boolean; mobile: boolean }
+export interface InspectorStatus { open: boolean; mobile: boolean; dock?: InspectorDock }
 type Command = InspectorPlacement | { action: 'status' | 'close' }
   | { action: 'setMobile'; enabled: boolean; name: string };
 const operations = new Map<string, Promise<InspectorStatus>>();
@@ -27,7 +27,7 @@ export function inspectorCommand(target: InspectorTarget, command: Command) {
 }
 
 function samePlacement(previous: InspectorPlacement | undefined, next: InspectorPlacement) {
-  return previous?.dock === next.dock && previous.visible === next.visible
+  return previous?.dock === next.dock && previous.visible === next.visible && previous.windowId === next.windowId
     && previous.viewport?.width === next.viewport?.width && previous.viewport?.height === next.viewport?.height
     && previous.viewport?.scale === next.viewport?.scale && previous.viewport?.name === next.viewport?.name
     && previous.bounds.x === next.bounds.x && previous.bounds.y === next.bounds.y

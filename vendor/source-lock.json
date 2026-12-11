@@ -1,9 +1,9 @@
 {
   "repository": "https://github.com/piperhex/remoteai",
-  "revision": "f02b339822729782bea399f7508024798be318f3",
+  "revision": "42261aae0f2fe5d573f04ed49e879ff0efd60269",
   "sharedSource": {
     "repository": "https://github.com/piperhex/remoteai-shared",
-    "revision": "a27434571807bc5148acdcb0f3c47dcdfa66cb87"
+    "revision": "513db6d8ba08995499cdaddd653b3e4f3ad909d1"
   },
   "retainedTestSources": {
     "repository": "https://github.com/piperhex/remoteai",
@@ -14,7 +14,7 @@
   },
   "nativeSource": {
     "repository": "https://github.com/piperhex/remoteai-native.git",
-    "revision": "a80783132631bd6ea6510456acdd91be75eb5c99"
+    "revision": "edc1cb7fc9b903422f44f7f0c7d010293a392196"
   },
   "i18n": "https://github.com/piperhex/remoteai-i18n/releases/download/i18n-v0.1.96/remoteai-i18n-0.1.96.tgz",
   "files": {
@@ -1890,8 +1890,8 @@
     "shared/browser/managed/useNativeBrowserPreview.ts": "9fbc6be08de4a4e3df85a5a040f118d870dfe6eef95a8afc83e3a94ec2e188e9",
     "shared/browser/managed/nativeBrowserPreview.css": "8992184a0f5abd3f0a298d8a2692ba2a3b6f9597db8372ad5a49b3658e316401",
     "shared/browser/managed/BrowserInspector.tsx": "38edc563249dc223eacc375910c0d09d0ef8b4e7e7afe077b1c28efcfa9c52ea",
-    "shared/browser/managed/useInspector.ts": "8d75301ffb354fb98c9c12e55cf3fe264c269deba0d0a6ad3eafeb9657391d3c",
-    "shared/browser/managed/inspectorSession.ts": "cec5be3f827e0e55b099064b0268aae74392c1fb04b1861f87b71346b4a298e1",
+    "shared/browser/managed/useInspector.ts": "1600a53ea94518ded2423f896bdf120041e62bd844a3817b0488b4fe9f0a847e",
+    "shared/browser/managed/inspectorSession.ts": "1c2373dadf378960c0ac712c2735b97a83e15f016f37c38c315ff8bae74f6f27",
     "shared/browser/managed/browserInspector.css": "853d7d4f55bcae0495aa798574439f65fd29daab7522723f47e6dbb302d7d285",
     "shared/browser/BrowserFullscreenControl.tsx": "ae09e0409f5429329f519e2dd0d16b555159fbe75132a2552405dd8fa7063f3d",
     "shared/browser/useFullscreenControl.ts": "11d6cfd8855b21c1486c2ced59c4be5cc0b34b9dd9436b7c7c4c7069a51d6974",
