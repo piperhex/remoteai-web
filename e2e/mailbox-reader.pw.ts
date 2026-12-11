@@ -34,9 +34,24 @@ test('opens the reader while the body is pending and respects the latest selecti
   if (desktop) {
     await expect(box.locator('.mail-heading')).toHaveCount(0);
     await expect(box.getByRole('heading', { level: 1 })).toHaveText('收件箱');
+    await expect(box.getByRole('heading', { level: 1 })).toHaveCSS('cursor', 'default');
+    await expect(buttons.first().locator('.mail-summary-subject')).toHaveCSS('user-select', 'none');
+    await expect(buttons.first()).toHaveCSS('caret-color', 'rgba(0, 0, 0, 0)');
+    const sender = buttons.first().getByText(rows[0].from, { exact: true });
+    await expect(sender).toHaveCSS('cursor', 'text');
+    const bounds = await sender.boundingBox();
+    if (!bounds) throw new Error('Sender is not visible');
+    const y = bounds.y + bounds.height / 2;
+    await page.mouse.move(bounds.x + 1, y);
+    await page.mouse.down();
+    await page.mouse.move(bounds.x + bounds.width - 1, y, { steps: 8 });
+    await page.mouse.up();
+    expect(await page.evaluate(() => window.getSelection()?.toString())).toBe(rows[0].from);
+    await expect(reader).toHaveCount(0);
   }
   await buttons.first().click();
   await expect(reader).toContainText('First letter body');
+  if (desktop) await expect(reader.locator('.mail-body')).toHaveCSS('user-select', 'text');
   await back.click();
   await expect(buttons.first()).toBeFocused();
   try {

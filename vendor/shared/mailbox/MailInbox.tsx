@@ -26,8 +26,19 @@ function MailRow({ item, source, selected, open, busy }: {
   open: (row: HTMLButtonElement) => void;
 }) {
   const sender = mailSender(item.from);
+  const mouseStart = useRef<{ x: number; y: number } | null>(null);
   return <button type="button" className={'mail-row' + (item.unread ? ' is-unread' : '')}
-    aria-current={selected ? 'true' : undefined} disabled={busy} onClick={event => open(event.currentTarget)}>
+    aria-current={selected ? 'true' : undefined} disabled={busy}
+    onMouseDown={event => { mouseStart.current = { x: event.clientX, y: event.clientY }; }}
+    onClick={event => {
+      const start = mouseStart.current;
+      mouseStart.current = null;
+      const dragged = start && (start.x !== event.clientX || start.y !== event.clientY);
+      const selection = window.getSelection();
+      if (event.detail && dragged && selection && !selection.isCollapsed
+        && event.currentTarget.contains(selection.anchorNode)) return;
+      open(event.currentTarget);
+    }}>
     <MailAvatar {...sender} />
     <span className={'mail-summary' + (source ? ' has-source' : '')}>
       <span className="mail-summary-meta"><strong title={item.from}>{sender.name}</strong>

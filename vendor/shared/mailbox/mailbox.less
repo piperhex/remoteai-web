@@ -5,6 +5,30 @@
 @import './mailFiles.less';
 @import './mailCompose.less';
 
+@media (min-width: 861px) {
+  .mailbox-page, .mail-choice-sheet, .mail-compose-preview {
+    cursor: default;
+    caret-color: transparent;
+    -webkit-user-select: none;
+    user-select: none;
+
+    :read-write,
+    .mail-summary-meta strong, .mail-row-source > span, .mail-from strong, .mail-from small,
+    .mail-letter-heading h2, .mail-body, div.mail-draft-account strong,
+    &.mail-draft-preview-body :is(h2, dd) {
+      cursor: text;
+      caret-color: auto;
+      -webkit-user-select: text;
+      user-select: text;
+    }
+  }
+
+  .mailbox-page {
+    .mail-summary-meta strong, .mail-from :is(strong, small) { justify-self: start; max-width: 100%; }
+    .mail-body a[href] { cursor: pointer; }
+  }
+}
+
 .mailbox-page {
   --mail-bg: var(--app-surface, var(--panel, var(--card)));
   --mail-ink: var(--app-ink, var(--ink));
