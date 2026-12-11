@@ -57,7 +57,7 @@ export function useInspector({ id, kind, enabled, active, pageFullscreen }: Insp
       });
     };
     refresh.current = sync;
-    const observer = new ResizeObserver(sync); observer.observe(element);
+    const observer = new view.ResizeObserver(sync); observer.observe(element);
     const overlays = new MutationObserver(sync);
     overlays.observe(doc.body, { childList: true, subtree: true, attributes: true,
       attributeFilter: browserOverlayAttributes });

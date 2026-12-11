@@ -28,7 +28,8 @@ export function BrowserInspector(props: InspectorSurface & { t: MarketText; chil
   const responsive = mobile && device.name === responsiveDevice;
   useLayoutEffect(() => {
     if (!mobile || !stage.current) return;
-    const observer = new ResizeObserver(([{ contentRect: { width, height } }]) => setAvailable({ width, height }));
+    const view = stage.current.ownerDocument.defaultView ?? window;
+    const observer = new view.ResizeObserver(([{ contentRect: { width, height } }]) => setAvailable({ width, height }));
     observer.observe(stage.current);
     return () => observer.disconnect();
   }, [mobile]);

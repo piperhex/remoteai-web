@@ -104,7 +104,8 @@ function PlatformBrowserSurface(props: BrowserSurfaceProps) {
         }
       });
     void unlisten.catch(() => setFailed(true));
-    const observer = new ResizeObserver(sync); observer.observe(element);
+    // A detached tab's layout is delivered by its own document's rendering cycle.
+    const observer = new view.ResizeObserver(sync); observer.observe(element);
     // A centered phone viewport can move without changing its own width.
     if (element.parentElement) observer.observe(element.parentElement);
     const checkModal = () => {

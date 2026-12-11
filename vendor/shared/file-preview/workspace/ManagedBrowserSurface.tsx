@@ -101,7 +101,7 @@ function ManagedBrowserSurface({ tab, active, onNavigate, onLoadingChange, onPag
         bounds: nativeSurfaceBounds(bounds, current.current.pageFullscreen && visible, view) });
     };
     refresh.current = sync;
-    const observer = new ResizeObserver(sync); observer.observe(element);
+    const observer = new view.ResizeObserver(sync); observer.observe(element);
     if (element.parentElement) observer.observe(element.parentElement);
     const overlays = new MutationObserver(sync);
     overlays.observe(doc.body, { childList: true, subtree: true, attributes: true,
