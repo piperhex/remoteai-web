@@ -53,13 +53,15 @@ export function DraftFileList({ files, remove }: { files: File[]; remove?: (inde
         title={t('client.mail.removeAttachment', { name: file.name })} onClick={() => remove(index)}><X size={16} /></button>}
     </li>)}</ul>;
 }
-export function AddMailFiles({ input, choose, add, disabled }: {
-  input: Ref<HTMLInputElement>; choose: () => void; add: (items: File[]) => void; disabled?: boolean;
+export function AddMailFiles({ input, choose, add, disabled, iconOnly }: {
+  input: Ref<HTMLInputElement>; choose: () => void; add: (items: File[]) => void; disabled?: boolean; iconOnly?: boolean;
 }) {
+  const label = t('client.mail.addAttachments');
   return <><input ref={input} type="file" hidden multiple disabled={disabled} onChange={event => {
     const items = Array.from(event.currentTarget.files ?? []);
     event.currentTarget.value = '';
     if (items.length) add(items);
-  }} /><button type="button" className="mail-secondary mail-add-file" onClick={choose} disabled={disabled}>
-    <Paperclip size={16} />{t('client.mail.addAttachments')}</button></>;
+  }} /><button type="button" className={iconOnly ? 'mail-icon' : 'mail-secondary mail-add-file'}
+    aria-label={label} title={iconOnly ? label : undefined} onClick={choose} disabled={disabled}>
+    <Paperclip size={iconOnly ? 21 : 16} aria-hidden="true" />{!iconOnly && label}</button></>;
 }

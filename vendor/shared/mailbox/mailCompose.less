@@ -90,6 +90,25 @@
   }
 }
 
+.mailbox-page .mail-compose-mobile {
+  display: flex; overflow: hidden;
+  .mail-draft, fieldset, .mail-rich-editor {
+    display: flex; flex-direction: column; flex: 1; min-height: 0; min-width: 0;
+  }
+  .mail-draft { max-width: none; padding: 0; }
+  .mail-heading-actions .mail-send { color: var(--mail-accent); }
+  .mail-compose-fields {
+    max-height: 60%; padding: 18px 21px 4px; overflow: auto; overscroll-behavior: contain;
+    .thread-scrollbar(var(--mail-muted));
+  }
+  .mail-draft-files { padding-block: 12px 0; }
+  .mail-format-tools { flex: none; padding-inline: 21px; }
+  .mail-editable, textarea {
+    flex: 1; min-height: 0; margin: 0; padding: 12px 21px 20px;
+    overflow: auto; overscroll-behavior: contain; .thread-scrollbar(var(--mail-muted));
+  }
+}
+
 .mailbox-page.mail-draft-preview-body {
   display: block; height: auto; max-height: 68dvh; overflow: auto; overflow-wrap: anywhere;
   background: transparent; .thread-scrollbar(var(--mail-muted));

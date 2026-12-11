@@ -25,11 +25,11 @@ export function MailButton({ label, children, action, disabled, loading }: {
 }
 
 export function MailHeading({ title, back, actions, nested, busy }: {
-  title: ReactNode; back: () => void; actions?: ReactNode; nested?: boolean; busy?: boolean;
+  title: ReactNode; back?: () => void; actions?: ReactNode; nested?: boolean; busy?: boolean;
 }) {
   return <header className="mail-heading">
-    <MailButton label={t(nested ? 'client.mail.back' : 'client.discovery.back')} action={back}
-      disabled={nested && busy}><ChevronLeft size={20} /></MailButton>
+    {back && <MailButton label={t(nested ? 'client.mail.back' : 'client.discovery.back')} action={back}
+      disabled={nested && busy}><ChevronLeft size={20} /></MailButton>}
     <h1>{title}</h1>{actions && <div className="mail-heading-actions">{actions}</div>}
   </header>;
 }

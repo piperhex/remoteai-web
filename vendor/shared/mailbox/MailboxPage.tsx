@@ -76,7 +76,7 @@ export function MailboxPage({ client, openUrl, openConnectionUrl, openMessageUrl
   const readerBack = desktop && hasReader &&
     <MailButton label={t('client.mail.back')} action={back}><ChevronLeft size={18} /></MailButton>;
   return <section className="mailbox-page" aria-label={t('client.mail.title')}>
-    {(!desktop || panel === 'connect') && <MailHeading title={heading} back={back}
+    {((!desktop && panel !== 'compose') || panel === 'connect') && <MailHeading title={heading} back={back}
       busy={panel === 'connect' && mail.changingAccount} nested={panel !== 'list'} actions={actions} />}
     {loading && !hasReader && !refreshLoading &&
       <progress className="mail-progress" aria-label={t('client.projectBrowser.loading')} />}

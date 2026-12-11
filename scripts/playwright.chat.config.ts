@@ -17,7 +17,7 @@ export default defineConfig({
     '**/chat-terminal-links.pw.ts', '**/chat-website-links.pw.ts', '**/discovery-ssh.pw.ts', '**/discovery-pins.pw.ts',
     '**/chat-activities.pw.ts', '**/mobile-message-actions.pw.ts', '**/downloads.pw.ts', '**/mailbox-pagination.pw.ts',
     '**/mailbox-switch.pw.ts', '**/mailbox-push.pw.ts',
-    '**/mailbox-reader.pw.ts',
+    '**/mailbox-reader.pw.ts', '**/mailbox-compose-scroll.pw.ts',
     '**/thread-actions.pw.ts', '**/project-menus.pw.ts', '**/chat-markdown.pw.ts', '**/chat-git.pw.ts',
     '**/task-review.pw.ts',
     '**/connection-health.pw.ts', '**/connection-info.pw.ts', '**/request-errors.pw.ts',
