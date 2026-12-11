@@ -1,9 +1,9 @@
 {
   "repository": "https://github.com/piperhex/remoteai",
-  "revision": "9449fb3ea4d1deca66f44cc7b1387d877d5e75b1",
+  "revision": "c5c945db1ec0ef7d30d2adb9aa2acf6874a92c42",
   "sharedSource": {
     "repository": "https://github.com/piperhex/remoteai-shared",
-    "revision": "c2d7f026df9c48876540a6f0e1f82b6a1d9f8ba1"
+    "revision": "936f7241f87311ed4bc56231d778b69b9ae53a7e"
   },
   "retainedTestSources": {
     "repository": "https://github.com/piperhex/remoteai",
@@ -14,7 +14,7 @@
   },
   "nativeSource": {
     "repository": "https://github.com/piperhex/remoteai-native.git",
-    "revision": "4e56837d4bfbd365c1dc4383186e928f87e79e77"
+    "revision": "364dc7969c195102800207e374e76b86c5148c9d"
   },
   "i18n": "https://github.com/piperhex/remoteai-i18n/releases/download/i18n-v0.1.99/remoteai-i18n-0.1.99.tgz",
   "files": {
@@ -2442,18 +2442,20 @@
     "shared/mailbox/folderPages.ts": "45e83e6811bfdfad5edbcb78d91a0bca45f9cf73ad241e42e89cbe29cc675fd3",
     "packages/mind-elixir/LICENSE": "945ce1477efcf5e45be0b8901176a5b0361215df462961f6b6d0f7370f8a5a4d",
     "packages/mind-elixir/src/viselect/LICENSE": "7129bc74b781d3db2979d4617940b00e75885914b8d636a3155a64e57481e5e5",
-    "shared/mind-map/MindMapPage.tsx": "2e9742bd94cc00ef0a20ebb995906acbd296d51de5edced052d82c5910918914",
+    "shared/mind-map/MindMapPage.tsx": "ca7fb1ec5caf253e695ebdaa315b3998a36f909ca3f0e4cf0ef4a7c167082670",
     "shared/mind-map/useBrowserMap.ts": "7d05f62bbfc4df56ed08024baed84a8abaecdafb7fbe6abf871e5a1c9a875b06",
     "shared/mind-map/model.ts": "488ec1d10f7b5fc5c97791f4fa1c4cf1cbb3e885668ea366d502bb38ba072d88",
     "shared/mind-map/controller.ts": "624558c6b6cf24a77c1ea621e19b1dd1ee754c7433c566473402900b984abcc6",
-    "shared/mind-map/bridge.ts": "ae28eed97bab8dc33da02f4898d6d683f5e5e5e2160802e8423187441f5434b7",
+    "shared/mind-map/bridge.ts": "d636930335137d232534b79f65b158c4850c25c8698d28a971c152c54fb3c0da",
     "shared/mind-map/browserAssets.ts": "e44296e61d17027ed56acbd295f27cbf4249c47d22685eb4f972198aa3312961",
     "shared/mind-map/transfer.ts": "0a9729490cf229f889a3362ad65d28067d694956bdc11d4b5d36e0879ec0869c",
-    "packages/mind-elixir/browser.js": "3f04a655532de4ff476ef02f0ee8eac4878edcb2452d9d7cc2df9cf29b45742b",
-    "packages/mind-elixir/runtime.js": "f69ad333160b8a85ee1c9fb0e628604bcaca295e640fa12523a6a746f865322c",
+    "packages/mind-elixir/browser.js": "014119d2c1004382897942b96b65e639ea3502a7a36bd855469bf32596786e02",
+    "packages/mind-elixir/runtime.js": "deda3e31e424cf90d3d81de84a134747780a050a63f41651c6d1a32c296bc133",
     "packages/mind-elixir/browser.d.ts": "6dc1dc885f8c50a33b1c8bc0be4814735f1abc6ef57dc4da367dd8ac4d5ea4a7",
     "shared/mailbox/MailRecipientField.tsx": "274d3dfb0f0c950dde5d7fab3805d7f44b3a7f9e8103bd91db36b857b4d45508",
     "shared/mailbox/useRecipientSuggestions.ts": "576dd6b309e981f9c262017f709865f61f174ffdfb5ce103a8b005e3ce694763",
-    "shared/mailbox/recipientInput.ts": "e26d364381cfd017535c1eb5c6090e7fc63b7a21e01039382aa4ab03e06f1f9c"
+    "shared/mailbox/recipientInput.ts": "e26d364381cfd017535c1eb5c6090e7fc63b7a21e01039382aa4ab03e06f1f9c",
+    "shared/mind-map/browserThumbnail.ts": "a95e4bd840274dd6e987be133734e0303378b848b77fc752194bebe9583c3506",
+    "shared/mind-map/thumbnail.ts": "a871aecc5dfb22c026c05c1e94e76b4decfea162a68cfcf69d890103578b5da1"
   }
 }

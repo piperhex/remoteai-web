@@ -3,6 +3,7 @@ import { useEffect, useRef } from 'react';
 import { displayText } from '../localization/messages';
 import type { MapController } from './controller';
 import { handleEditor } from './bridge';
+import { browserThumbnail } from './browserThumbnail';
 import { editorLabels, fileLimit, type MapTopic } from './model';
 
 export function MindMapPage({ controller, html, onBack }: { controller: MapController; html: string; onBack(): void }) {
@@ -26,6 +27,7 @@ export function MindMapPage({ controller, html, onBack }: { controller: MapContr
       editing = event.data?.type === 'edit';
       void handleEditor(controller, event.data, { ready: () => { last = undefined; render(); },
         back: () => back.current(), attach: async id => { target.current = id; input.current?.click(); },
+        thumbnail: (file, mime) => browserThumbnail(controller.options.assets, file, mime),
         preview: data => frame.current?.contentWindow?.postMessage(data, '*'),
         open: async file => {
           const bytes = await controller.options.assets.read(file.hash);
