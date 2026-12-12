@@ -28,8 +28,8 @@ export function useChat(session: AuthSession, deviceId: string, active: boolean,
   const state = useSyncExternalStore(controller.subscribe, controller.snapshot);
   useActiveChatPolicy(active, state.mode);
   const [foreground, setForeground] = useState(document.visibilityState === 'visible');
-  // Page navigation pauses polling; only leaving this device or the app releases its resident history.
-  useEffect(() => { controller.setHistoryActive(selected && foreground); }, [controller, selected, foreground]);
+  // Backgrounding pauses polling below. Only switching devices should evict the displayed messages and previews.
+  useEffect(() => { controller.setHistoryActive(selected); }, [controller, selected]);
   useEffect(() => {
     const update = () => setForeground(document.visibilityState === 'visible');
     const hide = () => setForeground(false);
