@@ -222,6 +222,7 @@ export class DesktopHostSession {
           ? report.qualityLimitationReason : undefined;
       }
     });
+    sample.encodedFps = encodedFps;
     this.adaptation.sample(sample);
     const profile = this.adaptation.profile();
     await this.applyProfile(profile);

@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef, useState, type RefObject } from 'react';
+import { observeDesktopVideo } from '../presentation';
 
 /** Preserve video autoplay if the browser requires a gesture before playing sound. */
 export function useDesktopPlayback(video: RefObject<HTMLVideoElement>, stream: MediaStream | undefined,
@@ -9,7 +10,8 @@ export function useDesktopPlayback(video: RefObject<HTMLVideoElement>, stream: M
     const element = video.current;
     if (!element || !stream) return;
     element.srcObject = stream;
-    return () => { element.pause(); element.srcObject = null; };
+    const stop = observeDesktopVideo(element, stream);
+    return () => { stop?.(); element.pause(); element.srcObject = null; };
   }, [stream, video]);
 
   useLayoutEffect(() => {

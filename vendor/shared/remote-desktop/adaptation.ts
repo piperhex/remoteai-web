@@ -3,11 +3,15 @@ import { desktopProfile, lowerDesktopProfile, raiseDesktopProfile, type DesktopP
 
 export interface NetworkSample {
   bitrate?: number; sentBitrate?: number; rtt?: number; loss?: number; limited?: 'bandwidth' | 'cpu'; routeId?: string;
+  encodedFps?: number;
 }
 const HEALTHY_SAMPLES = 3;
 const CONGESTED_SAMPLES = 3;
 const CHANGE_COOLDOWN = 2;
 const BUSY_BITRATE_RATIO = 0.7;
+// Match the native activity gate of three submitted frames per 500 ms observation.
+const ACTIVE_FPS = 6;
+const ACTIVE_BITRATE = 1_500_000;
 const CAPACITY_SHORTAGE_RATIO = 0.8;
 const RTT_INCREASE_LIMIT = 0.15;
 const RTT_RECOVERY_MARGIN = 0.05;
@@ -85,7 +89,10 @@ export class DesktopAdaptation {
   }
 
   private busy(sample: NetworkSample) {
-    return sample.sentBitrate !== undefined && sample.sentBitrate >= this.current.bitrate * BUSY_BITRATE_RATIO;
+    if (sample.sentBitrate === undefined) return false;
+    const threshold = this.current.bitrate * BUSY_BITRATE_RATIO;
+    if (sample.encodedFps === undefined) return sample.sentBitrate >= threshold;
+    return sample.encodedFps >= ACTIVE_FPS && sample.sentBitrate >= Math.min(threshold, ACTIVE_BITRATE);
   }
 
   private networkPressure(sample: NetworkSample) {
