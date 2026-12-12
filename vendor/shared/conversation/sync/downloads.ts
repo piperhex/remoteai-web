@@ -7,6 +7,7 @@ import { closePreparedSync, closeTransfer, uploadPreparedSync, type PreparedSync
 import type { SyncBundle, SyncHost, SyncProvider, SyncResult } from './types';
 import { uiText } from '../../localization/uiText';
 import { syncAwait } from './abort';
+import { canRetrySync } from './errors';
 
 const directories = new Map<string, Map<string, SyncHost>>();
 const cleanupFlights = new Set<string>();
@@ -144,8 +145,7 @@ export async function enqueueSyncDownload(options: {
 }
 
 registerManagedDownloads({ matches: task => !!task.sync,
-  retryable: error => !(error instanceof Error
-    && ['CONVERSATION_SYNC_CHANGED', 'CONVERSATION_SYNC_INVALID'].includes(error.message)),
+  retryable: canRetrySync,
   connected: task => { const pair = hosts(task); return !!pair.source && !!pair.destination; },
   run: runSyncDownload,
   remove: async task => {
