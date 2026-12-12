@@ -1,6 +1,6 @@
 {
   "repository": "https://github.com/piperhex/remoteai",
-  "revision": "4fd7d8384cacf16b0eb4f85b6a07a0ef788344ba",
+  "revision": "77ad3a148456cb5df2aebd3f3a0a6f0e048825bb",
   "sharedSource": {
     "repository": "https://github.com/piperhex/remoteai-shared",
     "revision": "cd6dff2842b3d063221f58af32cc38eb1f210905"
@@ -14,7 +14,7 @@
   },
   "nativeSource": {
     "repository": "https://github.com/piperhex/remoteai-native.git",
-    "revision": "df6c2ad696eb7be8afe0db7389b5637ec1f1487c"
+    "revision": "fd8cab88018e13fdd98539dc41ffab5da3f721ab"
   },
   "i18n": "https://github.com/piperhex/remoteai-i18n/releases/download/i18n-v0.1.99/remoteai-i18n-0.1.99.tgz",
   "files": {
@@ -2440,8 +2440,6 @@
     "shared/mailbox/MailRefreshSettings.tsx": "cfa4fc6638c3036c7fa48578be2f2a53ff0cb49096f6181ed519ffd3687c9379",
     "shared/mailbox/useRefreshSettings.ts": "45f86e538163cc88fd468d0a3fb469600b191a8464b14aaecf25ba32aaf20efa",
     "shared/mailbox/folderPages.ts": "45e83e6811bfdfad5edbcb78d91a0bca45f9cf73ad241e42e89cbe29cc675fd3",
-    "packages/mind-elixir/LICENSE": "945ce1477efcf5e45be0b8901176a5b0361215df462961f6b6d0f7370f8a5a4d",
-    "packages/mind-elixir/src/viselect/LICENSE": "7129bc74b781d3db2979d4617940b00e75885914b8d636a3155a64e57481e5e5",
     "shared/mind-map/MindMapPage.tsx": "ca7fb1ec5caf253e695ebdaa315b3998a36f909ca3f0e4cf0ef4a7c167082670",
     "shared/mind-map/useBrowserMap.ts": "7d05f62bbfc4df56ed08024baed84a8abaecdafb7fbe6abf871e5a1c9a875b06",
     "shared/mind-map/model.ts": "488ec1d10f7b5fc5c97791f4fa1c4cf1cbb3e885668ea366d502bb38ba072d88",
@@ -2449,9 +2447,6 @@
     "shared/mind-map/bridge.ts": "d636930335137d232534b79f65b158c4850c25c8698d28a971c152c54fb3c0da",
     "shared/mind-map/browserAssets.ts": "e44296e61d17027ed56acbd295f27cbf4249c47d22685eb4f972198aa3312961",
     "shared/mind-map/transfer.ts": "0a9729490cf229f889a3362ad65d28067d694956bdc11d4b5d36e0879ec0869c",
-    "packages/mind-elixir/browser.js": "014119d2c1004382897942b96b65e639ea3502a7a36bd855469bf32596786e02",
-    "packages/mind-elixir/runtime.js": "deda3e31e424cf90d3d81de84a134747780a050a63f41651c6d1a32c296bc133",
-    "packages/mind-elixir/browser.d.ts": "6dc1dc885f8c50a33b1c8bc0be4814735f1abc6ef57dc4da367dd8ac4d5ea4a7",
     "shared/mailbox/MailRecipientField.tsx": "274d3dfb0f0c950dde5d7fab3805d7f44b3a7f9e8103bd91db36b857b4d45508",
     "shared/mailbox/useRecipientSuggestions.ts": "576dd6b309e981f9c262017f709865f61f174ffdfb5ce103a8b005e3ce694763",
     "shared/mailbox/recipientInput.ts": "e26d364381cfd017535c1eb5c6090e7fc63b7a21e01039382aa4ab03e06f1f9c",

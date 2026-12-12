@@ -16,8 +16,9 @@ docker build -t codex-switch/web:local .
 并在 Linux 上运行手机、窄屏和桌面浏览器回归。浏览器截图和报告保存在 `test-results/`。
 
 `vendor/source-lock.json` 记录共享代码和桌面适配代码的来源提交及文件哈希。
-依赖快照由 Remote AI 主仓库的 `npm run export:web` 生成，翻译直接使用固定版本的
-`@remoteai/i18n` 发布包。不要手动编辑 `vendor/`。
+依赖快照由 Remote AI 主仓库的 `npm run export:web` 生成。翻译包 `@remoteai/i18n` 和
+[思维导图编辑器](https://github.com/piperhex/remoteai-mindmap/releases) `@remoteai/mind-elixir`
+由 npm 从 GitHub Releases 安装，版本由本仓库锁定。不要手动编辑 `vendor/`。
 
 桌面端也复用本仓库的部分组件，因此源码保留原有相对路径。独立命令会根据本仓库源码和
 依赖快照生成 `.workspace/`，无需外部源码目录；开发时修改原始 `src/`，更新会自动同步。
