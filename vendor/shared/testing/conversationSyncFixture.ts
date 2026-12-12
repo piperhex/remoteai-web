@@ -93,8 +93,11 @@ export function conversationSyncFixture(parameters: URLSearchParams) {
       written = request.offset + atob(request.data).length; result = { written };
     }
     if (request.action === 'plan') result = { count: 1, duplicateIds: duplicates };
-    if (request.action === 'commit') result = { completedCount: duplicates.length && !request.overwriteIds.length ? 0 : 1,
-      skippedCount: duplicates.length && !request.overwriteIds.length ? 1 : 0 };
+    if (request.action === 'commit') {
+      if (parameters.has('incompatible')) throw new Error('CONVERSATION_SYNC_INCOMPATIBLE');
+      result = { completedCount: duplicates.length && !request.overwriteIds.length ? 0 : 1,
+        skippedCount: duplicates.length && !request.overwriteIds.length ? 1 : 0 };
+    }
     return result as T;
   };
   const destination: SyncHost = { id: 'target', name: 'My PC', request: request('target') };

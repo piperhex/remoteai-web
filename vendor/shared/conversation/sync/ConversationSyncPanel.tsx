@@ -8,13 +8,11 @@ import type { SyncHost } from './types';
 import { SyncThreadTable } from './SyncThreadTable';
 import { SyncSourceLabel } from './SyncSourceLabel';
 import { formatBytes } from '../../downloads/DownloadCard';
+import { syncErrorMessage } from './errors';
 import styles from './sync.module.less';
 
 export function syncError(error: unknown) {
-  const code = error instanceof Error ? error.message : String(error);
-  return uiText(code === 'CONVERSATION_SYNC_CHANGED' || code === 'client.conversationSync.changed'
-    ? 'client.conversationSync.changed'
-    : 'client.conversationSync.failed');
+  return uiText(syncErrorMessage(error));
 }
 
 export function ConversationSyncPanel({ hosts, destination, onSynced }: {
