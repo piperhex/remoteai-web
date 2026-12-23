@@ -2,6 +2,8 @@ import { displayText } from '../../../../shared/localization/browserClient';
 import { t, useLanguage } from '../../../../shared/localization/browserClient';
 import { QuotaWindowSyncGuidance } from './QuotaWindowSyncGuidance';
 import { lazy, Suspense, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { NoMatchingSettings, SettingsSearch, useSettingsSearch } from '../../../../shared/appearance/SettingsSearch';
 import { Button, Dialog, Switch } from 'antd-mobile';
 import { ChevronRight, Grid2X2, Info, LockKeyhole, LogOut,
   Monitor, PawPrint, RefreshCw, ShieldCheck, Type } from 'lucide-react';
@@ -44,8 +46,9 @@ const PetSettings = lazy(() => import('../../../../shared/companionPet/Companion
 type Panel = 'profile' | 'refresh' | 'totp' | 'password' | 'about'
   | 'desktop' | 'theme' | 'language' | 'files' | 'font' | 'companionPet' | 'codexStatus' | 'cleanup' | null;
 
-export function SettingsPage({ totpManager, loungeController }: {
+export function SettingsPage({ totpManager, loungeController, searchHost }: {
   totpManager: ReturnType<typeof useTotpVault>; loungeController: LoungeController;
+  searchHost: HTMLDivElement | null;
 }) {
   const language = useLanguage();
   const fontSize = useGlobalFontSize();
@@ -56,6 +59,12 @@ export function SettingsPage({ totpManager, loungeController }: {
   const session = useAppSelector(state => state.auth.session);
   const profile = useAppSelector(state => state.data.profile) ?? session?.profile;
   const [panel, setPanel] = useState<Panel>(null);
+  const search = useSettingsSearch('.settings-row, .settings-profile, .settings-logout',
+    desktop && panel !== 'about' && panel !== 'cleanup');
+  const changeQuery = (value: string) => {
+    search.setQuery(value);
+    window.scrollTo(0, 0);
+  };
   const [minutes, setMinutes] = useState(loadRefreshMinutes);
   const email = profile?.email || session?.email || '';
   const role = profileRole(profile);
@@ -68,7 +77,9 @@ export function SettingsPage({ totpManager, loungeController }: {
   if (panel === 'about') return <AboutPage onBack={close} />;
   if (panel === 'cleanup') return <CleanupPage service={browserCleanup} t={t} onBack={close} />;
   return <>
-    <div className="page-body settings-page">
+    {desktop && searchHost && createPortal(
+      <SettingsSearch t={t} value={search.query} onChange={changeQuery} />, searchHost)}
+    <div className="page-body settings-page" ref={search.root} data-filtered={search.results ? '' : undefined}>
       <div className="settings-layout"><div className="settings-profile-group">
       <section className="settings-group">
         <div className="settings-profile">
@@ -118,6 +129,7 @@ export function SettingsPage({ totpManager, loungeController }: {
       </div></div>
       <Button className="settings-logout" block color="danger" fill="outline" onClick={() => void logout()}>
         <LogOut size={21} />{t("client.app.signOut")}</Button>
+      {search.results?.count === 0 && <NoMatchingSettings t={t} />}
     </div>
     {desktop && panel === 'companionPet' && <AdaptiveSheet open title={petText(language, 'companionPet.title')}
       onClose={close} width={400}>

@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { navigate } from './chat-helpers';
 import { testText } from '../../../scripts/i18n-fixture.mjs';
+import { testBrowserLaunchOptions } from '../../../scripts/test-browser.mjs';
 import { desktopDiscoveryEntries, webDiscoveryEntries } from '../src/discovery/tools';
 
 async function pullToSyncCodes(page: Page) {
@@ -239,6 +240,62 @@ for (const bind of [true, false]) {
     });
   });
 }
+
+const caretTest = test.extend({ launchOptions: testBrowserLaunchOptions({
+  args: ['--enable-caret-browsing', '--blink-settings=caretBrowsingEnabled=true'],
+}) });
+caretTest('settings search filters desktop rows and leaves phone settings intact', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop');
+  await navigate(page, '设置');
+  const search = page.locator('.desktop-topbar').getByRole('searchbox');
+  const rows = page.locator('.settings-page .settings-row:visible');
+  const capture = (state: string) => page.screenshot({
+    path: info.outputPath(`web-desktop-${state}.png`), animations: 'disabled', caret: 'initial',
+  });
+  await expect(search).toBeVisible();
+  await expect(search).not.toHaveCSS('caret-color', 'rgba(0, 0, 0, 0)');
+  await expect(rows.first()).toHaveCSS('caret-color', 'rgba(0, 0, 0, 0)');
+  await capture('light');
+  const total = await rows.count();
+  await search.fill('  字号  ');
+  await expect(rows).toHaveCount(1);
+  await capture('light-match');
+  await rows.first().click();
+  await expect(page.getByRole('slider')).toBeVisible();
+  await closeSheet(page);
+  await search.press('Escape');
+  await expect(rows).toHaveCount(total);
+  await search.fill('语言');
+  await page.locator('.settings-page .interface-language-select').click();
+  await page.getByRole('option', { name: 'English', exact: true }).click();
+  await expect(search).toHaveAttribute('placeholder', 'Search setting names or keywords');
+  await search.fill('FONT size');
+  await expect(rows).toHaveText([/Global font size/]);
+  await search.press('Escape');
+  await page.locator('.settings-page .interface-language-select').click();
+  await page.getByRole('option', { name: '简体中文', exact: true }).click();
+  await page.setViewportSize({ width: 930, height: 800 });
+  await page.evaluate(() => {
+    localStorage.setItem('codex-switch:global-font-size', '20');
+    window.dispatchEvent(new Event('codex-switch:gui-appearance-changed'));
+  });
+  await page.getByText('暗黑', { exact: true }).click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await noOverflow(page);
+  await capture('dark-narrow');
+  await search.fill('刷新 用量');
+  await expect(rows).toHaveText([/自动刷新用量/]);
+  await capture('dark-match');
+  await search.fill('not-a-setting-777');
+  await expect(page.getByText('未找到相关配置')).toBeVisible();
+  await capture('dark-empty');
+  await page.locator('.desktop-topbar').getByRole('button', { name: '清除搜索' }).click();
+  await expect(rows).toHaveCount(total);
+  await search.fill('无法匹配');
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(search).toHaveCount(0);
+  await expect(page.getByRole('button', { name: /自动刷新用量/ })).toBeVisible();
+});
 
 test('grouped settings, persisted interval, shared sync and about', async ({ page }, info) => {
   const totpLabel = testText(info.project.name === 'desktop'

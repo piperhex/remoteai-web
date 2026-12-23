@@ -338,6 +338,7 @@ function AppShell() {
   const { page, previousPage, profile, accounts, devices, phones, refreshing, error }
     = useAppSelector((state) => state.data);
   const [desktopDeviceId, setDesktopDeviceId] = useState<string>();
+  const [settingsSearchHost, setSettingsSearchHost] = useState<HTMLDivElement | null>(null);
   useEffect(() => { setDesktopDeviceId(undefined); }, [page, session?.baseUrl, session?.email]);
   useSyncDownloadAccount(session ? downloadOwner(session) : '');
   useMailDownloads(session);
@@ -435,10 +436,10 @@ function AppShell() {
 
   const pageDescriptions: Record<Exclude<AppPage,
     'chat' | 'downloads' | 'lounge' | 'browser' | 'mailbox' | 'token-summary' | 'files' | 'ssh' | 'mind-map' | 'notes'
-    | 'remote-desktop' | 'ports' | 'boards' | 'workbooks'>, string> = {
+    | 'remote-desktop' | 'ports' | 'boards' | 'workbooks' | 'settings'>, string> = {
     accounts: t("client.app.welcomeBackYourAccountsAtAGlance"),
     discover: t('client.discovery.title'),
-    devices: t("client.app.viewAndControlYourDesktopDevices"), totp: t("client.app.manageAndSyncYour2faCodes"), settings: t("client.app.managePreferencesAndAccountSecurity"),
+    devices: t("client.app.viewAndControlYourDesktopDevices"), totp: t("client.app.manageAndSyncYour2faCodes"),
   };
   const openDiscoveryTool = (destination: AppPage) => {
     downloadsBack.current = 'discover';
@@ -472,7 +473,8 @@ function AppShell() {
     accounts: session && <AccountsPage session={session} />, devices: <DevicesPage onOpenDesktop={setDesktopDeviceId} />,
     totp: <TotpPage manager={totpManager} badges={totpBinding.badges}
       onBack={() => dispatch(pageChanged('discover'))} />,
-    settings: <SettingsPage totpManager={totpManager} loungeController={lounge.controller} />,
+    settings: <SettingsPage totpManager={totpManager} loungeController={lounge.controller}
+      searchHost={settingsSearchHost} />,
   };
   const pageTitle = page === 'devices' ? t('client.app.devices')
     : page === 'totp' ? t('client.discovery.twoFactor') : navItems.find(item => item.key === page)?.label;
@@ -546,7 +548,8 @@ function AppShell() {
         && page !== 'token-summary' && page !== 'files' && page !== 'ssh' && page !== 'remote-desktop' && page !== 'mind-map'
         && page !== 'notes' && page !== 'boards' && page !== 'ports' && page !== 'workbooks'
         && <header className="desktop-topbar"><div>
-        <span>{pageTitle}</span><strong>{pageDescriptions[page]}</strong></div>
+        <span>{pageTitle}</span>{page !== 'settings' && <strong>{pageDescriptions[page]}</strong>}</div>
+        {desktopLayout && page === 'settings' && <div className="settings-search-host" ref={setSettingsSearchHost} />}
         <div>{page === 'totp' && <TotpSyncSwitch enabled={totpManager.cloudSyncEnabled}
           loading={totpManager.syncing} onChange={totpManager.setCloudSyncEnabled}
           copy={{ label: t('client.app.sync2faKeys'), on: t('client.settings.on'), off: t('client.settings.off') }} />}

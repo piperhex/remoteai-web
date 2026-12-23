@@ -1,0 +1,28 @@
+:global([data-settings-hidden]) { display: none !important; }
+
+.search:global(.ant-input-affix-wrapper) {
+  width: min(100%, 360px);
+  min-width: 0;
+  min-height: 36px;
+  padding: 5px 10px;
+  border-radius: 9px;
+  :global(.ant-input-prefix) { margin-inline-end: 8px; color: var(--app-muted, var(--muted)); }
+  input::placeholder { color: var(--app-muted, var(--muted)); }
+}
+
+.clear {
+  display: grid;
+  place-items: center;
+  width: 1.6em;
+  height: 1.6em;
+  padding: 0;
+  font: inherit;
+  color: var(--app-muted, var(--muted));
+  background: transparent;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+  &:hover { background: var(--app-accentSoft, var(--green-soft)); }
+}
+
+.empty { padding: 4em 0; }

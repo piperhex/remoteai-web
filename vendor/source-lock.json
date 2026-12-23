@@ -1,9 +1,9 @@
 {
   "repository": "https://github.com/piperhex/remoteai",
-  "revision": "912f4d46f6be37c665c0f64f9715c06220308f30",
+  "revision": "256cf755970776197ef97d6f8e71bed958e58abd",
   "sharedSource": {
     "repository": "https://github.com/piperhex/remoteai-shared",
-    "revision": "34cbefc6722146d7f9c1ec3055aa58023013309c"
+    "revision": "7fb3bdc85c597a106e12494a1412e6b7ec7f2fda"
   },
   "retainedTestSources": {
     "repository": "https://github.com/piperhex/remoteai",
@@ -2771,6 +2771,8 @@
     "shared/companionPet/PetReminder.tsx": "e1f2ac60162e84396665c5297f4fe28e484e7a325252ef5b4485db5dd7be455a",
     "shared/companionPet/petReminder.less": "70da6bd2c12f38b2a5a01b39d8e2e06899585e61e6e59dbc0cf428f8e79f0510",
     "shared/companionPet/PetReminderSettings.tsx": "82b28ffc8709e104d588201d1b45e8554d9b254612530d7e565f77e020c453ab",
-    "shared/companionPet/reminderSchedule.ts": "9d988adabbfef35bfcf39853489b7646f457aeb90ac2757c41bbb1a3b3813b16"
+    "shared/companionPet/reminderSchedule.ts": "9d988adabbfef35bfcf39853489b7646f457aeb90ac2757c41bbb1a3b3813b16",
+    "shared/appearance/SettingsSearch.tsx": "4e64a2264fe5cfd3b76e9c6887b1bc185259a69c754c1ca72343eaa6517933a3",
+    "shared/appearance/SettingsSearch.module.less": "07f538c4633ffee1cf23909a8e2b177c31730cc8ade3884df9e139b7155ea2f2"
   }
 }
