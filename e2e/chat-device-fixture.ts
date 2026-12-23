@@ -45,6 +45,37 @@ export async function chooseLaptop(page: Page) {
   await page.getByRole('button', { name: '另一台电脑 在线', exact: true }).click();
 }
 
+export async function checkRetainedPhone(page: Page, mobile: boolean, capture: (label: string) => Promise<unknown>,
+  setHostOnline: (online: boolean) => void) {
+  const { open, sheet, workstation, phone } = devicePicker(page);
+  const [, host] = computers();
+  await workstation.click();
+  await connectedTo(page, host.name);
+  await open.click();
+  await waitForPicker(phone);
+  await expect(phone).toHaveAttribute('aria-pressed', 'false');
+  await checkDeviceLinks(sheet, ['Pixel 9', host.name]);
+  await capture('bound-to-pc');
+  setHostOnline(false);
+  await expect(sheet.getByRole('button', { name: '我的工作电脑 离线' })).toBeVisible();
+  await expect(sheet.locator('[data-device-link="true"]')).toHaveCount(0);
+  await capture('operator-offline');
+  setHostOnline(true);
+  await checkDeviceLinks(sheet, ['Pixel 9', host.name]);
+  const release = await openDeviceDisconnect(phone, mobile ? 'touch' : 'keyboard');
+  await release.click();
+  await checkDeviceLinks(sheet, [host.name]);
+  await expect(phone).toHaveAttribute('data-device-link', 'false');
+  await expect(phone).toBeFocused();
+  await capture('released-from-pc');
+  await phone.click();
+  await workstation.click();
+  await connectedTo(page, 'Pixel 9 · 我的工作电脑');
+  await open.click();
+  await waitForPicker(phone);
+  await checkDeviceLinks(sheet, ['Pixel 9', host.name]);
+}
+
 export async function checkHostDisconnects(page: Page, request: APIRequestContext, mobile: boolean,
   capture: (label: string) => Promise<unknown>) {
   const [, host, laptop] = computers();

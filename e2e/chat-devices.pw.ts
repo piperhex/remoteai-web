@@ -1,5 +1,6 @@
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
-import { checkHostDisconnects, chooseLaptop, computers, connectedTo, devicePicker, provideComputers, swipeUpList }
+import { checkHostDisconnects, checkRetainedPhone, chooseLaptop, computers, connectedTo, devicePicker,
+  provideComputers, swipeUpList }
   from './chat-device-fixture';
 import { createRequire } from 'node:module';
 import { testBrowserLaunchOptions } from '../../../scripts/test-browser.mjs';
@@ -132,7 +133,7 @@ for (const mode of ['light', 'dark'] as const) {
     expect(reset.ok()).toBe(true);
     const [spare, host, laptop] = computers();
     const phones = androidDeviceFixtures.map(item => ({ ...host, ...item }));
-    await provideComputers(page, () => [host, { ...laptop, platform: 'darwin' }, spare, ...phones]);
+    const publish = await provideComputers(page, () => [host, { ...laptop, platform: 'darwin' }, spare, ...phones]);
     await login(page);
     await connect(page);
     await connectedTo(page, host.name);
@@ -151,6 +152,7 @@ for (const mode of ['light', 'dark'] as const) {
     await waitForPicker(phone);
     await checkDeviceLinks(sheet, ['Pixel 9', host.name]);
     await capture('connected');
+    await checkRetainedPhone(page, mobile, capture, online => { host.online = online; publish(); });
     const detach = await openDeviceDisconnect(phone, mobile ? 'touch' : 'click');
     await capture('phone-menu');
     await detach.click();
@@ -271,7 +273,16 @@ phoneTest.describe('device picker', () => {
       await expect(page.getByText('手机新聊天', { exact: true })).toHaveCount(0);
       await expect(page.getByText('移动端聊天体验', { exact: true }).first()).toBeVisible();
       await capture('ordinary');
-      if (!mobile) await checkAccountPhoneMenu(page, capture);
+      if (!mobile) {
+        await page.getByRole('button', { name: /^切换主机：/ }).click();
+        const menu = page.getByRole('menu', { name: '主机列表' });
+        await waitForPicker(menu.getByRole('menuitem', { name: /为 随身手机 选择操作电脑/ }));
+        // Removing the host above releases its original phone bindings, even when its drafts survive.
+        await checkDeviceLinks(menu, exerciseSend ? ['随身手机', host.name] : ['随身手机', 'Pixel 9', host.name]);
+        await capture('retained-phones');
+        await page.keyboard.press('Escape');
+        await checkAccountPhoneMenu(page, capture);
+      }
       const { operations } = await state(request);
       // Reconnecting the same operator and switching back must never replay a pending send.
       expect(operations.filter(item => item.operation === 'start'))

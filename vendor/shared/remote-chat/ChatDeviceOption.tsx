@@ -1,4 +1,4 @@
-import type { ComponentPropsWithoutRef } from 'react';
+import { useLayoutEffect, useRef, type ComponentPropsWithoutRef } from 'react';
 import { createLucideIcon, Link, Monitor, Smartphone } from 'lucide-react';
 import { ThreadContextMenu } from '../chat/ThreadContextMenu';
 import { useThreadLongPress } from '../chat/useThreadLongPress';
@@ -28,10 +28,18 @@ type Props = ComponentPropsWithoutRef<'button'> & { device: ChatComputer; link?:
 export function ChatDeviceOption({ children, device, link, ...props }: Props) {
   const status = link && uiText(link.connected ? 'client.mobile.connected' : 'client.mobile.notConnected');
   const description = [props['aria-description'], status].filter(Boolean).join(' · ');
+  const button = useRef<HTMLButtonElement>(null);
+  const restoreFocus = useRef(false);
+  // Removing the context menu replaces its trigger. Keep keyboard navigation on the same device.
+  useLayoutEffect(() => {
+    if (!restoreFocus.current || link?.connected) return;
+    restoreFocus.current = false;
+    button.current?.focus();
+  }, [link?.connected]);
   // A touch hold on an unlinked row must not turn into a click that starts a connection.
   const inactive = link && !link.connected && !props.disabled;
   const ignoreHold = useThreadLongPress(() => {}, { enabled: !!inactive });
-  const row = <button type="button" {...props} className={`${props.className ?? ''} ${styles.row}`}
+  const row = <button type="button" {...props} ref={button} className={`${props.className ?? ''} ${styles.row}`}
     {...(inactive ? ignoreHold : {})}
     aria-description={description || undefined}
     data-device-link={link?.connected}>
@@ -41,6 +49,6 @@ export function ChatDeviceOption({ children, device, link, ...props }: Props) {
   if (!link?.connected || props.disabled) return row;
   return <ThreadContextMenu overlayClassName={styles.disconnect} menu={{
     items: [{ key: 'disconnect', icon: <Unlink size={16} />, label: uiText('client.wifiDebug.disconnect') }],
-    onClick: link.disconnect,
+    onClick: () => { restoreFocus.current = true; link.disconnect(); },
   }}>{row}</ThreadContextMenu>;
 }

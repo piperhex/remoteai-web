@@ -1,9 +1,9 @@
 {
   "repository": "https://github.com/piperhex/remoteai",
-  "revision": "74f4903d50efac1d164979de4228f4fac70066ea",
+  "revision": "912f4d46f6be37c665c0f64f9715c06220308f30",
   "sharedSource": {
     "repository": "https://github.com/piperhex/remoteai-shared",
-    "revision": "1625bec36b788f485fa6edfb0c70aa3fecd764b1"
+    "revision": "34cbefc6722146d7f9c1ec3055aa58023013309c"
   },
   "retainedTestSources": {
     "repository": "https://github.com/piperhex/remoteai",
@@ -22,7 +22,7 @@
   },
   "nativeSource": {
     "repository": "https://github.com/piperhex/remoteai-native.git",
-    "revision": "f9147b65c4933658b4e53a3d964711ee80b1509b"
+    "revision": "20fca3fd69da31d0bd0760ca97c5acbb48d0057b"
   },
   "i18n": "https://github.com/piperhex/remoteai-i18n/releases/download/i18n-v0.1.152/remoteai-i18n-0.1.152.tgz",
   "workbookEditor": {
@@ -2750,8 +2750,8 @@
     "shared/remote-chat/linkHealth.ts": "becea6b2d7bfb3511c660a032eee195f074f3945dd8ae49672bfd6d2ad41fb3b",
     "shared/project-browser/workbookSession.ts": "212f919f45b85e0a1d0bc832090e771a1ff93a3e90834913ca180b3aa3e05387",
     "shared/project-browser/ProjectWorkbookEditor.tsx": "1db949f078964323e9485b2e5bcd949651b582cd25926118bc0375be2b05cc0f",
-    "shared/remote-chat/deviceConnections.ts": "9a3e9ef9acfe415316f78744e46296c7d5968cdc4bd3003e6abd3db726b27c61",
-    "shared/remote-chat/ChatDeviceOption.tsx": "709cb6dcb498e47326f6dda590c9fd4f36947db0f0b98bb2d6e0311008ca5871",
+    "shared/remote-chat/deviceConnections.ts": "b1ee54f44a8b8ef9a01b004b7a33af709d8c7fc3eb713c40d7878184d95eaca4",
+    "shared/remote-chat/ChatDeviceOption.tsx": "b95fddc05d10cea096f303797717ce1c15661a78b1536c1bdae9616c37b05220",
     "shared/remote-chat/ChatDeviceOption.module.less": "ff1cbfc8f58b17ec3ef991046f3d04b36d9d3db6c192068d1f891f276583d279",
     "shared/lounge/imagePreviews.ts": "49067baa30dcdf2728cd28b4b0b949c64e4349b70bcc5c11ed7835a1270359b6",
     "shared/lounge/attachmentPair.ts": "677b8a67346f990303174f04b76748ed91b989ac9830f58de354fa5afa9c1ad3",
