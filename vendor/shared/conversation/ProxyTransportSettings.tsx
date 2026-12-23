@@ -2,23 +2,37 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { Button, Switch, theme } from 'antd';
 import { uiText } from '../localization/uiText';
 import { useGuiLanguage } from '../localization/useGuiLanguage';
-import type { ProxyScope, ProxyWebSocketApi } from '../remote-chat/guiSettings';
-import styles from './ProxyWebSocketSettings.module.less';
+import type { GuiSettingsClient, ProxyScope, ProxyToggleApi } from '../remote-chat/guiSettings';
+import styles from './ProxyTransportSettings.module.less';
 
-type Props = { api: ProxyWebSocketApi; scope?: ProxyScope };
+type Props = { api: Pick<GuiSettingsClient, 'webSockets' | 'imageReuse'>; scope?: ProxyScope };
+type SwitchProps = { api: ProxyToggleApi; scope: ProxyScope; label: string; hint?: string; describedBy?: string };
 
-export function ProxyWebSocketSettings({ api, scope }: Props) {
+export function ProxyTransportSettings({ api, scope }: Props) {
   useGuiLanguage();
   const { token } = theme.useToken();
-  return <div className={styles.settings} style={{ color: token.colorText, background: token.colorBgContainer,
-    borderColor: token.colorBorderSecondary, borderRadius: token.borderRadiusLG }}>
-    <p style={{ color: token.colorTextSecondary }}>{uiText('client.proxyWebSocket.description')}</p>
-    {scope !== 'local' && <TransportSwitch api={api} scope="agentHub" />}
-    {scope !== 'agentHub' && <TransportSwitch api={api} scope="local" />}
+  const description = useId();
+  const card = { color: token.colorText, background: token.colorBgContainer,
+    borderColor: token.colorBorderSecondary, borderRadius: token.borderRadiusLG };
+  return <div className={styles.groups}>
+    <div className={styles.settings} style={card}>
+      <p style={{ color: token.colorTextSecondary }}>{uiText('client.proxyWebSocket.description')}</p>
+      {scope !== 'local' && <TransportSwitch api={api.webSockets} scope="agentHub"
+        label={uiText('client.proxyWebSocket.agentHub')} hint={uiText('client.proxyWebSocket.nextMessage')} />}
+      {scope !== 'agentHub' && <TransportSwitch api={api.webSockets} scope="local"
+        label={uiText('client.proxyWebSocket.local')} hint={uiText('client.proxyWebSocket.restart')} />}
+    </div>
+    <div className={styles.settings} style={card}>
+      <p id={description} style={{ color: token.colorTextSecondary }}>{uiText('client.proxyImageReuse.description')}</p>
+      {scope !== 'local' && <TransportSwitch api={api.imageReuse} scope="agentHub"
+        label={uiText('client.proxyImageReuse.agentHub')} describedBy={description} />}
+      {scope !== 'agentHub' && <TransportSwitch api={api.imageReuse} scope="local"
+        label={uiText('client.proxyImageReuse.local')} describedBy={description} />}
+    </div>
   </div>;
 }
 
-function TransportSwitch({ api, scope }: Required<Props>) {
+function TransportSwitch({ api, scope, label, hint, describedBy }: SwitchProps) {
   const { token } = theme.useToken();
   const description = useId();
   const [enabled, setEnabled] = useState<boolean>();
@@ -26,7 +40,6 @@ function TransportSwitch({ api, scope }: Required<Props>) {
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const revision = useRef(0);
-  const label = uiText(scope === 'local' ? 'client.proxyWebSocket.local' : 'client.proxyWebSocket.agentHub');
   useEffect(() => {
     const current = ++revision.current;
     setEnabled(undefined);
@@ -64,9 +77,7 @@ function TransportSwitch({ api, scope }: Required<Props>) {
   return <section className={styles.row} style={{ borderColor: token.colorBorderSecondary }}>
     <div>
       <h3>{label}</h3>
-      <p id={description} style={{ color: token.colorTextSecondary }}>
-        {uiText(scope === 'local' ? 'client.proxyWebSocket.restart' : 'client.proxyWebSocket.nextMessage')}
-      </p>
+      {hint && <p id={description} style={{ color: token.colorTextSecondary }}>{hint}</p>}
       {failed && <div role="alert" className={styles.error} style={{ color: token.colorError }}>
         {enabled === undefined ? <>
           {uiText('client.workspaceActions.couldNotLoadSettingsPleaseTryAgain')}
@@ -75,6 +86,6 @@ function TransportSwitch({ api, scope }: Required<Props>) {
       </div>}
     </div>
     <Switch size="small" checked={enabled ?? false} loading={pending} disabled={pending || enabled === undefined}
-      aria-label={label} aria-describedby={description} onChange={next => void save(next)} />
+      aria-label={label} aria-describedby={describedBy ?? description} onChange={next => void save(next)} />
   </section>;
 }

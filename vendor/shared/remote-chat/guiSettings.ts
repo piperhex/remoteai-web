@@ -22,7 +22,7 @@ export interface SettingsStore<T> {
 }
 
 export type ProxyScope = 'agentHub' | 'local';
-export interface ProxyWebSocketApi {
+export interface ProxyToggleApi {
   read(scope: ProxyScope): Promise<boolean>;
   write(scope: ProxyScope, enabled: boolean): Promise<boolean>;
 }
@@ -74,7 +74,7 @@ export interface ModelContextSettingsApi {
 }
 
 export const GUI_SETTINGS_OPERATIONS = new Set([
-  'proxyWebSocketsRead', 'proxyWebSocketsWrite',
+  'proxyWebSocketsRead', 'proxyWebSocketsWrite', 'proxyImageReuseRead', 'proxyImageReuseWrite',
   'guiP2pRead', 'guiP2pMappings', 'guiP2pChange',
   'guiHomeRead', 'guiHomeChange', 'guiSettingsAccounts', 'guiAutoSwitchRead', 'guiAutoSwitchWrite',
   'guiImageSettingsRead', 'guiImageAccountWrite', 'guiImageInputAccountWrite', 'guiImageInputModelsRead',
@@ -84,10 +84,14 @@ export const GUI_SETTINGS_OPERATIONS = new Set([
 
 export function createGuiSettingsClient(request: <T>(body: object) => Promise<T>) {
   return {
+    imageReuse: {
+      read: scope => request<boolean>({ operation: 'proxyImageReuseRead', scope }),
+      write: (scope, enabled) => request<boolean>({ operation: 'proxyImageReuseWrite', scope, enabled }),
+    } satisfies ProxyToggleApi,
     webSockets: {
       read: scope => request<boolean>({ operation: 'proxyWebSocketsRead', scope }),
       write: (scope, enabled) => request<boolean>({ operation: 'proxyWebSocketsWrite', scope, enabled }),
-    } satisfies ProxyWebSocketApi,
+    } satisfies ProxyToggleApi,
     p2p: {
       read: () => request({ operation: 'guiP2pRead' }),
       mappings: () => request({ operation: 'guiP2pMappings' }),

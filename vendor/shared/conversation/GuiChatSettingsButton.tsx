@@ -6,7 +6,7 @@ import { useGuiLanguage } from '../localization/useGuiLanguage';
 import { uiText } from '../localization/uiText';
 import { GuiAppearanceSettings } from './GuiAppearanceSettings';
 import { GuiMessageSettings } from './GuiMessageSettings';
-import { ProxyWebSocketSettings } from './ProxyWebSocketSettings';
+import { ProxyTransportSettings } from './ProxyTransportSettings';
 import { P2pSettingsPanel } from './P2pSettingsPanel';
 import { AgentHubHomeSettings } from './AgentHubHomeSettings';
 import { ImageAccountSettings } from './ImageAccountSettings';
@@ -39,7 +39,7 @@ export function GuiChatSettingsButton({ active, settings, textOnly }: {
       <Tabs tabBarGutter={20} activeKey={tab} onChange={setTab} items={[
         { key: 'messages', label: uiText('client.messageQueue.settings'), children: <GuiMessageSettings /> },
         { key: 'proxy', label: uiText('client.proxyWebSocket.tab'),
-          children: open && active && tab === 'proxy' && <ProxyWebSocketSettings api={settings.webSockets} /> },
+          children: open && active && tab === 'proxy' && <ProxyTransportSettings api={settings} /> },
         { key: 'images', label: uiText('client.imageGeneration.title'),
           children: open && <ImageAccountSettings api={settings.images} textOnly={textOnly} /> },
         { key: 'p2p', label: uiText('client.p2p.tab'),

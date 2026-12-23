@@ -42,7 +42,16 @@ for (const dark of [false, true]) {
     await expect(hub).toHaveCSS('caret-color', 'rgba(0, 0, 0, 0)');
     await expect(page.getByRole('heading', { name: testText('client.proxyWebSocket.local') }))
       .toHaveCSS('font-size', font + 'px');
+    const reuse = page.getByRole('switch', { name: testText('client.proxyImageReuse.agentHub') });
+    const external = page.getByRole('switch', { name: testText('client.proxyImageReuse.local') });
+    await expect(reuse).toBeChecked();
+    await expect(external).toBeChecked();
+    await expect(external).toBeInViewport();
     await capture('off');
+    await reuse.click();
+    await expect(reuse).not.toBeChecked();
+    await expect(external).toBeChecked();
+    await expect(hub).not.toBeChecked();
     await hub.click();
     await expect(hub).toBeChecked();
     await expect(local).not.toBeChecked();
@@ -54,7 +63,15 @@ for (const dark of [false, true]) {
     await open();
     await expect(hub).toBeChecked();
     await expect(local).toBeChecked();
+    await expect(reuse).not.toBeChecked();
+    await external.click();
+    await expect(external).not.toBeChecked();
     await capture('on');
+    await reuse.click();
+    await expect(reuse).toBeChecked();
+    await expect(external).not.toBeChecked();
+    await external.click();
+    await expect(external).toBeChecked();
     const images = page.getByRole('tab', { name: testText('client.imageGeneration.title'), exact: true });
     await images.click();
     await expect(images).toHaveAttribute('aria-selected', 'true');
