@@ -12,6 +12,7 @@ export default defineConfig({
     '**/skill-menu.pw.ts', '**/i18n-chat.pw.ts', '**/chat-history-scroll.pw.ts', '**/chat-history-touch.pw.ts',
     '**/chat-scroll-bottom.pw.ts', '**/companion-pet.pw.ts', '**/companion-pet-reminder.pw.ts',
     '**/image-editor.pw.ts',
+    '**/proxy-websockets.pw.ts',
     '**/file-preview.pw.ts', '**/chat-devices.pw.ts', '**/image-editor-csp.pw.ts', '**/chat-diff.pw.ts',
     '**/chat-terminal.pw.ts', '**/chat-terminal-tabs.pw.ts', '**/chat-terminal-display.pw.ts',
     '**/chat-terminal-links.pw.ts', '**/chat-website-links.pw.ts', '**/discovery-ssh.pw.ts', '**/discovery-pins.pw.ts',

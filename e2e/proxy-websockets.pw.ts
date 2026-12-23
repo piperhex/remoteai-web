@@ -1,0 +1,131 @@
+import { expect, test } from '@playwright/test';
+import { testBrowserLaunchOptions } from '../../../scripts/test-browser.mjs';
+import { testText } from '../../../scripts/i18n-fixture.mjs';
+import { connect, fixtureUrl, login, openChatList, send } from './chat-helpers';
+
+test.use({ launchOptions: testBrowserLaunchOptions({ args: ['--blink-settings=caretBrowsingEnabled=true'] }) });
+
+for (const dark of [false, true]) {
+  const style = dark ? 'dark' : 'light';
+  const font = dark ? 20 : 14;
+  test(`desktop WebSocket settings stay independent during an active reply in ${style}`, async ({ page, request }, info) => {
+    test.skip(info.project.name !== 'desktop', 'The device proxy settings are part of the desktop workspace.');
+    await request.post(fixtureUrl + '/test/reset');
+    await page.setViewportSize({ width: dark ? 1050 : 1360, height: dark ? 820 : 900 });
+    await page.addInitScript(({ font, style }) => {
+      localStorage.setItem('codex-switch.web.theme.v1', style);
+      localStorage.setItem('codex-switch:global-font-size', String(font));
+    }, { font, style });
+    page.setDefaultNavigationTimeout(60_000);
+    await login(page);
+    await connect(page);
+    await openChatList(page);
+    await page.getByRole('button', { name: '移动端聊天体验', exact: true }).click();
+    await send(page, 'slow websocket settings');
+    await expect(page.getByRole('button', { name: '暂停生成' })).toBeVisible();
+    const open = async () => {
+      await page.getByRole('button', { name: testText('client.workspaceSettings.codexGuiSettings'), exact: true }).click();
+      await page.getByRole('tab', { name: testText('client.proxyWebSocket.tab'), exact: true }).click();
+      await expect(page.getByRole('dialog')).toHaveCSS('transform', 'none');
+    };
+    const capture = (state: string) => page.screenshot({
+      path: `../../.codex-tmp/proxy-websockets/web-${style}-${font}-${state}.png`,
+      animations: 'disabled', caret: 'initial',
+    });
+    await open();
+    const hub = page.getByRole('switch', { name: testText('client.proxyWebSocket.agentHub') });
+    const local = page.getByRole('switch', { name: testText('client.proxyWebSocket.local') });
+    await expect(hub).toBeEnabled();
+    await expect(local).toBeEnabled();
+    await expect(hub).not.toBeChecked();
+    await expect(local).not.toBeChecked();
+    await expect(hub).toHaveCSS('caret-color', 'rgba(0, 0, 0, 0)');
+    await expect(page.getByRole('heading', { name: testText('client.proxyWebSocket.local') }))
+      .toHaveCSS('font-size', font + 'px');
+    await capture('off');
+    await hub.click();
+    await expect(hub).toBeChecked();
+    await expect(local).not.toBeChecked();
+    await capture('independent');
+    await local.click();
+    await expect(local).toBeChecked();
+    await page.locator('.ant-modal-close').click();
+    await expect(page.getByRole('dialog')).toBeHidden();
+    await open();
+    await expect(hub).toBeChecked();
+    await expect(local).toBeChecked();
+    await capture('on');
+    const images = page.getByRole('tab', { name: testText('client.imageGeneration.title'), exact: true });
+    await images.click();
+    await expect(images).toHaveAttribute('aria-selected', 'true');
+    await page.getByRole('tab', { name: testText('client.proxyWebSocket.tab'), exact: true }).click();
+    await expect(hub).toBeChecked();
+    await expect(local).toBeChecked();
+    await hub.click();
+    await expect(hub).not.toBeChecked();
+    await expect(local).toBeChecked();
+    await local.click();
+    await expect(local).not.toBeChecked();
+    await page.locator('.ant-modal-close').click();
+    const draft = page.getByRole('textbox', { name: '聊天消息', exact: true });
+    await draft.fill('检查光标');
+    await draft.press('ArrowLeft');
+    await expect(draft).toBeFocused();
+    await expect(draft).not.toHaveCSS('caret-color', 'rgba(0, 0, 0, 0)');
+  });
+}
+
+for (const style of ['light', 'dark']) {
+  test(`WebSocket interruption asks for confirmation in ${style}`, async ({ page, request }, info) => {
+    const mobile = info.project.name === 'mobile';
+    const font = style === 'light' ? 14 : mobile ? 18 : 20;
+    await page.addInitScript(({ style, font }) => {
+      localStorage.setItem('codex-switch.web.theme.v1', style);
+      localStorage.setItem('codex-switch:global-font-size', String(font));
+    }, { style, font });
+    if (mobile) await page.setViewportSize({ width: 390, height: 844 });
+    page.setDefaultNavigationTimeout(60_000);
+    await request.post(`${fixtureUrl}/test/reset`);
+    await login(page);
+    await connect(page);
+    await openChatList(page);
+    await page.getByText('移动端聊天体验', { exact: true }).click();
+    await expect(page.getByRole('heading', { name: '移动端聊天体验', exact: true })).toBeVisible();
+    const threadId = 'demo-chat';
+    const turnId = 'socket-drop';
+    const key = 'client.proxyWebSocket.interrupted';
+    const notice = testText(key);
+    const emit = (method: string, params: Record<string, unknown>) =>
+      request.post(`${fixtureUrl}/test/chat-event`, { data: { method, params: { threadId, ...params } } });
+    await emit('turn/started', { turn: { id: turnId, status: 'inProgress', items: [
+      { id: 'question', type: 'userMessage', text: '检查连接。' },
+    ] } });
+    const error = { message: 'HTTP 400 ' + key };
+    await emit('error', { turnId, willRetry: false, error });
+    await emit('turn/completed', { turn: { id: turnId, status: 'failed', error, items: [] } });
+    await expect(page.getByRole('button', { name: '重试', exact: true })).toBeEnabled();
+    await expect(page.getByText('欢迎回来', { exact: true })).toHaveCount(0);
+    await expect(page.getByText(notice, { exact: true })).toBeVisible();
+    await expect(page.locator('body')).not.toContainText(key);
+    const capture = (state: string) => page.screenshot({
+      path: `../../.codex-tmp/proxy-websockets/web-${info.project.name}-${style}-${font}-${state}.png`,
+      animations: 'disabled', caret: 'initial',
+    });
+    if (mobile) {
+      const warning = page.locator('.chat-turn-error[data-interrupted]');
+      await expect(warning).toHaveCSS('color', style === 'dark' ? 'rgb(239, 189, 105)' : 'rgb(201, 108, 61)');
+      expect(await warning.evaluate(element => element.scrollWidth <= element.clientWidth)).toBe(true);
+    }
+    await capture('interrupted');
+    await page.getByRole('button', { name: '查看报错详情' }).click();
+    const details = page.locator('.chat-interruption-details');
+    await expect(details).toHaveText(notice);
+    await expect(details.getByRole('button', { name: testText('client.chat.copyErrorDetails') })).toBeVisible();
+    if (!mobile) await expect(page.getByRole('dialog')).toHaveCSS('transform', 'none');
+    await expect(details).toBeInViewport();
+    await expect(page.locator('body')).not.toContainText(key);
+    await capture('details');
+    await page.getByRole('button', { name: '关闭', exact: true }).click();
+    await expect(page.getByText(notice, { exact: true })).toBeVisible();
+  });
+}
