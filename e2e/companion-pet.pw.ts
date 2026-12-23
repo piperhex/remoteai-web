@@ -1,17 +1,10 @@
 import { expect, test, type Page } from '@playwright/test';
 import path from 'node:path';
+import { builtinSprite, loadedBuiltinSprite, petSettings } from './companion-pet-helpers';
 import { computers, provideComputers } from './chat-device-fixture';
 import { connect, fixtureUrl, login, navigate, operationCount, screenshot, state } from './chat-helpers';
 import { PET_USAGE_READ, PET_USAGE_REFRESH } from '../../../shared/companionPet/usage';
 
-async function petSettings(page: Page) {
-  await navigate(page, '设置');
-  await page.getByRole('region', { name: '宠物', exact: true })
-    .getByRole('button', { name: '宠物', exact: true }).click();
-  return page.getByRole('dialog', { name: '宠物', exact: true });
-}
-
-const builtinSprite = '.companion-pet-sprite[data-appearance="builtin"]';
 const importedSprite = '.companion-pet-sprite[data-appearance="imported"]';
 const dock = '.companion-pet-trigger';
 
@@ -25,19 +18,6 @@ async function petSize(page: Page, percent: number) {
   const button = page.locator(`${dock} .companion-pet-artwork`);
   await expect(button).toHaveCSS('width', `${60 * percent / 100}px`);
   await expect(button).toHaveCSS('height', `${65 * percent / 100}px`);
-}
-
-async function loadedBuiltinSprite(page: Page) {
-  const portrait = page.locator(builtinSprite);
-  await expect(portrait).toBeVisible();
-  return portrait.evaluate(async element => {
-    const match = /^url\("(.*)"\)$/.exec(getComputedStyle(element).backgroundImage);
-    if (!match) throw new Error('Missing built-in pet image');
-    const image = new Image();
-    image.src = match[1];
-    await image.decode();
-    return image.currentSrc;
-  });
 }
 
 test('pet menu and keyboard shortcut share the desktop web visibility setting', async ({ page, request }, info) => {

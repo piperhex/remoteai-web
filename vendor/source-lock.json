@@ -1,9 +1,9 @@
 {
   "repository": "https://github.com/piperhex/remoteai",
-  "revision": "10d1d8ac18f51e0d8b40fda2820c58c0b6b87c14",
+  "revision": "74f4903d50efac1d164979de4228f4fac70066ea",
   "sharedSource": {
     "repository": "https://github.com/piperhex/remoteai-shared",
-    "revision": "5b6cd2b672d7f23ec65e08384e7d29e81fa0c09d"
+    "revision": "1625bec36b788f485fa6edfb0c70aa3fecd764b1"
   },
   "retainedTestSources": {
     "repository": "https://github.com/piperhex/remoteai",
@@ -2252,23 +2252,23 @@
     "shared/browser/extensions/usePopupSize.ts": "b90bdd183e22ed7fa167172e3d7ac228bb36cb65f3ba46e1152bcef877722f7f",
     "shared/lounge/groupReads.less": "7a913f55a5c4fb11014fd8dc9358d2ca4b3660a162b3bcaffd1769a1aea2dff4",
     "shared/companionPet/usage.ts": "25068963b4af7815464b6c841476cac018d30cbdbd6df359b0383f581cb699e3",
-    "shared/companionPet/preferences.ts": "873e5b7bc75ae9b4862661967e8309eea3ce372784f183c0f2f2ff20bfe79c95",
-    "shared/companionPet/CompanionPet.tsx": "058d3e5122011c158d953f65dba37f2df9e84b7ba76e7c40dbece6336ec79c74",
+    "shared/companionPet/preferences.ts": "d464f2517c55ebe3ff16d423d9d2cd55402860c025a60c215c14f0f485407bed",
+    "shared/companionPet/CompanionPet.tsx": "957ee7e02b13fb8f3c75fe027c92984a54cd635127f6f5f0577dd66f30ad0834",
     "shared/companionPet/taskItems.ts": "cbf0ba71c58a0771246a0ccfabac554e9971f1590dd527be570d4245aaa969f6",
     "shared/companionPet/reply.ts": "026885fc2e15bc5eac81a40526259bf54a917a90965c63c76a6b8642dc54ee64",
     "shared/companionPet/usePetReply.ts": "774ff004f5c9b8634d27909d70ec3f594a15f0ce10511f417490a765ea6c0dbe",
     "shared/companionPet/types.ts": "8c6cabfd0f290cd0db1d8bc1f2f42f46efcd13bd5e51f8b7f8049ca3623a0391",
-    "shared/companionPet/CompanionPetSettings.tsx": "85d7b748f6ec60000f550f7c3d67d29d9ed4b0f22b5cc39bc3017597d665edd7",
+    "shared/companionPet/CompanionPetSettings.tsx": "56741752569f786dabe89212dee7f0ac4cd2847e295880276c0eb2f00157e028",
     "shared/remote-chat/client/petUsage.ts": "d71972ae829388759a71b0a5f2653142b9f0306bfd8668bc91e20ba9c7b08e52",
     "shared/companionPet/activity.ts": "25dfe4a859569449e411be20ed7c9cce4aa1afa653bd5531ba8a9329630fbb31",
     "shared/companionPet/PetPortrait.tsx": "49c6be90c8157516dc21c9874d23e77a4f6b4ac948d2d225860c55446deceb1b",
     "shared/companionPet/PetStatusBubble.tsx": "18bd0cc8384fda578f6109c9b1dc5973aad398b8d50255e93915a56214cf926a",
     "shared/companionPet/PetUsageView.tsx": "77b3d9e25c767fd6008d23b862e84ced77e9838242c37a9644448d1f32751105",
     "shared/companionPet/usePetUsage.ts": "b2afd1f0dea102541e9f9fbdf367aadbdf76035800285613dfe21e018ca94b3f",
-    "shared/companionPet/PetMenu.tsx": "1b185411fa12a7cc11b78bf7b9c4cd48677310f85cf37b835a112e00d1da6a35",
+    "shared/companionPet/PetMenu.tsx": "94af8770ba03dae7557b7906f2a04f33f1513c5d9a1f573723f93f7f85274775",
     "shared/companionPet/usePetPosition.ts": "0677ccc3c6a196c4f56c3c63309dd7d2471e78a5b0d7e396166ff9fc839354f7",
     "shared/companionPet/companionPet.css": "0e3f085aed9761b1e8b9c075bde56d8a99ab681890760acc9e0bf577b1096632",
-    "shared/companionPet/petDisplaySettings.css": "fe89a5eb933b1861c48af0b37afceef0755c44b022f8063d6f33bbfaeb76c8c6",
+    "shared/companionPet/petDisplaySettings.css": "945a69084d73d1e050d9df56e28a390fab4920b7cff133e3a02f5071902fe2f0",
     "shared/companionPet/SkinSettings.tsx": "320132092df0db283e59a3b7f226ab055daac4ce49145a8f06baf8c04b7275ee",
     "apps/desktop/src/taskPet/replySource.ts": "c3468b377287e14dcf5eb3260db578f8e98c41f29a488b01d06c7579609ff564",
     "apps/desktop/src/taskPet/usageSource.ts": "bb4be5c87f995fb9ded65a93af43b5ba11d4624f2397b932931ef59a54c0c693",
@@ -2766,6 +2766,11 @@
     "shared/remote-chat/views/chatGuiUpdate.less": "70b89bb618483ca6a14c60a3479eae5a39946573f9527fd4aa0f0fe07bca55b8",
     "shared/remote-chat/client/readingWindow.ts": "6c22801a04a08759db4adda39cdff05ab77f8ef1eee5a0bbc45fb6f95cd8f2b8",
     "shared/remote-chat/orderedFileRecords.ts": "ffbfe4b364b847a8b234890900fd94734d16119a294acf376cf020f0db4f715c",
-    "shared/remote-chat/directPool.ts": "1d30f89d3555a0a1b87cc9c53f35bafd841aa4616971f98d8f1b95a571bb70c7"
+    "shared/remote-chat/directPool.ts": "1d30f89d3555a0a1b87cc9c53f35bafd841aa4616971f98d8f1b95a571bb70c7",
+    "shared/companionPet/usePetReminder.ts": "85cc208414ffbf2cf3dfe65ea79dd7f26cfb4f121d7d42be300f93d91bcf7ca7",
+    "shared/companionPet/PetReminder.tsx": "e1f2ac60162e84396665c5297f4fe28e484e7a325252ef5b4485db5dd7be455a",
+    "shared/companionPet/petReminder.less": "70da6bd2c12f38b2a5a01b39d8e2e06899585e61e6e59dbc0cf428f8e79f0510",
+    "shared/companionPet/PetReminderSettings.tsx": "82b28ffc8709e104d588201d1b45e8554d9b254612530d7e565f77e020c453ab",
+    "shared/companionPet/reminderSchedule.ts": "9d988adabbfef35bfcf39853489b7646f457aeb90ac2757c41bbb1a3b3813b16"
   }
 }

@@ -12,7 +12,9 @@ body > .companion-pet[data-floating="false"][data-positioned="false"] .companion
 }
 
 @media (min-height: 741px) {
-  body > .companion-pet[data-floating="false"][data-positioned="false"] .companion-pet-panel:not([data-panel="usage"]) {
+  /* Keep reminders alongside the dock. The usage tray can wrap beyond its estimated height. */
+  body > .companion-pet[data-floating="false"][data-positioned="false"]
+    .companion-pet-panel:not([data-panel="usage"], .companion-pet-reminder) {
     right: 0;
     bottom: 100%;
     max-height: min(19em, calc(100vh - var(--pet-dock-bottom) - var(--pet-height) - 8px));

@@ -9,9 +9,12 @@ import { usePetUsage } from './usePetUsage';
 import { useThreadLongPress } from '../chat/useThreadLongPress';
 import { PetMenu } from './PetMenu';
 import { usePetPosition } from './usePetPosition';
+import { usePetReminder } from './usePetReminder';
+import { PetReminder } from './PetReminder';
 import type { CompanionPetProps } from './types';
 import { guiLanguage, uiText } from '../localization/uiText';
 import './companionPet.css';
+import './petReminder.less';
 
 function positionedPanel(position: { x: number; y: number }, width: number, height: number): CSSProperties {
   const below = window.innerHeight - position.y - height;
@@ -46,9 +49,10 @@ export function CompanionPet({
   const data = usePetUsage(usageSource, !suppliedUsage && pinned);
   const usage = suppliedUsage ?? (data && { ...data, sourceName: usageSourceName });
   const expanded = panel !== null && (pinned || panel !== 'usage');
-
+  const reminder = usePetReminder(expanded);
   const [dismissed, setDismissed] = useState<string>();
-  const showReply = !!reply && !expanded && dismissed !== reply.key;
+  const showReply = !!reply && !expanded && !reminder.visible && dismissed !== reply.key;
+  const panelVisible = expanded || showReply || reminder.visible;
   const root = useRef<HTMLDivElement>(null);
   const { trigger, position, dragged, start, move, finish } = usePetPosition(floatingWindow, onStartDrag, root);
   const menu = useThreadLongPress(() => { finish(); setPanel('menu'); });
@@ -61,7 +65,7 @@ export function CompanionPet({
     setPanel(null);
     (panel === 'usage' && usageButton.current ? usageButton : trigger).current?.focus({ preventScroll: true });
   }, [panel, trigger]);
-  useEffect(() => { onExpandedChange?.(expanded || showReply); }, [expanded, showReply, onExpandedChange]);
+  useEffect(() => { onExpandedChange?.(panelVisible); }, [panelVisible, onExpandedChange]);
   useEffect(() => { if (!pinned && panel === 'usage') setPanel(null); }, [pinned, panel]);
   useEffect(() => {
     if (!expanded) return;
@@ -86,9 +90,14 @@ export function CompanionPet({
   const panelStyle = !floatingWindow && position && root.current
     ? positionedPanel(position, root.current.offsetWidth, root.current.offsetHeight) : undefined;
   return <div className="companion-pet" ref={root} data-floating={floatingWindow} data-expanded={expanded}
-    data-usage={pinned} data-positioned={!!position}
+    data-usage={pinned} data-positioned={!!position} {...reminder.boundary}
     style={style} onKeyDown={event => {
       if (event.key === 'Escape' && expanded) { event.stopPropagation(); close(); }
+      else if (event.key === 'Escape' && reminder.visible) {
+        event.stopPropagation();
+        reminder.dismiss();
+        trigger.current?.focus({ preventScroll: true });
+      }
       else if (event.key === 'Escape' && showReply) { event.stopPropagation(); setDismissed(reply.key); }
     }}>
     <button className="companion-pet-trigger" ref={trigger} aria-label={`${t('companionPet.title')} · ${label}`}
@@ -105,6 +114,7 @@ export function CompanionPet({
     </button>
     {pinned && usageView && <PetUsageTray {...usageView} buttonRef={usageButton} panelId={panelId} expanded={panel === 'usage'}
       onOpen={() => { if (panel === 'usage') close(); else setPanel('usage'); }} />}
+    <PetReminder reminder={reminder} style={panelStyle} language={language} t={t} />
     {showReply && <div className="companion-pet-panel companion-pet-reply" style={panelStyle}>
       <header><small title={reply.title}>{reply.title}</small>
         <button type="button" aria-label={t('companionPet.close')} onClick={() => setDismissed(reply.key)}>
@@ -120,7 +130,8 @@ export function CompanionPet({
         {uiText('client.conversation.couldNotConfirmWhetherTheMessageWasSavedCheckThe', {}, language)}
       </small>}
     </div>}
-    {panel === 'menu' && <PetMenu id={panelId} style={panelStyle} pinned={pinned} t={t} onClose={close} />}
+    {panel === 'menu' && <PetMenu id={panelId} style={panelStyle} pinned={pinned} language={language}
+      t={t} onClose={close} />}
     {expanded && panel !== 'menu' && <section className="companion-pet-panel" role="dialog" aria-labelledby={panelId + '-title'}
       id={panelId} style={panelStyle} data-panel={panel}>
       <header><strong id={panelId + '-title'}>{t(panel === 'usage' ? 'companionPet.dataDetails' : 'companionPet.tasks')}</strong>

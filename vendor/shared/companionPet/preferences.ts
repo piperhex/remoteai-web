@@ -5,6 +5,7 @@ const ENABLED_KEY = 'remoteai:companion-pet-enabled';
 const APPEARANCE_KEY = 'remoteai:companion-pet-appearance';
 const SIZE_KEY = 'remoteai:companion-pet-size';
 const USAGE_KEY = 'remoteai:companion-pet-usage';
+const REMINDER_KEY = 'remoteai:companion-pet-reminder';
 const SHORTCUT_KEY = 'remoteai:companion-pet-shortcut';
 export const PET_SIZES = [100, 150, 200, 250] as const;
 export type CompanionPetSize = typeof PET_SIZES[number];
@@ -26,7 +27,7 @@ function writePreference(key: string, value: string | null) {
 
 function subscribe(listener: () => void) {
   const changed = ({ key }: StorageEvent) => {
-    if (!key || [ENABLED_KEY, APPEARANCE_KEY, SIZE_KEY, USAGE_KEY, SHORTCUT_KEY].includes(key)) listener();
+    if (!key || [ENABLED_KEY, APPEARANCE_KEY, SIZE_KEY, USAGE_KEY, SHORTCUT_KEY, REMINDER_KEY].includes(key)) listener();
   };
   window.addEventListener('storage', changed);
   window.addEventListener(PREFERENCE_EVENT, listener);
@@ -86,3 +87,39 @@ export const useCompanionPetSize = () => useSyncExternalStore(subscribe, getComp
 export const getCompanionPetUsageEnabled = () => readPreference(USAGE_KEY) !== 'false';
 export const setCompanionPetUsageEnabled = (enabled: boolean) => writePreference(USAGE_KEY, enabled ? null : 'false');
 export const useCompanionPetUsageEnabled = () => useSyncExternalStore(subscribe, getCompanionPetUsageEnabled, () => true);
+
+export interface PetReminderSettings {
+  enabled: boolean;
+  minutes: number;
+  message: string;
+}
+
+export const MAX_REMINDER_MINUTES = 1440;
+export const MAX_REMINDER_LENGTH = 60;
+export const DEFAULT_REMINDER_MESSAGE = '🧍 💧';
+const defaultReminder: PetReminderSettings = { enabled: false, minutes: 45, message: '' };
+const readReminder = () => readPreference(REMINDER_KEY);
+
+export function validReminderMinutes(minutes: number) {
+  return Number.isInteger(minutes) && minutes >= 1 && minutes <= MAX_REMINDER_MINUTES;
+}
+
+function decodeReminder(raw: string | null): PetReminderSettings {
+  if (!raw) return defaultReminder;
+  try {
+    const { enabled, minutes, message } = JSON.parse(raw);
+    if (!validReminderMinutes(minutes)) return defaultReminder;
+    return { enabled: enabled === true, minutes,
+      message: typeof message === 'string' ? message.slice(0, MAX_REMINDER_LENGTH) : '' };
+  } catch { return defaultReminder; }
+}
+
+export function updatePetReminder(changes: Partial<PetReminderSettings>) {
+  const next = { ...decodeReminder(readReminder()), ...changes };
+  return validReminderMinutes(next.minutes) && next.message.length <= MAX_REMINDER_LENGTH
+    && writePreference(REMINDER_KEY, JSON.stringify(next));
+}
+
+export function usePetReminderSettings() {
+  return decodeReminder(useSyncExternalStore(subscribe, readReminder, () => null));
+}

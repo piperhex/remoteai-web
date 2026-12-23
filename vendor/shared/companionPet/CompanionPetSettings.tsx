@@ -1,6 +1,7 @@
 import { lazy, Suspense, useId, useState } from 'react';
 import { Switch } from 'antd';
 import { BrowserPetShortcutSetting } from './BrowserPetShortcutSetting';
+import { PetReminderSettings } from './PetReminderSettings';
 import { setCompanionPetEnabled, useCompanionPetEnabled, setCompanionPetUsageEnabled, useCompanionPetUsageEnabled }
   from './preferences';
 import './petDisplaySettings.css';
@@ -28,6 +29,7 @@ export function CompanionPetSettings({ t, browserShortcut = false }: {
           onChange={next => setSaveError(!setCompanionPetUsageEnabled(next))} />
       </div>}
     </div>
+    {enabled && <PetReminderSettings t={t} />}
     {browserShortcut && <BrowserPetShortcutSetting t={t} />}
     {saveError && <p role="alert">{t('companionPet.storageError')}</p>}
     {enabled && <Suspense fallback={<p role="status">{t('companionPet.loading')}</p>}>

@@ -1,0 +1,45 @@
+@import (reference) '../chat/threadScrollbar.less';
+
+.companion-pet-reminder, .companion-pet-menu {
+  .thread-scrollbar(var(--muted, var(--pet-ink)));
+}
+
+.companion-pet-reminder-bell {
+  position: absolute;
+  top: var(--pet-status-height);
+  right: .25em;
+  pointer-events: auto;
+  display: grid;
+  place-items: center;
+  width: clamp(28px, 2.2em, 36px);
+  aspect-ratio: 1;
+  padding: 0;
+  font: inherit;
+  color: var(--pet-ink);
+  background: color-mix(in srgb, var(--pet-accent) 15%, var(--pet-surface));
+  border: 1px solid color-mix(in srgb, var(--pet-accent) 45%, var(--pet-outline));
+  border-radius: 50%;
+  box-shadow: 0 2px 6px #10212d22;
+  cursor: pointer;
+
+  &[aria-expanded="true"] { background: var(--pet-surface); }
+}
+
+.companion-pet-reminder {
+  --pet-panel-width: min(17em, 400px);
+  overflow-wrap: anywhere;
+  &:focus-visible { outline: 2px solid var(--pet-accent); outline-offset: -2px; }
+
+  header {
+    padding-bottom: .25em;
+    border-bottom: 0;
+  }
+  strong {
+    display: flex;
+    align-items: center;
+    gap: .45em;
+    svg { color: var(--pet-accent); }
+  }
+  svg { flex: none; }
+  p { margin: 0 .9em .9em; line-height: 1.5; }
+}

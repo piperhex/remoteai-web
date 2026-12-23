@@ -11,6 +11,10 @@
   gap: .65em;
 }
 .companion-pet-settings-row { gap: .8em 2em; }
+.companion-pet-settings .companion-pet-interval { width: 6em; }
+.companion-pet-message { flex: 1 1 18em; min-width: 0; max-width: 28em; }
+.companion-pet-message label { flex: none; }
+.companion-pet-message input::placeholder { color: inherit; opacity: .75; }
 .companion-pet-shortcut { max-width: 400px; }
 .companion-pet-actions { gap: .5em; }
 .companion-pet-field { flex-wrap: nowrap; }
