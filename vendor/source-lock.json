@@ -1,9 +1,9 @@
 {
   "repository": "https://github.com/piperhex/remoteai",
-  "revision": "54d1c19f09084a7df3f28f343bf64f4055e2f5f2",
+  "revision": "3781b6492b7ec0655f53a65ed728c8da1d158950",
   "sharedSource": {
     "repository": "https://github.com/piperhex/remoteai-shared",
-    "revision": "7bf964cf9c3b706c6be004db6ca9de9f2453077e"
+    "revision": "974727650ee3f9e3eadf82101f1cef6b7cfdbf33"
   },
   "retainedDesktopSources": {
     "repository": "https://github.com/piperhex/remoteai",
@@ -17,7 +17,7 @@
     "repository": "https://github.com/piperhex/remoteai-native.git",
     "revision": "144f51ad3bec6254ad80ff5ab064ff465cf6c347"
   },
-  "i18n": "https://github.com/piperhex/remoteai-i18n/releases/download/i18n-v0.1.158/remoteai-i18n-0.1.158.tgz",
+  "i18n": "https://github.com/piperhex/remoteai-i18n/releases/download/i18n-v0.1.159/remoteai-i18n-0.1.159.tgz",
   "workbookEditor": {
     "repository": "https://github.com/ChristopherVR/ooxml",
     "revision": "5c3f4679af5e9db3f513748c191b3885b686f2c5",
@@ -377,7 +377,7 @@
     "shared/remote-chat/gitWorkspace.ts": "833a95b0eb2b2b83dd4f87c001784e1a2d876320178ba59815dd9cb1bafdd254",
     "shared/remote-chat/projects.ts": "9e85051d50c593bb6a8d2479cc5b84702dc2f02527c2c97b573ceff10a21960d",
     "shared/codex-status/status.ts": "8f9eece1c83839cd4d4fa649339c865a84b05b04a1df86d65b7241d9a234ac4e",
-    "shared/remote-chat/guiSettings.ts": "a09f28fd82407b6df8aedeb2e2c8d23562a73bb11bb5209c4a1203170f9b2192",
+    "shared/remote-chat/guiSettings.ts": "54da6f504894b32c84f3fa52b4ee021ff97448669b2aed364a3681ab6a31ca13",
     "shared/remote-chat/gitTypes.ts": "3f687a43240696bcf90e587642c2141df604b9dec8107c0e7a0c90cee24bee66",
     "shared/remote-chat/diagnostics.ts": "0c5558b939ec378ff5d2d6943a46e89365c09e59a262df6b11c90789ea29521d",
     "shared/remote-desktop/nativeMedia.ts": "3da8916ffaa040a178b36837123ba76c2f4f6e2e8a2079144c73488c962e1ee7",
@@ -1441,7 +1441,7 @@
     "apps/desktop/src/pages/codexGui/terminal/api.ts": "489b8e08392338849f3c56c8381d33fce1820ff6cc4637d3f4c66414e9c0dece",
     "apps/desktop/src/remoteChat/terminalOutput.ts": "9e6b1b0934598a7032715a56e3a81cf5bb25bb42dc5e3e03c94c8c39e8e4ef0a",
     "apps/desktop/e2e/demo-git-tools.ts": "b2dff6cc2a32455de6abd3adce564e39c86a1b095a0f36e0d21d503af88bf9b2",
-    "apps/desktop/e2e/gui-settings-fixture.ts": "92cc3b3e87ff53618c03725ac55d65f5bb4840800fa6b55e9667b180215f32b4",
+    "apps/desktop/e2e/gui-settings-fixture.ts": "d9be09de18360412b7111ff22baa3b8b0c6c58244735005b8e9066f505d5d369",
     "shared/chat/WorkspaceDrawerTabItem.tsx": "f7e4d2161ec15b5827f1aa33d52883e6ddeee268a8ec2c877a22333840c09ade",
     "shared/conversation/CopyButton.tsx": "f87bc638bc16a7f1a841af7280a8fce41348db519e44c962fb10cf7092e3d047",
     "shared/chat/diffGroups.ts": "7191760e40bf88b285faf89a8ccf5afe2a1615f766840877762529dd4e409df5",
@@ -2767,7 +2767,7 @@
     "shared/companionPet/reminderSchedule.ts": "9d988adabbfef35bfcf39853489b7646f457aeb90ac2757c41bbb1a3b3813b16",
     "shared/appearance/SettingsSearch.tsx": "4e64a2264fe5cfd3b76e9c6887b1bc185259a69c754c1ca72343eaa6517933a3",
     "shared/appearance/SettingsSearch.module.less": "07f538c4633ffee1cf23909a8e2b177c31730cc8ade3884df9e139b7155ea2f2",
-    "shared/conversation/ProxyTransportSettings.tsx": "1bd89d62b562097e78e5142a1a590cd00ea88f174859bbfe9ef5c8662e1e4d16",
-    "shared/conversation/ProxyTransportSettings.module.less": "804ba89a2a2ffb80928eb81ac093b9ece71981f311020ace3670c354cd957264"
+    "shared/conversation/ProxyTransportSettings.tsx": "84da1e1281d4898a85d8f4264dedce903c3332a42fb34e8c05797581b8f0c351",
+    "shared/conversation/ProxyTransportSettings.module.less": "372241d300efee94323ca2e110ffa67f25b68b734dfb7cb72dcb701edd548325"
   }
 }

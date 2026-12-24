@@ -35,9 +35,22 @@ for (const dark of [false, true]) {
     await open();
     const hub = page.getByRole('switch', { name: testText('client.proxyWebSocket.agentHub') });
     const local = page.getByRole('switch', { name: testText('client.proxyWebSocket.local') });
+    const idle = page.getByLabel(testText('client.proxyWebSocket.idleDisconnect'), { exact: true });
     await expect(hub).toBeEnabled();
     await expect(local).toBeEnabled();
+    await expect(hub).toBeChecked();
+    await expect(local).toBeChecked();
+    await expect(idle).toHaveValue('5');
+    await expect(idle).toBeInViewport();
+    await capture('default');
+    await idle.fill('12');
+    await idle.press('Tab');
+    await expect(idle).toBeEnabled();
+    await hub.click();
     await expect(hub).not.toBeChecked();
+    await expect(idle).toHaveCount(0);
+    await expect(local).toBeChecked();
+    await local.click();
     await expect(local).not.toBeChecked();
     await expect(hub).toHaveCSS('caret-color', 'rgba(0, 0, 0, 0)');
     await expect(page.getByRole('heading', { name: testText('client.proxyWebSocket.local') }))
@@ -54,6 +67,7 @@ for (const dark of [false, true]) {
     await expect(hub).not.toBeChecked();
     await hub.click();
     await expect(hub).toBeChecked();
+    await expect(idle).toHaveValue('12');
     await expect(local).not.toBeChecked();
     await capture('independent');
     await local.click();
@@ -66,6 +80,7 @@ for (const dark of [false, true]) {
     await expect(reuse).not.toBeChecked();
     await external.click();
     await expect(external).not.toBeChecked();
+    await expect(idle).toHaveValue('12');
     await capture('on');
     await reuse.click();
     await expect(reuse).toBeChecked();
@@ -80,6 +95,7 @@ for (const dark of [false, true]) {
     await expect(local).toBeChecked();
     await hub.click();
     await expect(hub).not.toBeChecked();
+    await expect(idle).toHaveCount(0);
     await expect(local).toBeChecked();
     await local.click();
     await expect(local).not.toBeChecked();

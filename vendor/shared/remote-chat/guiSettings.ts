@@ -27,6 +27,12 @@ export interface ProxyToggleApi {
   write(scope: ProxyScope, enabled: boolean): Promise<boolean>;
 }
 
+export const DEFAULT_WEBSOCKET_IDLE_MINUTES = 5;
+
+export function validWebSocketIdleMinutes(value: unknown): value is number {
+  return typeof value === 'number' && Number.isInteger(value) && value >= 1 && value <= 60;
+}
+
 export interface GuiSettingsUsage {
   usedPercent: number;
   remainingPercent: number;
@@ -75,6 +81,7 @@ export interface ModelContextSettingsApi {
 
 export const GUI_SETTINGS_OPERATIONS = new Set([
   'proxyWebSocketsRead', 'proxyWebSocketsWrite', 'proxyImageReuseRead', 'proxyImageReuseWrite',
+  'agentHubWebSocketIdleRead', 'agentHubWebSocketIdleWrite',
   'guiP2pRead', 'guiP2pMappings', 'guiP2pChange',
   'guiHomeRead', 'guiHomeChange', 'guiSettingsAccounts', 'guiAutoSwitchRead', 'guiAutoSwitchWrite',
   'guiImageSettingsRead', 'guiImageAccountWrite', 'guiImageInputAccountWrite', 'guiImageInputModelsRead',
@@ -92,6 +99,10 @@ export function createGuiSettingsClient(request: <T>(body: object) => Promise<T>
       read: scope => request<boolean>({ operation: 'proxyWebSocketsRead', scope }),
       write: (scope, enabled) => request<boolean>({ operation: 'proxyWebSocketsWrite', scope, enabled }),
     } satisfies ProxyToggleApi,
+    webSocketIdleMinutes: {
+      read: () => request<number>({ operation: 'agentHubWebSocketIdleRead' }),
+      write: (minutes: number) => request<number>({ operation: 'agentHubWebSocketIdleWrite', minutes }),
+    } satisfies SettingsStore<number>,
     p2p: {
       read: () => request({ operation: 'guiP2pRead' }),
       mappings: () => request({ operation: 'guiP2pMappings' }),
