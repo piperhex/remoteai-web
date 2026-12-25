@@ -1,9 +1,9 @@
 {
   "repository": "https://github.com/piperhex/remoteai",
-  "revision": "3781b6492b7ec0655f53a65ed728c8da1d158950",
+  "revision": "84ab5d06cd59c8a02866a64742caec4779f89ca0",
   "sharedSource": {
     "repository": "https://github.com/piperhex/remoteai-shared",
-    "revision": "974727650ee3f9e3eadf82101f1cef6b7cfdbf33"
+    "revision": "056678b3317a324b81c644ff83214837cafc442d"
   },
   "retainedDesktopSources": {
     "repository": "https://github.com/piperhex/remoteai",
@@ -15,7 +15,7 @@
   },
   "nativeSource": {
     "repository": "https://github.com/piperhex/remoteai-native.git",
-    "revision": "144f51ad3bec6254ad80ff5ab064ff465cf6c347"
+    "revision": "1b7e90964acec05b49aacec1e564170bb4a48b15"
   },
   "i18n": "https://github.com/piperhex/remoteai-i18n/releases/download/i18n-v0.1.159/remoteai-i18n-0.1.159.tgz",
   "workbookEditor": {
@@ -2502,8 +2502,8 @@
     "shared/conversation/ComputerUseSetupAlert.tsx": "43999a4ab2db903be7c6f6c8cf9d651e3ab4f129c83c24d93dccc319b8794b78",
     "shared/conversation/ComputerUseSetupAlert.module.less": "d40e8f5d082920d778bc1dae422f57fe7a92a4e88ef5899b40e0859fe710f03a",
     "shared/cli-gui/filePrompt.ts": "707237e546072ebcbcbe58848a40417adb4d80e3fd2e37e92bb3ac8597bf873a",
-    "shared/notes/editor.js": "6d9d2055dfbb1dc3250e51f47092e6034c4410036fdfdf50dcbe93c5abe1803e",
-    "shared/notes/editor.css": "a1063e54b6db48f73856fd618e9ac6ca251194a55f50e9b271bfc40acf8c2ede",
+    "shared/notes/editor.js": "b300980e741a00fbdba604123937f243ddc2aac8afe36a6c1570a214a0e4710c",
+    "shared/notes/editor.css": "9edfaf9e7ebee32e384d41d55e29e9d0e533c81a3bc8a274436c189cb11ec2e3",
     "shared/notes/notesPlugin.ts": "dd403ce4c756ae42d28ec81de2ad398df6635d8407bcd84a62066c792f0716f2",
     "shared/notes/NotesPage.tsx": "f31f2c3717cb192975829a84c3540dbfdd02966b3ae0877d21fbda2ad31994a3",
     "shared/notes/model.ts": "ba083ef356c09af67ba62c43fb753a5c034afe8e2baab23068b0731bbdf167d8",
@@ -2527,7 +2527,7 @@
     "shared/notes/markdownFiles.ts": "fe75ed2910235f17b99d45b93b4321e6ae4b86193b8dcf5e96005d627a340233",
     "shared/notes/useNoteFiles.ts": "ea24a0fc854c146ede9fd5e069c5696aa7558eb402f20d24cf869661b3fde853",
     "shared/downloads/portableFilename.ts": "f5c64906a652789af43e527052ffa50b8596bd43daeba703ce69e61df99a9290",
-    "shared/notes/editorShortcuts.js": "5ce5bd309c5aa371825a4f15d728df6ad10ebc2561768f2819b8ef9be1880bd2",
+    "shared/notes/editorShortcuts.js": "7929be876a4b1246d0bc3e290e498788f058257966cba4e7a3a991596250349e",
     "shared/notes/shortcuts.ts": "d58096aec9b333d34b5eb3f194fe6b3ea400df8446ed8ce34bc73abc6cad8166",
     "shared/mind-map/browserFiles.ts": "56e07dd153f7d63697029ad3494c135a0af683e755efab3b3809cc2e7f6809a8",
     "shared/mind-map/fileSession.ts": "f95201a3c639b1c67cebe86db777e2b43e027b78e98858601f7f564b558db2a3",
