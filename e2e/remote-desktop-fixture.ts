@@ -140,8 +140,9 @@ Object.defineProperty(window, '__TAURI_INTERNALS__', { value: {
     }
     if (command === 'remote_desktop_clipboard') {
       if (args.message?.request.action === 'files') return hostFileRequest(args.message, args.onFileRead!);
-      const streaming = args.message?.request.action === 'copy' || args.message?.request.action === 'read';
-      const content = streaming && args.message?.request.fileStreaming
+      const request = args.message?.request;
+      const streaming = request?.action === 'copy' || request?.action === 'read';
+      const content = streaming && request.fileStreaming
         ? promised(clipboardFixture.content) : clipboardFixture.content;
       return desktopClipboard(args.message!, content);
     }

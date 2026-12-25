@@ -4,9 +4,9 @@ import { DesktopHostSession } from './session';
 export class HostSession extends DesktopHostSession {
   override async open() {
     const offer = await super.open();
-    return { ...offer, capabilities: { displaySessions: offer.displaySessions === true,
+    return { ...offer, capabilities: { platform: offer.platform, displaySessions: offer.displaySessions === true,
       keyboard: true, control: true, inputFocus: true,
-      clipboardNative: true, clipboardFiles: false, clipboard: true, horizontalScroll: true,
+      clipboardNative: true, clipboardFiles: offer.platform === 'windows', clipboard: true, horizontalScroll: true,
       security: false, privacyScreen: false, resolution: false } };
   }
 }

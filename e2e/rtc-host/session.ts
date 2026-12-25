@@ -179,7 +179,7 @@ export class DesktopHostSession {
     if (!await this.standby?.fallback(pc) && this.pc === pc) await this.close();
   }
 
-  update(settings: DesktopSettings) { this.settings = settings; this.adaptation.update(settings); }
+  async update(settings: DesktopSettings) { this.settings = settings; this.adaptation.update(settings); }
   async renew(expiresAt: number) { this.expiresAt = expiresAt; await this.capture.renew(expiresAt); }
 
   private async tick() {
