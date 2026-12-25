@@ -1,0 +1,65 @@
+import { useState } from 'react';
+import { InputNumber, Modal, Radio } from 'antd';
+import { AppIcon } from './Applications';
+import { DEFAULT_CONFIG, label, needsRestart } from './model';
+import type { DisplayConfig } from './protocol';
+import type { Target } from './useWorkspace';
+import styles from './workspace.module.less';
+
+export function AppInfo({ target, close }: { target: Target; close: () => void }) {
+  const { app, session } = target;
+  return <Modal open centered width={400} title={label('appInfo')} footer={null} onCancel={close}>
+    <div className={styles.identity}><AppIcon app={app} /><strong>{app.name}</strong></div>
+    <dl className={styles.details}>
+      <dt>{label('package')}</dt><dd>{app.package}</dd>
+      <dt>{label('version')}</dt><dd>{app.version || '—'}</dd>
+      <dt>{label('device')}</dt><dd>{target.serial}</dd>
+      {session && <><dt>{label('running')}</dt><dd>{label('displayId', { id: session.displayId })}</dd></>}
+    </dl>
+  </Modal>;
+}
+
+interface SettingsProps {
+  target: Target;
+  close: () => void;
+  apply: (config: DisplayConfig) => void;
+}
+
+const fields = {
+  width: { min: 240, max: 4096, step: 8, title: 'width' },
+  height: { min: 240, max: 4096, step: 8, title: 'height' },
+  dpi: { min: 96, max: 640, step: 10, title: 'density' },
+  fps: { min: 1, max: 120, step: 5, title: 'fps' },
+  bitrate: { min: 0.25, max: 40, step: 0.5, title: 'bitrate' },
+} as const;
+
+export function DisplaySettings({ target, close, apply }: SettingsProps) {
+  const [config, setConfig] = useState(target.session?.config ?? DEFAULT_CONFIG);
+  const restart = !!target.session && needsRestart(target.session.config, config);
+  const valid = config.width * config.height <= 4096 * 2160;
+  const keys = Object.keys(fields) as Array<keyof typeof fields>;
+  return <Modal open centered title={label('settings')} width={424} onCancel={close}
+    okText={label(restart ? 'applyRestart' : 'apply')} cancelText={label('cancel')}
+    okButtonProps={{ disabled: !valid }} onOk={() => apply(config)}>
+    <div className={styles.identity}><AppIcon app={target.app} /><strong>{target.app.name}</strong></div>
+    <div className={styles.settings}>
+      <Radio.Group value={config.fit} onChange={event => setConfig({ ...config, fit: event.target.value === true })}
+        aria-label={label('resolution')}>
+        <Radio value={true}>{label('auto')}</Radio><Radio value={false}>{label('manual')}</Radio>
+      </Radio.Group>
+      {keys.map(key => {
+        const { min, max, step, title } = fields[key];
+        const scale = key === 'bitrate' ? 1_000_000 : 1;
+        return <label key={key}>{label(title)}
+          <InputNumber disabled={config.fit && (key === 'width' || key === 'height')}
+            min={min} max={max} step={step} precision={scale === 1 ? 0 : 2} aria-label={label(title)}
+            value={config[key] / scale} onChange={value => {
+              if (value !== null) setConfig({ ...config, [key]: Math.round(value * scale) });
+            }} />
+        </label>;
+      })}
+      {!valid && <p role="alert">{label('invalid')}</p>}
+      {restart && <p role="status">{label('restartHint')}</p>}
+    </div>
+  </Modal>;
+}

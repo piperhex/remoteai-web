@@ -15,6 +15,7 @@
 .discovery-row > span { flex: 1; min-width: 0; font-size: 17px; line-height: 1.53; overflow-wrap: anywhere; }
 .discovery-devices > svg:first-child { color: var(--app-info, #3984db); }
 .discovery-mailbox > svg:first-child,
+.discovery-android-display > svg:first-child,
 .discovery-ports > svg:first-child,
 .discovery-boards > svg:first-child,
 .discovery-notes > svg:first-child,

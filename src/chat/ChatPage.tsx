@@ -11,6 +11,7 @@ import { remoteTerminalApi } from '../../../../shared/remote-chat/terminalApi';
 import { ChatTokenSummary } from './ChatTokenSummary';
 import { FilesPage } from '../discovery/FilesPage';
 import { PortManagerPage } from '../../../../shared/port-manager/PortManagerPage';
+import { remoteAndroidSource } from '../../../../shared/android-display/protocol';
 import { remotePortSource } from '../../../../shared/port-manager/protocol';
 import { SshPage } from '../discovery/SshPage';
 import { RetainedView } from '../../../../shared/RetainedView';
@@ -41,6 +42,7 @@ import { useCompanionPetEnabled } from '../../../../shared/companionPet/preferen
 import { useBrowserPetShortcut } from '../../../../shared/companionPet/browserShortcut';
 import type { PetComputer } from './WebCompanionPet';
 
+const AndroidWorkspace = lazy(() => import('../../../../shared/android-display/AndroidWorkspace'));
 const DesktopSshPage = lazy(() => import('../discovery/DesktopSshPage'));
 const WebCompanionPet = lazy(() => import('./WebCompanionPet'));
 
@@ -54,6 +56,7 @@ interface Props {
   session: AuthSession; devices: RemoteDevice[]; active: boolean; openAccounts?: () => void;
   tokenSummary: boolean; closeTokenSummary: () => void;
   filesBack?: () => void;
+  androidBack?: () => void;
   portsBack?: () => void;
   sshDiscovery?: boolean; closeSshDiscovery?: () => void;
   deviceDesktop?: { deviceId: string; close: () => void };
@@ -63,7 +66,7 @@ interface Props {
 }
 
 export function ChatPage({ session, devices, phones: targets = [], active, openAccounts, deviceDesktop, focusMode,
-  tokenSummary, closeTokenSummary, filesBack, portsBack, sshDiscovery, closeSshDiscovery,
+  tokenSummary, closeTokenSummary, filesBack, portsBack, androidBack, sshDiscovery, closeSshDiscovery,
   acceptDownload, acceptBrowserAnnotation, reportChatUnread, hideCompanionPet }: Props) {
   useLanguage();
   const preview = usePagePreview() === 'chat';
@@ -155,6 +158,7 @@ export function ChatPage({ session, devices, phones: targets = [], active, openA
           tokenSummary={tokenSummary && selected} closeTokenSummary={closeTokenSummary}
           filesBack={selected ? filesBack : undefined}
           portsBack={selected ? portsBack : undefined}
+          androidBack={selected ? androidBack : undefined}
           sshDiscovery={sshDiscovery && selected} closeSshDiscovery={closeSshDiscovery}
           openAccounts={openAccounts}
           active={active && selected} chooseDevice={chooseDevice} deviceRefresh={deviceRefresh} />
@@ -202,8 +206,14 @@ function WebChat({ session, device, selected, reportHost, reportPetComputer, req
   }, [selected, chat.state.ready, device?.deviceId, session.baseUrl, session.email]);
   useDownloadConnection({ session, deviceId: device?.deviceId ?? '', deviceName: device?.name ?? '',
     controller: chat.controller, enabled: selected || desktop, selected });
-  const showTool = !!props.filesBack || !!props.sshDiscovery || !!props.portsBack;
+  const showTool = !!props.filesBack || !!props.sshDiscovery || !!props.portsBack || !!props.androidBack;
   return <TerminalWorkspaceProvider panel={terminal}>
+    {props.androidBack && <Suspense fallback={null}>
+      <AndroidWorkspace scope={JSON.stringify([session.baseUrl, session.email, id])} hostName={device?.name}
+        source={remoteAndroidSource(device, chat.state, chat.controller.guiTools.android)}
+        computers={props.devices} chooseComputer={props.chooseDevice} refreshHosts={props.deviceRefresh}
+        onBack={props.androidBack} />
+    </Suspense>}
     {props.portsBack && <PortManagerPage mobile={!desktop} devices={props.devices} deviceName={device?.name}
       source={remotePortSource(device, chat.state, chat.controller.guiTools.ports)}
       chooseDevice={props.chooseDevice} deviceRefresh={props.deviceRefresh} onBack={props.portsBack} />}

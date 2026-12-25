@@ -343,6 +343,9 @@ function AppShell() {
   useSyncDownloadAccount(session ? downloadOwner(session) : '');
   useMailDownloads(session);
   const desktopLayout = useDesktopLayout();
+  useEffect(() => {
+    if (!desktopLayout && page === 'android-display') dispatch(pageChanged('discover'));
+  }, [desktopLayout, dispatch, page]);
   const pins = useDiscoveryPins(discoveryPreferences);
   const mailbox = useWebMailbox(session);
   const [mailOpenCount, setMailOpenCount] = useState(0);
@@ -436,7 +439,7 @@ function AppShell() {
 
   const pageDescriptions: Record<Exclude<AppPage,
     'chat' | 'downloads' | 'lounge' | 'browser' | 'mailbox' | 'token-summary' | 'files' | 'ssh' | 'mind-map' | 'notes'
-    | 'remote-desktop' | 'ports' | 'boards' | 'workbooks' | 'settings'>, string> = {
+    | 'remote-desktop' | 'ports' | 'android-display' | 'boards' | 'workbooks' | 'settings'>, string> = {
     accounts: t("client.app.welcomeBackYourAccountsAtAGlance"),
     discover: t('client.discovery.title'),
     devices: t("client.app.viewAndControlYourDesktopDevices"), totp: t("client.app.manageAndSyncYour2faCodes"),
@@ -448,6 +451,7 @@ function AppShell() {
   const discoveryPage = <DiscoveryPage owner={downloadScope} loungeUnread={lounge.state.unread}
     mailUnread={mailUnread} pins={pins} onOpen={card => {
       openDiscoveryTool(card);
+      if (card === 'android-display') return; // Not registered in the discovery analytics contract.
       // Sidebar shortcuts use openDiscoveryTool too. Only the list reports a card click.
       const platform = desktopLayout ? 'web-desktop' : 'web-mobile';
       void apiJson<void>('/api/v1/discovery/clicks', {
@@ -464,6 +468,7 @@ function AppShell() {
     'remote-desktop': null,
     lounge: null,
     discover: discoveryPage, 'token-summary': discoveryPage, ssh: null, files: null, ports: null,
+    'android-display': null,
     downloads: session && <><WebSyncDownloads session={session} devices={devices} />
       <DownloadManagerPage owner={downloadOwner(session)} fromDiscovery={downloadsBack.current === 'discover'}
         onOpenMap={read => { mindMap.openDownload(read); dispatch(pageChanged('mind-map')); }}
@@ -478,7 +483,8 @@ function AppShell() {
   };
   const pageTitle = page === 'devices' ? t('client.app.devices')
     : page === 'totp' ? t('client.discovery.twoFactor') : navItems.find(item => item.key === page)?.label;
-  const chatPageActive = page === 'chat' || page === 'ssh' || page === 'files' || page === 'ports';
+  const chatPageActive = page === 'chat' || page === 'ssh' || page === 'files' || page === 'ports'
+    || page === 'android-display';
   const shellClass = ['app-shell', chatPageActive && 'chat-active',
     page === 'remote-desktop' && 'remote-desktop-active', page === 'mind-map' && 'mind-map-active',
     page === 'boards' && 'boards-active',
@@ -547,6 +553,7 @@ function AppShell() {
       {page !== 'chat' && page !== 'downloads' && page !== 'lounge' && page !== 'browser' && page !== 'mailbox'
         && page !== 'token-summary' && page !== 'files' && page !== 'ssh' && page !== 'remote-desktop' && page !== 'mind-map'
         && page !== 'notes' && page !== 'boards' && page !== 'ports' && page !== 'workbooks'
+        && page !== 'android-display'
         && <header className="desktop-topbar"><div>
         <span>{pageTitle}</span>{page !== 'settings' && <strong>{pageDescriptions[page]}</strong>}</div>
         {desktopLayout && page === 'settings' && <div className="settings-search-host" ref={setSettingsSearchHost} />}
@@ -571,6 +578,7 @@ function AppShell() {
             acceptDownload={(page === 'downloads' || page === 'files') && !desktopLayout}
             openAccounts={openAccounts}
             filesBack={page === 'files' ? () => dispatch(pageChanged('discover')) : undefined}
+            androidBack={page === 'android-display' ? () => dispatch(pageChanged('discover')) : undefined}
             portsBack={page === 'ports' ? () => dispatch(pageChanged('discover')) : undefined}
             active={chatPageActive} tokenSummary={page === 'token-summary'}
             sshDiscovery={page === 'ssh'} closeSshDiscovery={() => dispatch(pageChanged('discover'))}
@@ -578,8 +586,8 @@ function AppShell() {
           accounts: otherPages.accounts, discover: discoveryPage, settings: otherPages.settings,
         }}>
         {isDiscoveryPage(page)
-          && !['files', 'ports', 'downloads', 'token-summary', 'lounge', 'totp', 'devices', 'ssh', 'browser',
-            'mailbox', 'mind-map', 'notes', 'boards', 'workbooks']
+          && !['files', 'ports', 'android-display', 'downloads', 'token-summary', 'lounge', 'totp', 'devices',
+            'ssh', 'browser', 'mailbox', 'mind-map', 'notes', 'boards', 'workbooks']
             .includes(page)
           && <DiscoveryBackButton onBack={() => dispatch(pageChanged('discover'))} />}
         {(page === 'lounge' || browserReturnPage === 'lounge') &&

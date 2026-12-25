@@ -1,5 +1,5 @@
 import { BarChart3, Coffee, Download, EthernetPort, FileSpreadsheet, FolderOpen, Globe, Laptop, LayoutGrid, Mail,
-  Network, NotebookPen, Presentation, Server, ShieldCheck } from 'lucide-react';
+  MonitorSmartphone, Network, NotebookPen, Presentation, Server, ShieldCheck } from 'lucide-react';
 import { discoveryEntriesFor } from '../../../../shared/navigation/discovery';
 import { SshIcon } from '../../../../shared/terminal/SshIcon';
 
@@ -12,7 +12,9 @@ export const discoveryIcons = {
   files: FolderOpen, lounge: Coffee, mailbox: Mail, browser: Globe, devices: Server, ssh: SshIcon, totp: ShieldCheck,
   downloads: Download, 'token-summary': BarChart3,
 };
-export const desktopDiscoveryIcons = { ...discoveryIcons, workbooks: FileSpreadsheet, devices: Laptop };
+export const desktopDiscoveryIcons = {
+  ...discoveryIcons, workbooks: FileSpreadsheet, devices: Laptop, 'android-display': MonitorSmartphone,
+};
 
 export const webDiscoveryEntries = discoveryEntriesFor(discoveryIcons, 'mobile');
 export const desktopDiscoveryEntries = discoveryEntriesFor(desktopDiscoveryIcons).filter(entry =>

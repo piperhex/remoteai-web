@@ -17,7 +17,7 @@ export function DiscoveryPage({ owner, loungeUnread = 0, mailUnread = 0, pins, o
   loungeUnread?: number;
   mailUnread?: number;
   pins: DiscoveryPins<DesktopDiscoveryTool>;
-  onOpen: (page: typeof webDiscoveryEntries[number]['page']) => void;
+  onOpen: (page: typeof webDiscoveryEntries[number]['page'] | DesktopDiscoveryTool) => void;
 }) {
   const language = useLanguage();
   const desktop = useDesktopLayout();
@@ -30,7 +30,7 @@ export function DiscoveryPage({ owner, loungeUnread = 0, mailUnread = 0, pins, o
     </header>
     <div className="discovery-list">
       {entries.map(({ page, label }) => {
-        const Icon = icons[page];
+        const Icon = page === 'android-display' ? desktopDiscoveryIcons[page] : icons[page];
         const name = t(label);
         const icon = <Icon size={desktop ? 25 : 23} aria-hidden="true" />;
         const count = page === 'lounge' ? loungeUnread : !desktop && page === 'mailbox' ? mailUnread : 0;

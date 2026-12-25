@@ -1,0 +1,372 @@
+@import (reference) '../chat/threadScrollbar.less';
+
+.page {
+  display: flex;
+  flex: 1;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  line-height: 1.5;
+  color: var(--app-ink);
+  background: var(--app-surface);
+  overflow: hidden;
+
+  svg { flex: none; }
+  button:not(:global(.ant-btn)) {
+    display: inline-flex;
+    align-items: center;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    padding: 0;
+    min-width: 0;
+    cursor: pointer;
+    &:disabled, &[aria-disabled=true] { opacity: .38; cursor: not-allowed; }
+    &:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+  }
+
+  button.action, button.quick {
+    flex: none;
+    width: 2.15em;
+    height: 2.15em;
+    justify-content: center;
+    color: var(--app-muted);
+    svg { width: 1.28em; height: 1.28em; stroke-width: 1.8; }
+    &:hover:enabled { background: var(--hover); color: var(--app-ink); }
+  }
+}
+
+.sidebar {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  width: min(var(--side), max(220px, 45%));
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--app-canvas) 48%, var(--app-surface));
+  &[hidden] { display: none; }
+}
+
+.splitter {
+  position: relative;
+  z-index: 1;
+  width: 7px;
+  margin-inline: -3px;
+  flex: none;
+  cursor: col-resize;
+  touch-action: none;
+  &::before { content: ''; position: absolute; inset: 0 3px; background: var(--app-border); }
+  &:hover::before, &:focus-visible::before, &:active::before { inset-inline: 2px; background: var(--accent); }
+  &:focus-visible { outline: none; }
+}
+
+.head, .tools { padding-inline: 14px; flex: none; }
+.head { padding-top: 12px; }
+.crumbs, .title, .devices, .footer, .identity, .manage header, .connection, .warning {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.page .crumbs {
+  font-size: var(--metadata);
+  justify-content: space-between;
+  color: var(--app-muted);
+  button { gap: 3px; min-height: 1.8em; &:hover { color: var(--accent); } }
+  button:first-child { flex: none; margin-inline-start: -3px; }
+  .host { max-width: 65%; }
+}
+
+.title {
+  margin: 7px 0 12px;
+  gap: 2px;
+  h1 { flex: 1; min-width: 0; font-size: var(--title); line-height: 1.4; font-weight: 650; margin: 0; }
+}
+.name, .host span, .device strong {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.page .devices {
+  gap: 3px;
+  border: 1px solid var(--app-border);
+  border-radius: 10px;
+  padding-inline-end: 5px;
+  background: var(--app-surface);
+  button.device {
+    flex: 1;
+    gap: 9px;
+    border-radius: 9px;
+    text-align: start;
+    padding: 8px 6px 8px 10px;
+    svg { color: var(--app-muted); }
+    > span { display: grid; flex: 1; min-width: 0; }
+    strong { font-weight: 550; }
+    span span { color: var(--app-muted); font-size: var(--metadata); }
+    span span[data-online=true] { color: color-mix(in srgb, var(--app-success) 50%, var(--app-ink)); }
+    &:disabled { opacity: 1; cursor: default; }
+    &:hover:enabled { background: var(--hover); }
+  }
+}
+
+.tools {
+  padding-top: 12px;
+  :global(.ant-input-affix-wrapper) { padding-block: .42em; }
+  svg { color: var(--app-muted); }
+}
+.page .filters {
+  display: flex;
+  gap: 2px;
+  margin: 10px -5px 8px;
+  flex-wrap: wrap;
+  button {
+    color: var(--app-muted);
+    padding: .31em .5em;
+    flex: 1 0 auto;
+    justify-content: center;
+    &:hover { background: var(--hover); }
+    &[aria-pressed=true] { font-weight: 600; color: var(--app-ink); background: var(--selected); }
+  }
+}
+
+// The desktop dark theme sets scrollbar-color on every element. A non-auto value hides Chromium's custom thumb.
+.sidebar .list[role='list'], .strip .tabs[role='tablist'], .stage .area[data-zoom],
+:global(:root .ant-modal) .manage {
+  .thread-scrollbar(var(--app-muted, var(--muted)));
+}
+.list {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  &:focus-visible { outline: 1px solid var(--accent); outline-offset: -1px; }
+}
+
+.rows { position: absolute; inset-inline: 0; display: grid; grid-template-columns: minmax(0, 1fr); }
+.page .row {
+  display: flex;
+  align-items: center;
+  position: relative;
+  min-width: 0;
+  gap: 2px;
+  margin: 2px 8px;
+  padding: 0 5px 0 10px;
+  border-radius: 8px;
+  button.launch { flex: 1; height: 100%; text-align: left; gap: 10px; }
+  .name { flex: 1; }
+  .star { color: var(--app-warning); }
+  .quick { opacity: 0; }
+  &:hover { background: var(--hover); }
+  &:hover .quick, &:focus-within .quick, .quick[aria-expanded=true] { opacity: 1; }
+  &[data-active=true] {
+    background: var(--selected);
+    .name { color: var(--app-ink); font-weight: 600; }
+    &::before {
+      content: '';
+      position: absolute;
+      inset: 6px auto 6px 0;
+      width: 3px;
+      border-radius: 2px;
+      background: var(--accent);
+    }
+  }
+  @media (hover: none) { .quick { opacity: 1; } }
+}
+.icon { display: block; flex: none; width: clamp(26px, 2.1em, 38px); aspect-ratio: 1; object-fit: contain; }
+.dot {
+  display: inline-block;
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--app-muted);
+  &[data-online=true] { background: var(--app-success); }
+}
+.footer {
+  flex: none;
+  border-top: 1px solid var(--app-border);
+  color: var(--app-muted);
+  padding: .85em 16px;
+  font-size: var(--metadata);
+}
+.listEmpty { padding: 24px 12px; color: var(--app-muted); text-align: center; :global(.ant-spin) { display: block; } }
+
+.main, .player {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+  position: relative;
+}
+.main { background: var(--app-canvas); }
+.strip, .tabs, .tab, .toolbar { display: flex; align-items: center; flex: none; }
+.strip { gap: 6px; padding: 6px 8px 0; border-bottom: 1px solid var(--app-border); }
+.tabs {
+  flex: 1;
+  min-width: 0;
+  gap: 4px;
+  overflow: auto hidden;
+  overscroll-behavior: contain;
+  padding-bottom: 5px;
+}
+.page .tab {
+  flex: 0 0 auto;
+  border-radius: 8px;
+  padding: 3px 4px 3px 10px;
+  gap: 6px;
+  color: var(--app-muted);
+  button[role=tab] { gap: 8px; padding-block: 3px; }
+  button.action { width: 1.7em; height: 1.7em; svg { width: 1em; height: 1em; } }
+  .name { max-width: 11em; text-align: left; }
+  .icon { width: 1.45em; }
+  .dot { width: 6px; height: 6px; }
+  &:hover { background: var(--hover); }
+  &[data-active=true] {
+    color: var(--app-ink);
+    background: var(--app-surface);
+    box-shadow: 0 1px 3px rgb(0 0 0 / 8%);
+    .name { font-weight: 600; }
+  }
+}
+
+.player {
+  // Only the player queries its own width. Container ancestors can trap the fixed WebView fallback.
+  container: display-panel / inline-size;
+  background: var(--app-surface);
+  &[data-full=true] { position: fixed; inset: 0; z-index: 1000; width: 100%; height: 100%; }
+}
+.page .toolbar {
+  flex-wrap: wrap;
+  gap: 3px;
+  padding: 5px 10px;
+  border-bottom: 1px solid var(--app-border);
+  > span { display: inline-flex; }
+  button.action { color: var(--app-ink); }
+  .resolution { font-size: var(--metadata); color: var(--app-muted); font-variant-numeric: tabular-nums; }
+  .divider { width: 1px; height: 1.25em; margin-inline: 5px; background: var(--app-border); }
+  .toolbarSpace { flex: 1; }
+}
+@container display-panel (max-width: 490px) {
+  .page .toolbar { gap: 1px; padding: 4px; .resolution, .divider { display: none; } }
+}
+@container display-panel (max-width: 320px) {
+  .page .toolbar .global { display: none; }
+}
+.stage {
+  flex: 1;
+  position: relative;
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--app-canvas) 95%, #101116);
+}
+.area {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-start;
+  overflow: hidden;
+  padding: 12px;
+  &[data-zoom=true] { overflow: auto; }
+  canvas {
+    flex: none;
+    display: block;
+    margin: auto;
+    touch-action: none;
+    user-select: none;
+    border-radius: 5px;
+    box-shadow: 0 0 0 1px var(--app-border), 0 4px 20px rgb(0 0 0 / 10%);
+    &:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  }
+}
+.stats, .notice {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  position: absolute;
+  background: rgb(15 19 24 / 84%);
+  color: white;
+  padding: 7px 10px;
+  border-radius: 7px;
+  font-variant-numeric: tabular-nums;
+  max-width: min(400px, 90%);
+}
+.stats { top: 20px; left: 20px; flex-wrap: wrap; pointer-events: none; }
+.notice { bottom: 16px; left: 50%; transform: translateX(-50%); }
+.warning {
+  color: var(--app-warning);
+  background: var(--app-warningBg);
+  padding: 8px 12px;
+  justify-content: center;
+  > span { max-width: 400px; }
+}
+.empty, .overlay {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  text-align: center;
+  gap: 10px;
+  padding: 20px;
+  color: var(--app-muted);
+  > p, > span, > strong { max-width: 400px; margin: 0; }
+  > strong { font-size: var(--title); font-weight: 600; color: var(--app-ink); }
+}
+.empty { flex: 1; min-height: 0; }
+.overlay { position: absolute; inset: 0; }
+.illustration {
+  display: grid;
+  place-items: center;
+  width: 5em;
+  height: 5em;
+  margin-bottom: 6px;
+  border-radius: 30%;
+  color: color-mix(in srgb, var(--app-accent) 65%, var(--app-ink));
+  background: var(--selected);
+  svg { width: 2.8em; height: 2.8em; stroke-width: 1.45; }
+}
+
+.identity { margin: 14px 0; strong { overflow-wrap: anywhere; } }
+.details {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 8px 20px;
+  dt { opacity: .7; }
+  dd { margin: 0; overflow-wrap: anywhere; }
+}
+.settings {
+  display: grid;
+  gap: 10px;
+  > label { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  :global(.ant-input-number) { flex: none; width: 8em; }
+  p { margin: 0; max-width: 400px; }
+}
+.manage {
+  display: grid;
+  gap: 12px;
+  max-height: 70dvh;
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+  p { margin: 0; max-width: 400px; }
+  header strong, .connection > div { flex: 1; }
+  header:not(:first-child) { padding-top: 6px; }
+  label { display: grid; gap: 4px; }
+}
+:global(:root) .menu {
+  max-width: min(400px, calc(100vw - 16px));
+  :global(.ant-dropdown-menu) {
+    .thread-scrollbar(var(--muted, var(--app-muted)));
+    overflow-y: auto;
+    max-height: calc(100dvh - 16px);
+  }
+}
+.deviceItem { display: grid; overflow-wrap: anywhere; span { opacity: .7; } }
+.volume { max-width: min(250px, 70vw); }

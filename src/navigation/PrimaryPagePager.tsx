@@ -44,7 +44,8 @@ export function PrimaryPagePager({ page, onChange, pages, children }: Props) {
   usePrimaryPageSwipe(page, navigate, progress);
   const onNext = useCallback(() => navigate('accounts'), [navigate]);
   const chatSwipe = useMemo(() => ({ ...progress, onNext }), [progress, onNext]);
-  const displayedPage = page === 'ssh' || page === 'files' || page === 'ports' ? 'chat' : page;
+  const displayedPage = page === 'ssh' || page === 'files' || page === 'ports' || page === 'android-display'
+    ? 'chat' : page;
   const primary = PRIMARY_PAGES.some(key => key === displayedPage);
   return <PageSwipeContext.Provider value={chatSwipe}>
     <PagePreviewContext.Provider value={preview?.page}>

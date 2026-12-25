@@ -111,6 +111,7 @@ export interface ResetCreditsSummary {
 }
 
 export type AppPage = "chat" | "accounts" | "discover" | "devices" | "totp" | "downloads" | "lounge" | "mailbox" | "browser"
+  | "android-display"
   | "token-summary" | "files" | "ports" | "settings" | "ssh" | "remote-desktop" | "mind-map" | "notes" | "boards" | "workbooks";
 export interface TotpTombstone {
   id: string;

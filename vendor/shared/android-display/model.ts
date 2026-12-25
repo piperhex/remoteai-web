@@ -1,0 +1,86 @@
+import type { AndroidApp, DisplayConfig, Session, Size } from './protocol';
+import type { MessageKey, TranslationValues } from '../localization/messages';
+import { t } from '../localization/browserClient';
+
+export const DEFAULT_CONFIG: DisplayConfig = {
+  width: 720, height: 1280, dpi: 300, fps: 60, bitrate: 6_000_000, fit: false, codec: 'h264',
+};
+export type Filter = 'all' | 'favorites' | 'recent' | 'running';
+type TextKey = MessageKey extends infer K ? K extends `client.androidDisplay.${infer Id}` ? Id : never : never;
+
+export const label = (key: TextKey, values?: TranslationValues) => t(`client.androidDisplay.${key}`, values);
+
+const problems = ['adbMissing', 'adbFailed', 'connectFailed', 'pairFailed', 'invalid', 'unavailable', 'catalogFailed',
+  'unsupported', 'startFailed', 'closed', 'disconnected', 'replaced', 'busy', 'decoder', 'update',
+  'captureFailed'] as const;
+
+export function problem(error: unknown) {
+  const message = error instanceof Error ? error.message : String(error);
+  return problems.find(key => message === 'client.androidDisplay.' + key) ?? 'unavailable';
+}
+
+export interface Preferences { favorites: string[]; recent: string[] }
+export function filterApps(apps: AndroidApp[], sessions: Session[], preferences: Preferences,
+  selection: { query: string; filter: Filter }) {
+  const { favorites, recent } = preferences;
+  const query = selection.query.trim().toLocaleLowerCase();
+  const running = new Set(sessions.map(item => item.app.package));
+  const matched = apps.filter(app => {
+    if (query && !(app.name + ' ' + app.package).toLocaleLowerCase().includes(query)) return false;
+    if (selection.filter === 'favorites') return favorites.includes(app.package);
+    if (selection.filter === 'running') return running.has(app.package);
+    if (selection.filter === 'recent') return recent.includes(app.package);
+    return true;
+  });
+  if (selection.filter === 'recent') matched.sort((a, b) => recent.indexOf(a.package) - recent.indexOf(b.package));
+  return matched;
+}
+
+export function oriented(config: DisplayConfig, landscape: boolean): DisplayConfig {
+  if (landscape === (config.width > config.height)) return config;
+  return { ...config, width: config.height, height: config.width };
+}
+
+export function needsRestart(old: DisplayConfig, next: DisplayConfig) {
+  return old.dpi !== next.dpi || old.fps !== next.fps || old.bitrate !== next.bitrate;
+}
+
+export function scaledSize(source: Size, space: Size, zoom: number) {
+  const fit = Math.min(space.width / source.width, space.height / source.height);
+  const factor = zoom || Math.max(0, fit);
+  return { width: Math.round(source.width * factor), height: Math.round(source.height * factor) };
+}
+
+/** Keep orientation stable and align both dimensions to encoder-friendly multiples of eight. */
+export function adaptiveSize(landscape: boolean, space: Size, density: number) {
+  const source = oriented(DEFAULT_CONFIG, landscape);
+  const size = scaledSize(source, space, 0);
+  const short = Math.max(320, Math.min(1440, Math.min(size.width, size.height) * density));
+  const long = Math.round(short * 16 / 9 / 8) * 8;
+  const aligned = Math.round(short / 8) * 8;
+  return landscape ? { width: long, height: aligned } : { width: aligned, height: long };
+}
+
+export function selectedAfterClose(sessions: Session[], selected: string, closed: string) {
+  if (selected !== closed) return selected;
+  const index = sessions.findIndex(session => session.id === closed);
+  return sessions[index + 1]?.id ?? sessions[index - 1]?.id ?? '';
+}
+
+export function recall(key: string): string {
+  try { return localStorage.getItem('remoteai.android-display.' + key) ?? ''; }
+  catch { return ''; }
+}
+
+export function save(key: string, value: string) {
+  try { localStorage.setItem('remoteai.android-display.' + key, value); }
+  catch { /* Session state is still owned by the host when browser storage is disabled. */ }
+}
+
+export function preferences(key: string): Preferences {
+  try {
+    const value: Preferences = JSON.parse(recall(key));
+    if (Array.isArray(value.favorites) && Array.isArray(value.recent)) return value;
+  } catch { /* New device. */ }
+  return { favorites: [], recent: [] };
+}
