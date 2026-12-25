@@ -1,9 +1,9 @@
 {
   "repository": "https://github.com/piperhex/remoteai",
-  "revision": "84ab5d06cd59c8a02866a64742caec4779f89ca0",
+  "revision": "3ab8f2d114b6244cbbf4270a897867e6d6fdc47a",
   "sharedSource": {
     "repository": "https://github.com/piperhex/remoteai-shared",
-    "revision": "056678b3317a324b81c644ff83214837cafc442d"
+    "revision": "37a6d0d4b856ff2889673237f91181a265bce0b0"
   },
   "retainedDesktopSources": {
     "repository": "https://github.com/piperhex/remoteai",
@@ -15,7 +15,7 @@
   },
   "nativeSource": {
     "repository": "https://github.com/piperhex/remoteai-native.git",
-    "revision": "1b7e90964acec05b49aacec1e564170bb4a48b15"
+    "revision": "a150ce74a8b29b4c469877e8aad4d699e591349d"
   },
   "i18n": "https://github.com/piperhex/remoteai-i18n/releases/download/i18n-v0.1.159/remoteai-i18n-0.1.159.tgz",
   "workbookEditor": {
@@ -2503,7 +2503,7 @@
     "shared/conversation/ComputerUseSetupAlert.module.less": "d40e8f5d082920d778bc1dae422f57fe7a92a4e88ef5899b40e0859fe710f03a",
     "shared/cli-gui/filePrompt.ts": "707237e546072ebcbcbe58848a40417adb4d80e3fd2e37e92bb3ac8597bf873a",
     "shared/notes/editor.js": "b300980e741a00fbdba604123937f243ddc2aac8afe36a6c1570a214a0e4710c",
-    "shared/notes/editor.css": "9edfaf9e7ebee32e384d41d55e29e9d0e533c81a3bc8a274436c189cb11ec2e3",
+    "shared/notes/editor.css": "f000485ef954b98c503bc1152677a0c58e613733915269d4909a4c9674dc0c6e",
     "shared/notes/notesPlugin.ts": "dd403ce4c756ae42d28ec81de2ad398df6635d8407bcd84a62066c792f0716f2",
     "shared/notes/NotesPage.tsx": "f31f2c3717cb192975829a84c3540dbfdd02966b3ae0877d21fbda2ad31994a3",
     "shared/notes/model.ts": "ba083ef356c09af67ba62c43fb753a5c034afe8e2baab23068b0731bbdf167d8",
@@ -2516,19 +2516,19 @@
     "shared/notes/browserStore.ts": "318a987b89867980c6a459af185e56756f93237cd5f9fd869c04485bde75347c",
     "shared/notes/transfer.ts": "70385824fdfb6fe2c7aa08e1b60a38a8fb7ee9d05910b91007462bd6b400a056",
     "shared/notes/reconcile.ts": "043942ded1a2c399147814b2b69816b1d1205ad02c1be023a093f260d41b18f5",
-    "shared/notes/document.ts": "b12a57c3cf6ee83ded4ee353fd2edd632fe18773d3f43df71832da5b47d1d4a5",
+    "shared/notes/document.ts": "8aabb6653809904a239c2b1d12a2c070b2fec26d9851da155867e0d91ced63bd",
     "shared/notes/editorScrollbar.less": "8e3fa62021409deb0226a42ffeaf1ec9988897dc1197febd0dc841b15a018147",
     "shared/file-preview/hostedFrame.ts": "32185fe9ea84da9719ea12e9b7ddd9076b5c3fc8391edac6aeb16243b6288d39",
     "shared/file-preview/useFrameStartup.ts": "a2d2d62da254754bd56426007cd5215c23aa363c366bc8d3f28ba8d997755700",
     "shared/lounge/groupHistory.ts": "e1f55e1f4e5bc7cd4e46fdeafd01535809ea241505e9dd37a0e81a13dbe32f6f",
     "shared/project-browser/deleteFeedback.ts": "5f9208c70ff158685311d8dd1e449fc4ad809fffe7478a109ecbbc4c6dd3c216",
-    "shared/notes/preferences.ts": "4af59b59e45e289a7883f7b96a1846dd689e4a26249b9d5e0d7468dcabb4312e",
+    "shared/notes/preferences.ts": "e69703563a09ceeae12b68a63fc828f8aff6b6858ed23e9aa9c5ed996cc3e115",
     "shared/notes/browserFiles.ts": "59cff7a0cc8fe4666b9722a14c398db8e4fc46ed759447c72aceacf703c055b3",
     "shared/notes/markdownFiles.ts": "fe75ed2910235f17b99d45b93b4321e6ae4b86193b8dcf5e96005d627a340233",
     "shared/notes/useNoteFiles.ts": "ea24a0fc854c146ede9fd5e069c5696aa7558eb402f20d24cf869661b3fde853",
     "shared/downloads/portableFilename.ts": "f5c64906a652789af43e527052ffa50b8596bd43daeba703ce69e61df99a9290",
-    "shared/notes/editorShortcuts.js": "7929be876a4b1246d0bc3e290e498788f058257966cba4e7a3a991596250349e",
-    "shared/notes/shortcuts.ts": "d58096aec9b333d34b5eb3f194fe6b3ea400df8446ed8ce34bc73abc6cad8166",
+    "shared/notes/editorShortcuts.js": "f19959ad80de8836e27c02a8c9bd8f9c657ce73e65e43e96a7f523bb7332767f",
+    "shared/notes/shortcuts.ts": "349e5fc7792cdec71db627950f7384c5927c2893887a08e11bb1fd96973070fc",
     "shared/mind-map/browserFiles.ts": "56e07dd153f7d63697029ad3494c135a0af683e755efab3b3809cc2e7f6809a8",
     "shared/mind-map/fileSession.ts": "f95201a3c639b1c67cebe86db777e2b43e027b78e98858601f7f564b558db2a3",
     "shared/mind-map/rmind.ts": "33a42ddec71dfcf40c3955c082ad45f1325415c879e1b094ce4467c573732dd1",
