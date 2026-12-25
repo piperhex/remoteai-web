@@ -302,10 +302,11 @@
 .stats { top: 20px; left: 20px; flex-wrap: wrap; pointer-events: none; }
 .notice { bottom: 16px; left: 50%; transform: translateX(-50%); }
 .warning {
-  color: var(--app-warning);
+  color: var(--app-ink);
   background: var(--app-warningBg);
   padding: 8px 12px;
   justify-content: center;
+  > svg { color: color-mix(in srgb, var(--app-warning) 65%, var(--app-ink)); }
   > span { max-width: 400px; }
 }
 .empty, .overlay {

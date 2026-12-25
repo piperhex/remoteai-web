@@ -1,9 +1,9 @@
 {
   "repository": "https://github.com/piperhex/remoteai",
-  "revision": "ca6d7f697930ae6f8bdf6e41fc1b6bc8db4adb38",
+  "revision": "71ebb74085f7b974f45621e3fe3468ca656044d4",
   "sharedSource": {
     "repository": "https://github.com/piperhex/remoteai-shared",
-    "revision": "2eabcd2251072c56b8da8aaa4c819a619f1f4f61"
+    "revision": "0811f0580987cdbb4cb1eb54b912c40ec741a586"
   },
   "retainedDesktopSources": {
     "repository": "https://github.com/piperhex/remoteai",
@@ -53,7 +53,7 @@
     "scripts/test-browser.mjs": "456d5b867ac937a571630f4a01cd37ded9380d519bee3011e8807480c0739733",
     "scripts/test-browser.d.mts": "0f13ced709be8e097af7d4038400129b64e5d400f62e9bea2a0371125ec4f70f",
     "scripts/i18n-fixture.mjs": "19a96e7126e6a772b4f30fce2f3869ae1c8faec1f77842b0bf004cfdee6192a9",
-    "apps/desktop/scripts/vite.config.ts": "a04eb3043e641d77cc3ee13a5dd9a453be42628080a58ec4816c02e216e2b0b7",
+    "apps/desktop/scripts/vite.config.ts": "0f6130dfe2dd5e36fea211647cf9e59034a888d740c6658bfca5335c187fdc2d",
     "apps/desktop/e2e/chat-harness.html": "4da5133597619c5631f9eba960aef812fc49f402907f8da357c63f8a3f095bc8",
     "apps/desktop/e2e/chat-harness.ts": "601ec10f32b7c7d2b07d335246026c9e5ecfa42fce447f92d16ffbe7c87e60ea",
     "apps/desktop/e2e/mobile-fixture.mjs": "ad41206fb103580e69752abbc9f493816f0e61aef24b63021a777111749eb846",
@@ -2770,16 +2770,16 @@
     "shared/conversation/ProxyTransportSettings.tsx": "84da1e1281d4898a85d8f4264dedce903c3332a42fb34e8c05797581b8f0c351",
     "shared/conversation/ProxyTransportSettings.module.less": "372241d300efee94323ca2e110ffa67f25b68b734dfb7cb72dcb701edd548325",
     "shared/android-display/protocol.ts": "07f1dac858eac91201788e42de47fba4287e258bd6b059a7a0f238a30e3431ec",
-    "shared/android-display/AndroidWorkspace.tsx": "a5984f73bfba372ca6de72c1e7c5d9b5927ca938374aed5197fca331bdaa248c",
-    "shared/android-display/useWorkspace.ts": "b83ecc725852bb25a23372609a8daea1b8fa0eda83b8a88f677672470e0b493a",
-    "shared/android-display/Applications.tsx": "9dcbeb7e8a74bd834f3b7cf408475260afe11ace12d2fdd41cb09a9661e7c160",
-    "shared/android-display/Devices.tsx": "24bf1aec6b4ac592925f18547427f6102d064d3c190fa2c9b784dcc80892d3b4",
-    "shared/android-display/Dialogs.tsx": "7bb6a775a7ef82b34b1130079d9e8413a9ec0686d5dfe17fb812a0125833e054",
-    "shared/android-display/Player.tsx": "fc470826af4e769ea168026f15e102ab0dbfb6aa8c09cc8563e6342a6d42bdd1",
-    "shared/android-display/model.ts": "1e4f5ebc3e1c67327063660dc6d0e4749ac8caba971c5e3bfc8370a5bd5b3f60",
-    "shared/android-display/workspace.module.less": "782268c89930821da98eba87bac1da46e74a6d690782c4fb21f7f754ab0dbead",
+    "shared/android-display/AndroidWorkspace.tsx": "d71d2552c4a059c01a266546d3cc8d90337d243bc88a02b72a434460fd114a4a",
+    "shared/android-display/useWorkspace.ts": "65f9b452253dfd330069df2d6a11e2c911ff389199492be9361706e8a4649a06",
+    "shared/android-display/Applications.tsx": "d814e616c2fc0cd6c6965905f09f124ca82bde2a99d30083114d4db5ecaea120",
+    "shared/android-display/Devices.tsx": "d62596f09a28c4953b7980f24a0365a0e52f149f6a4c5ed33e58d6d6d9c7b627",
+    "shared/android-display/Dialogs.tsx": "205e2cf41dc3daf5820cdc4a6407357c62cee8b467e356dee6d00503fdfbbcbb",
+    "shared/android-display/Player.tsx": "262c92a1bf78c70c642e893c2f48728b7ef4d4fcd08452eecd865d6f917f3e71",
+    "shared/android-display/model.ts": "dbcdf13ac47bba21da42ced9ceac0a14638a5f6bad63ce735cf091a8c762857f",
+    "shared/android-display/workspace.module.less": "138edb8e01bda12446fec8810a7bd90ead066cad48134729c0d246cc5c25c104",
     "shared/android-display/media.ts": "51f8a0cdf2f5e7715813dc4b9b7c461a7fbe1e96d4cd2d91c99205f42043532e",
-    "shared/android-display/Toolbar.tsx": "73fed0a557af261f8621acab70c14406fc64172f1c8a13cf05cd8443efccefce",
+    "shared/android-display/Toolbar.tsx": "54769f1defe01e6f40fad1f7dd793efd5d121e3fbc338be42134540854f420ef",
     "shared/android-display/useVideo.ts": "b8c3a0cf6d4a9a3038442c46f519b498665e60688f179a4c367747c2e03686cd",
     "shared/android-display/playback.ts": "26777328b0b6db1f46340eb44e75940ac450f20007b9add8ec8052eefda0f432",
     "shared/android-display/input.ts": "7dfc70c2f3d634b6d342a6cc9ea4375d8a5afcae0f542f197b9a45adaf8b8aa0"

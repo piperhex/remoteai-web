@@ -64,7 +64,9 @@ export function adaptiveSize(landscape: boolean, space: Size, density: number) {
 export function selectedAfterClose(sessions: Session[], selected: string, closed: string) {
   if (selected !== closed) return selected;
   const index = sessions.findIndex(session => session.id === closed);
-  return sessions[index + 1]?.id ?? sessions[index - 1]?.id ?? '';
+  const neighbors = [...sessions.slice(index + 1), ...sessions.slice(0, Math.max(0, index)).reverse()];
+  // A lost display can still be restarted, but prefer a live app if one is available.
+  return (neighbors.find(tab => tab.connected) ?? neighbors[0])?.id ?? '';
 }
 
 export function recall(key: string): string {

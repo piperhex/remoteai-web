@@ -127,7 +127,9 @@ export function useWorkspace(scope: string, client?: AndroidClient) {
   const catalog = useApps(visible ? client : undefined, device?.status === 'online' ? serial : undefined);
   const prefs = usePreferences(scope, serial);
   const tabs = host.sessions;
-  const localTabs = tabs.filter(tab => tab.serial === serial);
+  const localTabs = useMemo(() => tabs.filter(tab => tab.serial === serial), [tabs, serial]);
+  // Keep interrupted sessions selectable for restart, outside the running list and count.
+  const running = useMemo(() => localTabs.filter(tab => tab.connected), [localTabs]);
   const active = localTabs.find(tab => tab.id === selected) ?? localTabs[0];
   const resized = useCallback((tab: Session) => {
     host.update(items => items.map(item => item.id === tab.id && item.config.fit ? tab : item));
@@ -166,7 +168,7 @@ export function useWorkspace(scope: string, client?: AndroidClient) {
     if (session && !config && !restart) return select(session);
     const current = ++selection.current;
     const next = config ?? session?.config ?? DEFAULT_CONFIG;
-    const restarting = restart || !!session && needsRestart(session.config, next);
+    const restarting = restart || !!session && (!session.connected || needsRestart(session.config, next));
     void run(session && !restarting ? true : app, async client => {
       let tab: Session;
       if (!session) {
@@ -195,10 +197,11 @@ export function useWorkspace(scope: string, client?: AndroidClient) {
   });
 
   const refresh = () => { setError(undefined); void host.refresh(); catalog.refresh(); };
-  const target = (app: AndroidApp): Target => ({
-    app, serial, session: localTabs.find(tab => tab.app.package === app.package),
+  const target = (app: AndroidApp, deviceSerial = serial): Target => ({
+    app, serial: deviceSerial,
+    session: tabs.find(tab => tab.serial === deviceSerial && tab.app.package === app.package),
   });
-  return { visible, client, device, devices: host.devices, serial, tabs, localTabs, active, choose, select, open, close,
+  return { visible, client, device, devices: host.devices, serial, tabs, running, active, choose, select, open, close,
     scope, target, prefs, catalog, resized, busy: !!busy, opening: busy === true ? undefined : busy,
     refresh, loading: host.loading, error: error ?? host.error ?? catalog.error };
 }

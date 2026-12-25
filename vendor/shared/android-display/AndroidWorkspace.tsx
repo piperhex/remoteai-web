@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } from 'react';
 import { Button, Spin, theme } from 'antd';
-import { ChevronLeft, ChevronRight, Monitor, MonitorSmartphone, PanelLeftClose,
+import { AlertTriangle, ChevronLeft, ChevronRight, Monitor, MonitorSmartphone, PanelLeftClose,
   PanelLeftOpen, Plus, RefreshCw, X } from 'lucide-react';
 import { t, useLanguage } from '../localization/browserClient';
 import { ChatDevices } from '../remote-chat/views/ChatDevices';
@@ -66,7 +66,7 @@ function AppTab({ session, workspace: ws }: { session: Session; workspace: Works
       title={session.app.name + ' · ' + session.serial} onClick={() => ws.select(session)}>
       <AppIcon app={session.app} /><span className={styles.name}>{session.app.name}</span>
       <span role="img" className={styles.dot} data-online={session.connected}
-        aria-label={label(session.connected ? 'running' : 'offline')} />
+        aria-label={label(session.connected ? 'running' : 'disconnected')} />
     </button>
     <button type="button" className={styles.action} disabled={!!ws.busy}
       aria-label={label('closeApp', { app: session.app.name })} onClick={() => ws.close(session)}>
@@ -102,6 +102,7 @@ export default function AndroidWorkspace(props: WorkspaceProps) {
   const [hosts, setHosts] = useState(false);
   const [info, setInfo] = useState<Target>();
   const [settings, setSettings] = useState<Target>();
+  const display = settings && ws.target(settings.app, settings.serial);
   const palette = { ...surface, '--side': pane.width + 'px', '--title': token.fontSizeHeading5 + 'px',
     '--metadata': token.fontSizeSM + 'px', '--selected': token.controlItemBgActive,
     '--hover': token.controlItemBgHover, '--accent': token.colorPrimary, fontSize: token.fontSize } as CSSProperties;
@@ -139,8 +140,9 @@ export default function AndroidWorkspace(props: WorkspaceProps) {
         </div>
       </div>}
       {ws.error && <div className={styles.warning} role="alert">
+        <AlertTriangle size="1.25em" aria-hidden="true" />
         <span>{label(ws.error)}</span>
-        <Button size="small" onClick={ws.refresh}>{label('retry')}</Button>
+        <Button size="small" onClick={ws.refresh} aria-label={label('retry')}>{label('retry')}</Button>
       </div>}
       {ws.active && ws.client ? <Player key={ws.active.id} client={ws.client} workspace={ws} session={ws.active}
         settings={setSettings} /> : <Empty ws={ws} source={props.source} manage={manage} />}
@@ -152,8 +154,8 @@ export default function AndroidWorkspace(props: WorkspaceProps) {
     {hosts && <ChatDevices devices={props.computers} refresh={props.refreshHosts} localSystem={props.localSystem}
       chooseLocal={props.chooseLocal && (() => { setHosts(false); props.chooseLocal?.(); })}
       choose={id => { setHosts(false); props.chooseComputer(id); }} onClose={() => setHosts(false)} />}
-    {info && <AppInfo target={info} close={() => setInfo(undefined)} />}
-    {settings && <DisplaySettings target={settings} close={() => setSettings(undefined)}
-      apply={config => { setSettings(undefined); ws.open(settings, config); }} />}
+    {info && <AppInfo target={ws.target(info.app, info.serial)} close={() => setInfo(undefined)} />}
+    {display && <DisplaySettings target={display} close={() => setSettings(undefined)}
+      apply={config => { setSettings(undefined); ws.open(display, config); }} />}
   </section>;
 }

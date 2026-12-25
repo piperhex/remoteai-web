@@ -14,8 +14,9 @@ export function AppInfo({ target, close }: { target: Target; close: () => void }
       <dt>{label('package')}</dt><dd>{app.package}</dd>
       <dt>{label('version')}</dt><dd>{app.version || '—'}</dd>
       <dt>{label('device')}</dt><dd>{target.serial}</dd>
-      {session && <><dt>{label('running')}</dt><dd>{label('displayId', { id: session.displayId })}</dd></>}
+      {session?.connected && <><dt>{label('running')}</dt><dd>{label('displayId', { id: session.displayId })}</dd></>}
     </dl>
+    {session && !session.connected && <div role="status">{label('disconnected')}</div>}
   </Modal>;
 }
 
@@ -35,7 +36,8 @@ const fields = {
 
 export function DisplaySettings({ target, close, apply }: SettingsProps) {
   const [config, setConfig] = useState(target.session?.config ?? DEFAULT_CONFIG);
-  const restart = !!target.session && needsRestart(target.session.config, config);
+  const interrupted = target.session?.connected === false;
+  const restart = interrupted || !!target.session && needsRestart(target.session.config, config);
   const valid = config.width * config.height <= 4096 * 2160;
   const keys = Object.keys(fields) as Array<keyof typeof fields>;
   return <Modal open centered title={label('settings')} width={424} onCancel={close}
@@ -59,7 +61,7 @@ export function DisplaySettings({ target, close, apply }: SettingsProps) {
         </label>;
       })}
       {!valid && <p role="alert">{label('invalid')}</p>}
-      {restart && <p role="status">{label('restartHint')}</p>}
+      {restart && <p role="status">{label(interrupted ? 'disconnected' : 'restartHint')}</p>}
     </div>
   </Modal>;
 }

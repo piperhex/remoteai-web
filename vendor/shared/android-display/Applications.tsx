@@ -59,7 +59,7 @@ function Row(props: Props & { app: AndroidApp }) {
         <AppIcon app={app} /><span className={styles.name}>{app.name}</span>
         {favorite && <Star size="1em" fill="currentColor" className={styles.star} aria-label={label('favorites')} />}
         {session && <span className={styles.dot} data-online={session.connected} role="img"
-          aria-label={label(session.connected ? 'running' : 'offline')} />}
+          aria-label={label(session.connected ? 'running' : 'disconnected')} />}
       </button>
       <Dropdown menu={menu} trigger={['click']} overlayClassName={styles.menu}>
         <button type="button" className={styles.quick} aria-label={label('actions', { app: app.name })}>
@@ -102,12 +102,12 @@ export function Applications(props: Props) {
   const ws = props.workspace;
   const [filter, setFilter] = useState<Filter>('all');
   const [query, setQuery] = useState('');
-  const apps = useMemo(() => filterApps(ws.catalog.apps, ws.localTabs, ws.prefs, { query, filter }),
-    [ws.catalog.apps, ws.tabs, ws.serial, ws.prefs.favorites, ws.prefs.recent, query, filter]);
+  const apps = useMemo(() => filterApps(ws.catalog.apps, ws.running, ws.prefs, { query, filter }),
+    [ws.catalog.apps, ws.running, ws.prefs.favorites, ws.prefs.recent, query, filter]);
   const view = useRows(apps, ws.active?.app.package);
   const reset = () => { if (view.list.current) view.list.current.scrollTop = 0; };
   const loading = ws.catalog.loading || ws.loading;
-  const status = ws.device ? label(query ? 'noMatches' : empty[filter]) : label('noDevice');
+  const status = ws.device?.status === 'online' ? label(query ? 'noMatches' : empty[filter]) : undefined;
   return <>
     <div className={styles.tools}>
       <Input allowClear prefix={<Search size="1.15em" />} placeholder={label('search')} value={query}
@@ -123,12 +123,12 @@ export function Applications(props: Props) {
         <div className={styles.rows} style={{ top: view.start * view.height, gridAutoRows: view.height }}>
           {view.rows.map(app => <Row key={app.package} {...props} app={app} />)}
         </div>
-      </div> : <div className={styles.listEmpty} role="status">
+      </div> : (loading || status) && <div className={styles.listEmpty} role="status">
         {loading ? <><Spin size="small" />{label('appsLoading')}</> : status}
       </div>}
     </div>
-    <footer className={styles.footer}><span className={styles.dot} data-online={!!ws.localTabs.length} />
-      {label('count', { count: ws.localTabs.length })}
+    <footer className={styles.footer}><span className={styles.dot} data-online={!!ws.running.length} />
+      {label('count', { count: ws.running.length })}
     </footer>
   </>;
 }

@@ -92,7 +92,7 @@ export function Player({ client, session, workspace: ws, settings }: Props) {
             </Button>
           </> : <><Spin />{label('waiting')}</>}
         </div>}
-        {stats && video.metrics && <div className={styles.stats}>
+        {ready && stats && video.metrics && <div className={styles.stats}>
           <strong>{label('displayId', { id: session.displayId })}</strong>
           <span>{label('statsLine', { ...video.metrics })}</span>
         </div>}

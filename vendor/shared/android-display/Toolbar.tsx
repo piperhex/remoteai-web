@@ -72,7 +72,7 @@ export function Toolbar(props: Props) {
     <Tool title={label('home')} icon={House} global />
     <Tool title={label('tasks')} icon={SquareStack} global />
     <span className={styles.divider} />
-    <Tool title={label('rotate')} icon={RotateCw} onClick={() => act('rotate')} />
+    <Tool title={label('rotate')} icon={RotateCw} onClick={() => act('rotate')} disabled={!video.size} />
     <Tool title={label('capture')} icon={Camera} onClick={() => act('capture')} disabled={!video.size} />
     <Volume video={video} />
     <Zoom zoom={props.zoom} setZoom={props.setZoom} />

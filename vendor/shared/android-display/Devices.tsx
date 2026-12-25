@@ -88,7 +88,8 @@ export function DeviceManager({ workspace: ws, close }: { workspace: Workspace; 
           onChange={event => setCode(event.target.value)} onPressEnter={() => { if (canSubmit) void submit(); }} />
       </label>}
       {message && <div role="status">{label(message)}</div>}
-      <Button type="primary" block disabled={!canSubmit} loading={working} onClick={submit}>{label(mode)}</Button>
+      <Button type="primary" block disabled={!canSubmit} loading={working} onClick={submit}
+        aria-label={label(mode)} aria-busy={working}>{label(mode)}</Button>
     </div>
   </Modal>;
 }
