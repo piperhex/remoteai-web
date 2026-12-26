@@ -83,18 +83,17 @@ test('the map can finish loading while another tab is selected', async ({ page, 
     await paused;
     await route.continue();
   });
-  const frame = page.locator('iframe[title="思维导图"]');
+  const frame = page.locator('.map-decoder iframe[title="思维导图"]');
   try {
     await page.getByRole('button', { name: '思维导图', exact: true }).tap();
     await expect.poll(() => requested).toBe(true);
     await navigate(page, '账号');
     await expect(frame).toBeHidden();
   } finally { release(); }
-  const library = frame.contentFrame().getByText('所有导图', { exact: true });
-  await expect(library).toHaveCount(1);
+  await expect(frame.contentFrame().getByText('所有导图', { exact: true })).toHaveCount(1);
   await expect(page.getByRole('tab', { name: '账号', exact: true })).toHaveAttribute('aria-selected', 'true');
   await navigate(page, '发现');
-  await expect(library).toBeVisible();
+  await expect(page.getByRole('tree', { name: '思维导图' })).toBeVisible();
 });
 
 async function provideProjectMap(page: Page, topic = '周五评审') {
@@ -114,8 +113,8 @@ test('switching through Browser preserves the open map and its undo history', as
   const file = await provideProjectMap(page, '待确认');
   await prepareDiscovery(page, 'light');
   await page.getByRole('button', { name: '思维导图', exact: true }).locator('svg').first().tap();
-  const map = page.frameLocator('iframe[title="思维导图"]');
-  await map.getByRole('button', { name: file.name, exact: true }).tap();
+  await page.getByRole('button', { name: file.name, exact: true }).tap();
+  const map = page.frameLocator('.map-frame iframe[title="思维导图"]');
   const topic = map.locator('.me-root .text');
   await expect(topic).toHaveText('待确认');
   await map.locator('#edit').tap();
@@ -131,7 +130,7 @@ test('switching through Browser preserves the open map and its undo history', as
   await map.locator('#undo').tap();
   await expect(topic).toHaveText('待确认');
   await map.getByRole('button', { name: '返回导图列表' }).tap();
-  await expect(map.getByText('所有导图', { exact: true })).toBeVisible();
+  await expect(page.getByRole('tree', { name: '思维导图' })).toBeVisible();
 });
 
 for (const mode of ['light', 'dark'] as const) {
@@ -143,18 +142,18 @@ for (const mode of ['light', 'dark'] as const) {
       const list = page.locator('.discovery-list');
       const tab = (name: string) => page.locator('.mobile-tabbar').getByRole('tab', { name, exact: true });
       const discover = tab('发现');
-      const frame = page.locator('iframe[title="思维导图"]');
+      const frame = page.locator('.map-frame iframe[title="思维导图"]');
       const maps = frame.contentFrame();
-      const library = maps.getByText('所有导图', { exact: true });
+      const library = page.getByRole('tree', { name: '思维导图' });
       const row = list.getByRole('button', { name: '思维导图' });
       await row.locator('svg').first().tap();
       await expect(library).toBeVisible();
-      const project = maps.getByRole('button', { name: file.name, exact: true });
+      const project = library.getByRole('button', { name: file.name, exact: true });
       await expect(project).toBeVisible();
       await screenshot(page, info, `web-${mode}-map-open`);
       await tab('账号').tap();
       await expect(tab('账号')).toHaveAttribute('aria-selected', 'true');
-      await expect(frame).toBeHidden();
+      await expect(library).toBeHidden();
       await screenshot(page, info, `web-${mode}-accounts`);
       await discover.tap();
       await expect(discover).toHaveAttribute('aria-selected', 'true');
@@ -162,17 +161,24 @@ for (const mode of ['light', 'dark'] as const) {
       await expect(project).toBeVisible();
       await expect(list).toBeHidden();
       await screenshot(page, info, `web-${mode}-map-resumed`);
-      await maps.getByRole('button', { name: '新建导图', exact: true }).tap();
-      const title = maps.getByRole('textbox', { name: '导图名称' });
+      await page.getByRole('button', { name: '新建导图', exact: true }).tap();
+      const dialog = page.getByRole('dialog');
+      const title = dialog.getByRole('textbox', { name: '导图名称' });
       await title.fill('周五评审');
+      await expect(title).toHaveValue('周五评审');
+      await screenshot(page, info, `web-${mode}-map-draft`);
+      // The library's modal blocks the tab bar. Keep the in-page search across tab changes.
+      await dialog.getByRole('button', { name: '取消', exact: true }).tap();
+      await expect(dialog).toBeHidden();
+      const search = page.getByRole('searchbox', { name: '搜索导图名称' });
+      await search.fill('项目');
       for (const name of ['浏览器', '设置', 'Agent Hub', '账号']) {
         await tab(name).tap();
         await expect(tab(name)).toHaveAttribute('aria-selected', 'true');
       }
       await discover.tap();
-      await expect(title).toHaveValue('周五评审');
-      await screenshot(page, info, `web-${mode}-map-draft`);
-      await maps.getByRole('button', { name: '取消', exact: true }).tap();
+      await expect(search).toHaveValue('项目');
+      await expect(project).toBeVisible();
       await project.tap();
       await tab('账号').tap();
       await expect(frame).toBeHidden();
@@ -183,13 +189,13 @@ for (const mode of ['light', 'dark'] as const) {
       await expect(library).toBeVisible();
       await discover.tap();
       await expect(page.locator('#discovery-title')).toBeInViewport();
-      await expect(frame).toHaveCount(0);
+      await expect(page.locator('.mind-map-page')).toHaveCount(0);
       await screenshot(page, info, `web-${mode}-map-reselected`);
       await tab('设置').tap();
       await discover.tap();
       await expect(list).toBeVisible();
       await row.tap();
-      await maps.getByRole('button', { name: '返回发现' }).tap();
+      await page.getByRole('button', { name: '返回发现' }).tap();
       await tab('账号').tap();
       await discover.tap();
       await expect(list).toBeVisible();
@@ -309,8 +315,10 @@ for (const mode of ['light', 'dark'] as const) {
     })), mode);
     await navigate(page, '发现');
     const list = page.locator('.discovery-list');
-    const entries = await list.locator('button').allTextContents();
-    expect(entries).toHaveLength(13);
+    const entries = await list.locator('.discovery-label').allTextContents();
+    expect(entries).toHaveLength(15);
+    expect(entries).toContain('端口映射');
+    expect(entries).toContain('PPT');
     expect(entries.map(label => label.trim())).toContain('表格');
     expect(entries.map(label => label.trim())).toContain('画板');
     expect(entries.map(label => label.trim())).toContain('端口管理');
@@ -321,9 +329,8 @@ for (const mode of ['light', 'dark'] as const) {
         if (label.trim() === '邮箱') {
           await expect(page.getByRole('button', { name: '添加邮箱', exact: true })).toBeVisible();
         }
-        const surface = label.trim() === '思维导图' ? page.frameLocator('iframe[title="思维导图"]') : page;
         const summary = label.trim() === 'Token 汇总';
-        const back = surface.getByRole('button', {
+        const back = page.getByRole('button', {
           name: summary ? '返回上一层' : '返回发现', exact: true,
         });
         await expect(back).toBeVisible();

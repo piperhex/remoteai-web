@@ -7,7 +7,7 @@ import { profileRole } from './i18n/profile';
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Button, Dialog, Form, Input, PullToRefresh, SafeArea, SpinLoading, Toast } from "antd-mobile";
 import { Dropdown, Tooltip, type MenuProps } from "antd";
-import { ChevronRight, CircleGauge, Compass, LayoutDashboard, LogOut, Menu, MessageSquare, MonitorCog,
+import { ChevronRight, CircleGauge, Compass, LogOut, Menu, MessageCircle, MessageSquare, MonitorCog, UsersRound,
   PanelLeftClose, PanelLeftOpen, RefreshCw, Server, Settings, ShieldCheck, Sparkles, SquareTerminal, UserRound,
   type LucideIcon } from "lucide-react";
 import {
@@ -30,8 +30,9 @@ import { TotpPage } from "./components/TotpPage";
 import { TotpSyncSwitch } from '../../../shared/totp/TotpSyncSwitch';
 import { DownloadCountIcon } from '../../../shared/downloads/DownloadCountIcon';
 import { DiscoveryBackButton, DiscoveryPage } from './discovery/DiscoveryPage';
+import { PortMappingsPage } from './discovery/PortMappingsPage';
 import { DiscoveryIcon } from './discovery/DiscoveryIcon';
-import { desktopDiscoveryEntries, desktopDiscoveryIcons, discoveryPreferences } from './discovery/tools';
+import { desktopDiscoveryEntries, discoveryPreferences } from './discovery/tools';
 import { useDiscoveryPins } from '../../../shared/navigation/useDiscoveryPins';
 import { isDiscoveryPage, primaryNavigationPage } from '../../../shared/navigation/discovery';
 import { AccountsPage } from "./accounts/AccountsPage";
@@ -318,13 +319,13 @@ function DevicesPage({ onOpenDesktop }: { onOpenDesktop: (deviceId: string) => v
 }
 
 const navItems: Array<{ key: MobileTab; label: string; icon: LucideIcon; mobileIcon?: LucideIcon }> = [
-  { key: "chat", get label() { return t("client.agentHub.title"); }, icon: SquareTerminal, mobileIcon: MessageSquare },
+  { key: "chat", get label() { return t("client.agentHub.title"); }, icon: SquareTerminal, mobileIcon: MessageCircle },
   { key: "browser", get label() { return t('client.configLabels.browser'); }, icon: Globe },
-  { key: "accounts", get label() { return t("client.app.accounts"); }, icon: UserRound, mobileIcon: LayoutDashboard },
+  { key: "accounts", get label() { return t("client.app.accounts"); }, icon: UserRound, mobileIcon: UsersRound },
   { key: "discover", get label() { return t("client.discovery.title"); }, icon: Compass },
   { key: "settings", get label() { return t("client.app.settings"); }, icon: Settings },
 ];
-const MOBILE_NAVIGATION_ICON_SIZE = 23;
+const MOBILE_NAVIGATION_ICON_SIZE = 25;
 
 function AppShell() {
   const language = useLanguage();
@@ -346,6 +347,7 @@ function AppShell() {
   const desktopLayout = useDesktopLayout();
   useEffect(() => {
     if (!desktopLayout && page === 'android-display') dispatch(pageChanged('discover'));
+    if (desktopLayout && page === 'port-mappings') dispatch(pageChanged('discover'));
   }, [desktopLayout, dispatch, page]);
   const pins = useDiscoveryPins(discoveryPreferences);
   const mailbox = useWebMailbox(session);
@@ -440,7 +442,7 @@ function AppShell() {
 
   const pageDescriptions: Record<Exclude<AppPage,
     'chat' | 'downloads' | 'lounge' | 'browser' | 'mailbox' | 'token-summary' | 'files' | 'ssh' | 'mind-map' | 'notes'
-    | 'remote-desktop' | 'ports' | 'android-display' | 'boards' | 'workbooks'
+    | 'remote-desktop' | 'ports' | 'port-mappings' | 'android-display' | 'boards' | 'workbooks'
     | 'presentations' | 'settings'>, string> = {
     accounts: t("client.app.welcomeBackYourAccountsAtAGlance"),
     discover: t('client.discovery.title'),
@@ -472,6 +474,7 @@ function AppShell() {
     'remote-desktop': null,
     lounge: null,
     discover: discoveryPage, 'token-summary': discoveryPage, ssh: null, files: null, ports: null,
+    'port-mappings': <PortMappingsPage onBack={() => dispatch(pageChanged('discover'))} />,
     'android-display': null,
     downloads: session && <><WebSyncDownloads session={session} devices={devices} />
       <DownloadManagerPage owner={downloadOwner(session)} fromDiscovery={downloadsBack.current === 'discover'}
@@ -503,7 +506,7 @@ function AppShell() {
     <MenuToggleIcon size={20} /></button>;
   const toggleInBrowser = page === 'browser' && desktopLayout;
   const pinnedTools = desktopDiscoveryEntries.filter(entry => pins.pinned.includes(entry.page) && entry.page !== 'browser')
-    .map(entry => ({ key: entry.page, label: t(entry.label), icon: desktopDiscoveryIcons[entry.page] }));
+    .map(entry => ({ key: entry.page, label: t(entry.label), icon: entry.Icon }));
   const mailBadgePage = pins.pinned.includes('mailbox') ? 'mailbox' : 'discover';
   const sidebarItems = [
     ...navItems.filter(item => item.key !== 'browser' || pins.pinned.includes('browser')),
@@ -559,7 +562,7 @@ function AppShell() {
       {page !== 'chat' && page !== 'downloads' && page !== 'lounge' && page !== 'browser' && page !== 'mailbox'
         && page !== 'token-summary' && page !== 'files' && page !== 'ssh' && page !== 'remote-desktop' && page !== 'mind-map'
         && page !== 'notes' && page !== 'boards' && page !== 'ports' && page !== 'workbooks'
-        && page !== 'android-display' && page !== 'presentations'
+        && page !== 'android-display' && page !== 'presentations' && page !== 'port-mappings'
         && <header className="desktop-topbar"><div>
         <span>{pageTitle}</span>{page !== 'settings' && <strong>{pageDescriptions[page]}</strong>}</div>
         {desktopLayout && page === 'settings' && <div className="settings-search-host" ref={setSettingsSearchHost} />}
@@ -592,8 +595,8 @@ function AppShell() {
           accounts: otherPages.accounts, discover: discoveryPage, settings: otherPages.settings,
         }}>
         {isDiscoveryPage(page)
-          && !['files', 'ports', 'android-display', 'downloads', 'token-summary', 'lounge', 'totp', 'devices',
-            'ssh', 'browser', 'mailbox', 'mind-map', 'notes', 'boards', 'workbooks', 'presentations']
+          && !['files', 'ports', 'port-mappings', 'android-display', 'downloads', 'token-summary', 'lounge', 'totp',
+            'devices', 'ssh', 'browser', 'mailbox', 'mind-map', 'notes', 'boards', 'workbooks', 'presentations']
             .includes(page)
           && <DiscoveryBackButton onBack={() => dispatch(pageChanged('discover'))} />}
         {(page === 'lounge' || browserReturnPage === 'lounge') &&

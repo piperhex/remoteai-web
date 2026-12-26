@@ -28,9 +28,6 @@
     background: var(--app-canvas, #ededed);
   }
   .is-primary > .primary-page-track > [data-primary-page="chat"] { overflow: hidden; }
-  .primary-page-pane[data-primary-page="discover"] { scrollbar-width: none; }
-  .primary-page-pane[data-primary-page="discover"]::-webkit-scrollbar { display: none; }
   .primary-page-track.is-swiping { will-change: transform; }
   .primary-page-pane.is-preview { pointer-events: none; }
-  .primary-page-pane .discovery-page { min-height: 100%; }
 }

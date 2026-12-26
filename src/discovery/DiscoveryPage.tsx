@@ -6,11 +6,13 @@ import { t, useLanguage } from '../../../../shared/localization/browserClient';
 import { DownloadCountIcon } from '../../../../shared/downloads/DownloadCountIcon';
 import { UnreadNavigationIcon } from '../../../../shared/lounge/LoungeIcon';
 import { useDesktopLayout } from '../../../../shared/layout/useDesktopLayout';
+import { useMobilePageThemeColor } from '../theme/useMobilePageThemeColor';
 import {
-  desktopDiscoveryEntries, desktopDiscoveryIcons, discoveryIcons, discoveryPreferences, webDiscoveryEntries,
+  desktopDiscoveryEntries, discoveryPreferences, webDiscoveryEntries,
   type DesktopDiscoveryTool,
 } from './tools';
 import './styles.css';
+import './mobile.less';
 
 export function DiscoveryPage({ owner, loungeUnread = 0, mailUnread = 0, pins, onOpen }: {
   owner?: string;
@@ -21,30 +23,27 @@ export function DiscoveryPage({ owner, loungeUnread = 0, mailUnread = 0, pins, o
 }) {
   const language = useLanguage();
   const desktop = useDesktopLayout();
-  const entries = desktop ? desktopDiscoveryEntries : webDiscoveryEntries.filter(entry => entry.page !== 'browser');
-  const icons = desktop ? desktopDiscoveryIcons : discoveryIcons;
+  useMobilePageThemeColor('#f4f5f7');
+  const entries = desktop ? desktopDiscoveryEntries : webDiscoveryEntries;
   return <section className="discovery-page" aria-labelledby="discovery-title">
     <header className="discovery-header">
       {desktop && <Compass size={21} aria-hidden="true" />}
       <h1 id="discovery-title">{t('client.discovery.title')}</h1>
     </header>
     <div className="discovery-list">
-      {entries.map(({ page, label }) => {
-        const Icon = page === 'android-display' ? desktopDiscoveryIcons[page] : icons[page];
+      {entries.map(({ page, label, Icon }) => {
         const name = t(label);
-        const icon = <Icon size={desktop ? 25 : 23} aria-hidden="true" />;
+        const icon = desktop ? <Icon size={25} aria-hidden /> : <Icon size={32} strokeWidth={1.5} aria-hidden />;
         const count = page === 'lounge' ? loungeUnread : !desktop && page === 'mailbox' ? mailUnread : 0;
         const open = <button key={page} type="button" className={`discovery-row discovery-${page}`}
           aria-label={name} aria-description={count > 0 ? String(count) : undefined}
           aria-keyshortcuts={desktop ? 'Shift+F10' : undefined} onClick={() => onOpen(page)}>
           {page === 'downloads'
-            ? <DownloadCountIcon owners={[owner]} target={desktop}>
-              {desktop ? icon : <span data-download-target>{icon}</span>}
-            </DownloadCountIcon>
+            ? <DownloadCountIcon owners={[owner]} target>{icon}</DownloadCountIcon>
             : count > 0 ? <UnreadNavigationIcon unread={count}>{icon}</UnreadNavigationIcon>
             : icon}
-          <span>{name}</span>
-          <ChevronRight className="discovery-chevron" size={desktop ? 20 : 18} aria-hidden="true" />
+          <span className="discovery-label">{name}</span>
+          {desktop && <ChevronRight className="discovery-chevron" size={20} aria-hidden="true" />}
         </button>;
         if (!desktop || !discoveryPreferences.accepts(page)) return open;
         const pinned = pins.pinned.includes(page);

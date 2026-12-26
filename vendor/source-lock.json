@@ -1,9 +1,9 @@
 {
   "repository": "https://github.com/piperhex/remoteai",
-  "revision": "2b1db365054e4b638b7d95b334a9c7a1d2b5722c",
+  "revision": "e5c7ff90a48a0ab6a9fae2ef50200bae33d8a011",
   "sharedSource": {
     "repository": "https://github.com/piperhex/remoteai-shared",
-    "revision": "baa0282d9a8cdd51eba6fd54c17ac14b24f4a76a"
+    "revision": "84c44fda398d30c48bfd86c286a5fff328c309bd"
   },
   "retainedTestSources": {
     "repository": "https://github.com/piperhex/remoteai",
@@ -22,9 +22,9 @@
   },
   "nativeSource": {
     "repository": "https://github.com/piperhex/remoteai-native.git",
-    "revision": "a7ace62a2a301b86c1edf68720bb2d3276a11f35"
+    "revision": "66ed179409875e96b5e867a1158555e1269b2218"
   },
-  "i18n": "https://github.com/piperhex/remoteai-i18n/releases/download/i18n-v0.1.166/remoteai-i18n-0.1.166.tgz",
+  "i18n": "https://github.com/piperhex/remoteai-i18n/releases/download/i18n-v0.1.167/remoteai-i18n-0.1.167.tgz",
   "workbookEditor": {
     "repository": "https://github.com/ChristopherVR/ooxml",
     "revision": "5c3f4679af5e9db3f513748c191b3885b686f2c5",
@@ -233,7 +233,7 @@
     "shared/realtime/deviceStatusConnection.ts": "ef15d4eda810cab26300837173bb11a9d71ce6be9436ca16e15d9b73a018140c",
     "shared/totp/TotpSyncSwitch.tsx": "6fa39ad826906051fa6aca4095f3822be55f7e95d9530f0dd23246e9fd5f2e4a",
     "shared/downloads/DownloadCountIcon.tsx": "4d81eecdb5fc97c698c938ec276edd6864e5e910d0dd1b62f83c9c3018964b84",
-    "shared/navigation/discovery.ts": "f7d23ef51d98adafd0eb736733b2602ab69dad5a289b745bd86a91ca0d67921a",
+    "shared/navigation/discovery.ts": "01b64c848ab75cdfea63ca0419051a2d7d809589ee65505ef20fb8cefe80ea0f",
     "shared/lounge/LoungePage.tsx": "3f105bc5871f3b23f0969906bcfcbc6b4306cda2a123a5bb783df47f742ec58d",
     "shared/lounge/LoungeIcon.tsx": "79132d775b5be9e122e30d6ecc0930bb04b8a939c58645071a1738c0a3162e74",
     "shared/lounge/LoungeAvatar.tsx": "9fd1efd47cd846360f73f27977a971d245e34071e53977d1157f0944d36c6c26",
@@ -1913,7 +1913,7 @@
     "shared/browser/useMobileBrowserHome.ts": "cff187b0ae588a8d2d87b623da77fbf982302202e3266394adfb16e266bd69aa",
     "shared/browser/BrowserHome.tsx": "d1d36e0ce38512f8a162f839825330e770485d8084db5b04ff84c887abcdd838",
     "shared/browser/browserHome.css": "1734ca821077f2e9cc9b3093c7efcdc96d792c68b43b94555bf1313466f7d84b",
-    "shared/browser/BrowserPortMappings.tsx": "7d8f7254c74e663509045e6d9e579600b80cda03ebd0fa06b22e077016ca89e4",
+    "shared/browser/BrowserPortMappings.tsx": "8886575d1c15e15868d7347a72d2eb51007dfef7f4792061d852374ed18ef506",
     "shared/port-mapping/browserMappings.ts": "d446e037ac6f8fb6dc96a4664e442474de20f84884fb0a055e200320511b3cae",
     "shared/browser/browserPortMappings.css": "34fb523d3ad70f341f394df6ec384aadd0a102d0388d77f66d4383249e281e61",
     "shared/browser/BrowserSettings.tsx": "a6086fda225dd23463e3ba2d6494613b5f8a089b127223bf113036bbdf753a6c",

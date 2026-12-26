@@ -11,10 +11,12 @@ import { BrowserSettingsSubmenu } from './BrowserSettingsSubmenu';
 import './browserPortMappings.css';
 
 interface MappingChoicesProps {
-  language: Language; close: () => void; visit: (url: string) => void;
+  language: Language; visit: (url: string) => void;
 }
 
-export function BrowserPortMappingsSetting({ compact, showDialog, ...props }: MappingChoicesProps & {
+type MappingMenuProps = MappingChoicesProps & { close: () => void };
+
+export function BrowserPortMappingsSetting({ compact, showDialog, ...props }: MappingMenuProps & {
   compact: boolean; showDialog: () => void;
 }) {
   const title = uiText('client.portForwarding.portMapping', {}, props.language);
@@ -25,15 +27,15 @@ export function BrowserPortMappingsSetting({ compact, showDialog, ...props }: Ma
   </BrowserSettingsSubmenu>;
 }
 
-export function BrowserPortMappings(props: MappingChoicesProps) {
+export function BrowserPortMappings(props: MappingMenuProps) {
   return <Modal open className="browser-chrome" width={480} zIndex={1800} footer={null} onCancel={props.close}
     title={uiText('client.portForwarding.portMapping', {}, props.language)}>
     <BrowserPortMappingChoices {...props} />
   </Modal>;
 }
 
-function BrowserPortMappingChoices({ language, close, visit, submenu = false }: MappingChoicesProps & {
-  submenu?: boolean;
+export function BrowserPortMappingChoices({ language, close, visit, submenu = false }: MappingChoicesProps & {
+  close?: () => void; submenu?: boolean;
 }) {
   const entries = useSyncExternalStore(browserMappings.subscribe, browserMappings.snapshot);
   const t = marketText(language);
@@ -47,7 +49,7 @@ function BrowserPortMappingChoices({ language, close, visit, submenu = false }: 
     {!entries.length && <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description={t('market.browserNoActiveMappings')} />}
     <div className={`browser-port-mappings${submenu ? ' browser-port-mappings-submenu' : ''}`}>
       {entries.map(entry => <button key={entry.id} type="button" role={submenu ? 'menuitem' : undefined}
-        onClick={() => { visit(entry.url); close(); }}
+        onClick={() => { visit(entry.url); close?.(); }}
         style={{ borderColor: token.colorBorderSecondary, color: token.colorText }}>
         <ArrowLeftRight size={18} style={{ color: token.colorPrimary }} />
         <span><strong>{entry.url}</strong><small style={{ color: token.colorTextSecondary }}>{entry.target}</small></span>

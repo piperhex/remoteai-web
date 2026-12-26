@@ -1,27 +1,21 @@
-import { BarChart3, Coffee, Download, EthernetPort, FileSpreadsheet, FolderOpen, GalleryVerticalEnd, Globe,
-  Laptop, LayoutGrid, Mail,
-  MonitorSmartphone, Network, NotebookPen, Presentation, Projector, Server, ShieldCheck } from 'lucide-react';
+import { BarChart3, Coffee, Download, EthernetPort, FileSpreadsheet, FolderOpen, Globe, Laptop, Mail,
+  MonitorSmartphone, Network, NotebookPen, Presentation, Projector, ShieldCheck } from 'lucide-react';
 import { discoveryEntriesFor } from '../../../../shared/navigation/discovery';
 import { SshIcon } from '../../../../shared/terminal/SshIcon';
+import { mobileDiscoveryIcons } from './mobileIcons';
 
-export const discoveryIcons = {
-  ports: EthernetPort,
-  boards: Presentation,
-  notes: NotebookPen,
-  workbooks: LayoutGrid,
-  presentations: GalleryVerticalEnd,
-  'mind-map': Network,
-  files: FolderOpen, lounge: Coffee, mailbox: Mail, browser: Globe, devices: Server, ssh: SshIcon, totp: ShieldCheck,
+const desktopDiscoveryIcons = {
+  boards: Presentation, files: FolderOpen, lounge: Coffee, mailbox: Mail, browser: Globe, ssh: SshIcon, totp: ShieldCheck,
   downloads: Download, 'token-summary': BarChart3,
-};
-export const desktopDiscoveryIcons = {
-  ...discoveryIcons, workbooks: FileSpreadsheet, presentations: Projector, devices: Laptop,
-  'android-display': MonitorSmartphone,
+  notes: NotebookPen, workbooks: FileSpreadsheet, presentations: Projector, 'mind-map': Network,
+  'android-display': MonitorSmartphone, ports: EthernetPort, devices: Laptop,
 };
 
-export const webDiscoveryEntries = discoveryEntriesFor(discoveryIcons, 'mobile');
-export const desktopDiscoveryEntries = discoveryEntriesFor(desktopDiscoveryIcons).filter(entry =>
-  entry.page !== 'files' && entry.page !== 'lounge');
+export const webDiscoveryEntries = discoveryEntriesFor(mobileDiscoveryIcons, 'mobile')
+  .map(entry => ({ ...entry, Icon: mobileDiscoveryIcons[entry.page] }));
+export const desktopDiscoveryEntries = discoveryEntriesFor(desktopDiscoveryIcons)
+  .filter(entry => entry.page !== 'files' && entry.page !== 'lounge')
+  .map(entry => ({ ...entry, Icon: desktopDiscoveryIcons[entry.page] }));
 export type DesktopDiscoveryTool = typeof desktopDiscoveryEntries[number]['page'];
 
 export const discoveryPreferences = {

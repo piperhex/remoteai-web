@@ -4,7 +4,7 @@
 .discovery-page { min-height: 100dvh; color: var(--app-ink, #181818); }
 .discovery-header { min-height: 44px; display: flex; align-items: center; justify-content: center; padding: 6px 12px; }
 .discovery-header h1 { margin: 0; font-size: 18px; font-weight: 600; line-height: 1.56; }
-.discovery-header h1, .discovery-row > span, .discovery-back > span { padding-block: 2px; }
+.discovery-header h1, .discovery-label, .discovery-back > span { padding-block: 2px; }
 .discovery-list { padding-bottom: 20px; }
 .discovery-row {
   width: 100%; min-height: 58px; display: flex; align-items: center; gap: 18px;
@@ -12,7 +12,7 @@
   color: inherit; background: var(--app-surface, #fff); font: inherit; text-align: left; cursor: pointer;
 }
 .discovery-row > svg { flex-shrink: 0; }
-.discovery-row > span { flex: 1; min-width: 0; font-size: 17px; line-height: 1.53; overflow-wrap: anywhere; }
+.discovery-label { flex: 1; min-width: 0; font-size: 17px; line-height: 1.53; overflow-wrap: anywhere; }
 .discovery-devices > svg:first-child { color: var(--app-info, #3984db); }
 .discovery-mailbox > svg:first-child,
 .discovery-android-display > svg:first-child,
@@ -130,17 +130,4 @@
   .lounge-active .lounge-emoji-control > button { min-width: 44px; min-height: 44px; }
   .lounge-active .lounge-composer textarea { min-height: 48px; font-size: 16px; }
   .lounge-active .lounge-composer footer small { display: none; }
-  .discovery-active .main-content,
-  .discovery-page { min-height: calc(100dvh - var(--mobile-tabbar-height) - env(safe-area-inset-bottom)); }
-  .discovery-header { padding-top: max(6px, env(safe-area-inset-top)); }
-  .discovery-row { min-height: 48px; padding: 6px 8px; gap: 4px; }
-  .discovery-row > span { font-size: 15px; }
-  .discovery-row:not(.discovery-devices) > svg:first-child { color: var(--app-accent, #07b775); }
-  /* Keep counts beside the chevron so all labels start at the same inset. */
-  .discovery-row > .lounge-nav-icon, .discovery-row > .download-count-icon { display: contents !important; }
-  .discovery-row [data-download-target] { display: inline-flex; }
-  .discovery-row .lounge-nav-icon .lounge-nav-badge, .discovery-row .download-count-badge {
-    position: static; order: 1; flex: none; min-height: 1.25em; white-space: nowrap;
-  }
-  .discovery-row .discovery-chevron { order: 2; }
 }

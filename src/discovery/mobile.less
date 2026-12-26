@@ -1,0 +1,55 @@
+@import "../../../../shared/chat/threadScrollbar.less";
+
+@media (max-width: 860px) {
+  .app-shell.discovery-active, .discovery-page { background: var(--app-canvas, #f4f5f7); }
+  .discovery-page {
+    display: flex; flex-direction: column; height: 100%; min-height: 0;
+    padding-top: env(safe-area-inset-top);
+  }
+  .discovery-header { flex: none; min-height: 50px; }
+  .discovery-list {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start;
+    gap: 13px 8px; padding: 17px 10px 20px;
+    flex: 1; min-height: 0; overflow-y: auto;
+    .thread-scrollbar(var(--app-muted, #838892));
+  }
+  .discovery-row {
+    min-height: 70px; margin: 0; gap: 10px; padding: 12px 10px 12px 16px; border-radius: 10px;
+    box-shadow: 0 2px 6px #1a24321a, 0 1px 2px #1a24320a;
+    text-align: start;
+  }
+  .discovery-label { font-weight: 500; line-height: 1.47; text-wrap: balance; }
+  .discovery-list .discovery-row > :first-child { flex: none; color: var(--app-accent, #0acb78); }
+  .discovery-list .discovery-devices > svg:first-child { color: var(--app-info, #198edb); }
+  .discovery-row .lounge-nav-badge, .discovery-row .download-count-badge {
+    left: auto; right: -6px; top: -10px; height: auto; min-height: 17px;
+  }
+  .discovery-active .mobile-tabbar { box-shadow: 0 -2px 8px #314c3d0a; }
+  .discovery-active .mobile-tab[aria-selected="false"] { color: var(--app-muted, #858991); }
+  .discovery-active .mobile-tab .lucide-settings {
+    fill: currentColor;
+    circle { fill: var(--app-surface, #fff); }
+  }
+  .mobile-tab[aria-selected="true"] .lucide-compass {
+    color: var(--app-accent, #00c98b); border-radius: 50%; background: currentColor;
+    path { stroke: var(--app-surface, #fff); fill: var(--app-surface, #fff); }
+  }
+
+  .discovery-mappings {
+    display: flex; flex-direction: column; padding-top: env(safe-area-inset-top);
+    height: calc(100dvh - var(--mobile-tabbar-height) - env(safe-area-inset-bottom));
+    background: var(--app-canvas, #f8fafc); color: var(--app-ink, #181818);
+    > header {
+      display: grid; grid-template-columns: 1fr 2fr 1fr; align-items: center;
+      padding: 6px 12px; text-align: center;
+    }
+    .discovery-back { min-width: 44px; min-height: 44px; justify-self: start; padding: 0; }
+    h1 { font-size: 18px; font-weight: 600; line-height: 1.56; overflow-wrap: anywhere; }
+    .discovery-mapping-choices {
+      flex: 1; min-height: 0; overflow-y: auto; padding: 8px 16px 24px; line-height: 1.6;
+      .thread-scrollbar(var(--app-muted, #838892));
+    }
+    p { margin-bottom: 8px; }
+    .browser-port-mappings { max-height: none; overflow: visible; }
+  }
+}

@@ -1,4 +1,6 @@
 import { expect, test } from '@playwright/test';
+import { testText } from '../../../scripts/i18n-fixture.mjs';
+import { swipeUpList } from './chat-device-fixture';
 import { login, navigate, screenshot } from './chat-helpers';
 
 test.beforeEach(async ({ page }) => {
@@ -48,7 +50,7 @@ test('only list activations report one click and navigation works on legacy serv
 test('Discover adapts the number of entries per row to the viewport', async ({ page }, info) => {
   const cards = page.locator('.discovery-list:visible .discovery-row');
   await expect(cards.first()).toBeVisible();
-  const sizes = info.project.name === 'mobile' ? [[390, 1], [860, 1]]
+  const sizes = info.project.name === 'mobile' ? [[320, 2], [390, 2], [860, 2]]
     : [[861, 4], [1279, 4], [1280, 5], [1599, 5], [1600, 6], [1920, 6]];
   for (const [width, columns] of sizes) {
     await page.setViewportSize({ width, height: 900 });
@@ -60,34 +62,90 @@ test('Discover adapts the number of entries per row to the viewport', async ({ p
   }
 });
 
-test('Discover keeps the phone list aligned and scrollable without a scrollbar', async ({ page, isMobile }) => {
-  test.skip(!isMobile, 'Desktop uses a grid of cards.');
-  await page.setViewportSize({ width: 320, height: 640 });
-  const pane = page.locator('[data-primary-page="discover"]');
-  const rows = pane.locator('.discovery-row');
-  await expect(rows.first()).toBeVisible();
-  const names = await rows.evaluateAll(items => items.map(item => item.getAttribute('aria-label')));
-  expect(names.slice(0, 4)).toEqual(['在线交流', '下载管理', '2FA', '邮箱']);
-  const spacing = await rows.evaluateAll(items => items.map(item => {
-    const row = item.getBoundingClientRect();
-    const icon = item.querySelector('svg')!.getBoundingClientRect();
-    const label = item.querySelector(':scope > span:last-of-type')!.getBoundingClientRect();
-    const arrow = item.querySelector('.discovery-chevron')!.getBoundingClientRect();
-    return [icon.left - row.left, label.left - icon.right, row.right - arrow.right, row.height];
-  }));
-  for (const distances of spacing) expect(distances).toEqual([8, 4, 8, 48]);
-  await expect(rows.first()).toHaveCSS('padding', '6px 8px');
-  await expect(pane).toHaveCSS('scrollbar-width', 'none');
-  await expect(rows.last()).not.toBeInViewport();
-  await rows.last().scrollIntoViewIfNeeded();
-  await expect(rows.last()).toBeInViewport({ ratio: 1 });
+for (const theme of ['light', 'dark']) for (const fontSize of [14, 18]) {
+  test(`Discover phone cards fit and scroll in ${theme} at ${fontSize}px`, async ({ page, isMobile }, info) => {
+    test.skip(!isMobile, 'Phone layout only.');
+    await page.setViewportSize({ width: 393, height: 810 });
+    await page.evaluate(({ theme, fontSize }) => {
+      localStorage.setItem('codex-switch:global-font-size', String(fontSize));
+      window.dispatchEvent(new StorageEvent('storage', { key: 'codex-switch.web.theme.v1', newValue: theme }));
+    }, { theme, fontSize });
+    const list = page.locator('.discovery-list');
+    const cards = list.getByRole('button');
+    const name = `web-phone-${theme}-${fontSize}`;
+    await expect(list.locator('.discovery-chevron')).toHaveCount(0);
+    await expect(list.locator('.discovery-label')).toHaveText([
+      '在线交流', '下载管理', '2FA', '邮箱', '笔记', '表格', '思维导图', '画板', '端口映射', '端口管理',
+      '设备', '文件浏览', 'PPT', 'SSH', 'Token 汇总',
+    ]);
+    await expect(cards.last()).toBeInViewport({ ratio: 1 });
+    expect(await list.evaluate(el => el.scrollHeight === el.clientHeight)).toBe(true);
+    await screenshot(page, info, name, 'initial');
+    await page.setViewportSize({ width: 320, height: 600 });
+    await expect(cards.last()).not.toBeInViewport();
+    const layout = await cards.evaluateAll(items => items.map(item => {
+      const card = item.getBoundingClientRect();
+      const icon = item.querySelector('svg')!.getBoundingClientRect();
+      const label = item.querySelector('.discovery-label')!;
+      return [card.width, icon.left - card.left, icon.width, label.getBoundingClientRect().left - icon.right,
+        label.scrollWidth <= label.clientWidth, label.scrollHeight <= label.clientHeight, card.height >= 70];
+    }));
+    for (const metrics of layout) expect(metrics).toEqual([layout[0][0], 16, 32, 10, true, true, true]);
+    expect(await list.evaluate(el => [el.getBoundingClientRect().right, el.scrollWidth === el.clientWidth,
+      getComputedStyle(el, '::-webkit-scrollbar').width])).toEqual([320, true, '8px']);
+    await screenshot(page, info, name + '-narrow', 'initial');
+    await swipeUpList(list);
+    await expect(cards.last()).toBeInViewport({ ratio: 1 });
+    await expect(page.locator('#discovery-title')).toBeInViewport();
+    await screenshot(page, info, name + '-end', 'initial');
+  });
+}
+
+test('phone cards keep the compact PPT label across offline language changes', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'Phone layout only.');
+  await page.setViewportSize({ width: 320, height: 600 });
+  await page.context().setOffline(true);
+  const list = page.locator('.discovery-list');
+  for (const language of ['en', 'ru', 'ja', 'zh']) {
+    await page.evaluate(value => {
+      const key = 'codex-switch.web.language.v1';
+      localStorage.setItem(key, value);
+      window.dispatchEvent(new StorageEvent('storage', { key, newValue: value }));
+    }, language);
+    await expect(page.locator('#discovery-title')).toHaveText(testText('client.discovery.title', {}, language));
+    await expect(list.getByRole('button', { name: 'PPT', exact: true })).toHaveCount(1);
+    await expect(list.getByRole('button')).toHaveCount(15);
+    expect(await list.evaluate(el => el.scrollWidth === el.clientWidth)).toBe(true);
+  }
+});
+
+test('large unread counts stay clear of the phone card label', async ({ page, isMobile }, info) => {
+  test.skip(!isMobile, 'Phone layout only.');
+  await page.route('**/api/mailbox/unread**', route => route.fulfill({ json: { counts: { team: 123 } } }));
+  await page.setViewportSize({ width: 320, height: 600 });
+  await page.evaluate(() => localStorage.setItem('codex-switch:global-font-size', '18'));
+  await page.reload();
+  await navigate(page, '发现');
+  const card = page.locator('.discovery-list').getByRole('button', { name: '邮箱', exact: true });
+  const badge = card.locator('.lounge-nav-badge');
+  await expect(badge).toHaveText('99+');
+  await expect(card).toHaveAttribute('aria-description', '123');
+  const box = (await badge.boundingBox())!;
+  expect(box.x + box.width).toBeLessThan((await card.locator('.discovery-label').boundingBox())!.x);
+  expect(box.x).toBeGreaterThan((await card.boundingBox())!.x);
+  await screenshot(page, info, 'web-phone-unread', 'initial');
 });
 
 test('Discover pins control desktop shortcuts and preserve phone navigation', async ({ page }, info) => {
   const gallery = page.locator('.discovery-page:visible');
   if (info.project.name === 'mobile') {
     await expect(gallery.locator('button[aria-pressed]')).toHaveCount(0);
-    await expect(gallery.getByRole('button')).toHaveCount(13);
+    await expect(gallery.getByRole('button')).toHaveCount(15);
+    await gallery.getByRole('button', { name: '端口映射', exact: true }).tap();
+    await expect(page.getByRole('heading', { name: '端口映射' })).toBeVisible();
+    await expect(page.locator('.discovery-mappings')).toContainText('网页仅预览目标地址');
+    await screenshot(page, info, 'web-phone-mappings', 'initial');
+    await page.getByRole('button', { name: '返回发现', exact: true }).tap();
     await expect(gallery.getByRole('button', { name: '表格', exact: true })).toBeVisible();
     await expect(gallery.getByRole('button', { name: '画板', exact: true })).toBeVisible();
     await expect(gallery.getByRole('button', { name: '端口管理', exact: true })).toBeVisible();
@@ -123,7 +181,7 @@ test('Discover pins control desktop shortcuts and preserve phone navigation', as
     if (await add.count()) await add.click();
   }
   await expect(gallery).toBeVisible();
-  await expect(gallery.locator('button[aria-pressed="true"]')).toHaveCount(12);
+  await expect(gallery.locator('button[aria-pressed="true"]')).toHaveCount(14);
   await expect(sidebar.getByRole('button', { name: '画板', exact: true })).toBeVisible();
   await expect(sidebar.getByRole('button', { name: '表格', exact: true })).toBeVisible();
   await expect(sidebar.getByRole('button', { name: '邮箱', exact: true })).toBeVisible();
