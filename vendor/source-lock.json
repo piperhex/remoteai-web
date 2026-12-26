@@ -1,13 +1,13 @@
 {
   "repository": "https://github.com/piperhex/remoteai",
-  "revision": "49fb0cd6394e46cde3145c35442cb3764d3151cc",
+  "revision": "808a97ef36f441f2f196ccd2cc2caf2665669055",
   "sharedSource": {
     "repository": "https://github.com/piperhex/remoteai-shared",
-    "revision": "32ae8cd36a37aff3d62bca64ca3ae3bd4f34eeea"
+    "revision": "444d163912f9fbb03c4adf31606c37154b3152d7"
   },
   "nativeSource": {
     "repository": "https://github.com/piperhex/remoteai-native.git",
-    "revision": "d7aa6f5a958cfb5bcc40e7b496ac9052c1284d50"
+    "revision": "a7ace62a2a301b86c1edf68720bb2d3276a11f35"
   },
   "i18n": "https://github.com/piperhex/remoteai-i18n/releases/download/i18n-v0.1.166/remoteai-i18n-0.1.166.tgz",
   "workbookEditor": {
@@ -2554,7 +2554,7 @@
     "shared/workbooks/BrowserEditor.tsx": "e4c3d756ed5f10535b401c9fecf2d65fcdd56edfe7f01e78a81c59f54405c9d4",
     "shared/workbooks/browserFiles.ts": "7590cc66b80b1bdb83a17f135daa0ceacb226f003940df28e7364c1a99500f6b",
     "shared/workbooks/browserStore.ts": "617e77945427d3c99c50294b6c6f443ebf91391a920e5a6ecd22420a9a708b1e",
-    "shared/workbooks/library.ts": "bd507d826e337e32bbbf5d26545cf8f0a2995d689011b2450ef9f635538f84ad",
+    "shared/workbooks/library.ts": "a07fd16d542dd64f5fa1a3d5a0199973cc2d62168758a00033899d7161a06ae1",
     "shared/workbooks/model.ts": "a73c36b2b45e18f220327de70357a399ce2f03966b4e7ff0187f28cd7ba27067",
     "shared/workbooks/useWorkbooks.ts": "f22cf12f1cdc8e5cc668e3d4f086963fe033e3a840fcdba78bcd83cdb5011c40",
     "shared/workbooks/workbooks.less": "8429bfa54f08ad099fc8c4412eddcd8f5b1fcf18736d6b98a7b8ad14cebf8537",
@@ -2562,7 +2562,7 @@
     "shared/workbooks/editorMessages.ts": "948034e3074606bd39b49002c62eea84a9761e573c6ddb60338c073c09865c31",
     "shared/workbooks/protocol.ts": "5a3264337d9165bae0b75a1bade0b5b00255548c198111538c7c14ea63ff0f6e",
     "shared/workbooks/session.ts": "42b34d1e013a9e26140b07c1e7ca1344e982b4c372dafbd2e988f39bf6469249",
-    "packages/xlsx-viewer/editor.txt": "13bcc3f5d9393685a5bd8a6c2dd04c86231e6c8380191a8fd40f10b4b0f176b2",
+    "packages/xlsx-viewer/editor.txt": "e791c74115cf84b45d1d78a85a7e565f9f66731673887616613ee33f2bab48bc",
     "shared/boards/boardsPlugin.ts": "abfb440235bb4f9824de3c571dfdddbf00b7860fb39ff14a066349fc716ef328",
     "shared/boards/BoardsPage.tsx": "5a8d561339bf0496961479fcf615453ff2c54690108804b9fe604c850f868917",
     "shared/boards/library.ts": "1354c09fd728c18d85afea90d9cd7704093e3e812fda3878d8bb1fd053b48a99",
