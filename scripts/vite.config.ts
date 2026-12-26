@@ -17,7 +17,8 @@ export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, currentDir, "");
   const apiTarget = env.VITE_DEV_API_URL || "http://127.0.0.1:8080";
   return {
-    plugins: [react(), notesPlugin(), imageEditorPlugin(), pdfAssetsPlugin(), officeAssetsPlugin(), webVersionPlugin(),
+    plugins: [react(), notesPlugin(), imageEditorPlugin(), pdfAssetsPlugin(), webVersionPlugin(),
+      officeAssetsPlugin(new URL('../../../packages/ppt/', import.meta.url)),
       boardsPlugin(new URL('../../../packages/excalidraw/', import.meta.url)),
       workbookPlugin(new URL('../../../packages/xlsx-viewer/', import.meta.url))],
     css: { postcss: { plugins: [fontSizePlugin()] } },

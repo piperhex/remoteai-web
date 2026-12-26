@@ -17,6 +17,7 @@ import type { BrowserDataPage, BrowserTabPage } from '../provider-market/browser
 import { dataPageTitleKeys } from './data/presentation';
 import { LocalFileSurface } from './LocalFileSurface';
 import { RecentWorkbooksContext } from '../workbooks/useWorkbookPreview';
+import { BrowserResourcesContext } from '../file-preview/workspace/browserResources';
 import { ownsOptionsLocation } from './extensions/optionsPage';
 import { ExtensionOptionsSurface } from './extensions/ExtensionOptionsSurface';
 
@@ -37,6 +38,7 @@ export function BrowserPages({ browser, t, manager, compact, query, blocked, sel
 }) {
   const { tabs, activeId, Surface, commands, open } = browser;
   const recents = useContext(RecentWorkbooksContext);
+  const resources = useContext(BrowserResourcesContext);
   // Reordering iframe ancestors reloads their documents, even when React keeps the same keys.
   const pageOrder = useRef<string[]>([]);
   pageOrder.current = pageOrder.current.filter(id => tabs.some(tab => tab.id === id));
@@ -78,8 +80,9 @@ export function BrowserPages({ browser, t, manager, compact, query, blocked, sel
     {pages.map(entry => {
       const title = entry.dataPage ? t(dataPageTitleKeys[entry.dataPage.kind])
         : entry.title || entry.url || t('market.browserNewTab');
-      const mounted = !compact || resident.includes(entry.id);
       const file = entry.localFiles?.get(entry.url);
+      const mounted = !compact || resident.includes(entry.id)
+        || Boolean((file ?? resources.get(entry.id))?.beforeDiscard);
       const options = ownsOptionsLocation(entry.extensionOptions, entry.url) ? entry.extensionOptions : undefined;
       const command = commands[entry.id];
       return <SwipeableBrowserPage key={entry.id} id={`page-${entry.id}`} role={manager ? 'group' : 'tabpanel'}
@@ -100,6 +103,7 @@ export function BrowserPages({ browser, t, manager, compact, query, blocked, sel
           manager={manager} covered={home(entry.id)}>
           {mounted && file && <RecentWorkbooksContext.Provider value={entry.incognito ? undefined : recents}>
             <LocalFileSurface address={file}
+              active={open && entry.id === activeId && !blocked && !manager && !home(entry.id)}
               key={JSON.stringify([entry.url, command?.action === 'reload' ? command.sequence : 0])}
               select={selected => browser.onOpenFile(entry.id, { ...file, file: selected })} />
           </RecentWorkbooksContext.Provider>}

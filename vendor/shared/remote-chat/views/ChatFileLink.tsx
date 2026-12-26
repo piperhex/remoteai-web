@@ -10,14 +10,17 @@ import { FileMenu } from '../../conversation/FileMenu';
 import fileStyles from '../../conversation/FileMenu.module.less';
 import { chatBrowserResource } from './chatBrowserResource';
 import { ExternalWebsiteLink } from '../../browser/ExternalWebsiteLink';
+import { PresentationLinks } from '../../chat/projectPresentation';
 
 export const ChatFileContext = createContext<FilePreviewContext | null>(null);
 
 function FilePreviewLink({ path, line, column, children }: FileReference & { children: ReactNode }) {
   const context = useContext(ChatFileContext)!;
   const panel = useContext(DetailsContext);
+  const presentations = useContext(PresentationLinks);
   const [preview, setPreview] = useState(false);
   const open = () => {
+    if (presentations?.open(path)) return;
     if (panel?.openResource) {
       panel.openResource(chatBrowserResource({ path, line, column }, context));
     } else if (panel?.openRemoteFile && !isDownloadOnlyFile(path)) {
@@ -25,7 +28,8 @@ function FilePreviewLink({ path, line, column, children }: FileReference & { chi
     } else setPreview(true);
   };
   return <span className="chat-file-link">
-    <button type="button" className={fileStyles.link} disabled={!context.ready || !context.threadId}
+    <button type="button" className={fileStyles.link}
+      disabled={(!context.ready || !context.threadId) && !presentations?.canOpen(path)}
       onClick={open}>{children}</button>
     {preview && <ChatFilePreview path={path} line={line} context={context} onClose={() => setPreview(false)} />}
   </span>;

@@ -25,12 +25,11 @@ export function WebsitePreview(props: {
     <BrowserResourcesContext.Provider value={browser.resources}>
     <BrowserContents {...browser} embedded language={guiLanguage()} open={props.active && !props.resizing}
       Surface={ResourceBrowserSurface} fullscreen={props.expanded} toggleFullscreen={props.toggleExpanded}
-      onClose={props.onClose} onCloseTab={id => {
-        browser.onCloseTab(id); if (browser.tabs.length === 1) props.onClose();
-      }} onCloseTabs={ids => {
-        browser.onCloseTabs(ids);
-        if (browser.tabs.every(tab => ids.includes(tab.id))) props.onClose();
-      }} tabBarStart={props.navigation && (props.navigation.canGoBack || props.navigation.canGoForward)
+      onClose={props.onClose} onCloseTab={id => browser.onCloseTab(id,
+        browser.tabs.length === 1 ? props.onClose : undefined)}
+      onCloseTabs={ids => browser.onCloseTabs(ids,
+        browser.tabs.every(tab => ids.includes(tab.id)) ? props.onClose : undefined)}
+      tabBarStart={props.navigation && (props.navigation.canGoBack || props.navigation.canGoForward)
         ? <PreviewNavigation navigation={props.navigation} /> : undefined}
       actions={<><CopyButton text={url} label={uiText('client.mobile.copyLink')} />
         <button type="button" aria-label={openLabel} disabled={!externalUrl}

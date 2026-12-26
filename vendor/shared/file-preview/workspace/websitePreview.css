@@ -8,6 +8,7 @@
 .website-preview-browser .pm-browser-toolbar { gap: 3px; padding: 8px; }
 .website-preview-browser .pm-browser-toolbar form { gap: 4px; padding: 0 6px; }
 .website-preview-browser .pm-browser-surface iframe { position: absolute; inset: 0; }
+.website-preview-browser .pm-browser-surface .presentation-page iframe { position: relative; inset: auto; }
 .website-browser-stream { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain;
   object-position: top center; background: var(--panel-bg); }
 .website-resource-page, .website-file-content {

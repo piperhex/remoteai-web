@@ -55,7 +55,7 @@ export function ChatTools(props: Props) {
     workspace?.tabs.open(id);
   };
   const openGit = () => { hideTools(); git.open(props.cwd); workspace?.tabs.open(workspaceTabId.git(props.cwd)); };
-  useWorkspaceLauncher({ id: 'files', tabId: workspaceTabId.files(props.cwd),
+  useWorkspaceLauncher({ id: 'files', tabId: workspaceTabId.files(props.cwd), cwd: props.cwd,
     enabled: props.active && props.connected && Boolean(props.cwd), open: openFiles });
   useWorkspaceLauncher({ id: 'git', tabId: workspaceTabId.git(props.cwd),
     enabled: props.active && props.connected && Boolean(props.cwd), open: openGit });

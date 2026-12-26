@@ -1,0 +1,29 @@
+.files-presentation[open] {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  max-width: none;
+  border: none;
+  overflow: hidden;
+
+  > header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 14px;
+    box-sizing: border-box;
+    min-height: 60px;
+    border-bottom: 1px solid var(--git-border);
+    > div { flex: 1; min-width: 0; }
+    strong { display: block; font-size: 16px; line-height: 1.5; font-weight: 600; }
+    small { display: block; color: var(--git-muted); overflow-wrap: anywhere; font-size: 12px; line-height: 1.5; }
+    button { display: grid; place-items: center; width: 44px; min-height: 44px; color: inherit; }
+  }
+}

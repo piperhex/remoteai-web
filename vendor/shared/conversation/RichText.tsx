@@ -17,6 +17,7 @@ import { CodeReviewComment } from "./CodeReviewComment";
 import { messageSections } from "./messageDirectives";
 import { MarkdownTable } from "./MarkdownTable";
 import { remarkWebLinks } from "./remarkWebLinks";
+import { remarkPresentations } from "./remarkPresentations";
 
 const COMPONENTS: Components = {
   a: ({ href, children }) => <MessageLink href={href}>{children}</MessageLink>,
@@ -24,7 +25,7 @@ const COMPONENTS: Components = {
   pre: ({ children }) => <CodeBlock>{children}</CodeBlock>,
   table: ({ children }) => <MarkdownTable>{children}</MarkdownTable>,
 };
-const PLUGINS = [remarkGfm, remarkWebLinks, remarkMath, remarkBreaks];
+const PLUGINS = [remarkGfm, remarkWebLinks, remarkMath, remarkBreaks, remarkPresentations];
 
 // Changes to copy/fork controls must not parse completed Markdown again.
 const MarkdownSection = memo(function MarkdownSection({ text }: { text: string }) {

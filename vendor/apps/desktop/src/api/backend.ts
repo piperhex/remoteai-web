@@ -387,6 +387,7 @@ function readPreviewProviders(): Provider[] {
         modelApiFormats: normalizeModelApiFormats(models, provider.modelApiFormats),
         imageInputModels: normalizeModelSubset(models, provider.imageInputModels),
         imageInputModelsConfigured: Boolean(provider.imageInputModelsConfigured),
+        imageUploadEnabled: provider.imageUploadEnabled === true,
         contextWindow: provider.contextWindow ?? null,
         modelSelectionControlledByCodex: kind === "openai"
           ? true
@@ -423,12 +424,13 @@ function previewLocalProxyStatus(): LocalProxyStatus {
     : 0;
   const running = port > 0 && window.localStorage.getItem(LOCAL_PROXY_PREVIEW_KEY) === "true";
   const storedTier = window.localStorage.getItem(LOCAL_PROXY_SERVICE_TIER_PREVIEW_KEY);
-  const serviceTier = running && (storedTier === "ultrafast" || storedTier === "priority") ? storedTier : "default";
+  const serviceTier = running && (storedTier === "follow" || storedTier === "ultrafast" || storedTier === "priority")
+    ? storedTier : "default";
   return {
     activeProviderGroup: window.localStorage.getItem(ACTIVE_GROUP_PREVIEW_KEY),
     running,
     serviceTier,
-    fastModeEnabled: serviceTier !== "default",
+    fastModeEnabled: serviceTier === "priority" || serviceTier === "ultrafast",
     fastModeAvailable: running,
     address: window.localStorage.getItem(LOCAL_PROXY_LISTEN_ALL_INTERFACES_PREVIEW_KEY) === "true" ? "0.0.0.0" : "127.0.0.1",
     port,
@@ -790,13 +792,14 @@ export async function saveProviderProfile(provider: ProviderInput): Promise<Prov
     const model = selectedModel || (models[0] ?? "");
     const apiFormat = kind === "openai" ? "openaiResponses" : provider.apiFormat;
     const requestOptions = retainedRequestOptions(existing, provider);
+    const baseUrl = requestOptions?.useFullUrl ? provider.baseUrl.trim() : provider.baseUrl.trim().replace(/\/+$/, "");
     const next: Provider = {
       balanceScript: provider.clearBalanceScript ? null : provider.balanceScript ?? existing?.balanceScript ?? null,
       id: existing?.id ?? provider.id ?? randomUUID(),
       kind,
       name: provider.name.trim(),
       group: kind === "custom" ? provider.group?.trim() || existing?.group || "" : "",
-      baseUrl: requestOptions?.useFullUrl ? provider.baseUrl.trim() : provider.baseUrl.trim().replace(/\/+$/, ""),
+      baseUrl,
       model,
       models,
       modelReasoningEfforts: normalizeModelReasoningEfforts(models, provider.modelReasoningEfforts),
@@ -807,6 +810,8 @@ export async function saveProviderProfile(provider: ProviderInput): Promise<Prov
       imageInputModelsConfigured: provider.imageInputModelsConfigured
         ?? existing?.imageInputModelsConfigured
         ?? false,
+      imageUploadEnabled: provider.imageUploadEnabled
+        ?? (existing?.baseUrl === baseUrl && existing.imageUploadEnabled === true),
       contextWindow: provider.contextWindow ?? null,
       modelSelectionControlledByCodex: kind === "openai"
         ? true

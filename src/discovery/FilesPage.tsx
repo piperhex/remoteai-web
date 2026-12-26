@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
 import { useViewActive } from '../../../../shared/RetainedView';
 import { Check, ChevronDown, ChevronLeft, Ellipsis, Eye, File, FileText, Film, FolderClosed, HardDrive,
   House, Image, Monitor, RotateCw, Search, SlidersHorizontal } from 'lucide-react';
@@ -14,6 +14,7 @@ import type { RemoteDevice } from '../types';
 import './files.less';
 
 const shortcutIcons = { home: House, desktop: Monitor, documents: FileText, pictures: Image, videos: Film };
+const FilePresentation = lazy(() => import('./FilePresentation'));
 
 function FileRow({ entry, root, open, menu }: {
   entry: ExplorerEntry; root: boolean; open: () => void; menu: () => void;
@@ -42,7 +43,7 @@ export function FilesPage(props: DiscoveryFilesProps<RemoteDevice>) {
     : browser.directory ? t(textKey('up')) : t('client.discovery.back');
   const [volume, tail] = splitVolume(browser.directory);
   useEffect(() => {
-    if (!active) return;
+    if (!active || actions.presentation) return;
     const escape = (event: KeyboardEvent) => {
       if (event.key !== 'Escape' || browser.panel === 'devices') return;
       event.preventDefault();
@@ -62,7 +63,7 @@ export function FilesPage(props: DiscoveryFilesProps<RemoteDevice>) {
       </button>
       {browser.file && <h1>{t(textKey('details'))}</h1>}
       <div className="files-tools">
-        {browser.file && actions.canPreview(browser.file) && <button aria-label={t('client.filePreview.openInBuiltInBrowser')}
+        {browser.file && actions.canPreview(browser.file) && <button aria-label={t(actions.previewLabel(browser.file))}
           onClick={() => actions.preview(browser.file!)}><Eye size={20} /></button>}
         {!browser.file && <>
         <button aria-label={t(textKey('search'))} onClick={browser.toggleSearch}>
@@ -118,5 +119,10 @@ export function FilesPage(props: DiscoveryFilesProps<RemoteDevice>) {
     </div>}
     {active && browser.panel === 'devices' && <ChatDevices devices={props.devices} onClose={browser.closePanel}
       choose={id => { browser.closePanel(); props.chooseDevice(id); }} />}
+    {actions.presentation && <Suspense fallback={<p className="files-feedback" role="status">
+      {t('client.projectBrowser.loading')}</p>}>
+      <FilePresentation active={active} connected={props.ready} host={actions.presentationHost}
+        target={actions.presentation} onClose={actions.closePresentation} />
+    </Suspense>}
   </section>;
 }

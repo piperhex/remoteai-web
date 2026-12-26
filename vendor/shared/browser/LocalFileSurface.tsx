@@ -3,6 +3,9 @@ import { Button, theme } from 'antd';
 import { FileText } from 'lucide-react';
 import { canPreviewCompletedDownload } from '../downloads/previewCompletedDownload';
 import { filePreviewKind } from '../file-preview/kinds';
+import { isPresentation } from '../file-preview/office/format';
+import { CurrentResource } from '../file-preview/workspace/browserResources';
+import { FilePreviewPanel } from '../file-preview/workspace/FilePreviewPanel';
 import type { BrowserFileAddress } from '../file-preview/resourceAddress';
 import { filePreviewApi, type FilePreviewData } from '../file-preview/workspace/api';
 import { PreviewContent } from '../file-preview/workspace/PreviewContent';
@@ -24,7 +27,7 @@ async function loadPreview(address: BrowserFileAddress): Promise<FilePreview> {
   }
   const file = address.file;
   if (!file) throw new Error('File selection required');
-  const kind = filePreviewKind(file.name) ?? 'text';
+  const kind = isPresentation(file.name) ? 'presentation' : filePreviewKind(file.name) ?? 'text';
   if ((kind === 'text' || kind === 'markdown')
     && !canPreviewCompletedDownload({ name: file.name, size: file.size, mimeType: file.type })) {
     throw new Error('File preview unavailable');
@@ -56,7 +59,9 @@ function ChooseFile({ name, select }: { name: string; select: (file: File) => vo
 }
 
 /** Disk reads stay on the viewing desktop. A web client must choose its own local file. */
-export function LocalFileSurface({ address, select }: { address: BrowserFileAddress; select: (file: File) => void }) {
+export function LocalFileSurface({ address, active = true, select }: {
+  address: BrowserFileAddress; active?: boolean; select: (file: File) => void;
+}) {
   const [data, setData] = useState<FilePreviewData>();
   const [failed, setFailed] = useState(false);
   useEffect(() => {
@@ -71,7 +76,11 @@ export function LocalFileSurface({ address, select }: { address: BrowserFileAddr
     return () => { current = false; release?.(); };
   }, [address]);
   if (!isDesktopApp && !address.file) return <ChooseFile name={address.name} select={select} />;
-  if (data) return <div className="website-file-content"><PreviewContent data={data} source={false} /></div>;
+  if (data) return <div className="website-file-content">
+    {data.kind === 'presentation' ? <CurrentResource.Provider value={address}>
+      <FilePreviewPanel data={data} active={active} embedded fileActions={false} />
+    </CurrentResource.Provider> : <PreviewContent data={data} source={false} />}
+  </div>;
   return <div className="pm-browser-surface pm-browser-feedback" role="status"><p>{uiText(failed
     ? 'client.downloads.cannotReadTheFileCheckThatItExistsAndIs' : 'client.projectBrowser.loading')}</p></div>;
 }

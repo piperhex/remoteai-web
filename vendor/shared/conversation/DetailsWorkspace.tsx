@@ -18,6 +18,7 @@ import type { FilePreviewTarget } from "../file-preview/workspace/usePreviewHist
 import type { PreviewNavigationState } from "../file-preview/workspace/PreviewNavigation";
 import styles from "./DetailsWorkspace.module.less";
 import { WorkspaceLaunchersContext, useWorkspaceLaunchers } from '../chat/workspaceLaunchers';
+import { PresentationLinks, usePresentationLinks } from '../chat/projectPresentation';
 import { WorkspaceStartPage } from './WorkspaceStartPage';
 import { marketText } from '../provider-market/i18n';
 import { guiLanguage } from '../localization/uiText';
@@ -42,6 +43,7 @@ export function DetailsWorkspace({ selected, active, children, enabled = true, c
   const host = useRef<HTMLDivElement>(null);
   const drawer = useWorkspaceDrawer(active);
   const launchers = useWorkspaceLaunchers();
+  const presentations = usePresentationLinks(launchers.launchers.get('files'));
   const closeButton = useRef<HTMLButtonElement>(null);
   const panelId = useId();
   const panel = useDetailsPanel({ selected, enabled, active, remoteFiles: Boolean(renderRemoteFile), drawer: drawer.tabs });
@@ -81,6 +83,7 @@ export function DetailsWorkspace({ selected, active, children, enabled = true, c
     <DetailsContext.Provider value={enabled ? details : null}>
     <WorkspaceDrawerContext.Provider value={workspace}>
     <WorkspaceLaunchersContext.Provider value={launchers.register}>
+    <PresentationLinks.Provider value={presentations}>
     <div ref={host} className={`${styles.host} ${className}`} data-dragging={resize.dragging || undefined}
       style={guiFontStyle(fontSize)}>
         <div className={`${styles.conversation} ${contentClassName}`}
@@ -157,7 +160,7 @@ export function DetailsWorkspace({ selected, active, children, enabled = true, c
           <PanelRightOpen size={16} />{showingStart ? startTitle : tool ? tool.title
             : t(showingChanges ? "client.chat.restoreFileChanges" : "client.desktopGuiExtras.restorePreview")}</button>}
     </div>
-    </WorkspaceLaunchersContext.Provider>
+    </PresentationLinks.Provider></WorkspaceLaunchersContext.Provider>
     </WorkspaceDrawerContext.Provider>
   </DetailsContext.Provider></ConfigProvider>;
 }

@@ -15,6 +15,7 @@ import { BrowserClientContext } from './browserClient';
 import { useManagedTabCommands } from './useManagedTabCommands';
 import { browserCommandError } from '../../browser/managed/tabCommands';
 import { browserResourcePage, useBrowserResources, type BrowserResource } from './browserResources';
+import { discardResources } from '../../browser/discardResources';
 import { remainingBrowserTabs, reorderBrowserTabs } from '../../provider-market/browserTabCommands';
 import type { BrowserFileAddress } from '../resourceAddress';
 import { ownsOptionsLocation, type ExtensionOptionsPage } from '../../browser/extensions/optionsPage';
@@ -46,6 +47,10 @@ export function useWebsiteTabs({ reuseTabs = true }: { reuseTabs?: boolean } = {
   const requests = useRef(new Map<string, symbol>());
   const sequence = useRef(0);
   const currentTabs = useRef(state.tabs); currentTabs.current = state.tabs;
+  const editableResource = useCallback((id: string) => {
+    const tab = currentTabs.current.find(tab => tab.id === id);
+    return tab?.localFiles?.get(tab.url) ?? resources.get(id);
+  }, [resources]);
   const update = useCallback((change: (state: Pick<BrowserState, 'tabs' | 'activeId'>) =>
     Pick<BrowserState, 'tabs' | 'activeId'>) => setState(state => {
     const next = change(state);
@@ -118,7 +123,12 @@ export function useWebsiteTabs({ reuseTabs = true }: { reuseTabs?: boolean } = {
     sources.current.set(source, add(url, { resolved, resolve }));
   }, [add, reuseTabs]);
   const selectResource = useCallback((key: string) => {
-    const entry = [...resources].find(([, resource]) => resource.key === key);
+    const entry = [...resources].find(([id, resource]) => {
+      if (resource.key !== key) return false;
+      // A pasted file URL can share the tab with a chat attachment. Leave local drafts intact.
+      const tab = currentTabs.current.find(tab => tab.id === id);
+      return !tab?.localFiles?.get(tab.url)?.beforeDiscard && !tab?.localFiles?.has(resource.url);
+    });
     if (!entry) return undefined;
     const [id, resource] = entry;
     requests.current.delete(id);
@@ -156,7 +166,7 @@ export function useWebsiteTabs({ reuseTabs = true }: { reuseTabs?: boolean } = {
     });
   }, [forget, resources]);
   const remove = useCallback((id: string) => removeTabs([id]), [removeTabs]);
-  const closeTabs = useCallback((ids: string[]) => {
+  const closeApprovedTabs = useCallback((ids: string[]) => {
     const manual: string[] = [];
     for (const id of new Set(ids)) {
       const tab = currentTabs.current.find(entry => entry.id === id);
@@ -171,7 +181,10 @@ export function useWebsiteTabs({ reuseTabs = true }: { reuseTabs?: boolean } = {
     }
     if (manual.length) removeTabs(manual);
   }, [client, feedback, forget, removeTabs]);
-  const close = useCallback((id: string) => closeTabs([id]), [closeTabs]);
+  const closeTabs = useCallback((ids: string[], after?: () => void) => {
+    discardResources([...new Set(ids)].map(editableResource), () => { closeApprovedTabs(ids); after?.(); });
+  }, [closeApprovedTabs, editableResource]);
+  const close = useCallback((id: string, after?: () => void) => closeTabs([id], after), [closeTabs]);
   const action = useCallback((id: string, action: BrowserAction) => {
     if (managedCommand(id, { action })) return;
     const entry = currentTabs.current.find(tab => tab.id === id);
@@ -215,24 +228,38 @@ export function useWebsiteTabs({ reuseTabs = true }: { reuseTabs?: boolean } = {
   const showTab = (tab: BrowserTab) => setState(current => ({ ...current, activeId: tab.id,
     tabs: current.tabs.some(entry => entry.id === tab.id)
       ? current.tabs.map(entry => entry.id === tab.id ? tab : entry) : [...current.tabs, tab] }));
-  return { ...state, open, reset, adopt, remove, resources, openResource, selectResource, onTabTitle, showTab, onOpenFile: openFile,
+  const onAction = useCallback((id: string, command: BrowserAction) => {
+    if (command === 'reload' || command === 'back' || command === 'forward') {
+      discardResources([editableResource(id)], () => action(id, command));
+    } else action(id, command);
+  }, [action, editableResource]);
+  return { ...state, open, reset, adopt, remove, resources, openResource, selectResource, onTabTitle, showTab,
+    onOpenFile: (id: string, file: BrowserFileAddress) =>
+      discardResources([editableResource(id)], () => openFile(id, file)),
     onOpenExtensionOptions: (page: ExtensionOptionsPage, url: string) =>
       setState(current => ({ ...current, ...openExtensionOptionsTab(current.tabs, page, url) })),
     onCloseTab: close, onCloseTabs: closeTabs, onNewTab, ensureInitialTab,
     onExitIncognito: (id: string, windowTabs = currentTabs.current) => {
       if (!windowTabs.find(tab => tab.id === id)?.incognito) return;
       const regular = nearestRegularTab(windowTabs, id);
-      removeTabs([id]);
-      if (!regular) return onNewTab(false);
-      setState(current => ({ ...current, activeId: regular.id }));
-      return regular.id;
+      const exit = () => {
+        removeTabs([id]);
+        if (!regular) return onNewTab(false);
+        setState(current => ({ ...current, activeId: regular.id }));
+        return regular.id;
+      };
+      const confirm = editableResource(id)?.beforeDiscard;
+      if (confirm) { confirm(exit); return; }
+      return exit();
     },
     onReorderTab: (id: string, targetId: string, after: boolean) =>
       setState(current => ({ ...current, tabs: reorderBrowserTabs(current.tabs, id, targetId, after) })),
     onOpenDataPage: (kind: BrowserDataPageKind, opener: string, owner?: typeof client) =>
       setState(current => ({ ...current, ...openBrowserDataTab(current.tabs, kind, opener, owner) })),
     onSelect: (activeId: string) => setState(current => ({ ...current, activeId })),
-    onNavigate: (id: string, url: string) => { void navigate(id, url); }, onPageNavigate: pageNavigate,
+    onNavigate: (id: string, url: string) =>
+      discardResources([editableResource(id)], () => { void navigate(id, url); }),
+    onPageNavigate: pageNavigate,
     onPopup: (id: string, url: string, popupId?: string) => {
       const opener = currentTabs.current.find(tab => tab.id === id);
       if (!opener || !(pageUrl(url) || (popupId && url === 'about:blank'))) return;
@@ -241,5 +268,5 @@ export function useWebsiteTabs({ reuseTabs = true }: { reuseTabs?: boolean } = {
         history: [url], historyIndex: 0, headers: opener.headers, headerOrigin: opener.headerOrigin };
       setState(current => ({ ...current, tabs: [...current.tabs, tab], activeId: tab.id }));
       return tab.id;
-    }, onAction: action };
+    }, onAction };
 }

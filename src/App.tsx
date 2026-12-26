@@ -43,6 +43,7 @@ import { useWebLounge } from './lounge/useWebLounge';
 import { BoardsPage } from '../../../shared/boards/BoardsPage';
 import { NotesPage } from '../../../shared/notes/NotesPage';
 import { WorkbooksPage } from '../../../shared/workbooks/WorkbooksPage';
+import { PresentationPage } from '../../../shared/presentation/PresentationPage';
 import { RecentWorkbooksContext } from '../../../shared/workbooks/useWorkbookPreview';
 import { useWebLibraries } from './discovery/useWebLibraries';
 import { useWebMap } from './discovery/useWebMap';
@@ -439,7 +440,8 @@ function AppShell() {
 
   const pageDescriptions: Record<Exclude<AppPage,
     'chat' | 'downloads' | 'lounge' | 'browser' | 'mailbox' | 'token-summary' | 'files' | 'ssh' | 'mind-map' | 'notes'
-    | 'remote-desktop' | 'ports' | 'android-display' | 'boards' | 'workbooks' | 'settings'>, string> = {
+    | 'remote-desktop' | 'ports' | 'android-display' | 'boards' | 'workbooks'
+    | 'presentations' | 'settings'>, string> = {
     accounts: t("client.app.welcomeBackYourAccountsAtAGlance"),
     discover: t('client.discovery.title'),
     devices: t("client.app.viewAndControlYourDesktopDevices"), totp: t("client.app.manageAndSyncYour2faCodes"),
@@ -451,7 +453,8 @@ function AppShell() {
   const discoveryPage = <DiscoveryPage owner={downloadScope} loungeUnread={lounge.state.unread}
     mailUnread={mailUnread} pins={pins} onOpen={card => {
       openDiscoveryTool(card);
-      if (card === 'android-display') return; // Not registered in the discovery analytics contract.
+      // These cards are not registered in the discovery analytics contract.
+      if (card === 'android-display' || card === 'presentations') return;
       // Sidebar shortcuts use openDiscoveryTool too. Only the list reports a card click.
       const platform = desktopLayout ? 'web-desktop' : 'web-mobile';
       void apiJson<void>('/api/v1/discovery/clicks', {
@@ -463,6 +466,7 @@ function AppShell() {
     boards: null,
     notes: null,
     workbooks: null,
+    presentations: null,
     'mind-map': null,
     browser: null,
     'remote-desktop': null,
@@ -488,7 +492,7 @@ function AppShell() {
   const shellClass = ['app-shell', chatPageActive && 'chat-active',
     page === 'remote-desktop' && 'remote-desktop-active', page === 'mind-map' && 'mind-map-active',
     page === 'boards' && 'boards-active',
-    (page === 'notes' || page === 'workbooks') && 'notes-active',
+    (page === 'notes' || page === 'workbooks' || page === 'presentations') && 'notes-active',
     page === 'lounge' && 'lounge-active', page === 'mailbox' && 'mailbox-active', page === 'browser' && 'browser-active',
     (page === 'discover' || page === 'token-summary') && 'discovery-active',
     !menuVisible && 'main-menu-collapsed', page === 'chat' && chatFocused && 'chat-focused'].filter(Boolean).join(' ');
@@ -553,7 +557,7 @@ function AppShell() {
       {page !== 'chat' && page !== 'downloads' && page !== 'lounge' && page !== 'browser' && page !== 'mailbox'
         && page !== 'token-summary' && page !== 'files' && page !== 'ssh' && page !== 'remote-desktop' && page !== 'mind-map'
         && page !== 'notes' && page !== 'boards' && page !== 'ports' && page !== 'workbooks'
-        && page !== 'android-display'
+        && page !== 'android-display' && page !== 'presentations'
         && <header className="desktop-topbar"><div>
         <span>{pageTitle}</span>{page !== 'settings' && <strong>{pageDescriptions[page]}</strong>}</div>
         {desktopLayout && page === 'settings' && <div className="settings-search-host" ref={setSettingsSearchHost} />}
@@ -587,7 +591,7 @@ function AppShell() {
         }}>
         {isDiscoveryPage(page)
           && !['files', 'ports', 'android-display', 'downloads', 'token-summary', 'lounge', 'totp', 'devices',
-            'ssh', 'browser', 'mailbox', 'mind-map', 'notes', 'boards', 'workbooks']
+            'ssh', 'browser', 'mailbox', 'mind-map', 'notes', 'boards', 'workbooks', 'presentations']
             .includes(page)
           && <DiscoveryBackButton onBack={() => dispatch(pageChanged('discover'))} />}
         {(page === 'lounge' || browserReturnPage === 'lounge') &&
@@ -615,6 +619,9 @@ function AppShell() {
         <RetainedView active={page === 'workbooks'} key={'workbooks:' + notes.options.scope}>
           <WorkbooksPage library={workbooks} mobile={!desktopLayout}
             onBack={() => dispatch(pageChanged('discover'))} />
+        </RetainedView>
+        <RetainedView active={page === 'presentations'} key={'presentations:' + notes.options.scope}>
+          <PresentationPage mobile={!desktopLayout} onBack={() => dispatch(pageChanged('discover'))} />
         </RetainedView>
         <RetainedView active={page === 'browser'}>
           <WebsiteDownloadsContext.Provider value={websiteDownloads}>

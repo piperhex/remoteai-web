@@ -6,6 +6,8 @@ import { ChatFilePreviewContent, TextFile, type FilePreviewContext } from './Cha
 import { ChatFileContext } from './ChatFileLink';
 import { ChatBinaryFilePreview } from './ChatBinaryFilePreview';
 import { ChatWorkbookPreview } from './ChatWorkbookPreview';
+import { ChatPresentationPreview } from './ChatPresentationPreview';
+import { isPresentation } from '../../file-preview/office/format';
 import { isDownloadOnlyFile } from '../filePreview';
 import { ResourceDownloadCard } from '../../file-preview/ResourceDownloadCard';
 import { FileDownloadButton } from '../../downloads/FileDownloadButton';
@@ -24,6 +26,9 @@ function ChatResourceContent({ path, line, column, context, active }: FileRefere
   const desktop = useDesktopLayout();
   const actions = desktop || isDesktopApp ? environment?.actions ?? context.actions : undefined;
   const kind = filePreviewKind(path);
+  if (isPresentation(path)) return <FileThreadContext.Provider value={context.threadId}>
+    <ChatPresentationPreview {...{ path, context, active }} actions={actions} />
+  </FileThreadContext.Provider>;
   if (kind === 'workbook') return <FileThreadContext.Provider value={context.threadId}>
     <ChatWorkbookPreview {...{ path, context, active }} actions={environment?.actions} />
   </FileThreadContext.Provider>;

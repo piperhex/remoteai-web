@@ -4,6 +4,7 @@ export type WorkspaceLauncherId = 'git' | 'files';
 export interface WorkspaceLauncher {
   id: WorkspaceLauncherId;
   tabId: string;
+  cwd?: string;
   enabled: boolean;
   open: () => void;
 }
@@ -17,9 +18,9 @@ export function useWorkspaceLauncher(launcher: WorkspaceLauncher) {
   const register = useContext(WorkspaceLaunchersContext);
   const action = useRef(launcher.open);
   action.current = launcher.open;
-  useEffect(() => register?.({ id: launcher.id, tabId: launcher.tabId,
+  useEffect(() => register?.({ id: launcher.id, tabId: launcher.tabId, cwd: launcher.cwd,
     enabled: launcher.enabled, open: () => action.current() }),
-    [register, launcher.id, launcher.tabId, launcher.enabled]);
+    [register, launcher.id, launcher.tabId, launcher.enabled, launcher.cwd]);
 }
 
 export function useWorkspaceLaunchers() {

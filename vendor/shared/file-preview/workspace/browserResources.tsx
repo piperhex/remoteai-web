@@ -1,11 +1,12 @@
 import { createContext, useContext, useEffect, useMemo, type ReactNode } from 'react';
 import type { BrowserSurfaceProps } from '../../provider-market/ProviderBrowser';
+import type { EditableResource } from '../../browser/discardResources';
 import { WebsiteBrowserSurface } from './ManagedBrowserSurface';
 import type { FilePreviewTarget } from './usePreviewHistory';
 import './websitePreview.css';
 export { fileResourceUrl } from '../resourceAddress';
 
-export interface BrowserResource {
+export interface BrowserResource extends EditableResource {
   key: string;
   title: string;
   url: string;
@@ -14,6 +15,8 @@ export interface BrowserResource {
   release?: () => void;
   page?: (url: string) => BrowserResource | undefined;
 }
+
+export const CurrentResource = createContext<EditableResource | null>(null);
 
 export const BrowserResourcesContext = createContext<ReadonlyMap<string, BrowserResource>>(new Map());
 export const RemoteBrowserResourceContext = createContext<((target: FilePreviewTarget) => BrowserResource) | null>(null);
@@ -31,8 +34,10 @@ export function useBrowserResources() {
 export function ResourceBrowserSurface(props: BrowserSurfaceProps) {
   const resource = useContext(BrowserResourcesContext).get(props.tab.id);
   if (!resource || !browserResourcePage(resource, props.tab.url)) return <WebsiteBrowserSurface {...props} />;
-  return <div className="website-resource-page"
-    key={props.command?.action === 'reload' ? props.command.sequence : 0}>{resource.render(props)}</div>;
+  return <CurrentResource.Provider value={resource}>
+    <div className="website-resource-page"
+      key={props.command?.action === 'reload' ? props.command.sequence : 0}>{resource.render(props)}</div>
+  </CurrentResource.Provider>;
 }
 
 export function browserResourcePage(resource: BrowserResource | undefined, url: string) {

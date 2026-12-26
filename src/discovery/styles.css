@@ -20,6 +20,7 @@
 .discovery-boards > svg:first-child,
 .discovery-notes > svg:first-child,
 .discovery-workbooks > svg:first-child,
+.discovery-presentations > svg:first-child,
 .discovery-totp > svg:first-child,
 .discovery-token-summary > svg:first-child,
 .discovery-downloads > .download-count-icon { color: var(--app-accent, #07b775); }
@@ -64,6 +65,8 @@
   :is(.notes-active, .boards-active) .mobile-tabbar { position: static; flex: none; }
   .notes-active:has(.workbook-phone:not([hidden]) .workbook-editor:not([hidden])) .mobile-tabbar { display: none; }
   .notes-active .workbook-phone:has(.workbook-editor:not([hidden])) { padding-bottom: env(safe-area-inset-bottom); }
+  .notes-active:has(.presentation-page[data-open]:not([hidden])) .mobile-tabbar { display: none; }
+  .notes-active .presentation-page[data-open] { padding-bottom: env(safe-area-inset-bottom); }
 }
 .mailbox-active .mailbox-page { height: 100dvh; }
 @media (max-width: 860px) {

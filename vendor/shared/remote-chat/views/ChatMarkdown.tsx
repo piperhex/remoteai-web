@@ -2,6 +2,7 @@ import { t, useLanguage } from '../../localization/browserClient';
 import { Children, isValidElement, memo, useContext, useEffect, useRef, type ReactNode } from 'react';
 import { FileEnvironmentContext } from '../../conversation/fileEnvironment';
 import { RichText } from '../../conversation/RichText';
+import { remarkPresentations } from '../../conversation/remarkPresentations';
 import ReactMarkdown, { type Components } from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import remarkBreaks from 'remark-breaks';
@@ -58,7 +59,7 @@ const desktopComponents: Components = { ...components,
 // Context consumers below this boundary still update links/images without reparsing the document.
 const MarkdownContent = memo(function MarkdownContent({ text, desktop }: { text: string; desktop: boolean }) {
   useLanguage();
-  return <ReactMarkdown remarkPlugins={[remarkGfm, remarkMath, remarkBreaks]}
+  return <ReactMarkdown remarkPlugins={[remarkGfm, remarkMath, remarkBreaks, remarkPresentations]}
     rehypePlugins={[[rehypeKatex, mathOptions]]} components={desktop ? desktopComponents : components}
     urlTransform={(url, key) => {
       if (/^https?:\/\//i.test(url)) return url;

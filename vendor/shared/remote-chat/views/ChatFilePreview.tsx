@@ -26,6 +26,8 @@ import { filePreviewError } from '../fileErrors';
 import { filePreviewKind } from '../../file-preview/kinds';
 import { ChatPdfBrowser } from './ChatPdfBrowser';
 import { ChatWorkbookPreview } from './ChatWorkbookPreview';
+import { ChatPresentationPreview } from './ChatPresentationPreview';
+import { isPresentation } from '../../file-preview/office/format';
 import type { fileApi } from '../../conversation/fileApi';
 import { ChatWorkspaceTextPreview } from './ChatWorkspaceTextPreview';
 import './filePreview.css';
@@ -38,7 +40,7 @@ export interface FilePreviewContext {
   load?: (threadId: string, path: string, options?: PreviewLoadOptions) => Promise<TextPreview>;
 }
 function isTextFile(path: string) {
-  return !filePreviewKind(path) && !localImageSource(path);
+  return !filePreviewKind(path) && !isPresentation(path) && !localImageSource(path);
 }
 function isDocument(path: string) { return isMarkdownPath(path) || isHtmlPath(path); }
 
@@ -125,6 +127,7 @@ export function ChatFilePreviewContent({ path, line, context, active = true, sho
   useLanguage();
   if (filePreviewKind(path) === 'pdf') return <ChatPdfBrowser path={path} context={context} active={active} />;
   if (filePreviewKind(path) === 'workbook') return <ChatWorkbookPreview {...{ path, context, active, showDownload }} />;
+  if (isPresentation(path)) return <ChatPresentationPreview {...{ path, context, active, showDownload }} />;
   if (mobile && isTextFile(path)) return <div className="chat-mobile-text-preview">
     <div className="chat-file-metadata">
       <span>{t('client.mobile.currentFileContent')}

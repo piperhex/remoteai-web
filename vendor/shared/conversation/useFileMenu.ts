@@ -11,12 +11,14 @@ import { FileEnvironmentContext } from './fileEnvironment';
 import { isDownloadOnlyFile } from '../remote-chat/filePreview';
 import { animateDownloadToNavigation, type DownloadOrigin } from '../downloads/downloadFeedback';
 import { downloadBrowserResource } from '../file-preview/workspace/downloadResource';
+import { PresentationLinks } from '../chat/projectPresentation';
 
 const FEEDBACK_STYLE = { maxWidth: 400, marginInline: "auto" };
 
 export function useFileMenu(target: FileReference, remoteActions?: typeof fileApi) {
   const threadId = useContext(FileThreadContext);
   const panel = useContext(DetailsContext);
+  const presentations = useContext(PresentationLinks);
   const environment = useContext(FileEnvironmentContext);
   const remoteApi = environment?.actions ?? remoteActions;
   const api = remoteApi ?? fileApi;
@@ -72,6 +74,7 @@ export function useFileMenu(target: FileReference, remoteActions?: typeof fileAp
     flight.current = true; setBusy(true); setOpen(false);
     try {
       const file = { ...target, threadId };
+      if (presentations?.open(target.path)) return;
       if (panel?.openResource && isDownloadOnlyFile(target.path, { mediaPreview: true })) {
         panel.openResource(downloadBrowserResource(file)); return;
       }
