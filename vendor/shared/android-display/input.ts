@@ -102,7 +102,7 @@ export class InputQueue {
   }
 }
 
-export function bindCanvas(canvas: HTMLCanvasElement, queue: InputQueue) {
+export function bindCanvas(canvas: HTMLCanvasElement, queue: InputQueue, ime?: HTMLTextAreaElement | null) {
   const controller = new AbortController();
   const options = { signal: controller.signal };
   const keys = new Set<number>();
@@ -120,7 +120,7 @@ export function bindCanvas(canvas: HTMLCanvasElement, queue: InputQueue) {
   canvas.addEventListener('pointerdown', event => {
     if (event.button !== 0 || pointer !== undefined) return;
     event.preventDefault();
-    canvas.focus({ preventScroll: true });
+    (ime ?? canvas).focus({ preventScroll: true });
     canvas.setPointerCapture(event.pointerId);
     pointer = event.pointerId;
     last = position(canvas, event);
@@ -147,7 +147,9 @@ export function bindCanvas(canvas: HTMLCanvasElement, queue: InputQueue) {
     queue.send({ kind: 'scroll', ...position(canvas, event),
       dx: scroll(event.deltaX * unit), dy: scroll(event.deltaY * unit) });
   }, { ...options, passive: false });
-  for (const type of ['keydown', 'keyup'] as const) canvas.addEventListener(type, event => {
+  const onKey = (event: KeyboardEvent) => {
+    if (ime?.dataset.composing === 'true' || event.isComposing) return;
+    const type = event.type;
     if (event.key === 'Escape' && document.fullscreenElement) return;
     const input = keyInput(event, type === 'keydown');
     if (!input) return;
@@ -158,8 +160,44 @@ export function bindCanvas(canvas: HTMLCanvasElement, queue: InputQueue) {
       else if (!keys.delete(input.code)) return;
     }
     queue.send(input);
-  }, options);
-  canvas.addEventListener('blur', release, options);
+  };
+  const targets: (HTMLElement | null | undefined)[] = [canvas, ime];
+  for (const target of targets) {
+    if (!target) continue;
+    target.addEventListener('keydown', onKey, options);
+    target.addEventListener('keyup', onKey, options);
+    target.addEventListener('blur', release, options);
+  }
+  if (ime) {
+    let composing = false;
+    const cancel = () => {
+      composing = false;
+      delete ime.dataset.composing;
+      ime.value = '';
+    };
+    ime.addEventListener('compositionstart', () => {
+      composing = true;
+      ime.dataset.composing = 'true';
+    }, options);
+    ime.addEventListener('compositionend', event => {
+      if (composing && document.activeElement === ime) {
+        // Split only between code points. Each scrcpy text control is limited to 300 UTF-8 bytes.
+        const characters = Array.from(event.data);
+        for (let i = 0; i < characters.length; i += 64) {
+          queue.send({ kind: 'text', text: characters.slice(i, i + 64).join('') });
+        }
+      }
+      cancel();
+    }, options);
+    ime.addEventListener('blur', cancel, options);
+    ime.addEventListener('input', () => { if (!composing) ime.value = ''; }, options);
+    ime.addEventListener('paste', event => event.preventDefault(), options);
+    window.addEventListener('blur', cancel, options);
+  }
   window.addEventListener('blur', release, options);
-  return () => { controller.abort(); queue.stop(); };
+  return () => {
+    controller.abort();
+    queue.stop();
+    if (ime) { delete ime.dataset.composing; ime.value = ''; ime.blur(); }
+  };
 }

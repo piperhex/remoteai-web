@@ -1,22 +1,26 @@
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } from 'react';
 import { Button, Spin, theme } from 'antd';
 import { AlertTriangle, ChevronLeft, ChevronRight, Monitor, MonitorSmartphone, PanelLeftClose,
-  PanelLeftOpen, Plus, RefreshCw, X } from 'lucide-react';
+  Plus, RefreshCw, X } from 'lucide-react';
 import { t, useLanguage } from '../localization/browserClient';
 import { ChatDevices } from '../remote-chat/views/ChatDevices';
 import { useChatSurfaceTheme } from '../remote-chat/views/useChatSurfaceTheme';
 import type { ChatComputer, ComputerSystem } from '../remote-chat/devices';
 import type { ComputerListRefresh } from '../remote-chat/ComputerSearchBar';
-import type { Session, Source } from './protocol';
+import type { Source } from './protocol';
+import { TabStrip } from './windows/TabStrip';
+import { DragPreview, usePreviewImage } from './windows/DragPreview';
+import type { WindowOptions } from './windows/usePort';
 import { useWorkspace, type Target, type Workspace } from './useWorkspace';
 import { AppIcon, Applications } from './Applications';
 import { DeviceManager, Devices } from './Devices';
 import { AppInfo, DisplaySettings } from './Dialogs';
-import { Player } from './Player';
+import { Player, useFullscreen } from './Player';
 import { label, recall, save } from './model';
 import styles from './workspace.module.less';
 
 export interface WorkspaceProps {
+  windows?: WindowOptions;
   scope: string;
   source: Source;
   hostName?: string;
@@ -55,26 +59,6 @@ function useSidebar() {
   return { root, width, collapsed, setCollapsed, splitter };
 }
 
-function AppTab({ session, workspace: ws }: { session: Session; workspace: Workspace }) {
-  const selected = ws.active?.id === session.id;
-  const tab = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (selected) tab.current?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-  }, [selected]);
-  return <div className={styles.tab} data-active={selected} ref={tab}>
-    <button type="button" role="tab" aria-selected={selected} aria-label={session.app.name}
-      title={session.app.name + ' · ' + session.serial} onClick={() => ws.select(session)}>
-      <AppIcon app={session.app} /><span className={styles.name}>{session.app.name}</span>
-      <span role="img" className={styles.dot} data-online={session.connected}
-        aria-label={label(session.connected ? 'running' : 'disconnected')} />
-    </button>
-    <button type="button" className={styles.action} disabled={!!ws.busy}
-      aria-label={label('closeApp', { app: session.app.name })} onClick={() => ws.close(session)}>
-      <X />
-    </button>
-  </div>;
-}
-
 function Empty({ ws, source, manage }: { ws: Workspace; source: Source; manage: () => void }) {
   const loading = ws.loading || !!ws.busy;
   const ready = ws.device?.status === 'online';
@@ -92,12 +76,47 @@ function Empty({ ws, source, manage }: { ws: Workspace; source: Source; manage: 
   </div>;
 }
 
+function Waiting({ ws, image }: { ws: Workspace; image?: ImageData }) {
+  const tab = ws.sessions.find(tab => tab.id === ws.preview?.id);
+  if (tab && image) return <div className={styles.stage}>
+    <DragPreview image={image} name={tab.app.name} />
+  </div>;
+  return <div role="status" className={styles.empty}>
+    {tab ? <AppIcon app={tab.app} /> : <Spin />}
+    <span>{tab ? label('moving', { app: tab.app.name }) : label('waiting')}</span>
+  </div>;
+}
+
 export default function AndroidWorkspace(props: WorkspaceProps) {
   useLanguage();
   const { token } = theme.useToken();
   const surface = useChatSurfaceTheme();
   const pane = useSidebar();
-  const ws = useWorkspace(props.scope, props.source.client);
+  const ws = useWorkspace(props.scope, props.source.client, props.windows);
+  const preview = usePreviewImage(ws);
+  const screen = useFullscreen(ws);
+  const prompt = !screen.full && ws.tabs.length > 0 ? ws.closing : undefined;
+  const promptShown = props.windows?.promptShown;
+  useEffect(() => {
+    if (prompt) promptShown?.(prompt);
+  }, [prompt, promptShown]);
+  const title = ws.detached && ws.window ? label(ws.active ? 'windowName' : 'windowGroup',
+    { number: ws.window.number, app: ws.active?.app.name ?? '' }) : '';
+  useEffect(() => {
+    if (title) document.title = title + ' · Remote AI';
+  }, [title]);
+  useEffect(() => {
+    const token = ws.layout.pending?.token;
+    if (!token || !ws.port) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      event.preventDefault();
+      event.stopPropagation();
+      void ws.port?.act({ kind: 'cancel', token }).catch(() => undefined);
+    };
+    window.addEventListener('keydown', onKey, true);
+    return () => window.removeEventListener('keydown', onKey, true);
+  }, [ws.port, ws.layout.pending?.token]);
   const [devices, setDevices] = useState(false);
   const [hosts, setHosts] = useState(false);
   const [info, setInfo] = useState<Target>();
@@ -108,7 +127,7 @@ export default function AndroidWorkspace(props: WorkspaceProps) {
     '--hover': token.controlItemBgHover, '--accent': token.colorPrimary, fontSize: token.fontSize } as CSSProperties;
   const manage = () => setDevices(true);
   return <section ref={pane.root} className={styles.page} style={palette} aria-label={label('title')}>
-    <aside className={styles.sidebar} hidden={pane.collapsed}>
+    {!ws.detached && <aside className={styles.sidebar} hidden={pane.collapsed}>
       <header className={styles.head}>
         <div className={styles.crumbs}>
           <button type="button" onClick={props.onBack} aria-label={t('client.discovery.back')}>
@@ -129,15 +148,15 @@ export default function AndroidWorkspace(props: WorkspaceProps) {
         <Devices workspace={ws} manage={manage} />
       </header>
       <Applications workspace={ws} info={setInfo} settings={setSettings} />
-    </aside>
-    {!pane.collapsed && pane.splitter}
+    </aside>}
+    {!ws.detached && !pane.collapsed && pane.splitter}
     <section className={styles.main}>
-      {(pane.collapsed || ws.tabs.length > 0) && <div className={styles.strip}>
-        {pane.collapsed && <button type="button" className={styles.action} onClick={() => pane.setCollapsed(false)}
-          aria-label={label('expand')} title={label('expand')}><PanelLeftOpen /></button>}
-        <div className={styles.tabs} role="tablist" aria-label={label('tabs')}>
-          {ws.tabs.map(session => <AppTab key={session.id} session={session} workspace={ws} />)}
-        </div>
+      {!screen.full && <TabStrip ws={ws} expand={pane.collapsed ? () => pane.setCollapsed(false) : undefined} />}
+      {ws.failure && <div className={styles.warning} role="alert">
+        <AlertTriangle size="1.25em" aria-hidden="true" /><span>{label(ws.failure)}</span>
+        <button type="button" className={styles.action} aria-label={label('cancel')} onClick={ws.port?.dismiss}>
+          <X />
+        </button>
       </div>}
       {ws.error && <div className={styles.warning} role="alert">
         <AlertTriangle size="1.25em" aria-hidden="true" />
@@ -145,7 +164,8 @@ export default function AndroidWorkspace(props: WorkspaceProps) {
         <Button size="small" onClick={ws.refresh} aria-label={label('retry')}>{label('retry')}</Button>
       </div>}
       {ws.active && ws.client ? <Player key={ws.active.id} client={ws.client} workspace={ws} session={ws.active}
-        settings={setSettings} /> : <Empty ws={ws} source={props.source} manage={manage} />}
+        screen={screen} settings={setSettings} preview={preview} />
+        : ws.detached ? <Waiting ws={ws} image={preview} /> : <Empty ws={ws} source={props.source} manage={manage} />}
       {ws.active && ws.opening && <div role="status" className={styles.notice}>
         <Spin size="small" />{label('start', { app: ws.opening.name })}
       </div>}

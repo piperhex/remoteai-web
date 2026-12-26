@@ -1,10 +1,10 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { supportedCodec } from './media';
-import { DEFAULT_CONFIG, needsRestart, preferences, problem, recall, save, selectedAfterClose } from './model';
-import type { AndroidApp, AndroidClient, DisplayConfig, HostState, Session } from './protocol';
+import { DEFAULT_CONFIG, needsRestart, preferences, problem, recall, save } from './model';
+import type { AndroidApp, AndroidClient, DisplayConfig, Session } from './protocol';
+import { usePort, type WindowOptions } from './windows/usePort';
+import { join, MAIN } from './windows/types';
 
-const EMPTY: HostState = { devices: [], sessions: [] };
-const INTERVAL = 5000;
 type Problem = ReturnType<typeof problem>;
 export interface Target { app: AndroidApp; session?: Session; serial: string }
 
@@ -16,46 +16,6 @@ export function useVisiblePage() {
     return () => document.removeEventListener('visibilitychange', update);
   }, []);
   return shown;
-}
-
-function useHost(client: AndroidClient | undefined, visible: boolean) {
-  const [state, setState] = useState<HostState>(EMPTY);
-  const [error, setError] = useState<Problem>();
-  const [loading, setLoading] = useState(true);
-  const revision = useRef(0);
-  const polling = useRef<Promise<HostState>>();
-  const refresh = useCallback(async () => {
-    if (!client || !visible || polling.current) return;
-    const current = revision.current;
-    const request = client.call({ action: 'state' });
-    polling.current = request;
-    try {
-      const snapshot = await request;
-      if (current !== revision.current) return;
-      setState(snapshot);
-      setError(snapshot.deviceError ? problem(snapshot.deviceError) : undefined);
-    } catch (reason) {
-      if (current === revision.current) setError(problem(reason));
-    } finally {
-      if (polling.current === request) polling.current = undefined;
-      if (current === revision.current) setLoading(false);
-    }
-  }, [client, visible]);
-  useEffect(() => {
-    if (!client || !visible) return;
-    let current = true;
-    // Wait for a previous visibility cycle's request, without delaying restoration until the next poll.
-    const start = () => { if (current) void refresh(); };
-    if (polling.current) void polling.current.then(start, start);
-    else queueMicrotask(start);
-    const timer = window.setInterval(refresh, INTERVAL);
-    return () => { current = false; window.clearInterval(timer); revision.current++; };
-  }, [client, visible, refresh]);
-  const update = useCallback((change: (items: Session[]) => Session[]) => {
-    revision.current++;
-    setState(current => ({ ...current, sessions: change(current.sessions) }));
-  }, []);
-  return { ...state, loading: !!client && loading, error, refresh, update };
 }
 
 function useApps(client?: AndroidClient, serial?: string) {
@@ -106,57 +66,69 @@ function usePreferences(scope: string, serial: string) {
   return { ...stored, favorite: (id: string) => change(id, 'favorites'), used: (id: string) => change(id, 'recent') };
 }
 
-function upsert(items: Session[], tab: Session, previous = tab.id) {
-  const index = items.findIndex(item => item.id === previous || item.id === tab.id);
-  return index === -1 ? [...items, tab] : items.map((item, i) => i === index ? tab : item);
-}
-
-export function useWorkspace(scope: string, client?: AndroidClient) {
+export function useWorkspace(scope: string, source?: AndroidClient, options?: WindowOptions) {
   const visible = useVisiblePage();
-  const host = useHost(client, visible);
+  const { port, state } = usePort(scope, source, visible, options);
+  const { host, layout, loading, failure, closing } = state;
+  const client = port?.client;
+  const id = port?.id ?? MAIN;
+  const { incoming, outgoing, selected, window, preview } = join(layout, id);
+  const detached = id !== MAIN;
   const [wanted, setWanted] = useState(() => recall(scope + '/device'));
-  const [selected, setSelected] = useState(() => recall(scope + '/selected'));
+  const [picked, setPicked] = useState<{ serial: string; when?: string | null }>();
   const [error, setError] = useState<Problem>();
   const [busy, setBusy] = useState<AndroidApp | true>();
   const operations = useRef(Promise.resolve());
   const selection = useRef(0);
   useEffect(() => () => { selection.current++; }, []);
-  const device = host.devices.find(item => item.serial === wanted)
-    ?? host.devices.find(item => item.status === 'online') ?? host.devices[0];
-  const serial = device?.serial ?? wanted;
-  const catalog = useApps(visible ? client : undefined, device?.status === 'online' ? serial : undefined);
-  const prefs = usePreferences(scope, serial);
-  const tabs = host.sessions;
-  const localTabs = useMemo(() => tabs.filter(tab => tab.serial === serial), [tabs, serial]);
-  // Keep interrupted sessions selectable for restart, outside the running list and count.
-  const running = useMemo(() => localTabs.filter(tab => tab.connected), [localTabs]);
-  const active = localTabs.find(tab => tab.id === selected) ?? localTabs[0];
-  const resized = useCallback((tab: Session) => {
-    host.update(items => items.map(item => item.id === tab.id && item.config.fit ? tab : item));
-  }, [host.update]);
 
-  const choose = (serial: string, id = '') => {
+  const tabs = useMemo(() => window?.tabs.flatMap(id => host.sessions.find(tab => tab.id === id) ?? []) ?? [],
+    [window, host.sessions]);
+  const current = host.sessions.find(tab => tab.id === selected);
+  const manual = picked && picked.when === selected ? picked.serial : undefined;
+  const requested = manual ?? current?.serial ?? wanted;
+  const device = host.devices.find(item => item.serial === requested)
+    ?? host.devices.find(item => item.status === 'online') ?? host.devices[0];
+  const serial = device?.serial ?? requested;
+  const active = manual && current?.serial !== manual ? undefined : current;
+  const catalog = useApps(visible && !detached ? client : undefined, device?.status === 'online' ? serial : undefined);
+  const prefs = usePreferences(scope, serial);
+  const running = useMemo(() => host.sessions.filter(tab => tab.serial === serial && tab.connected),
+    [host.sessions, serial]);
+  useEffect(() => {
+    if (picked && picked.when !== selected) setPicked(undefined);
+    if (!detached && active && !incoming) {
+      setWanted(active.serial);
+      save(scope + '/device', active.serial);
+    }
+  }, [active, incoming, scope, detached, picked, selected]);
+
+  const select = (tab: Session) => {
+    selection.current++;
+    setPicked(undefined);
+    setError(undefined);
+    if (tab.serial === serial) prefs.used(tab.app.package);
+    void port?.act({ kind: 'select', id: tab.id });
+  };
+
+  const choose = (serial: string) => {
     selection.current++;
     setError(undefined);
     setWanted(serial);
-    setSelected(id);
     save(scope + '/device', serial);
-    save(scope + '/selected', id);
+    const next = tabs.find(tab => tab.serial === serial);
+    if (next) select(next);
+    else setPicked({ serial, when: selected });
   };
 
-  const select = (tab: Session) => {
-    choose(tab.serial, tab.id);
-    if (tab.serial === serial) prefs.used(tab.app.package);
-  };
-
-  // Preserve clicks on other apps while a previous launch waits for its Android display.
+  // Preserve later user selection when an earlier launch completes slowly.
   const run = (app: AndroidApp | true, work: (client: AndroidClient) => Promise<void>) => {
-    if (!client) return;
+    if (!client || layout.pending) return;
     const execute = async () => {
       setError(undefined);
       setBusy(app);
       try { await work(client); }
-      catch (reason) { setError(problem(reason)); void host.refresh(); }
+      catch (reason) { setError(problem(reason)); port?.refresh(); }
       finally { setBusy(undefined); }
     };
     operations.current = operations.current.then(execute, execute);
@@ -181,29 +153,21 @@ export function useWorkspace(scope: string, client?: AndroidClient) {
         tab = await client.call({ action: 'resize', id: session.id,
           width: next.width, height: next.height, fit: next.fit });
       }
-      host.update(items => upsert(items, tab, session?.id));
       if (selection.current === current) select(tab);
     });
   };
 
-  const close = (tab: Session) => run(true, async client => {
-    const current = selection.current;
-    await client.call({ action: 'close', id: tab.id });
-    host.update(items => items.filter(item => item.id !== tab.id));
-    if (active?.id !== tab.id || selection.current !== current) return;
-    const next = selectedAfterClose(tabs, tab.id, tab.id);
-    const other = tabs.find(item => item.id === next);
-    choose(other?.serial ?? serial, next);
-  });
-
-  const refresh = () => { setError(undefined); void host.refresh(); catalog.refresh(); };
+  const close = (tab: Session) => run(true, async client => { await client.call({ action: 'close', id: tab.id }); });
+  const refresh = () => { setError(undefined); port?.dismiss(); port?.refresh(); catalog.refresh(); };
   const target = (app: AndroidApp, deviceSerial = serial): Target => ({
     app, serial: deviceSerial,
-    session: tabs.find(tab => tab.serial === deviceSerial && tab.app.package === app.package),
+    session: host.sessions.find(tab => tab.serial === deviceSerial && tab.app.package === app.package),
   });
+  const hostError = state.error ? problem(state.error) : undefined;
   return { visible, client, device, devices: host.devices, serial, tabs, running, active, choose, select, open, close,
-    scope, target, prefs, catalog, resized, busy: !!busy, opening: busy === true ? undefined : busy,
-    refresh, loading: host.loading, error: error ?? host.error ?? catalog.error };
+    port, layout, detached, preview, incoming, outgoing, window, sessions: host.sessions, closing, failure,
+    scope, target, prefs, catalog, busy: !!busy || !!layout.pending, opening: busy === true ? undefined : busy,
+    refresh, loading: !!client && loading, error: error ?? hostError ?? catalog.error };
 }
 
 export type Workspace = ReturnType<typeof useWorkspace>;

@@ -7,7 +7,8 @@ const KEY = 1;
 const DELTA = 2;
 const AUDIO = 3;
 const NO_AUDIO = 4;
-const MAX_BACKLOG = 5;
+const QUEUE_LIMIT = 6;
+const DEQUEUE_TIMEOUT = 200;
 const RECOVERY_DELAY = 1800;
 
 export interface Packet extends Size {
@@ -85,9 +86,11 @@ export class VideoView {
   private readonly audio: Playback;
   private binding?: Binding;
   private decoder?: VideoDecoder;
+  private resumeBatch?: () => void;
   private layout = '';
   private drawn = false;
   private stopped = false;
+  private paused = false;
   private timer = 0;
   private watchdog = 0;
   private retries = 0;
@@ -131,19 +134,19 @@ export class VideoView {
       if (!result) return;
       const { binding } = result;
       this.binding = { id: session.id, binding };
-      if (this.stopped) return this.detach();
+      if (this.stopped || this.paused) return this.detach();
       this.host.bound(this.binding);
       this.meter();
       this.waitForKey();
       let sequence = 0;
-      while (!this.stopped) {
+      while (!this.stopped && !this.paused) {
         const batch = await client.read({ ...this.binding, sequence: ++sequence });
-        if (this.stopped) return;
+        if (this.stopped || this.paused) return;
         if (batch[0]) {
           this.dropDecoder();
           this.waitForKey();
         }
-        this.packets.receive(batch, packet => this.receive(packet));
+        await this.consume(batch);
       }
     } catch (error) {
       this.fail(error);
@@ -156,11 +159,40 @@ export class VideoView {
   }
 
   private recover() {
-    if (this.stopped || !this.binding) return;
+    if (this.stopped || this.paused || !this.binding) return;
     this.dropDecoder();
     if (++this.retries > 3) return this.fail(new Error('client.androidDisplay.decoder'));
     this.waitForKey();
     void this.host.client.call({ action: 'reset', ...this.binding }).catch(error => this.fail(error));
+  }
+
+  private async consume(batch: Uint8Array) {
+    const packets: Packet[] = [];
+    this.packets.receive(batch, packet => packets.push(packet));
+    for (const packet of packets) {
+      const video = packet.kind === KEY || packet.kind === DELTA;
+      if (video && this.decoder && this.decoder.decodeQueueSize >= QUEUE_LIMIT) {
+        await this.waitForSlot(this.decoder);
+      }
+      if (this.paused || this.stopped) return;
+      this.receive(packet);
+    }
+  }
+
+  /** Bursts can fill the queue before the browser has had a chance to output the key.
+   * Hold only the current batch, without reading ahead or breaking the dependency chain. */
+  private waitForSlot(decoder: VideoDecoder) {
+    return new Promise<void>(resolve => {
+      const resume = () => {
+        window.clearTimeout(timer);
+        decoder.ondequeue = null;
+        this.resumeBatch = undefined;
+        resolve();
+      };
+      const timer = window.setTimeout(resume, DEQUEUE_TIMEOUT);
+      this.resumeBatch = resume;
+      decoder.ondequeue = resume;
+    });
   }
 
   private receive(packet: Packet) {
@@ -172,7 +204,7 @@ export class VideoView {
     this.bytes += packet.data.byteLength;
     if (key) this.configure(packet);
     if (!this.decoder) return;
-    if (this.decoder.decodeQueueSize > MAX_BACKLOG) return this.recover();
+    if (this.decoder.decodeQueueSize >= QUEUE_LIMIT) return this.recover();
     const chunk = new EncodedVideoChunk({ data: packet.data, timestamp: packet.time, type: key ? 'key' : 'delta' });
     this.decoder.decode(chunk);
   }
@@ -186,7 +218,7 @@ export class VideoView {
     const decoder = new VideoDecoder({
       output: frame => {
         try {
-          if (this.decoder === decoder && !this.stopped) this.draw(frame);
+          if (this.decoder === decoder && !this.stopped && !this.paused) this.draw(frame);
         } finally { frame.close(); }
       },
       error: () => { if (this.decoder === decoder) this.recover(); },
@@ -199,25 +231,24 @@ export class VideoView {
     const { canvas } = this.host;
     const width = frame.displayWidth;
     const height = frame.displayHeight;
-    if (!this.drawn || canvas.width !== width || canvas.height !== height) {
-      canvas.width = width;
-      canvas.height = height;
-      this.host.ready({ width, height });
-      this.drawn = true;
-    }
+    const changed = !this.drawn || canvas.width !== width || canvas.height !== height;
+    if (changed) { canvas.width = width; canvas.height = height; }
     this.context.drawImage(frame, 0, 0);
+    if (changed) this.host.ready({ width, height });
+    this.drawn = true;
     this.frames++;
     this.retries = 0;
     window.clearTimeout(this.watchdog);
   }
 
   private dropDecoder() {
+    this.resumeBatch?.();
     if (this.decoder && this.decoder.state !== 'closed') this.decoder.close();
     this.decoder = undefined;
   }
 
   private fail(error: unknown) {
-    if (this.stopped) return;
+    if (this.stopped || this.paused) return;
     this.stop();
     this.host.error(error);
   }
@@ -227,6 +258,16 @@ export class VideoView {
     // A disconnected transport cannot be notified. The host also expires its viewer lease.
     void this.host.client.call({ action: 'detach', ...this.binding }).catch(() => undefined);
     this.binding = undefined;
+  }
+
+  /** Preserve the last painted canvas until the other WebView acknowledges a frame. */
+  suspend() {
+    this.paused = true;
+    this.resumeBatch?.();
+    window.clearInterval(this.timer);
+    window.clearTimeout(this.watchdog);
+    this.audio.close();
+    this.detach();
   }
 
   stop() {

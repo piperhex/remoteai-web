@@ -1,0 +1,95 @@
+.dock[role=tablist] {
+  position: relative;
+  min-height: 2.65em;
+  isolation: isolate;
+  user-select: none;
+  border-radius: 8px;
+  &[data-docking=true] {
+    background: color-mix(in srgb, var(--accent) 7%, transparent);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 46%, transparent);
+    .tab[data-moving=true] { opacity: 0; }
+    @media (prefers-reduced-motion: no-preference) {
+      .tab { transition: transform .12s ease; }
+    }
+  }
+}
+
+.dropHere {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .65em;
+  min-width: 0;
+  width: 100%;
+  padding: .42em 8px;
+  color: var(--app-muted);
+  border: 1px dashed var(--app-border);
+  border-radius: 8px;
+  svg { opacity: .8; }
+}
+
+.tab {
+  &[data-moving=true] { opacity: .42; }
+  button[role=tab] {
+    touch-action: none;
+    cursor: grab;
+    &:active { cursor: grabbing; }
+  }
+}
+
+.ghost, .insertion {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  overflow: hidden;
+  border-radius: 7px;
+  color: var(--app-ink);
+  font-weight: 600;
+  pointer-events: none;
+  padding: 4px 10px;
+  background: var(--app-surface);
+  img, svg { width: 1.45em; height: 1.45em; }
+}
+.ghost {
+  position: fixed;
+  z-index: 1100;
+  border: 1px solid var(--app-border);
+  max-width: min(200px, 75vw);
+  box-shadow: 0 6px 18px rgb(0 0 0 / 17%);
+}
+.insertion {
+  box-sizing: border-box;
+  position: absolute;
+  z-index: 1;
+  top: 2px;
+  bottom: 4px;
+  background: var(--selected);
+  box-shadow: inset 3px 0 var(--accent);
+  transition: left .1s ease;
+}
+.tools {
+  display: flex;
+  flex: none;
+  padding-bottom: 5px;
+  align-items: center;
+  gap: 1px;
+  button[aria-pressed=true] { color: var(--accent); background: var(--selected); }
+}
+.destination {
+  display: block;
+  max-width: min(240px, 60vw);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.closeHint { max-width: 400px; }
+.closeActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: end;
+  button:first-child { margin-right: auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .insertion { transition: none; }
+}

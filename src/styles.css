@@ -29,6 +29,8 @@
 :root[data-theme] { --adm-color-primary: #0b9b7c; }
 html, body, #root { width: 100%; min-height: 100%; margin: 0; }
 body { min-width: 320px; background: var(--canvas); -webkit-font-smoothing: antialiased; }
+/* Detached players resize independently of the phone layout. Only the tab strip scrolls. */
+body.android-display-window { min-width: 0; }
 @media (max-width: 860px) {
   /* Horizontal swipes belong to app navigation rather than browser history. */
   html:has(.app-shell) { overscroll-behavior-x: none; }

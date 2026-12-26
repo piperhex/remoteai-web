@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Button, ConfigProvider, Spin } from 'antd';
 import { Maximize2, RefreshCw } from 'lucide-react';
 import { saveLoungeImage } from '../lounge/saveImage';
@@ -6,6 +6,7 @@ import { label, oriented, scaledSize } from './model';
 import type { AndroidClient, Session } from './protocol';
 import { Toolbar, type Action } from './Toolbar';
 import { useVideo } from './useVideo';
+import { DragPreview, usePreviewSource } from './windows/DragPreview';
 import type { Target, Workspace } from './useWorkspace';
 import styles from './workspace.module.less';
 
@@ -13,20 +14,35 @@ interface Props {
   client: AndroidClient;
   session: Session;
   workspace: Workspace;
+  screen: ReturnType<typeof useFullscreen>;
+  preview?: ImageData;
   settings: (target: Target) => void;
 }
 
-function useFullscreen() {
+export function useFullscreen(ws: Workspace) {
   const panel = useRef<HTMLDivElement>(null);
-  const [full, setFull] = useState(false);
-  const leave = () => {
-    if (document.fullscreenElement === panel.current && document.fullscreenElement) {
+  const [expanded, setExpanded] = useState(false);
+  const native = ws.detached && ws.port?.native ? ws.port : undefined;
+  // A native window can outlive a renderer reload. Keep its fullscreen state
+  // with the workspace, just like always-on-top.
+  const full = native ? !!ws.window?.fullscreen : expanded;
+  const leave = useCallback(() => {
+    if (!full) return;
+    if (native) {
+      void native.act({ kind: 'fullscreen', enabled: false }).catch(() => undefined);
+      return;
+    }
+    if (document.fullscreenElement && document.fullscreenElement === panel.current) {
       void document.exitFullscreen().catch(() => undefined);
     }
-    setFull(false);
-  };
+    setExpanded(false);
+  }, [native, full]);
+  const empty = !ws.active;
   useEffect(() => {
-    const change = () => setFull(document.fullscreenElement === panel.current);
+    if (ws.closing || empty) leave();
+  }, [ws.closing, empty, leave]);
+  useEffect(() => {
+    const change = () => setExpanded(!!panel.current && document.fullscreenElement === panel.current);
     const escape = (event: KeyboardEvent) => {
       if (full && event.key === 'Escape') {
         event.stopPropagation();
@@ -39,23 +55,29 @@ function useFullscreen() {
       document.removeEventListener('fullscreenchange', change);
       document.removeEventListener('keydown', escape, true);
     };
-  }, [full]);
+  }, [full, leave]);
   const toggle = () => {
     if (full) return leave();
+    if (native) {
+      void native.act({ kind: 'fullscreen', enabled: true }).catch(() => undefined);
+      return;
+    }
     // WebViews may deny browser full screen. The in-page fallback still expands the selected panel.
-    setFull(true);
+    setExpanded(true);
     if (panel.current?.requestFullscreen) void panel.current.requestFullscreen().catch(() => undefined);
   };
   return { panel, full, toggle, leave };
 }
 
-export function Player({ client, session, workspace: ws, settings }: Props) {
+export function Player({ client, session, workspace: ws, settings, screen, preview }: Props) {
   const [zoom, setZoom] = useState(0);
   const [stats, setStats] = useState(false);
   const [captureError, setCaptureError] = useState(false);
-  const screen = useFullscreen();
-  const video = useVideo(client, session, { visible: ws.visible, resized: ws.resized,
-    volumeKey: [ws.scope, session.serial, 'volume', session.app.package].join('/') });
+  const frozen = !!ws.outgoing?.ids.includes(session.id);
+  const incoming = ws.incoming?.active === session.id ? ws.incoming.token : undefined;
+  const multiple = ws.layout.windows.some(view => view.id !== ws.window?.id && !!view.selected);
+  const video = useVideo(client, session, { visible: ws.visible, port: ws.port, frozen, ticket: incoming,
+    multiple, volumeKey: [ws.scope, session.serial, 'volume', session.app.package].join('/') });
   const target = { app: session.app, serial: session.serial, session };
   const size = scaledSize(video.size ?? session.config, video.space, zoom);
   const restart = () => ws.open(target, undefined, true);
@@ -75,16 +97,25 @@ export function Player({ client, session, workspace: ws, settings }: Props) {
     }
   };
   const ready = !!video.size && !video.error;
+  usePreviewSource(ws, video.canvas, ready);
+  const still = !ready && !video.error && preview;
   const retry = session.connected ? video.retry : restart;
   return <div className={styles.player} ref={screen.panel} data-full={screen.full}>
     <ConfigProvider getPopupContainer={() => screen.panel.current ?? document.body}>
-      <Toolbar video={video} act={act} stats={stats} zoom={zoom} setZoom={setZoom} fullscreen={screen.full} />
+      <div className={styles.controls} data-locked={frozen || !!incoming}
+        ref={node => { if (node) node.inert = frozen || !!incoming; }}>
+        <Toolbar video={video} act={act} stats={stats} zoom={zoom} setZoom={setZoom} fullscreen={screen.full} />
+      </div>
       <div className={styles.stage}>
         <div className={styles.area} ref={video.area} data-zoom={!!zoom}>
-          <canvas ref={video.canvas} tabIndex={ready ? 0 : -1} aria-label={session.app.name}
+          <canvas ref={video.canvas} tabIndex={ready && !frozen && !incoming ? 0 : -1} aria-label={session.app.name}
             data-ready={ready} style={{ ...size, visibility: ready ? 'visible' : 'hidden' }} />
         </div>
-        {!ready && <div className={styles.overlay} role="status">
+        <textarea className={styles.ime} ref={video.ime} tabIndex={-1} spellCheck={false} autoComplete="off"
+          aria-label={label('tabInput', { app: session.app.name })} />
+        {frozen && <div className={styles.notice} role="status">{label('moving', { app: session.app.name })}</div>}
+        {still && <DragPreview image={still} name={session.app.name} />}
+        {!ready && !frozen && !still && <div className={styles.overlay} role="status">
           {video.error ? <>
             <Maximize2 size={26} /><span>{label(video.error)}</span>
             <Button icon={<RefreshCw size="1em" />} onClick={retry}>

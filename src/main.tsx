@@ -1,5 +1,6 @@
 import { initializeTheme } from './theme/preference';
-import React from "react";
+import React, { lazy, Suspense } from "react";
+import { detachedId } from '../../../shared/android-display/windows/route';
 import ReactDOM from "react-dom/client";
 import { Provider } from "react-redux";
 import { App as AntApp } from "antd";
@@ -16,6 +17,9 @@ import "./styles.css";
 import "./navigation/sidebar.less";
 import "./chat/desktopScrollbars.less";
 
+const Detached = lazy(() => import('../../../shared/android-display/windows/Detached'));
+const androidWindow = detachedId();
+if (androidWindow) document.body.classList.add('android-display-window');
 initializeTheme();
 const desktopLayout = window.matchMedia(DESKTOP_QUERY);
 const stopBrowserDefaultsGuard = installBrowserDefaultsGuard(() => desktopLayout.matches);
@@ -25,7 +29,10 @@ ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
     <Provider store={store}>
       <ApplicationTypography>
-        <WebLocaleProvider><AntApp><App /><StartupUpdatePrompt /></AntApp></WebLocaleProvider>
+        <WebLocaleProvider><AntApp>
+          {androidWindow ? <Suspense fallback={null}><Detached id={androidWindow} /></Suspense>
+            : <><App /><StartupUpdatePrompt /></>}
+        </AntApp></WebLocaleProvider>
       </ApplicationTypography>
     </Provider>
   </React.StrictMode>,
