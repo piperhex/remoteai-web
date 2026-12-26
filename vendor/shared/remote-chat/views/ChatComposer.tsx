@@ -113,9 +113,9 @@ export function ChatComposer(props: ComposerProps) {
   const { label, accessibleLabel, symbol } = mobileComposerLabels(models, selection, displayText);
   const closeMenus = () => { menu.close(); setAdding(false); };
   const showSettings = () => { closeMenus(); setSettings(true); };
-  const placeholder = desktop || isDesktopApp
+  const placeholder = props.agentPrompt ?? (desktop || isDesktopApp
     ? t("client.fileReferences.describeATaskFilesConversationsCommandsAndSkills")
-    : t("client.fileReferences.filesConversations");
+    : t("client.fileReferences.filesConversations"));
   return <div className="chat-composer-dock" ref={dock} onKeyDown={event => {
     if (event.defaultPrevented || event.nativeEvent.isComposing || event.keyCode === 229) return;
     if (event.key === 'Escape') { setAdding(false); menu.close(); }
@@ -259,10 +259,10 @@ export function ChatComposer(props: ComposerProps) {
     {!desktop && adding && <div className="chat-attachment-panel">
       <ComposerAddMenu busy={busy} choose={chooseAdd} />
     </div>}
-    <ComposerFooter desktop={desktop} cliLocked={goalMode.enabled} cliVersion={props.cliVersion}
+    {!props.agentPrompt && <ComposerFooter desktop={desktop} cliLocked={goalMode.enabled} cliVersion={props.cliVersion}
       readServiceStatus={props.readServiceStatus} statusActive={active} statusConnected={props.serviceStatusConnected}
       usage={usageSnapshot.usage} metrics={metrics}
-      connectionInfo={props.connectionInfo} />
+      connectionInfo={props.connectionInfo} />}
     {active && !busy && editing && <ChatImageEditor key={editing.id} image={editing}
       save={url => draft.replaceImage(editing, url)} close={() => setEditingId(null)} />}
     {projectFiles && <ComposerProjectFiles imagesOnly={projectFiles === 'photos'} threadId={codexId} cwd={cwd}
@@ -271,8 +271,8 @@ export function ChatComposer(props: ComposerProps) {
       }} />}
     {!desktop && settings && <ChatSettings models={models} selection={selection} threadId={contextId}
       metricsId={metricsId}
-      cwd={cwd} cliLocked={sending || props.running || goalMode.enabled}
-      connection={props.connection}
+      cwd={cwd} cliLocked={!!props.agentPrompt || sending || props.running || goalMode.enabled}
+      connection={props.connection} hideProfile={!!props.agentPrompt}
       contextSettings={props.contextSettings} readUsage={readUsage} tokenUsage={tokenUsage}
       readConversationMetrics={props.readConversationMetrics}
       saving={settingsBusy} error={settingsError} ready={ready} refreshModels={props.refreshModels}

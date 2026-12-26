@@ -36,12 +36,12 @@ export function PresentationPage({ scope, mobile = false, onBack }: Props) {
   }), [scope]);
   useBrowserFolders(library.folders, scope, 'presentations');
   const workspace = useRef<PresentationHandle>(null);
-  const [dirty, setDirty] = useState(false);
   const [saving, setSaving] = useState(false);
   const view = usePresentations(library, {
-    onBack, pick: pickPresentation, saveCopy: savePresentationCopy, dirty, saving,
+    onBack, pick: pickPresentation, saveCopy: savePresentationCopy, dirty: library.editorDirty, saving,
     guard: next => workspace.current?.guard(next),
     exportCurrent: () => workspace.current?.exportCopy(),
+    flush: async () => workspace.current?.flush() ?? false,
   });
   const { list, current, active } = view;
   const sidebar = useFileSidebar(mobile, list.selected, view.back);
@@ -71,9 +71,11 @@ export function PresentationPage({ scope, mobile = false, onBack }: Props) {
     </LibrarySidebar>}
     <div ref={space} className="notes-workspace" hidden={mobile && !current}>
       {current && <Notice view={view} />}
-      {current && <PresentationWorkspace key={current.info.id} ref={workspace} mobile={mobile} active={active}
+      {current && <PresentationWorkspace key={current.info.id} editorKey={library.editorKey} ref={workspace}
+        mobile={mobile} active={active}
         initial={{ name: current.info.name, file }} sidebar={sidebar} onBack={() => library.close()}
-        onDirtyChange={setDirty} onSavingChange={setSaving} loadFrame={browserOfficeFrame}
+        onDirtyChange={library.editorChanged}
+        onSavingChange={setSaving} loadFrame={browserOfficeFrame}
         onSave={save} saveCopy={savePresentationCopy} />}
       {!mobile && !current && <LibraryWelcome view={list} />}
     </div>

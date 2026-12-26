@@ -48,6 +48,7 @@ function VisibleChatImage({ source, description = t("client.chat.image"), compac
     panel.openResource(imageBrowserResource({ key: JSON.stringify([files?.threadId, source]),
       title: description, source, load: image.original }));
   };
+  const previewImage = panel?.standalone && panel.openResource && source ? openBrowser : () => setPreview(true);
   if (!fixedImage && image.failed) return <span className="chat-image-notice" role="status">
     {description}{t("client.chat.couldNotLoadImage")} <button type="button" className="chat-button" onClick={image.retry}>{t("client.terminal.retry")}</button>
   </span>;
@@ -56,11 +57,11 @@ function VisibleChatImage({ source, description = t("client.chat.image"), compac
   }
   return <>
     {fixedImage ? <ImageThumbnail key={image.key} url={image.url} description={description} failed={image.failed}
-      translate={t} retry={image.retry} onError={image.fail} onPreview={() => setPreview(true)}
+      translate={t} retry={image.retry} onError={image.fail} onPreview={previewImage}
       openBrowser={panel?.openResource && source ? openBrowser : undefined} className="chat-image" />
       : <ImageOpenMenu translate={t} openBrowser={panel?.openResource && source ? openBrowser : undefined}>
       <button type="button" className={`chat-image${compact ? ` ${thumbnailStyles.thumbnail}` : ''}`}
-      aria-label={t("client.chat.enlarge", { value1: description })} onClick={() => setPreview(true)}>
+      aria-label={t("client.chat.enlarge", { value1: description })} onClick={previewImage}>
       <img key={image.key} src={image.url} alt={description} loading="lazy" decoding="async"
         referrerPolicy="no-referrer" onError={image.fail} />
     </button></ImageOpenMenu>}

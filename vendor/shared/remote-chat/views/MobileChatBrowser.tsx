@@ -14,15 +14,15 @@ import type { FilePreviewTarget } from '../../file-preview/workspace/usePreviewH
 // The phone has no workspace-wide changes tab.
 const ignoreWorkspaceChanges = () => {};
 
-interface Props { children: ReactNode; active: boolean; readSavedReview?: ReadSavedReview }
+interface Props { standalone?: boolean; children: ReactNode; active: boolean; readSavedReview?: ReadSavedReview }
 
 /** Change preview routing without remounting the conversation and all its scoped drafts. */
-export function MobileChatBrowser({ children, active, readSavedReview }: Props) {
-  const { context, diff } = useChatBrowserRoutes(active, readSavedReview);
+export function MobileChatBrowser({ children, active, standalone, readSavedReview }: Props) {
+  const { context, diff } = useChatBrowserRoutes(active, standalone, readSavedReview);
   return <DetailsContext.Provider value={context}>{children}{diff}</DetailsContext.Provider>;
 }
 
-function useChatBrowserRoutes(active: boolean, readSavedReview?: ReadSavedReview) {
+function useChatBrowserRoutes(active: boolean, standalone?: boolean, readSavedReview?: ReadSavedReview) {
   const navigation = useContext(BrowserNavigationContext);
   const panel = useContext(DetailsContext);
   const environment = useContext(FileEnvironmentContext);
@@ -35,7 +35,7 @@ function useChatBrowserRoutes(active: boolean, readSavedReview?: ReadSavedReview
       filePath: hasReviewPath(entry, current.filePath) ? current.filePath : undefined } : current);
   }, []);
   useEffect(() => { setReview(null); }, [files?.threadId, active, desktop]);
-  if (desktop || !navigation || !files) return { context: panel, diff: null };
+  if ((desktop && !standalone) || !navigation || !files) return { context: panel, diff: null };
   const openResource = (resource: BrowserResource) => navigation.openResource({ ...resource,
     render: props => <FileEnvironmentContext.Provider value={environment}>
       <ChatImageContext.Provider value={images}>
@@ -48,8 +48,11 @@ function useChatBrowserRoutes(active: boolean, readSavedReview?: ReadSavedReview
     return true;
   };
   const close = () => setReview(null);
-  const context = { ...(panel ?? { open: setReview, update: updateReview, setConversationChanges: ignoreWorkspaceChanges,
-    showingChanges: !!review, visible: !!review, close }), readSavedReview, openFile, openRemoteFile: openFile, openResource,
+  const details = !standalone && panel ? panel : {
+    open: setReview, update: updateReview, setConversationChanges: ignoreWorkspaceChanges,
+    showingChanges: !!review, visible: !!review, close,
+  };
+  const context = { ...details, standalone, readSavedReview, openFile, openRemoteFile: openFile, openResource,
     openWebsite: (url: string, options?: { resolved?: boolean }) => navigation.openWebsite(url,
       { ...options, resolve: environment?.resolveWebsite }),
   };

@@ -33,7 +33,8 @@ export function WebsiteLinkMenu({ href, children }: { href: string; children: Re
   return <Dropdown trigger={['contextMenu']} open={open} onOpenChange={setOpen} autoFocus
     disabled={actions.busy} overlayClassName={styles.popup} overlayStyle={{ maxWidth: 400 }}
     menu={{ onClick: () => setOpen(false), onKeyDown, items: [
-      { key: 'sidebar', label: uiText('client.terminal.openInSidebarBrowser'), icon: <PanelRight size="1.2em" />,
+      actions.standaloneOnly ? null : { key: 'sidebar',
+        label: uiText('client.terminal.openInSidebarBrowser'), icon: <PanelRight size="1.2em" />,
         disabled: actions.busy || !actions.sidebar, onClick: () => { void actions.open('sidebar'); } },
       { key: 'standalone', label: uiText('client.terminal.openInStandaloneBrowser'), icon: <AppWindow size="1.2em" />,
         disabled: actions.busy || !actions.standalone, onClick: () => { void actions.open('standalone'); } },

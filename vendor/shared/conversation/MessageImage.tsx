@@ -41,7 +41,8 @@ function LocalMessageImage({ src, alt, title }: MessageImageProps) {
   return <>
     <ImageThumbnail url={image.url} description={description} title={title} failed={failed} translate={uiText}
       retry={() => { setFailedSource(undefined); image.retry(); }} onError={() => setFailedSource(image.url)}
-      onPreview={() => setPreview(true)} openBrowser={panel?.openResource && src ? openBrowser : undefined} fallback={file
+      onPreview={panel?.standalone ? openBrowser : () => setPreview(true)}
+      openBrowser={panel?.openResource && src ? openBrowser : undefined} fallback={file
         ? <FileMenu {...file} preview>{uiText('client.composer.previewFile')}</FileMenu> : undefined} />
     {preview && image.url && src && <MessageImagePreview key={src} source={src}
       thumbnail={image.url} description={description} close={() => setPreview(false)} />}

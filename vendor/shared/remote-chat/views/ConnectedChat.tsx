@@ -1,3 +1,4 @@
+import { exampleKeys, type AgentView } from '../../chat/discovery/agentContext';
 import { useDiscoveryRequests } from '../../chat/DiscoveryReferences';
 import { displayText } from '../../localization/browserClient';
 import { displayError } from '../../localization/browserClient';
@@ -17,7 +18,7 @@ import { remotePromptSuggestion } from '../client/promptSuggestion';
 import { t, useLanguage } from '../../localization/browserClient';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { remoteFileActions } from '../remoteFileActions';
-import { PanelLeftClose, PanelLeftOpen } from 'lucide-react';
+import { PanelLeftClose, PanelLeftOpen, Sparkles } from 'lucide-react';
 import type { ChatComputer } from '../devices';
 import type { ComputerListRefresh } from '../ComputerSearchBar';
 import { ChatApproval } from './ChatApproval';
@@ -74,6 +75,7 @@ import { RunningConversations } from '../../conversation/RunningConversations';
 import { remoteRunningConversations } from '../../conversation/runningConversationEntries';
 
 export interface ConnectedChatProps {
+  agent?: AgentView;
   chat: { state: ChatState; controller: ChatController; foreground: boolean };
   device?: ChatComputer; devices: ChatComputer[]; active: boolean;
   scope: string; email: string; chooseDevice: (id: string, phone?: ChatComputer) => void;
@@ -113,14 +115,14 @@ export interface ChatSidebarActions {
 export function ConnectedChat(props: ConnectedChatProps) {
   return <CliGuiProvider key={props.scope} transport={props.chat.controller.cliGui}
     phone={props.phone}
-    enabled={props.chat.state.ready && props.active && props.chat.foreground}>
+    enabled={!props.agent && props.chat.state.ready && props.active && props.chat.foreground}>
     <DraftSession.Provider value={props.chat.controller.draftScopes}>
       <ConnectedChatContent {...props} />
     </DraftSession.Provider>
   </CliGuiProvider>;
 }
 
-function ConnectedChatContent({ chat, device, devices, phones, phone, active, scope, email, chooseDevice,
+function ConnectedChatContent({ agent, chat, device, devices, phones, phone, active, scope, email, chooseDevice,
   chooseLocal, localSystem, accountPicker, headerActions, headerConnectionActions, headerEnd, renderSidebar, composerHeader,
   conversationFooter, renderUserMessage, renderHistory = true, draggableHeader, scrollableComposer,
   readClipboardImages, nativeFileDrop, desktopDiffs, deviceRefresh, cliVersion, openAccounts,
@@ -130,7 +132,7 @@ function ConnectedChatContent({ chat, device, devices, phones, phone, active, sc
   const cli = useCliGui()!;
   const { state, controller, foreground } = chat;
   useDiscoveryRequests(controller.discovery);
-  const hub = useRemoteAgentHub(state, controller);
+  const hub = useRemoteAgentHub(state, controller, agent);
   const { external, runningTurn, thread, cwd, codexActions } = hub;
   const conversationActive = active && !workspacePage;
   const fileActions = useMemo(() => remoteFileActions(controller), [controller]);
@@ -140,7 +142,7 @@ function ConnectedChatContent({ chat, device, devices, phones, phone, active, sc
   const [sidebar, setSidebar] = usePanelVisibility('chat-list');
   const [pickingDevice, setPickingDevice] = useState(false);
   const [searching, setSearching] = useState(false);
-  const drawerMotion = useChatDrawerSwipe({ enabled: active && !desktop && !pickingDevice && !searching,
+  const drawerMotion = useChatDrawerSwipe({ enabled: !agent && active && !desktop && !pickingDevice && !searching,
     open: drawer, onOpenChange: setDrawer, onNext: openAccounts });
   const listOpen = desktop ? sidebar : drawerMotion.visible;
   const ListToggleIcon = listOpen ? PanelLeftClose : PanelLeftOpen;
@@ -159,7 +161,7 @@ function ConnectedChatContent({ chat, device, devices, phones, phone, active, sc
     if (state.archived || state.search) void controller.list({ archived: false, search: '' });
     void controller.openRecoveryThread(requestedThread.threadId);
   }, [active, ready, requestedThread, cli, workspacePage, state.archived, state.search, controller]);
-  const hasAccountPicker = desktop || Boolean(renderSidebar);
+  const hasAccountPicker = !agent && (desktop || Boolean(renderSidebar));
   const accounts = useGuiAccounts(controller.guiAccounts, hasAccountPicker && ready && active && foreground,
     ACCOUNT_REFRESH_MS);
   const usageSnapshot = useVisibleChatUsage(controller.readUsage, active && foreground && ready,
@@ -168,7 +170,7 @@ function ConnectedChatContent({ chat, device, devices, phones, phone, active, sc
     && accounts.snapshot.selection.kind === 'none' && !usageSnapshot.concurrent;
   const accountMenu = useOpenGuiAccountMenu(desktop ? () => setSidebar(true) : drawerMotion.openDrawer);
   const installer = useRemoteCliInstaller(controller.guiTools,
-    cliVersion === undefined && desktop && active && foreground && ready);
+    !agent && cliVersion === undefined && desktop && active && foreground && ready);
   const deviceLabel = phone && device ? t('client.phoneChat.via', { phone: phone.name, computer: device.name })
     : device?.name ?? t('client.settings.chooseAComputer');
   const error = state.error === HOST_KEYRING_REQUIRED && device?.name
@@ -193,7 +195,7 @@ function ConnectedChatContent({ chat, device, devices, phones, phone, active, sc
   useEffect(() => {
     if (!active) { drawerMotion.closeDrawer(); setPickingDevice(false); setSearching(false); }
   }, [active, drawerMotion.closeDrawer]);
-  const showDesktopDiffs = desktopDiffs ?? desktop;
+  const showDesktopDiffs = !agent && (desktopDiffs ?? desktop);
   const composer = <>
     {!hub.installed && hub.id && <CliInstaller compact />}
     {!!hub.session?.permissions.length && <CliPermissions session={hub.session} busy={!ready || cli.state.busy}
@@ -208,7 +210,8 @@ function ConnectedChatContent({ chat, device, devices, phones, phone, active, sc
       disabled={!ready || state.sending || state.settingsBusy || state.selectedArchived || state.queueBusy
         || state.compacting === state.selected?.id} answer={controller.answerAsyncQuestion} />
     {composerHeader}
-    <ChatComposer {...hub.composer} suggestions={codexActions
+    <ChatComposer {...hub.composer} agentPrompt={agent && t(exampleKeys[agent.target.module])}
+      suggestions={!agent && codexActions
       ? remotePromptSuggestion(state, controller.suggestNextPrompt, { scope }) : undefined}
       annotationMode={!workspacePage ? state.mode : undefined}
       acceptBrowserAnnotation={acceptBrowserAnnotation && !workspacePage}
@@ -219,15 +222,16 @@ function ConnectedChatContent({ chat, device, devices, phones, phone, active, sc
       serviceStatusConnected={state.mode === 'direct' || state.mode === 'relay'}
       recoveredEdit={controller.messageEditor.recoveredDrafts.get(state.selected?.id ?? '')}
       consumeRecoveredEdit={() => controller.messageEditor.recoveredDrafts.delete(state.selected?.id ?? '')}
-      connectionInfo={desktop ? connectionInfo : undefined}
-      projectPicker={!composerHeader && <ChatProjectSwitch state={state} controller={controller}
+      connectionInfo={!agent && desktop ? connectionInfo : undefined}
+      projectPicker={!agent && !composerHeader && <ChatProjectSwitch state={state} controller={controller}
         active={active && foreground} pickerActive={active && (!desktop || foreground)} workspace={hub.workspace} />}
       readClipboardImages={readClipboardImages} nativeFileDrop={nativeFileDrop}
       connection={{ client: controller.guiAccounts, images: controller.guiTools.settings.images,
         deviceName: deviceLabel,
         chooseDevice: () => setPickingDevice(true) }}
-      goals={codexActions ? controller.goals : undefined}
-      goal={codexActions && state.selected ? state.goals?.[state.selected.id] : null} goalBusy={!!state.goalBusy}
+      goals={!agent && codexActions ? controller.goals : undefined}
+      goal={!agent && codexActions && state.selected ? state.goals?.[state.selected.id] : null}
+      goalBusy={!!state.goalBusy}
       contextSettings={controller.contextSettings} catalog={catalog}
       compactReason={compactUnavailableReason(state)} compacting={!!state.compacting
         && state.compacting === state.selected?.id} compact={controller.compact}
@@ -266,12 +270,13 @@ function ConnectedChatContent({ chat, device, devices, phones, phone, active, sc
       load: controller.textPreview, actions: fileActions }}>
     <ChatBrowserProvider controller={controller}>
     <ImageAnnotationsProvider shareWithParent={acceptBrowserAnnotation}>
-    <ChatDetailsWorkspace readSavedReview={controller.guiTools.git.savedReview}
+    <ChatDetailsWorkspace standalone={!!agent} readSavedReview={controller.guiTools.git.savedReview}
       selected={hub.id} active={active && !workspacePage} enabled={showDesktopDiffs}>
     <ChatFileReferencesProvider>
     <ChatQuotesProvider scope={hub.draftScope ?? hub.id} sending={hub.composer.sending}
     enabled={(conversationActive || !!acceptBrowserAnnotation) && !hub.archived}>
     <ChatTerminalLayout>
+    {!agent && <>
     <header className={`chat-header${showDesktopDiffs ? ' workspace-toolbar' : ''}`} data-running-conversations-host
       data-tauri-drag-region={draggableHeader || undefined}>
       {desktop ? <button type="button" className="chat-back"
@@ -315,7 +320,7 @@ function ConnectedChatContent({ chat, device, devices, phones, phone, active, sc
         cli?.controller.showCodex();
         workspacePage?.onClose();
         void controller.openRecoveryThread(threadId);
-      }} />
+      }} /></>}
     <div className="cli-gui-codex-content" data-engine={hub.engine}>
     <div className="chat-scroll chat-notices"><div className="chat-notice-content">
       {!external && <ChatTaskStatus state={state} />}
@@ -329,11 +334,16 @@ function ConnectedChatContent({ chat, device, devices, phones, phone, active, sc
       <ChatRetryProvider controller={controller} state={state}>
       <ChatMessages thread={state.olderView?.display ?? state.olderView?.thread ?? thread} offline={!ready}
         active={conversationActive && foreground}
-        welcome={!hub.installed && !hub.id ? <div className="cli-gui-install-region"><CliInstaller /></div> : undefined}
+        welcome={agent ? <div className="chat-empty">
+          <Sparkles size={26} className="chat-empty-glyph" aria-hidden />
+          <h2>{t('client.discovery.ask')}</h2>
+          <p className="chat-muted">{t(agent.target.readOnly
+            ? 'client.workbooks.preview' : 'client.discovery.documentContext')}</p>
+        </div> : !hub.installed && !hub.id ? <div className="cli-gui-install-region"><CliInstaller /></div> : undefined}
         hasNewer={Boolean(hub.loadNewer)} loadNewer={hub.loadNewer} showLatest={hub.showLatest}
         scrollPositions={controller.scrollPositions} onHistoryScroll={controller.onHistoryScroll}
         footer={scrollableComposer ? composer : undefined}
-        renderUserMessage={!codexActions ? undefined : renderUserMessage ?? (desktop ? props =>
+        renderUserMessage={agent || !codexActions ? undefined : renderUserMessage ?? (desktop ? props =>
           <EditableChatMessage {...props}
           state={state} controller={controller} active={conversationActive && foreground} />
           : ({ item, turn }) => <MobileUserMessage item={item} submit={controller.messageEditor.submit}
@@ -350,7 +360,7 @@ function ConnectedChatContent({ chat, device, devices, phones, phone, active, sc
     </div>
     {conversationFooter}
     </ChatTerminalLayout>
-    <RemoteGuiAccountsContext.Provider value={hasAccountPicker ? accounts : null}>
+    {!agent && <><RemoteGuiAccountsContext.Provider value={hasAccountPicker ? accounts : null}>
     <GuiAccountMenuRef.Provider value={accountMenu.menu}>
     <ChatSidebar desktop={desktop} open={listOpen} onClose={closeList} customHeading={Boolean(renderSidebar)}
       motion={drawerMotion}
@@ -367,7 +377,7 @@ function ConnectedChatContent({ chat, device, devices, phones, phone, active, sc
         drawerMotion.closeDrawer(); void controller.select(thread); }} />}
     {pickingDevice && <ChatDevices agentHub phones={phones} phone={phone} localSystem={localSystem}
       chooseLocal={chooseLocal} devices={devices} onClose={() => setPickingDevice(false)}
-      refresh={deviceRefresh} choose={(id, target) => { chooseDevice(id, target); setPickingDevice(false); }} />}
+      refresh={deviceRefresh} choose={(id, target) => { chooseDevice(id, target); setPickingDevice(false); }} />}</>}
   </ChatQuotesProvider></ChatFileReferencesProvider>
   </ChatDetailsWorkspace></ImageAnnotationsProvider></ChatBrowserProvider>
   </ChatFileContext.Provider></ChatAttachmentMetadata></ChatImageContext.Provider></ImageAiContext.Provider>

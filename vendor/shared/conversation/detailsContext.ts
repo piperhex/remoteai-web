@@ -27,6 +27,7 @@ export function hasReviewPath(entry: DiffPanelEntry, path?: string) {
     || !!entry.turnReview?.observation?.paths.includes(path));
 }
 interface DetailsContextValue {
+  standalone?: boolean;
   readSavedReview?: import('./savedReview').ReadSavedReview;
   open: (entry: DiffPanelEntry) => void;
   update: (entry: DiffPanelEntry) => void;

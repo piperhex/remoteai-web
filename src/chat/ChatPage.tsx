@@ -21,6 +21,7 @@ import type { ChooseDevice } from '../../../../shared/remote-chat/useDeviceMenu'
 import { useChatTarget } from '../../../../shared/remote-chat/useChatTarget';
 import { ChatConnections, useDeviceConnections, useRemoteDeviceConnection }
   from '../../../../shared/remote-chat/deviceConnections';
+import { WebAgent } from './WebAgent';
 import { useChat } from './useChat';
 import { useReportChatUnread } from '../../../../shared/notifications/useUnreadBadge';
 import type { ReportChatUnread } from '../../../../shared/notifications/unreadBadge';
@@ -133,6 +134,7 @@ export function ChatPage({ session, devices, phones: targets = [], active, openA
     setDeviceId(id);
   };
   return <section className="chat-page" hidden={!active && !preview} aria-label={t("client.chat.codexChat")}>
+    <WebAgent session={session} device={device} phone={phone} />
     {showPet && <Suspense fallback={null}><WebCompanionPet computers={petComputers}
       selectedDeviceId={device?.deviceId} open={openPetThread} /></Suspense>}
     {desktop && <RetainedView active={!!sshDiscovery} scope={scope}>

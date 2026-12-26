@@ -23,6 +23,7 @@ export interface NativeFileDrop {
 }
 
 export interface ComposerProps {
+  agentPrompt?: string;
   loadComputers?: import('../../conversation/computerReferences').LoadRemoteComputers;
   acceptBrowserAnnotation?: boolean;
   annotationMode?: ConnectionMode;

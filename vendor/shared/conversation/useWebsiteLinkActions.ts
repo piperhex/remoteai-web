@@ -45,5 +45,6 @@ export function useWebsiteLinkActions(href: string) {
     catch { void message.error({ content: uiText('client.chat.couldNotCopyTryAgain'),
       style: { maxWidth: 400, marginInline: 'auto' } }); }
   };
-  return { open, copy, busy, sidebar: Boolean(sidebar), standalone: Boolean(standalone) };
+  return { open, copy, busy, standaloneOnly: sidebar?.standalone,
+    sidebar: Boolean(sidebar), standalone: Boolean(standalone) };
 }

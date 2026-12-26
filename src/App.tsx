@@ -64,6 +64,7 @@ import { RemoteDesktopMenuIcon } from '../../../shared/navigation/RemoteDesktopM
 import { LoungeAvatar } from '../../../shared/lounge/LoungeAvatar';
 import { accountLabel } from '../../../shared/lounge/accountLabel';
 import { downloadOwner } from '../../../shared/downloads/manager';
+import { isDocumentModule } from '../../../shared/conversation/discoveryDocument';
 import { DiscoveryReferenceProvider, isReferencePage } from '../../../shared/chat/DiscoveryReferences';
 import { useSyncDownloadAccount } from '../../../shared/conversation/sync/useSyncDownloadAccount';
 import { WebSyncDownloads } from './chat/useWebSyncHosts';
@@ -363,7 +364,7 @@ function AppShell() {
   useAppBadge(unreadBadge.count, !desktopLayout);
   const [browserTabBarHost, setBrowserTabBarHost] = useState<HTMLDivElement | null>(null);
   const browserReturnPage = page === 'browser' &&
-    (previousPage === 'mailbox' || previousPage === 'lounge' || previousPage === 'notes')
+    (previousPage === 'mailbox' || previousPage === 'lounge' || (previousPage && isDocumentModule(previousPage)))
     ? previousPage : undefined;
   const downloadsBack = useRef<'discover' | 'browser' | 'notes'>('discover');
   const openBrowserDownloads = useCallback(() => {
@@ -602,7 +603,7 @@ function AppShell() {
         {(page === 'lounge' || browserReturnPage === 'lounge') &&
           <LoungePage controller={lounge.controller} mobile={!desktopLayout} active={page === 'lounge'}
             onBack={() => dispatch(pageChanged('discover'))} />}
-        {downloadScope && (page === 'mind-map' || suspended === 'mind-map') &&
+        {downloadScope && (page === 'mind-map' || suspended === 'mind-map' || browserReturnPage === 'mind-map') &&
           <MindMapPage key={'mind-map:' + mindMap.options.scope} library={mindMap} active={page === 'mind-map'}
             mobile={!desktopLayout}
             downloadOwner={downloadScope} html={browserDocument(mapScriptUrl)}

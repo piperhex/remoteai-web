@@ -9,7 +9,7 @@ import type { AuthSession } from '../types';
 const webScope = {};
 
 export function webChatConnection(session: Pick<AuthSession, 'baseUrl' | 'email'>,
-  deviceId: string, events: ConnectionEvents) {
+  deviceId: string, events: ConnectionEvents, documentChat = false) {
   const epoch = getSessionEpoch();
   const currentSession = () => {
     const current = getActiveSession();
@@ -20,7 +20,8 @@ export function webChatConnection(session: Pick<AuthSession, 'baseUrl' | 'email'
     return current;
   };
   return new ChatConnection({ ...events, deviceId, managePolicyMode: false,
-    reuse: { scope: webScope, baseUrl: session.baseUrl, account: JSON.stringify([session.email, epoch]) },
+    reuse: documentChat ? undefined : { scope: webScope, baseUrl: session.baseUrl,
+      account: JSON.stringify([session.email, epoch]) },
     createPacketCompression: createBrowserPacketCompression,
     verifyHostKey: trustedHost(browserTrustStore, trustScope(session.baseUrl, deviceId)),
     randomBytes: (length) => crypto.getRandomValues(new Uint8Array(length)),

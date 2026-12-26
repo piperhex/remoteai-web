@@ -13,7 +13,8 @@ import type { ReadSavedReview } from '../../conversation/savedReview';
 import { MobileChatBrowser } from './MobileChatBrowser';
 
 /** Keep one layout tree across viewport changes so composer drafts and terminal sessions survive. */
-export function ChatDetailsWorkspace({ selected, active, enabled, readSavedReview, children }: {
+export function ChatDetailsWorkspace({ selected, active, enabled, standalone, readSavedReview, children }: {
+  standalone?: boolean;
   selected: string | null; active: boolean; enabled: boolean; readSavedReview?: ReadSavedReview; children: ReactNode;
 }) {
   const language = useLanguage();
@@ -24,12 +25,15 @@ export function ChatDetailsWorkspace({ selected, active, enabled, readSavedRevie
   const translate = useMemo<DiffTranslate>(() => (source, values) => displayText(source, values), [language]);
   return <DiffTextContext.Provider value={translate}>
     <RemoteBrowserResourceContext.Provider value={resource}>
-    <DetailsWorkspace selected={selected} active={active} enabled={enabled} readSavedReview={readSavedReview}
+    {standalone ? <MobileChatBrowser standalone active={active} readSavedReview={readSavedReview}>
+      {children}
+    </MobileChatBrowser> : <DetailsWorkspace selected={selected} active={active} enabled={enabled}
+      readSavedReview={readSavedReview}
       renderRemoteFile={files ? props => <ChatRemoteFilePreview {...props} context={files}
         key={`${props.target.threadId}:${props.target.path}:${props.target.line ?? ''}`} /> : undefined}
       className="chat-diff-workspace" contentClassName="chat-diff-layout">
       <MobileChatBrowser active={active} readSavedReview={readSavedReview}>{children}</MobileChatBrowser>
-    </DetailsWorkspace>
+    </DetailsWorkspace>}
     </RemoteBrowserResourceContext.Provider>
   </DiffTextContext.Provider>;
 }

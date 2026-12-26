@@ -22,6 +22,7 @@ import { composerSettingsFields, settingsNotice,
 
 interface Props {
   connection: ChatConnectionProps;
+  hideProfile?: boolean;
   cliLocked?: boolean;
   cwd?: string;
   threadId: string | null;
@@ -42,7 +43,7 @@ interface Props {
 
 export function ChatSettings({ models, selection, saving, ready, error, updateSettings, refreshModels, onClose,
   readUsage, readConversationMetrics, tokenUsage, threadId, metricsId = threadId, contextSettings, connection,
-  cliLocked = false, cwd }: Props) {
+  cliLocked = false, hideProfile, cwd }: Props) {
   useLanguage();
   const cli = useCliGui();
   const external = !!cli && cli.state.engine !== 'codex';
@@ -72,8 +73,8 @@ export function ChatSettings({ models, selection, saving, ready, error, updateSe
   return <ChatSettingsSheet hideHeader onClose={onClose}>
     <div className={`chat-settings${desktop ? '' : ' chat-settings-mobile'}`} aria-hidden={nestedOpen}>
       {!desktop && usage}
-      <ChatProfileMenu {...connection} variant="settings" compact={!desktop} ready={ready}
-        cliLocked={cliLocked} cliCwd={cwd} />
+      {!hideProfile && <ChatProfileMenu {...connection} variant="settings" compact={!desktop} ready={ready}
+        cliLocked={cliLocked} cliCwd={cwd} />}
       {!external && connection.images && <button type="button" className="chat-setting-entry"
         disabled={!ready} tabIndex={nestedOpen ? -1 : 0} onClick={() => setImagesOpen(true)}>
         <strong>{t('client.imageGeneration.title')}</strong><span /><span aria-hidden="true">›</span>
