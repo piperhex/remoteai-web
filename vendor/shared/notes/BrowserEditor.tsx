@@ -3,7 +3,7 @@ import { useStandaloneLink } from '../browser/useStandaloneLink';
 import { copyText } from '../clipboard';
 import { randomUUID } from '../crypto/randomUUID';
 import { displayText as t } from '../localization/messages';
-import { editorMessage, editorSettings, noteDocument } from './document';
+import { copyNoteCode, editorMessage, editorSettings, noteDocument } from './document';
 import { currentCopy } from './model';
 import { browserMarkdown } from './browserFiles';
 import { matchesShortcut } from './shortcuts';
@@ -35,7 +35,9 @@ function shortcutFromPage(event: KeyboardEvent, view: NotesView, host: HTMLIFram
     if (target.closest('input:not(.notes-name), textarea, select, [contenteditable=true]')) return;
   }
   const shortcuts = view.library.options.preferences.shortcuts();
-  const type = (['toggle', 'table'] as const).find(action => matchesShortcut(event, shortcuts[action]));
+  const assigned = Object.values(shortcuts).some(key => matchesShortcut(event, key));
+  const find = !assigned && (matchesShortcut(event, 'Ctrl+F') || matchesShortcut(event, 'Cmd+F'));
+  const type = find ? 'find' : (['toggle', 'table'] as const).find(action => matchesShortcut(event, shortcuts[action]));
   if (!type) return;
   event.preventDefault();
   event.stopPropagation();
@@ -56,7 +58,8 @@ export function BrowserEditor({ view, mobile, nativeDrop }: { view: NotesView; m
     const send = (initial: boolean) => {
       if (library.editorKey !== key || !library.selected) return;
       const content = initial ? { markdown: currentCopy(library.selected)?.markdown, mode: preferences.mode(),
-        splitRatio: preferences.splitRatio(mobile), shortcuts: preferences.shortcuts() } : {};
+        splitRatio: preferences.splitRatio(mobile), shortcuts: preferences.shortcuts(),
+        writing: preferences.writing() } : {};
       const dropLabel = nativeDrop ? undefined : t('client.notes.drop');
       const message = { type: 'render', ...settings(host, language), mobile, dropLabel, ...content };
       host.contentWindow?.postMessage(message, '*');
@@ -77,8 +80,14 @@ export function BrowserEditor({ view, mobile, nativeDrop }: { view: NotesView; m
       if (data?.type === 'ready') send(true);
       if (data?.type === 'failed') library.notify('invalid');
       if (data?.type === 'save') void library.refresh();
+      if (data?.type === 'copyCode' && active()) {
+        void copyNoteCode(copyText, data.text).then(copied => {
+          if (active()) host.contentWindow?.postMessage({ type: 'codeCopyResult', copied }, '*');
+        });
+      }
       if (data?.type === 'copyTable') void latest.current.view.copyText(copyText, data.markdown);
       if (data?.type === 'mode') preferences.saveMode(data.mode);
+      if (data?.type === 'writing') preferences.saveWriting(data.writing);
       if (data?.type === 'split') preferences.saveSplitRatio(mobile, data.ratio);
       if (data?.type === 'shortcuts') preferences.saveShortcuts(data.shortcuts);
       if (data?.type === 'input') library.edit({ markdown: data.markdown });

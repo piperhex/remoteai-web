@@ -1,7 +1,8 @@
 @import (reference) '../chat/threadScrollbar.less';
 
-#editor .vditor-ir, #editor .vditor-wysiwyg, #editor .vditor-sv,
+#editor :is(.vditor-ir, .vditor-wysiwyg) > .vditor-reset, #editor .vditor-sv,
 #editor .vditor-preview, #editor .vditor-panel, #editor .vditor-outline,
-#editor .vditor-toolbar .vditor-hint, #editor .vditor-reset table, .note-shortcuts, .note-table-popup {
+#editor .vditor-toolbar .vditor-hint, #editor .vditor-reset table, .note-shortcuts, .note-table-popup,
+#editor .vditor-reset pre > code, .note-reading-panel, .note-outline-dock {
   .thread-scrollbar(var(--muted));
 }
