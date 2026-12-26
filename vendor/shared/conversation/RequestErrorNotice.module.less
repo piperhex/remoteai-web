@@ -40,8 +40,16 @@
 }
 .preview { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .notice[data-interrupted] {
-  .errorRow { flex: 0 1 auto; }
-  .preview { max-width: 400px; white-space: normal; text-wrap: balance; }
+  align-items: baseline;
+  .summary { align-items: baseline; }
+  .summary > svg { align-self: flex-start; margin-top: calc((1lh - 15px) / 2); }
+  .preview { white-space: normal; }
+  time { flex: none; white-space: nowrap; }
+  > .retryButton {
+    align-items: baseline;
+    margin-top: 0;
+    > svg { align-self: center; }
+  }
   .details pre { margin-top: 0; text-wrap: balance; }
 }
 .toggle { opacity: 0; transition: transform .12s ease; }

@@ -626,7 +626,8 @@ function AppShell() {
             onBack={() => dispatch(pageChanged('discover'))} />
         </RetainedView>
         <RetainedView active={page === 'presentations'} key={'presentations:' + notes.options.scope}>
-          <PresentationPage mobile={!desktopLayout} onBack={() => dispatch(pageChanged('discover'))} />
+          <PresentationPage scope={notes.options.scope} mobile={!desktopLayout}
+            onBack={() => dispatch(pageChanged('discover'))} />
         </RetainedView>
         <RetainedView active={page === 'browser'}>
           <WebsiteDownloadsContext.Provider value={websiteDownloads}>

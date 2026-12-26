@@ -15,6 +15,11 @@
 }
 .chat-turn-error[data-interrupted] > [role="status"] { max-width: 100%; min-width: 0; }
 .chat-turn-error[data-interrupted] > .chat-error-actions { align-items: center; }
+@media (min-width: 861px) {
+  .chat-turn-error[data-interrupted] { max-width: none; align-items: baseline; column-gap: 9px; }
+  .chat-turn-error[data-interrupted] > [role="status"] { flex: 1 1 12em; }
+  .chat-turn-error[data-interrupted] > time { white-space: nowrap; }
+}
 .chat-interruption-details { max-width: 400px; overflow-wrap: anywhere; font-size: 14px; line-height: 1.6; }
 .chat-interruption-details .chat-copy-icon { display: inline-flex; vertical-align: middle; }
 .chat-error-actions { display: inline-flex; align-items: baseline; gap: 4px; white-space: nowrap; }

@@ -1,6 +1,8 @@
 /// <reference path="../../scripts/build-office-script.d.mts" />
 import { existsSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
+import { normalize, sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import type { Plugin } from 'vite';
 import { buildOfficeScript } from '../../scripts/build-office-script.mjs';
 
@@ -22,11 +24,30 @@ export function officeAssetsPlugin(pptRoot: URL): Plugin {
   let dev = false;
   let base = '/';
   const entriesByUrl = new Map<string, () => Promise<string>>();
+  // Every newly selected deck gets a fresh sandbox. Reuse only the app script, never document data.
+  const scripts = new Map<PptAsset, Promise<string>>();
+  function slides(kind: PptAsset) {
+    if (!dev) return pptAsset(pptRoot, kind);
+    const cached = scripts.get(kind);
+    if (cached) return cached;
+    const source = pptAsset(pptRoot, kind);
+    scripts.set(kind, source);
+    void source.catch(() => { if (scripts.get(kind) === source) scripts.delete(kind); });
+    return source;
+  }
   return {
     name: 'office-preview-assets',
     resolveId(id) { if (id === preview || id === editor) return '\0' + id; },
     configResolved(config) { dev = config.command === 'serve'; base = config.base; },
     configureServer(server) {
+      const inputs = ['src/', 'editor.txt', 'preview.txt', '../../shared/file-preview/office/',
+        '../../shared/appearance/textCaret.css', '../../shared/chat/threadScrollbar.less']
+        .map(path => fileURLToPath(new URL(path, pptRoot)));
+      server.watcher.add(inputs.filter(path => existsSync(path)));
+      server.watcher.on('all', (_, file) => {
+        const changed = normalize(file);
+        if (inputs.some(path => path.endsWith(sep) ? changed.startsWith(path) : changed === path)) scripts.clear();
+      });
       server.middlewares.use(async (request, response, next) => {
         const key = request.url?.split('?')[0];
         const entry = key && entriesByUrl.get(key);
@@ -42,7 +63,7 @@ export function officeAssetsPlugin(pptRoot: URL): Plugin {
       const format = id === '\0' + preview ? 'pptx' : id === '\0' + editor ? 'presentation' : 'docx';
       const entry = () => format === 'docx'
         ? buildOfficeScript(id.split('?')[0])
-        : pptAsset(pptRoot, format === 'pptx' ? 'preview' : 'editor');
+        : slides(format === 'pptx' ? 'preview' : 'editor');
       if (format === 'docx' && !id.endsWith('/docxFrame.ts?office-script')) throw new Error('Unknown Office renderer');
       if (dev) {
         const url = `${base}office-preview/${format}.js`;

@@ -1,3 +1,9 @@
-@import (reference) '../chat/threadScrollbar.less';
-
-.presentation-page .presentation-welcome { .thread-scrollbar(var(--pf-muted)); }
+.presentations-page {
+  .presentations-heading h1 { word-break: keep-all; text-wrap: balance; }
+  .presentations-welcome p { text-wrap: balance; }
+  &:not(.notes-mobile) .presentations-welcome p { max-width: min(26em, 100%); }
+  &:not(.notes-mobile) .presentations-library > footer { text-wrap: balance; }
+  .notes-workspace[hidden] { display: none; }
+  .presentation-page[data-mobile=true] { padding-top: 0; }
+  .presentation-tools .presentation-save:enabled:hover { color: var(--pf-on-accent); }
+}

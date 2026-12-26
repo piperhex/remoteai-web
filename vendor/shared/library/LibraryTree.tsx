@@ -2,8 +2,8 @@ import { Dropdown } from 'antd';
 import type { CSSProperties, KeyboardEvent, ReactNode } from 'react';
 import {
   ArrowRight, ChevronDown, ChevronRight, ChevronsDown, ChevronsUp, Download, FileArchive, FileDown, FilePlus2,
-  Copy, Ellipsis, Eraser, FileSpreadsheet, FileText, Folder, FolderOpen, FolderPlus, FolderRoot, GripVertical,
-  LayoutGrid, MessageSquare, Network, Pencil, Presentation, Trash2, Upload, X,
+  Copy, Ellipsis, Eraser, FileSpreadsheet, FileText, Folder, FolderOpen, FolderPlus, FolderRoot, GalleryVerticalEnd,
+  GripVertical, LayoutGrid, MessageSquare, Network, Pencil, Presentation, Projector, Trash2, Upload, X,
 } from 'lucide-react';
 import { ThreadContextMenu } from '../chat/ThreadContextMenu';
 import { displayText as t } from '../localization/messages';
@@ -66,7 +66,7 @@ function RowContents({ item, view, mobile, preview }: RowProps) {
     <small>{item.count}</small>
   </>;
   const icons = { notes: FileText, boards: Presentation, workbooks: mobile ? LayoutGrid : FileSpreadsheet,
-    'mind-map': Network };
+    'mind-map': Network, presentations: mobile ? GalleryVerticalEnd : Projector };
   const Icon = item.local ? icons[view.kind] : FileDown;
   return <>
     {preview?.(item.id) ?? <Icon size={19} />}

@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { Spin } from 'antd';
-import { ChevronLeft, CloudOff, FileSpreadsheet, LayoutGrid, LockKeyhole, Network, NotebookPen, Plus,
-  Presentation, RefreshCw, Search, Upload } from 'lucide-react';
+import { ChevronLeft, CloudOff, FileSpreadsheet, GalleryVerticalEnd, LayoutGrid, LockKeyhole, Network, NotebookPen,
+  Plus, Presentation, Projector, RefreshCw, Search, Upload } from 'lucide-react';
 import { displayText as t } from '../localization/messages';
 import type { LibraryList } from './actions';
 import { DragPreview, LibraryRow, TreeTools, type FilePreview } from './LibraryTree';
@@ -13,7 +13,7 @@ type Props = { view: LibraryList; mobile: boolean; sidebar?: FileSidebar; childr
 
 export function LibraryWelcome({ view, mobile = false }: { view: LibraryList; mobile?: boolean }) {
   const icons = { notes: NotebookPen, workbooks: mobile ? LayoutGrid : FileSpreadsheet,
-    boards: Presentation, 'mind-map': Network };
+    boards: Presentation, 'mind-map': Network, presentations: mobile ? GalleryVerticalEnd : Projector };
   const Icon = icons[view.kind];
   const prefix = view.kind === 'workbooks' ? 'workbook' : view.kind;
   return <div className={'notes-welcome ' + prefix + '-welcome'}>
