@@ -1,9 +1,9 @@
 {
   "repository": "https://github.com/piperhex/remoteai",
-  "revision": "71ebb74085f7b974f45621e3fe3468ca656044d4",
+  "revision": "12cf174c81fddc826058fdc2c8d27e77fa479ca9",
   "sharedSource": {
     "repository": "https://github.com/piperhex/remoteai-shared",
-    "revision": "0811f0580987cdbb4cb1eb54b912c40ec741a586"
+    "revision": "7ecf6d21929953068042e66c269984e67e5ccaa4"
   },
   "retainedDesktopSources": {
     "repository": "https://github.com/piperhex/remoteai",
@@ -15,9 +15,9 @@
   },
   "nativeSource": {
     "repository": "https://github.com/piperhex/remoteai-native.git",
-    "revision": "a150ce74a8b29b4c469877e8aad4d699e591349d"
+    "revision": "a988f4200956ac86c8785cdd40c6d036f950c2bf"
   },
-  "i18n": "https://github.com/piperhex/remoteai-i18n/releases/download/i18n-v0.1.161/remoteai-i18n-0.1.161.tgz",
+  "i18n": "https://github.com/piperhex/remoteai-i18n/releases/download/i18n-v0.1.164/remoteai-i18n-0.1.164.tgz",
   "workbookEditor": {
     "repository": "https://github.com/ChristopherVR/ooxml",
     "revision": "5c3f4679af5e9db3f513748c191b3885b686f2c5",
@@ -850,7 +850,7 @@
     "shared/token-usage/chartUtils.ts": "b1d12b173d5e01bd68708603c4b78239c49a9f07af45f9e001cfb5209830c4cc",
     "shared/token-usage/officialUsageChartData.ts": "67558dc854ca5897182c6c9ecf745ed9d570756fb4f413d0e15049b35ba9d6d2",
     "shared/token-usage/officialUsageChart.css": "27ecdac52c9add6eeacf9d096a02a97063d39d16b4b2df588c3a465f9a6cba94",
-    "shared/conversation/requestError.ts": "c257dd50e64d3798849f2dae9a9f6fb70376d7c98d1825017855029f3814d899",
+    "shared/conversation/requestError.ts": "d366263aff35086a3c0da8ec1476cbafd4b6b5f67e26b9c0bdf91d3cf9e246a8",
     "shared/conversation/turnRequestErrors.ts": "6468141dbc248fa5a82b72e56b2622155145c58faa052c90cb5d41d1fed9010c",
     "shared/chat/titleSettings.ts": "bfc75b48f8c8c17a344759e76577091afb475443a8cf16df0034f13218e72058",
     "shared/remote-chat/packetCipher.ts": "4d01758d749f512a544880f39150dc142909e2b163dc5f7f9d18691c523ca45d",
@@ -1479,7 +1479,7 @@
     "apps/desktop/src/pages/codexGui/messageWindow.ts": "a67ecfb2dc381462b92d1118a6a115da8102ed2a161c8695a1be654c0f346d2a",
     "apps/desktop/src/pages/codexGui/WorkingStatus.module.less": "b9c40904c405a2105cab88da80efaca1b9909c9f0f36d49edf5dcdcfac0d1544",
     "apps/desktop/src/pages/codexGui/ReplyQuotes.module.less": "993fe8d1a614cc44d842b883fbbbb398f7717b9b3f7904ded2170b9e0be72892",
-    "shared/conversation/RequestErrorNotice.module.less": "0e25ebeea5f75c9a09a9db684db2c91b52147e7d932d01d246562d73e4f7ec8e",
+    "shared/conversation/RequestErrorNotice.module.less": "18c0ab0c1d0e7cf069087dd849585ff85c5ad05258f803beee40a611002c4af0",
     "shared/conversation/ProxyAccountDetails.tsx": "3d6c24a6b9a501d9959fc245449fb480d0c6a80d59d1731d4817175ced1add8b",
     "shared/chat/QuotaEstimate.tsx": "dd61699814eddae0f54a20c179f5411778f47cc0cbfa06a2d46a63bd7989cf8d",
     "shared/accounts/format.ts": "5fde590589f89d1cfcaf21a624cb0e868ef9086c664c43051691ebfaf3784f97",

@@ -39,6 +39,11 @@
   > svg { flex-shrink: 0; }
 }
 .preview { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.notice[data-interrupted] {
+  .errorRow { flex: 0 1 auto; }
+  .preview { max-width: 400px; white-space: normal; text-wrap: balance; }
+  .details pre { margin-top: 0; text-wrap: balance; }
+}
 .toggle { opacity: 0; transition: transform .12s ease; }
 .errorRow:hover .toggle, .errorRow:focus-within .toggle, .errorRow[open] .toggle { opacity: 1; }
 .errorRow[open] .toggle { transform: rotate(180deg); }

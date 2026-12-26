@@ -133,7 +133,9 @@ for (const style of ['light', 'dark']) {
     await emit('turn/started', { turn: { id: turnId, status: 'inProgress', items: [
       { id: 'question', type: 'userMessage', text: '检查连接。' },
     ] } });
-    const error = { message: 'HTTP 400 ' + key };
+    const error = { message: JSON.stringify({ type: 'error', status: 400, error: {
+      message: key, code: 'upstream_disconnected', proxy_reason: 'service_restart',
+    } }) };
     await emit('error', { turnId, willRetry: false, error });
     await emit('turn/completed', { turn: { id: turnId, status: 'failed', error, items: [] } });
     await expect(page.getByRole('button', { name: '重试', exact: true })).toBeEnabled();
@@ -152,7 +154,8 @@ for (const style of ['light', 'dark']) {
     await capture('interrupted');
     await page.getByRole('button', { name: '查看报错详情' }).click();
     const details = page.locator('.chat-interruption-details');
-    await expect(details).toHaveText(notice);
+    await expect(details).toHaveText(testText('client.proxyWebSocket.serviceRestart'));
+    expect(await details.evaluate(element => element.scrollWidth <= element.clientWidth)).toBe(true);
     await expect(details.getByRole('button', { name: testText('client.chat.copyErrorDetails') })).toBeVisible();
     if (!mobile) await expect(page.getByRole('dialog')).toHaveCSS('transform', 'none');
     await expect(details).toBeInViewport();
