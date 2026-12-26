@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 import { testBrowserLaunchOptions } from '../../../scripts/test-browser.mjs';
 import { testText } from '../../../scripts/i18n-fixture.mjs';
 import { connect, fixtureUrl, login, openChatList, send } from './chat-helpers';
@@ -108,8 +108,24 @@ for (const dark of [false, true]) {
   });
 }
 
+async function checkNarrowWidths(page: Page, warning: Locator, capture: (width: number) => Promise<unknown>) {
+  const initial = page.viewportSize()!;
+  for (const width of [861, 990]) {
+    await page.setViewportSize({ width, height: 900 });
+    await expect.poll(() => warning.evaluate(row => {
+      const time = row.querySelector('time')!.getBoundingClientRect();
+      const actions = row.querySelector('.chat-error-actions')!.getBoundingClientRect();
+      const aligned = Math.abs(time.y + time.height / 2 - actions.y - actions.height / 2) < 3;
+      return aligned && row.scrollWidth <= row.clientWidth
+        && Math.abs(actions.right - row.getBoundingClientRect().right) < 1;
+    })).toBe(true);
+    await capture(width);
+  }
+  await page.setViewportSize(initial);
+}
+
 for (const style of ['light', 'dark']) {
-  test(`WebSocket interruption asks for confirmation in ${style}`, async ({ page, request }, info) => {
+  test(`WebSocket interruption offers a cancellable countdown in ${style}`, async ({ page, request }, info) => {
     const mobile = info.project.name === 'mobile';
     const font = style === 'light' ? 14 : mobile ? 18 : 20;
     await page.addInitScript(({ style, font }) => {
@@ -124,6 +140,7 @@ for (const style of ['light', 'dark']) {
     await openChatList(page);
     await page.getByText('移动端聊天体验', { exact: true }).click();
     await expect(page.getByRole('heading', { name: '移动端聊天体验', exact: true })).toBeVisible();
+    await expect(page.getByText('欢迎回来', { exact: true })).toHaveCount(0);
     const threadId = 'demo-chat';
     const turnId = 'socket-drop';
     const key = 'client.proxyWebSocket.interrupted';
@@ -133,31 +150,60 @@ for (const style of ['light', 'dark']) {
     await emit('turn/started', { turn: { id: turnId, status: 'inProgress', items: [
       { id: 'question', type: 'userMessage', text: '检查连接。' },
     ] } });
-    const error = { message: JSON.stringify({ type: 'error', status: 400, error: {
-      message: key, code: 'upstream_disconnected', proxy_reason: 'service_restart',
-    } }) };
+    const error = {
+      eventId: 'socket-error',
+      occurredAtMs: new Date(2026, 11, 26, 23, 2, 41).getTime(),
+      message: JSON.stringify({ type: 'error', status: 400, error: {
+        message: key, code: 'upstream_disconnected', proxy_reason: 'service_restart',
+      } }),
+    };
     await emit('error', { turnId, willRetry: false, error });
-    await emit('turn/completed', { turn: { id: turnId, status: 'failed', error, items: [] } });
-    await expect(page.getByRole('button', { name: '重试', exact: true })).toBeEnabled();
-    await expect(page.getByText('欢迎回来', { exact: true })).toHaveCount(0);
-    await expect(page.getByText(notice, { exact: true })).toBeVisible();
-    await expect(page.locator('body')).not.toContainText(key);
+    await emit('turn/completed', { turn: { id: turnId, status: 'failed', error, items: [],
+      connectionRetry: { errorId: error.eventId, attempt: 5, retryAtMs: Date.now() + 10_000 } } });
     const capture = (state: string) => page.screenshot({
       path: `../../.codex-tmp/proxy-websockets/web-${info.project.name}-${style}-${font}-${state}.png`,
       animations: 'disabled', caret: 'initial',
     });
+    const stop = page.getByRole('button', { name: testText('client.composer.stopAutomaticRetries') });
+    await expect(stop).toBeEnabled();
+    await expect(page.getByText(testText('client.chat.connectionInterruptedCodexIsRetrying'))).toBeVisible();
+    await expect(page.getByText(notice, { exact: true })).toHaveCount(0);
+    const unfinished = page.getByText(testText('client.chatReliability.taskUnfinished'), { exact: true });
+    await expect(unfinished).toHaveCount(0);
+    await expect(page.getByText('欢迎回来', { exact: true })).toHaveCount(0);
+    const warning = page.locator('.chat-turn-error[data-interrupted]');
+    expect(await warning.evaluate(element => element.scrollWidth <= element.clientWidth)).toBe(true);
+    await capture('automatic');
+    if (!mobile) await checkNarrowWidths(page, warning, width => capture(`automatic-width-${width}`));
+    await stop.click();
+    await expect(stop).toHaveCount(0);
+    await expect(unfinished).toBeVisible();
+    await expect(page.getByRole('button', { name: '重试', exact: true })).toBeEnabled();
+    await expect(page.getByText('欢迎回来', { exact: true })).toHaveCount(0);
+    await expect(page.getByText(notice, { exact: true })).toBeVisible();
+    await expect(page.locator('body')).not.toContainText(key);
+    await expect(warning.locator('time')).toHaveText('23:02:41');
+    expect(await warning.evaluate(element => element.scrollWidth <= element.clientWidth)).toBe(true);
     if (mobile) {
-      const warning = page.locator('.chat-turn-error[data-interrupted]');
       await expect(warning).toHaveCSS('color', style === 'dark' ? 'rgb(239, 189, 105)' : 'rgb(201, 108, 61)');
-      expect(await warning.evaluate(element => element.scrollWidth <= element.clientWidth)).toBe(true);
+    } else {
+      const row = (await page.locator('.chat-entry-error').boundingBox())!;
+      const actions = (await warning.locator('.chat-error-actions').boundingBox())!;
+      expect(actions.x + actions.width).toBeCloseTo(row.x + row.width, 0);
     }
     await capture('interrupted');
+    if (!mobile) await checkNarrowWidths(page, warning, width => capture(`width-${width}`));
     await page.getByRole('button', { name: '查看报错详情' }).click();
     const details = page.locator('.chat-interruption-details');
     await expect(details).toHaveText(testText('client.proxyWebSocket.serviceRestart'));
     expect(await details.evaluate(element => element.scrollWidth <= element.clientWidth)).toBe(true);
     await expect(details.getByRole('button', { name: testText('client.chat.copyErrorDetails') })).toBeVisible();
-    if (!mobile) await expect(page.getByRole('dialog')).toHaveCSS('transform', 'none');
+    if (!mobile) {
+      const dialog = page.getByRole('dialog');
+      await expect(dialog).not.toHaveClass(/(?:zoom|fade)-(?:enter|appear)/);
+      await expect(dialog).toHaveCSS('opacity', '1');
+      await expect(dialog).toHaveCSS('transform', 'none');
+    }
     await expect(details).toBeInViewport();
     await expect(page.locator('body')).not.toContainText(key);
     await capture('details');

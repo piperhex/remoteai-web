@@ -18,10 +18,12 @@ export function ChatRequestError({ turn, record, onOpen, historical = false }: {
     {isModelCapacityError(record.error) ? <CapacityErrorNotice action={action} time={time} stream={stream} />
       : <div className="chat-turn-error" data-interrupted={proxyRequestInterrupted(record.error) || undefined}>
         <span role="status">{t(requestErrorLabel(turn, record))} </span>
-        {time && <time>{time} </time>}
-        <span className="chat-error-actions">
-          <button type="button" className="chat-error-notice" onClick={onOpen}>
-            <u>{t('client.chat.viewErrorDetails')}</u></button>{action}{stream && <StreamRetryButton {...stream} />}
+        <span className="chat-error-meta">
+          {time && <time>{time} </time>}
+          <span className="chat-error-actions">
+            <button type="button" className="chat-error-notice" onClick={onOpen}>
+              <u>{t('client.chat.viewErrorDetails')}</u></button>{action}{stream && <StreamRetryButton {...stream} />}
+          </span>
         </span>
       </div>}
   </div>;
