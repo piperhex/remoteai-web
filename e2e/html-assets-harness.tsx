@@ -1,13 +1,25 @@
+import { useState } from 'react';
 import { createRoot } from 'react-dom/client';
+import { ApplicationTypography } from '../../../shared/appearance/ApplicationTypography';
+import { BrowserNavigationProvider } from '../../../shared/browser/BrowserNavigationProvider';
+import { BrowserPage } from '../../../shared/browser/BrowserPage';
+import { useDesktopLayout } from '../../../shared/layout/useDesktopLayout';
+import { WebLocaleProvider } from '../src/i18n/WebLocaleProvider';
+import { initializeTheme } from '../src/theme/preference';
 import { ChatFilePreviewContent } from '../../../shared/remote-chat/views/ChatFilePreview';
 import { ChatFileContext } from '../../../shared/remote-chat/views/ChatFileLink';
 import { ChatDetailsWorkspace } from '../../../shared/remote-chat/views/ChatDetailsWorkspace';
 import { ChatMarkdown } from '../../../shared/remote-chat/views/ChatMarkdown';
-import { setLanguage } from '../../../shared/localization/browserClient';
+import { setLanguage, useLanguage } from '../../../shared/localization/browserClient';
 import type { FileClient } from '../../../shared/remote-chat/fileDownload';
+import 'antd/dist/reset.css';
+import 'antd-mobile/es/global';
 import '../src/styles.css';
 import '../../../shared/remote-chat/views/chat.css';
+import '../../../shared/remote-chat/views/messages.css';
+import '../../../shared/remote-chat/views/desktopMessages.css';
 
+initializeTheme();
 interface Fixture {
   path: string; text: string; assets: Record<string, { data: string; mime: string }>; stalledPath?: string;
 }
@@ -31,10 +43,30 @@ const client: FileClient = {
 };
 const context = { client, threadId: 'selected-remote-computer', ready: true,
   load: async () => ({ path: fixture.path, text: fixture.text }) };
-createRoot(document.getElementById('root')!).render(new URLSearchParams(location.search).has('drawer')
-  ? <div className="chat-page" style={{ height: '100dvh' }}><ChatFileContext.Provider value={context}>
-    <ChatDetailsWorkspace selected={context.threadId} active enabled>
-      <ChatMarkdown text={`[Open report](${fixture.path.replaceAll(' ', '%20')})`} />
-    </ChatDetailsWorkspace>
-  </ChatFileContext.Provider></div>
-  : <ChatFilePreviewContent path={fixture.path} context={context} />);
+
+function PreviewFixture() {
+  const desktop = useDesktopLayout();
+  const language = useLanguage();
+  const [browser, setBrowser] = useState(false);
+  if (!new URLSearchParams(location.search).has('drawer')) {
+    return <ChatFilePreviewContent path={fixture.path} context={context} mobile={!desktop} />;
+  }
+  const chat = <div className="chat-page" hidden={browser} style={{ height: '100dvh' }}>
+    <ChatFileContext.Provider value={context}>
+      <ChatDetailsWorkspace selected={context.threadId} active={!browser} enabled={desktop}>
+        <ChatMarkdown text={`[Open report](${fixture.path.replaceAll(' ', '%20')})`} />
+      </ChatDetailsWorkspace>
+    </ChatFileContext.Provider>
+  </div>;
+  if (desktop) return chat;
+  return <BrowserNavigationProvider onOpen={() => setBrowser(true)}>
+    <div style={{ height: '100dvh', display: 'flex', flexDirection: 'column' }}>
+      {chat}
+      <BrowserPage language={language} active={browser} onClose={() => setBrowser(false)} />
+    </div>
+  </BrowserNavigationProvider>;
+}
+
+createRoot(document.getElementById('root')!).render(
+  <ApplicationTypography><WebLocaleProvider><PreviewFixture /></WebLocaleProvider></ApplicationTypography>,
+);

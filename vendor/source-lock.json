@@ -1,13 +1,13 @@
 {
   "repository": "https://github.com/piperhex/remoteai",
-  "revision": "8b01e388c384fabcbcfb459ebe3534a351887019",
+  "revision": "bbb45d38324d02e73ae90aa4297c9decbdeff5c5",
   "sharedSource": {
     "repository": "https://github.com/piperhex/remoteai-shared",
-    "revision": "2aa46ffa61edcea85c9520fac2c36ffdd89efc70"
+    "revision": "baa99f743b33b94adce560997a8a4acefe0ed03e"
   },
   "nativeSource": {
     "repository": "https://github.com/piperhex/remoteai-native.git",
-    "revision": "3f39d9f50a01ae4e2394ad413e729d6ac716dfb0"
+    "revision": "5854d2311d3a64eb863483dbc16bb388789c51a8"
   },
   "i18n": "https://github.com/piperhex/remoteai-i18n/releases/download/i18n-v0.1.168/remoteai-i18n-0.1.168.tgz",
   "workbookEditor": {
@@ -138,7 +138,7 @@
     "shared/downloads/chunkRanges.ts": "51b12b692e51f8443af73ce031301cd2bf60fc7f963e115c2221482dbfc7b495",
     "shared/downloads/storage.ts": "dd2522f7f508e5da03c820cad45d364b0dffc729f883443d435050a6b8f8a467",
     "shared/downloads/types.ts": "6f4412d4b278b737e905a65effd20fb034f7a23a47489159ddc918c1947ac615",
-    "shared/remote-chat/views/ChatFilePreview.tsx": "a81cc52da28039643ad4de24fc12348c4d50812269fb3e981c23890e367b14fa",
+    "shared/remote-chat/views/ChatFilePreview.tsx": "ab7cfa62c196dec0e0d0f7f60016f27761b3b5b98e2e8ff298e2224ad357cfb8",
     "shared/remote-chat/fileDownload.ts": "814e36fcdadcb4b91c6e6174886dda4d0db4b8d2d67009ef2ebfc0288a895805",
     "shared/remote-chat/protocol.ts": "886c062270fc622153ba5c8cde6d3584c91c82962107c3fdeb7ff190d70e7ca1",
     "shared/remote-chat/policy.ts": "165e938c60cb2cffcfd28f36739f62ed03fdcbaa26be630aa7aa60a356a5c6bd",
@@ -553,7 +553,7 @@
     "shared/remote-chat/views/ImageFileDownload.tsx": "09bc6050ae8a4587ebeb9aabf6488020238b3df73aeb84329acb3f22e1865a01",
     "shared/chat/PreviewTransferProgress.tsx": "06c6cc2a641cb6bd3547556b798d4ddba7af33181c9537fd702663dea47de51b",
     "shared/remote-chat/views/ChatDownloadFile.tsx": "c7bf59ef247502e3927533fad174c6e61f6ccaca26fa259d58d38e1124416e12",
-    "shared/file-preview/kinds.ts": "3d3a27d8c879ac38a78becaad32e2c4526aff8a924819ad391332a149ed8fe2d",
+    "shared/file-preview/kinds.ts": "5617bbfff01c7538d28551f5281e384fa8d1e1010bf933be843535e228e2f9f1",
     "shared/remote-chat/views/ChatPdfBrowser.tsx": "3a9aa6b0ebb65cb4fae84de7479c0736bc88236a769b64831fe92ac508acc402",
     "shared/remote-chat/views/filePreview.css": "465413571aa96d985f6911f40df12e58382bbeed22e0c87915c5fedf6ace3b01",
     "shared/chat/chatPolicy.ts": "93c3123e5e6f1618d01312a255d85a476bbbb6afa6a1531307c4ce00e715b3f4",
@@ -971,7 +971,7 @@
     "shared/conversation/remarkWebLinks.ts": "88ae55900754bdb515c7fcad7b78d14392b6c9dd94f0cb2467124a238e7a3942",
     "shared/conversation/fileReference.ts": "2970842b6351eacd5b4d802bad7c6ff06c702c4ccd2c7374c0e19c73ab1b03c2",
     "shared/theme/syntax.ts": "aca4cbbd68f26e4d2009d8d96f4aa18f6926e708367f486b07d428a062c25a0e",
-    "shared/chat/codeHighlight.ts": "72d5f364c4fbdc990307e788c3341018756bdcd5efe54db088dd6d224caad48b",
+    "shared/chat/codeHighlight.ts": "7fb84d2bb3ea516ce1e88bc2c4b8c75204941f2b6cd30df1a0b6a306cc53027c",
     "shared/theme/useDocumentThemeMode.ts": "2f47f7e178515e97a4a5d79e3b13694c626723d996370974382653bcc40d1cfa",
     "shared/chat/useMermaidDiagram.ts": "9b8334f3e23581707f818787b86b3118400ae971b344944933db4ad20ae2d8f3",
     "shared/chat/mermaidDiagram.css": "abb56f233cb70b6af25ad78246eb207da66ce75ce55c0257650a67c4a6f009e6",
@@ -1157,7 +1157,7 @@
     "shared/downloads/FileDownloadControl.tsx": "433f68f62a8b72fc22be3a8f53f3c735dbb5de2c06be82328a4b81c7960845c3",
     "shared/remote-chat/views/downloadImage.ts": "09e25424e5bdacb887c16720435ef807820c65422afe36691a1f9ab92d4ae76b",
     "shared/chat/previewTransferProgress.css": "6125409de6c7dc8c0dd5eb198a03ad0dbdd330d2ea1a68d4e95e54abe967c7ec",
-    "shared/file-preview/workspace/websitePreview.css": "875dc6453512cc880bb94d2501bbb458c83a76604856a075a78a7d8aef6f34ca",
+    "shared/file-preview/workspace/websitePreview.css": "89f99ec29496cf3425fc50a6f96eb7c2c65e98478295d187699cb05b6e6d536f",
     "shared/conversation/WebsiteIcon.tsx": "d750ca4edfb60c7b7780eaf00148406cc9e3fe4bf3775cf80b6ceb8a2b32f1a7",
     "shared/conversation/WebsiteLinkMenu.tsx": "c8479ad8050a6f2f8060974d0391bdc4711ac2e93076ef8fc2030dca94aff577",
     "shared/conversation/FileApplicationIcon.tsx": "e8916537223eb17bd5288a90447befe7bd6caa187459a069a0e8020126647473",
@@ -1581,10 +1581,10 @@
     "shared/project-browser/editorSetup.ts": "b1bb5cc7068601624b1f4061d6d9be64edcb23cec89d6d42760ef13bbbd67fd6",
     "shared/file-preview/jsonPreviewEditor.ts": "8bfc648a9703462ae3a1af4b6e65035fb0c3ebce2d458e70915328f62f831808",
     "shared/file-preview/useJsonFolding.ts": "940da3ad57212567664023e57dab06b561b2bf7811eaa7f06eaa0d413bd711cc",
-    "shared/file-preview/htmlAssets.ts": "486d3791cdff9519648eb752483da451c8b0f1ca0840bb89157704785b0c0c66",
+    "shared/file-preview/htmlAssets.ts": "70fd76ba905dedc80e561e951830c72159bfd72946210c62e91f0824e2074c49",
     "shared/file-preview/htmlMedia.ts": "3392329e5fbc0308417e2c8592bb84366cd913490794a43155e12ad0ae29f848",
-    "shared/file-preview/htmlMediaReceiver.js": "69a08b80484a8b970bd6ee03bfb55ac0e7e7f2de4939e790acb68aa5ab017054",
-    "shared/file-preview/htmlImageLinks.ts": "760e1523118f87f617cead321cbf8ce0b0a9934fa891e59ff79298abb4580165",
+    "shared/file-preview/htmlMediaReceiver.js": "d88cbd0ea4b6851ca7c7c5e430447e9bc232d01a8c83b557656bc927fd20346d",
+    "shared/file-preview/htmlImageLinks.ts": "4e1da865adcd7da8926acfb23acd74a3675b49a5331810c142e6655568243e00",
     "shared/file-preview/HtmlImagePreview.tsx": "20f4f0c615550e6ca76e6a82b6c40571eb781ee42beb90d7e81a3c3981de866c",
     "shared/remote-chat/downloadProgress.ts": "42eca01dc345e176c0d11321e74dac88ad59f693ba3dd08581267fc60d4cf826",
     "shared/downloads/fileDownload.css": "1d04ed59a27901d237af7f4b06e855913e1eb62359313001b1c684230bec85a6",
@@ -2841,6 +2841,7 @@
     "shared/presentation/library.ts": "dc25b1666eef523ddb680081a3ef20728803239b08a0684c5f9ebd69bbe55b6e",
     "shared/presentation/usePresentations.ts": "b35f2013350e2431e0b3aee97cd6e94f3ab8eecc8a684a5ba5338acb86c2b265",
     "shared/presentation/store.ts": "18dc8b76892fe47658f2e7ae14150bf318d518cf604c0eec8609f6290c9422b3",
-    "shared/conversation/connectionRetryHistory.ts": "3d0f3a1cd9aee2795163fc007384d4d4cf6b4f96a32ccd708064438b07e2c4ac"
+    "shared/conversation/connectionRetryHistory.ts": "3d0f3a1cd9aee2795163fc007384d4d4cf6b4f96a32ccd708064438b07e2c4ac",
+    "shared/file-preview/fileTypes.ts": "87ffa500c371fb1985504eb7e23e0f876b8cbb66ae9e2edcbb4b88f13a4da0b3"
   }
 }

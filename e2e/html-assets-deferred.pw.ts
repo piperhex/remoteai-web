@@ -50,3 +50,54 @@ test('load handlers run once with decoded image dimensions without resetting ear
   await expect(frame.locator('body')).toHaveAttribute('data-loads', '1');
   await expect(frame.getByRole('button', { name: 'Clicked' })).toBeVisible();
 });
+
+test('a 200-image report stays browsable while a file stalls and after opening an original', async ({ page }, info) => {
+  const paths = Array.from({ length: 200 }, (_, i) => `/review/${i}.svg`);
+  const text = '<h1>Report</h1>' + paths.map((_, i) => `<a href="${i}.svg">`
+    + `<img width="120" height="80" src="${i}.svg" alt="Photo ${i}"></a>`).join('');
+  await page.clock.install();
+  await page.addInitScript(fixture => Object.assign(window, { htmlFixture: fixture }), {
+    path, text, stalledPath: paths[0],
+    assets: Object.fromEntries(paths.map(file => [file, asset(image, 'image/svg+xml')])),
+  });
+  await page.goto('e2e/html-assets-harness.html?drawer');
+  await page.getByRole('button', { name: 'Open report' }).click();
+  if (info.project.name === 'mobile') await expect(page.locator('.browser-main-page')).toBeVisible();
+  const frame = page.frameLocator('.chat-html-frame');
+  await expect(frame.getByRole('heading', { name: 'Report' })).toBeVisible();
+  await expect(frame.locator('img[aria-busy]')).toHaveCount(1, { timeout: 15_000 });
+  await expect(frame.getByAltText('Photo 0', { exact: true })).toHaveAttribute('aria-busy', 'true');
+  const last = frame.getByAltText('Photo 199');
+  await last.scrollIntoViewIfNeeded();
+  const position = await last.evaluate(() => window.scrollY);
+  expect(position).toBeGreaterThan(0);
+  await last.click();
+  if (info.project.name === 'mobile') {
+    const viewer = page.getByRole('dialog', { name: 'Photo 199' });
+    await expect(viewer.locator('img')).toHaveAttribute('src', /^blob:/);
+    await viewer.getByRole('button', { name: '关闭图片' }).click();
+  } else {
+    await expect(page.locator('.browser-image-preview img')).toHaveAttribute('alt', '199.svg');
+    await page.getByRole('button', { name: '后退', exact: true }).click();
+  }
+  await expect(last).toBeVisible();
+  expect(await last.evaluate(() => window.scrollY)).toBe(position);
+  await page.clock.fastForward(31_000);
+  await expect(frame.locator('img[aria-busy]')).toHaveCount(0);
+  expect(await frame.locator('img').evaluateAll(images =>
+    images.filter(image => (image as HTMLImageElement).naturalWidth === 120).length)).toBe(199);
+  const reads = await page.evaluate(() => (window as unknown as { assetReads: string[] }).assetReads);
+  expect(reads).toHaveLength(paths.length + 1);
+  expect(new Set(reads)).toEqual(new Set(paths));
+  expect(reads.filter(file => file === paths.at(-1))).toHaveLength(2);
+
+  const source = page.getByRole('button', { name: '源码', exact: true });
+  await expect(source).toHaveCSS('caret-color', 'rgba(0, 0, 0, 0)');
+  await source.click();
+  const code = page.locator('.chat-html-preview pre code');
+  await expect(code).toHaveCSS('caret-color', 'rgba(0, 0, 0, 0)');
+  await expect(code.locator('span')).toHaveCount(1);
+  const more = page.getByRole('button', { name: '显示更多内容', exact: true });
+  for (let i = 0; i < 3 && await more.isVisible(); i++) await more.click();
+  expect(await code.textContent()).toBe(text);
+});

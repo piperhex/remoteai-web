@@ -1,7 +1,8 @@
 // External classic script: installed before page scripts under the desktop's strict content policy.
 (() => {
   const channel = document.currentScript?.dataset.channel;
-  const images = new Set();
+  // Native delivers updates into a top-level page without exposing a message bridge to the document.
+  const framed = parent !== window;
   const media = new Set();
   const updates = new Set();
   let failed = false;
@@ -29,11 +30,9 @@
     for (const element of media) {
       if (!element.currentSrc) element.load();
     }
-    // A failed image still releases load, just as a normal document does after an image error.
-    await Promise.all([...images].map(image => image.decode().catch(() => undefined)));
     resourcesLoaded = true;
     notifyLoaded();
-    parent.postMessage({ channel, type: 'loaded', failed }, '*');
+    if (framed) parent.postMessage({ channel, type: 'loaded', failed }, '*');
   }
 
   async function update({ id, attribute, value }) {
@@ -41,7 +40,8 @@
       || !/^\d+$/.test(id) || typeof value !== 'string') return;
     if (attribute === 'css') {
       document.documentElement.style.setProperty(`--preview-${channel}-${id}`, `url(${JSON.stringify(value)})`);
-      const image = new Image(); image.src = value; images.add(image);
+      const image = new Image(); image.src = value;
+      await image.decode().catch(() => { failed = true; });
       return;
     }
     const marker = `data-preview-${attribute}`;
@@ -61,14 +61,15 @@
       }
       element.removeAttribute(marker);
       if (element instanceof HTMLImageElement) {
-        images.add(element);
-        void element.decode().catch(() => undefined).then(() => {
-          element.removeAttribute('aria-busy'); element.removeAttribute('data-preview-placeholder');
-        });
+        // Settle this image once. Decoding a large gallery again at completion can exhaust a phone's memory.
+        await element.decode().catch(() => undefined);
+        element.removeAttribute('aria-busy');
+        element.removeAttribute('data-preview-placeholder');
       }
+      if (element.tagName !== 'SOURCE') continue;
       const parentImage = element.parentElement?.querySelector('img');
-      if (element.tagName === 'SOURCE' && parentImage) images.add(parentImage);
-      if (element.tagName === 'SOURCE' && element.parentElement instanceof HTMLMediaElement) {
+      if (parentImage) await parentImage.decode().catch(() => undefined);
+      if (element.parentElement instanceof HTMLMediaElement) {
         // Select once after all alternatives arrive, without restarting an already playing video.
         media.add(element.parentElement);
       }
@@ -76,7 +77,7 @@
   }
 
   window.addEventListener('load', deferLoad, true);
-  document.addEventListener('click', event => {
+  if (framed) document.addEventListener('click', event => {
     if (event.defaultPrevented || !(event.target instanceof Element)) return;
     const anchor = event.target.closest('a[data-preview-image-link]');
     if (!anchor || anchor.href !== anchor.dataset.previewImageLink) return;
@@ -92,6 +93,6 @@
       void pending.finally(() => updates.delete(pending));
     }
   });
-  document.addEventListener('DOMContentLoaded', () => parent.postMessage({ channel, type: 'ready' }, '*'),
+  if (framed) document.addEventListener('DOMContentLoaded', () => parent.postMessage({ channel, type: 'ready' }, '*'),
     { once: true });
 })();

@@ -18,7 +18,9 @@
 .website-file-content[hidden] { display: none; }
 .website-resource-page iframe { flex: 1; min-height: 0; width: 100%; border: 0; }
 .website-resource-page .browser-file-media { flex: 1; min-height: 0; }
-.website-resource-page .chat-detail-stack { display: flex; flex-direction: column; flex: 1; min-height: 0; padding: 12px; }
+.website-resource-page .chat-detail-stack {
+  display: flex; flex-direction: column; flex: 1; min-height: 0; padding: 12px; caret-color: transparent;
+}
 .website-resource-page .chat-html-preview { display: flex; flex-direction: column; flex: 1; min-height: 0; }
 .website-resource-page .chat-html-frame { flex: 1; height: 100%; }
 @container (max-width: 460px) {

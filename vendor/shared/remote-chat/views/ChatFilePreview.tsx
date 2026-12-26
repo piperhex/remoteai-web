@@ -10,6 +10,7 @@ import { ChatCodeBlock } from './ChatCodeBlock';
 import { ChatCopyButton } from './ChatCopyButton';
 import { JsonPreview } from '../../file-preview/JsonPreview';
 import { isJsonPath } from '../../file-preview/jsonHighlightLimit';
+import { ResourceFileNavigationContext } from '../../file-preview/workspace/resourceNavigation';
 import { ChatMarkdownPreview } from './ChatMarkdownPreview';
 import { ChatDocumentPreviewActions } from './ChatDocumentPreviewActions';
 import { ChatHtmlPreview, isHtmlPath } from './ChatHtmlPreview';
@@ -90,6 +91,10 @@ export function TextFile({ path, context, line, source: controlledSource, worksp
         <JsonPreview text={result.text} size={result.size} line={line} /></>
       : <ChatCodeBlock text={result.text} language={path.split('.').at(-1)} label={path.split(/[\\/]/).at(-1)}
         copyLabel={t("client.chat.copyFileContents")} />}</>;
+  // Phones use the in-place image viewer so closing an original keeps the report and its pending transfers.
+  if (mobile && isHtmlPath(path)) return <ResourceFileNavigationContext.Provider value={null}>
+    {actions}{preview}
+  </ResourceFileNavigationContext.Provider>;
   return <>{actions}{isMarkdownPath(result.path)
     ? <ChatFileContext.Provider value={{ ...context, basePath: result.path }}>{preview}</ChatFileContext.Provider>
     : preview}</>;
