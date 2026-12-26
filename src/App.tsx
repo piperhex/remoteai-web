@@ -63,7 +63,7 @@ import { RemoteDesktopMenuIcon } from '../../../shared/navigation/RemoteDesktopM
 import { LoungeAvatar } from '../../../shared/lounge/LoungeAvatar';
 import { accountLabel } from '../../../shared/lounge/accountLabel';
 import { downloadOwner } from '../../../shared/downloads/manager';
-import { DownloadedFileProvider } from '../../../shared/chat/DownloadedFileContext';
+import { DiscoveryReferenceProvider, isReferencePage } from '../../../shared/chat/DiscoveryReferences';
 import { useSyncDownloadAccount } from '../../../shared/conversation/sync/useSyncDownloadAccount';
 import { WebSyncDownloads } from './chat/useWebSyncHosts';
 import { loadRefreshMinutes, REFRESH_INTERVAL_EVENT } from "./settings/refreshInterval";
@@ -516,7 +516,9 @@ function AppShell() {
     channel={session ? lounge.controller.bookmarks : undefined}>
     <RecentWorkbooksContext.Provider value={workbooks.recents}>
     <BrowserNavigationProvider downloadOwner={downloadScope} onOpen={() => dispatch(pageChanged('browser'))}>
-    <DownloadedFileProvider owner={downloadScope ?? ''}><div className={shellClass}>
+    <DiscoveryReferenceProvider owner={downloadScope ?? ''} page={page}
+      openChat={() => dispatch(pageChanged('chat'))} report={content => Toast.show({ icon: 'fail', content })}>
+    <div className={shellClass}>
     {downloadScope && <InstallerReadyPrompt owner={downloadScope} />}
     {totpManager.initialized && !totpManager.syncing && totpBinding.prompt
       && <WebAccountBindingDialog prompt={totpBinding.prompt} desktop={desktopLayout} />}
@@ -579,7 +581,7 @@ function AppShell() {
             deviceDesktop={page === 'devices' && desktopDeviceId
               ? { deviceId: desktopDeviceId, close: () => setDesktopDeviceId(undefined) } : undefined}
             acceptBrowserAnnotation={page === 'browser'}
-            acceptDownload={(page === 'downloads' || page === 'files') && !desktopLayout}
+            acceptDownload={isReferencePage(page) || (!desktopLayout && (page === 'downloads' || page === 'files'))}
             openAccounts={openAccounts}
             filesBack={page === 'files' ? () => dispatch(pageChanged('discover')) : undefined}
             androidBack={page === 'android-display' ? () => dispatch(pageChanged('discover')) : undefined}
@@ -653,7 +655,7 @@ function AppShell() {
         </button>)}
       </div><SafeArea position="bottom" />
     </div>
-  </div></DownloadedFileProvider></BrowserNavigationProvider></RecentWorkbooksContext.Provider>
+  </div></DiscoveryReferenceProvider></BrowserNavigationProvider></RecentWorkbooksContext.Provider>
   </BookmarkProvider></ExtensionMarketContext.Provider>;
 }
 

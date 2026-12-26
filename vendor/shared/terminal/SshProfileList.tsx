@@ -10,9 +10,11 @@ interface Props {
   profiles: SshProfile[]; selected?: SshProfile; disabled: boolean; loading: boolean;
   choose: (profile?: SshProfile) => void; inlineCreate?: boolean; onAction?: SshProfileAction;
   renderPicker?: SshProfilePicker;
+  onMenuChange?: (open: boolean) => void;
 }
 
-export function SshProfileList({ profiles, selected, disabled, loading, choose, inlineCreate, onAction, renderPicker }: Props) {
+export function SshProfileList({ profiles, selected, disabled, loading, choose, inlineCreate,
+  onAction, renderPicker, onMenuChange }: Props) {
   const [query, setQuery] = useState('');
   const search = query.trim().toLocaleLowerCase();
   const filtered = profiles.filter(profile =>
@@ -34,7 +36,7 @@ export function SshProfileList({ profiles, selected, disabled, loading, choose, 
       {loading ? <div className="ssh-profile-empty"><Spin /></div> : <>
         {filtered.length ? <ul className="ssh-profile-list">{filtered.map(profile => <li key={profile.id}>
           <SshProfileRow profile={profile} selected={selected?.id === profile.id} disabled={disabled}
-            choose={choose} onAction={onAction} renderPicker={renderPicker} />
+            choose={choose} onAction={onAction} renderPicker={renderPicker} onMenuChange={onMenuChange} />
         </li>)}</ul> : <div className="ssh-profile-empty"><SshIcon size={26} aria-hidden />
           <strong>{t(search ? 'client.ssh.noMatchingConnections' : 'client.ssh.noSavedConnections')}</strong>
           <p>{t(search ? 'client.ssh.searchHint' : 'client.ssh.emptyConnectionsHint')}</p>

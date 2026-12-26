@@ -1,5 +1,5 @@
 import { randomUUID } from '../crypto/randomUUID';
-import { useEffect, useId, useRef, type CSSProperties } from 'react';
+import { useEffect, useId, useRef, useState, type CSSProperties } from 'react';
 import { Alert, Button, Form, Modal, Popconfirm, theme } from 'antd';
 import { ArrowUpRight, PlugZap, Save, ShieldCheck, Trash2 } from 'lucide-react';
 import { SshIcon } from './SshIcon';
@@ -21,6 +21,7 @@ export function SshConnectionDialog({ api, initial, manage = false, settingsOnly
   connected: (info: TerminalInfo) => void; dispose: (id: string) => Promise<void>; changed: () => void;
 }) {
   const [form] = Form.useForm<SshValues>();
+  const [profileMenuOpen, setProfileMenuOpen] = useState(false);
   const formId = useId();
   const feedback = useRef<HTMLDivElement>(null);
   const { token } = theme.useToken();
@@ -64,11 +65,11 @@ export function SshConnectionDialog({ api, initial, manage = false, settingsOnly
           : managing ? 'client.ssh.manageHint' : 'client.ssh.createHint')}
       </span></span>
   </div>} width={managing ? 860 : 560} onCancel={close} footer={null} style={colors}
-    maskClosable={!busy} closable={!busy} keyboard={!busy}
+    maskClosable={!busy} closable={!busy} keyboard={!busy && !profileMenuOpen}
     className={`ssh-dialog${managing ? ' ssh-dialog-manager' : ''}${settingsOnly ? ' ssh-dialog-settings' : ''}`}>
     <div className="ssh-dialog-layout">
       {managing && <SshProfileList profiles={profiles} selected={selected} disabled={disabled}
-        loading={loading} choose={choose} />}
+        loading={loading} choose={choose} onMenuChange={setProfileMenuOpen} />}
       <Form id={formId} form={form} layout="vertical" className="ssh-connection-form"
         onFinish={values => void connection.saveSettings(values)} disabled={disabled}
         initialValues={initial ?? newSshValues()} requiredMark={false} scrollToFirstError={{ block: 'center' }}

@@ -15,6 +15,7 @@ import { SshComputerMenu } from './SshComputerMenu';
 import type { SshHost, SshHostDirectory } from './useSshHosts';
 import { SshProjectBrowser } from '../SshProjectBrowser';
 import { SshProfileList } from '../SshProfileList';
+import { SshProfileMenu } from '../SshProfileRow';
 import { sshLabel, type SshProfile } from '../sshProfiles';
 import { useSshProfiles } from '../useSshProfiles';
 import { useSshDropQueue } from '../useSshDropQueue';
@@ -134,11 +135,13 @@ export function SshWorkspace({ defaultHost, directory, active, scope, login, nat
           <Button type="primary" icon={<Plus size={15} />} onClick={create}>{t('client.ssh.createTitle')}</Button>
           {(recentProfiles.length > 0 || saved.profiles.length > 0) && <div className="sshw-quick">
             <h3>{t(recentProfiles.length ? 'client.chat.recent' : 'client.ssh.savedConnections')}</h3>
-            <div>{(recentProfiles.length ? recentProfiles : saved.profiles.slice(0, 6)).map(profile => computerMenu(profile,
-              <button type="button" disabled={!canConnect}>
-                <SshIcon size={15} /><span><strong>{profile.name || profile.host}</strong>
-                  <small>{sshLabel(profile)}</small></span><ArrowUpRight size={14} />
-              </button>))}</div></div>}
+            <div>{(recentProfiles.length ? recentProfiles : saved.profiles.slice(0, 6)).map(profile =>
+              <SshProfileMenu key={profile.id} profile={profile} disabled={!!login || !!saved.error || saved.loading}>
+                <div>{computerMenu(profile, <button type="button" disabled={!canConnect}>
+                  <SshIcon size={15} /><span><strong>{profile.name || profile.host}</strong>
+                    <small>{sshLabel(profile)}</small></span><ArrowUpRight size={14} />
+                </button>)}</div>
+              </SshProfileMenu>)}</div></div>}
         </div></div>}
         <div className="sshw-console" hidden={!current}>
           {sessions.tabs.map(tab => <TerminalPane key={tab.id} tab={tab} api={tab.host.api} translate={t}

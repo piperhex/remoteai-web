@@ -210,7 +210,7 @@ function ConnectedChatContent({ chat, device, devices, phones, phone, active, sc
       ? remotePromptSuggestion(state, controller.suggestNextPrompt, { scope }) : undefined}
       annotationMode={!workspacePage ? state.mode : undefined}
       acceptBrowserAnnotation={acceptBrowserAnnotation && !workspacePage}
-      downloadAttachmentMode={acceptDownload && !workspacePage ? state.mode : undefined}
+      downloadAttachmentMode={acceptDownload && !workspacePage && !hub.archived ? state.mode : undefined}
       dictation={controller.dictation}
       cliVersion={cliVersion === undefined ? installer.version : cliVersion}
       readServiceStatus={controller.guiTools.serviceStatus}

@@ -3,7 +3,7 @@ import type { CSSProperties, KeyboardEvent, ReactNode } from 'react';
 import {
   ArrowRight, ChevronDown, ChevronRight, ChevronsDown, ChevronsUp, Download, FileArchive, FileDown, FilePlus2,
   Copy, Ellipsis, Eraser, FileSpreadsheet, FileText, Folder, FolderOpen, FolderPlus, FolderRoot, GripVertical,
-  LayoutGrid, Network, Pencil, Presentation, Trash2, Upload, X,
+  LayoutGrid, MessageSquare, Network, Pencil, Presentation, Trash2, Upload, X,
 } from 'lucide-react';
 import { ThreadContextMenu } from '../chat/ThreadContextMenu';
 import { displayText as t } from '../localization/messages';
@@ -14,7 +14,7 @@ import type { useTreeDrag } from './useTreeDrag';
 
 const icons = {
   create: FilePlus2, folder: FolderPlus, rename: Pencil, import: Upload, export: Download, archive: FileArchive,
-  delete: Trash2, duplicate: Copy, close: X, clear: Eraser,
+  delete: Trash2, duplicate: Copy, close: X, clear: Eraser, reference: MessageSquare,
 };
 
 export function TreeTools({ view }: { view: TreeView }) {

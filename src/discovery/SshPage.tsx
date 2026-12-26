@@ -4,6 +4,7 @@ import { Button, Spin } from 'antd';
 import type { GuiToolsClient } from '../../../../shared/remote-chat/guiTools';
 import { sshLabel } from '../../../../shared/terminal/sshProfiles';
 import { SshIcon } from '../../../../shared/terminal/SshIcon';
+import { SshProfileMenu } from '../../../../shared/terminal/SshProfileRow';
 import { useSshDiscovery } from '../../../../shared/terminal/useSshDiscovery';
 import { SshQuickConnectDialog } from '../../../../shared/terminal/SshQuickConnectDialog';
 import { SshConnectionDialog } from '../../../../shared/terminal/SshConnectionDialog';
@@ -46,11 +47,13 @@ export function SshPage({ client, connected, deviceName, devices, chooseDevice, 
       {!connected && <p className="discovery-ssh-hint">{t('client.discovery.sshComputerHint')}</p>}
       {!!saved.error && <p role="alert" className="chat-error">{displayError(saved.error)}</p>}
       {saved.profiles.map(item => <div key={item.id} className="discovery-ssh-card">
-        <button type="button" className="discovery-ssh-connection"
-        disabled={saved.loading || !!saved.error} onClick={() => choose(item)}>
-        <SshIcon size={24} aria-hidden="true" /><span><strong>{item.name || sshLabel(item)}</strong>
-          {!!item.name && <small>{sshLabel(item)}</small>}</span><ChevronRight size={20} aria-hidden="true" />
-        </button>
+        <SshProfileMenu profile={item} mobile disabled={saved.loading || !!saved.error}>
+          <button type="button" className="discovery-ssh-connection" aria-haspopup="menu"
+            disabled={saved.loading || !!saved.error} onClick={() => choose(item)}>
+            <SshIcon size={24} aria-hidden="true" /><span><strong>{item.name || sshLabel(item)}</strong>
+              {!!item.name && <small>{sshLabel(item)}</small>}</span><ChevronRight size={20} aria-hidden="true" />
+          </button>
+        </SshProfileMenu>
         <button type="button" className="discovery-ssh-edit"
           aria-label={t('client.ssh.editConnection', { name: item.name || sshLabel(item) })}
           disabled={saved.loading || !!saved.error} onClick={() => edit(item)}><Pencil size={20} aria-hidden /></button>
