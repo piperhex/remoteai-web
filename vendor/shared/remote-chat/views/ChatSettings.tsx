@@ -55,9 +55,9 @@ export function ChatSettings({ models, selection, saving, ready, error, updateSe
   const nestedOpen = field !== null || contextOpen || imagesOpen;
   const warning = error === MODEL_CATALOG_TIMEOUT ? error : undefined;
   const notice = settingsNotice({ saving, ready, error });
-  const fields = external ? cliSettingsFields(cli.state, ready) : composerSettingsFields(models, selection);
+  const fields = external ? cliSettingsFields(cli.state, ready, selection) : composerSettingsFields(models, selection);
   const selectInline = (field: SettingField, value: string) => {
-    if (external) return cli.controller.patch(cliSettingsPatch(cli.state, field, value));
+    if (external && field !== 'speed') return cli.controller.patch(cliSettingsPatch(cli.state, field, value));
     if (value !== selection[field] || error) void updateSettings({ [field]: value });
   };
   const choose = async (value: string) => {
@@ -82,7 +82,7 @@ export function ChatSettings({ models, selection, saving, ready, error, updateSe
         openModel={() => setField('model')} change={selectInline} />
       {external && <button type="button" className="chat-button" disabled={fields[0].disabled}
         onClick={() => { onClose(); void cli.controller.install(); }}>{t('client.cliGui.update')}</button>}
-      {(!external || warning) && !!notice && <p role={error ? 'alert' : 'status'}
+      {(!external || error || selection.speed) && !!notice && <p role={error ? 'alert' : 'status'}
         className={error ? 'chat-error' : 'chat-muted'}>{displayError(notice)}</p>}
       {!!error && !warning && <button type="button" className="chat-button"
         onClick={() => { void updateSettings(selection); }}>

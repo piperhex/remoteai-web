@@ -283,6 +283,56 @@ for (const [code, message] of [[4004, '电脑的聊天连接尚未就绪。'], [
   });
 }
 
+test('restores speed independently for two conversations and the draft', async ({ page, request }, info) => {
+  await request.post(fixtureUrl + '/test/composer', { data: { scopedSpeed: true } });
+  await connect(page);
+  await expect(page.getByRole('status').filter({ hasText: /P2P|Relay/ })).toBeVisible({ timeout: 16_000 });
+  const desktop = isDesktop(page);
+  const labels = { normal: '普通模式', fast: '快速模式', ultrafast: '超快模式' };
+  const trigger = page.getByRole('button', { name: /^模型与推理强度：/ });
+  const speed = page.locator('.request-speed-button');
+  const open = async (name?: string) => {
+    await openChatList(page);
+    if (name) await page.getByRole('button', { name, exact: true }).click();
+    else await startNewChat(page);
+    await expect(page.getByRole('heading', { name: name ?? '新聊天', exact: true })).toBeVisible();
+    if (desktop) await trigger.click();
+    else await openChatSettings(page);
+  };
+  const close = () => desktop ? trigger.click() : closeChatSettings(page);
+  const check = async (mode: keyof typeof labels, change = false) => {
+    if (change && desktop) await speed.click();
+    if (change && !desktop) await chooseSetting(page, '速度模式', labels[mode]);
+    if (desktop) {
+      await expect(speed).toHaveAttribute('data-speed', mode);
+      await expect(page.locator('.ant-popover').filter({ has: speed })).toHaveCSS('opacity', '1');
+      await page.mouse.move(5, 5);
+    } else {
+      const radio = page.getByRole('radio', { name: labels[mode], exact: true });
+      await expect(radio).toBeChecked();
+      await radio.evaluate(element => element.scrollIntoView({ block: 'center' }));
+    }
+    await expect.poll(async () => (await state(request)).composer.settings.speed).toBe(mode);
+  };
+  await open('移动端聊天体验');
+  await check('normal'); await check('fast', true); await close();
+  await open();
+  await check('normal'); await check('fast', true); await check('ultrafast', true); await close();
+  await send(page, '整理下周的工作安排'); await settled(page);
+  await expect(page.getByRole('heading', { name: '手机新聊天', exact: true })).toBeVisible();
+  await open('移动端聊天体验');
+  await check('fast');
+  await screenshot(page, info, 'speed-a-fast', 'initial');
+  await close();
+  await open('手机新聊天');
+  await check('ultrafast');
+  await screenshot(page, info, 'speed-b-ultrafast', 'initial');
+  await check('normal', true); await close();
+  await open(); await check('ultrafast'); await close();
+  await open('移动端聊天体验'); await check('fast'); await close();
+  await open('手机新聊天'); await check('normal');
+});
+
 test('keeps speed controls in settings and syncs speed while responding', async ({ page, request }, info) => {
   await connect(page);
   await expect(page.getByRole('status').filter({ hasText: /P2P|Relay/ })).toBeVisible({ timeout: 16_000 });
