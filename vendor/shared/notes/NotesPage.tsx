@@ -92,7 +92,7 @@ function NoteEditor({ view, mobile, nativeDrop, sidebar }: {
     <input className="notes-name" type="text" placeholder={t('client.notes.titleHint')}
       aria-label={t('client.notes.titleHint')} value={copy?.title ?? row?.remote?.title ?? ''} readOnly={!copy}
       onChange={event => library.edit({ title: event.currentTarget.value })} />
-    {copy ? <BrowserEditor key={library.editorKey + view.language + mobile} mobile={mobile} view={view}
+    {copy ? <BrowserEditor key={library.editorKey} mobile={mobile} view={view}
       nativeDrop={nativeDrop} />
       : <div className="notes-welcome">{library.fetching ? <Spin /> : <FileDown size={32} />}</div>}
   </>;

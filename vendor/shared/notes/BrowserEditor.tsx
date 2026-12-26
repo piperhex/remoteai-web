@@ -1,4 +1,4 @@
-import { useLayoutEffect, useMemo, useRef } from 'react';
+import { useCallback, useLayoutEffect, useMemo, useRef } from 'react';
 import { useStandaloneLink } from '../browser/useStandaloneLink';
 import { copyText } from '../clipboard';
 import { randomUUID } from '../crypto/randomUUID';
@@ -7,6 +7,7 @@ import { copyNoteCode, editorMessage, editorSettings, noteDocument } from './doc
 import { currentCopy } from './model';
 import { browserMarkdown } from './browserFiles';
 import { matchesShortcut } from './shortcuts';
+import { useEditorReload } from './useEditorReload';
 import type { NotesView } from './useNotes';
 import scrollbar from './editorScrollbar.less?inline';
 
@@ -47,17 +48,31 @@ function shortcutFromPage(event: KeyboardEvent, view: NotesView, host: HTMLIFram
 export function BrowserEditor({ view, mobile, nativeDrop }: { view: NotesView; mobile: boolean; nativeDrop: boolean }) {
   const { library, language } = view;
   const frame = useRef<HTMLIFrameElement>(null);
+  const request = useCallback((id: number) => {
+    frame.current?.contentWindow?.postMessage({ type: 'bookmark', request: id }, '*');
+  }, []);
+  const layout = language + mobile;
+  const { frame: current, receive: bookmark, markReady } = useEditorReload(layout, view.active, request);
   const openLink = useStandaloneLink('notes');
   const latest = useRef({ view, openLink });
   latest.current = { view, openLink };
   const html = useMemo(editorSource, []);
+  useLayoutEffect(() => {
+    // Removing a focused iframe leaves the parent document with no focused browsing context.
+    if (!current.position?.selection || document.activeElement !== document.body) return;
+    if (latest.current.view.active && !latest.current.view.dialog && !document.hidden) {
+      frame.current?.focus({ preventScroll: true });
+    }
+  }, [current]);
   useLayoutEffect(() => {
     const host = frame.current!;
     const key = library.editorKey;
     const { preferences } = library.options;
     const send = (initial: boolean) => {
       if (library.editorKey !== key || !library.selected) return;
+      const resume = active() && document.activeElement === host && !document.hidden;
       const content = initial ? { markdown: currentCopy(library.selected)?.markdown, mode: preferences.mode(),
+        position: current.position, resume,
         splitRatio: preferences.splitRatio(mobile), shortcuts: preferences.shortcuts(),
         writing: preferences.writing() } : {};
       const dropLabel = nativeDrop ? undefined : t('client.notes.drop');
@@ -76,8 +91,12 @@ export function BrowserEditor({ view, mobile, nativeDrop }: { view: NotesView; m
         return;
       }
       const data = editorMessage(event.data);
+      if (data?.type === 'bookmark') bookmark(data);
       if (data?.type === 'openLink' && active()) void latest.current.openLink?.(data.url, active);
-      if (data?.type === 'ready') send(true);
+      if (data?.type === 'ready') {
+        markReady();
+        send(true);
+      }
       if (data?.type === 'failed') library.notify('invalid');
       if (data?.type === 'save') void library.refresh();
       if (data?.type === 'copyCode' && active()) {
@@ -102,7 +121,7 @@ export function BrowserEditor({ view, mobile, nativeDrop }: { view: NotesView; m
       window.removeEventListener('message', receive);
       window.removeEventListener('keydown', keydown, true);
     };
-  }, [library, language, mobile, nativeDrop]);
-  return <iframe title={t('client.notes.editor')} className="notes-editor" ref={frame}
+  }, [library, language, mobile, nativeDrop, current, bookmark, markReady]);
+  return <iframe key={current.layout} title={t('client.notes.editor')} className="notes-editor" ref={frame}
     sandbox="allow-scripts" srcDoc={html} />;
 }

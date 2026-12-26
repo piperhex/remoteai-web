@@ -1,9 +1,9 @@
 {
   "repository": "https://github.com/piperhex/remoteai",
-  "revision": "c936bad2c5160570e920b20f251d37c06a3cb607",
+  "revision": "970da12f0f1ac92f27abcc981158f943af522888",
   "sharedSource": {
     "repository": "https://github.com/piperhex/remoteai-shared",
-    "revision": "4cf95c3d1fa9b7c5cabc9d4900b561c9a77245cb"
+    "revision": "3900210c59515fb892d97ffe4a81934429bad16f"
   },
   "retainedTestSources": {
     "repository": "https://github.com/piperhex/remoteai",
@@ -22,7 +22,7 @@
   },
   "nativeSource": {
     "repository": "https://github.com/piperhex/remoteai-native.git",
-    "revision": "b49fc978a8badc877a63c0d07e479b6a38a3563b"
+    "revision": "b17711a21d9ccbbe2c7035323d071954eec03b14"
   },
   "i18n": "https://github.com/piperhex/remoteai-i18n/releases/download/i18n-v0.1.167/remoteai-i18n-0.1.167.tgz",
   "workbookEditor": {
@@ -2517,21 +2517,21 @@
     "shared/conversation/ComputerUseSetupAlert.tsx": "43999a4ab2db903be7c6f6c8cf9d651e3ab4f129c83c24d93dccc319b8794b78",
     "shared/conversation/ComputerUseSetupAlert.module.less": "d40e8f5d082920d778bc1dae422f57fe7a92a4e88ef5899b40e0859fe710f03a",
     "shared/cli-gui/filePrompt.ts": "707237e546072ebcbcbe58848a40417adb4d80e3fd2e37e92bb3ac8597bf873a",
-    "shared/notes/editor.js": "afb58accbc13f6e7e3bcb6f5ba7f20aad3bf88e186c5e80ef37405ca5adc1df0",
+    "shared/notes/editor.js": "fe51752a4d9825cd045036473b713b5cf8fdd1f46665e5ae39f1f80f9bd70203",
     "shared/notes/editor.css": "a887abdc41ff34f6a2ffcf7ef35cd21da2cfe7500e4d2db7d784f152a8852c61",
     "shared/notes/notesPlugin.ts": "dd403ce4c756ae42d28ec81de2ad398df6635d8407bcd84a62066c792f0716f2",
-    "shared/notes/NotesPage.tsx": "f31f2c3717cb192975829a84c3540dbfdd02966b3ae0877d21fbda2ad31994a3",
+    "shared/notes/NotesPage.tsx": "2ccdebc0c32ad5399f028078c8a3332ac14a024d683ab7e0ce84932757cc904d",
     "shared/notes/model.ts": "ba083ef356c09af67ba62c43fb753a5c034afe8e2baab23068b0731bbdf167d8",
     "shared/notes/useBrowserNotes.ts": "e8eb138cafe7a6ac0d12e02bde42eb21da932cc183074e0b61b4686c4f4d697c",
     "shared/scripts/build-note-editor.d.mts": "75051e2217fb7798f4d342e2947e4b435213045eaa5ce7c91579fac9bbf842d1",
-    "shared/scripts/build-note-editor.mjs": "58c5dbd088556d490bd6262495df42fdb324e3890fbe29cda598efb63f431e0a",
+    "shared/scripts/build-note-editor.mjs": "14dbf2c1f23e35c3ca247032686d4348b1d16c67c68328e1d29716e646c3baef",
     "shared/notes/library.ts": "23951017f279c052c411fba3d1a9928fa65629839692e7547159fea3fdcebcbb",
     "shared/notes/useNotes.ts": "28e1e301faaf5c6c7188ac337e468a0297623c3ed02102be34079469c2b47d68",
-    "shared/notes/BrowserEditor.tsx": "25d80374445339557d6f0a385d18266c221865a3a2b7874d0873936b6456f779",
+    "shared/notes/BrowserEditor.tsx": "b25414ec4002cb36048bd8c6ff8cae92d1f69be44ed5c6e0dc4bd47d8c2c41aa",
     "shared/notes/browserStore.ts": "318a987b89867980c6a459af185e56756f93237cd5f9fd869c04485bde75347c",
     "shared/notes/transfer.ts": "70385824fdfb6fe2c7aa08e1b60a38a8fb7ee9d05910b91007462bd6b400a056",
     "shared/notes/reconcile.ts": "043942ded1a2c399147814b2b69816b1d1205ad02c1be023a093f260d41b18f5",
-    "shared/notes/document.ts": "fd747d36329f832c5167f6160e07881d831608d59f5eb16bdc599ddfa1dffe06",
+    "shared/notes/document.ts": "e0467017e691125002775a33d4f70219648362de08e257b28082eb99ed00f7fe",
     "shared/notes/editorScrollbar.less": "cc4c5ae77f567ed6a7c9de826cdf712b506c6c810cfc2224f6567e751fe06599",
     "shared/file-preview/hostedFrame.ts": "5480b0712695c173642748dbf0464ed55981026fd39a690cbdfe00e2dc20a7a6",
     "shared/file-preview/useFrameStartup.ts": "8345f982b8ef1ee39a3cd329901f07cad57757e87b8a0ac6fbe4f62be1fc9cd1",
@@ -2813,11 +2813,11 @@
     "shared/android-display/windows/order.ts": "ee952b460f77fd5a275a44b061251db3856c188e56de1ecbab8522b87490512f",
     "shared/notes/reading.css": "a7d7900e25158c6eaac603ac6201d37ce0c85ccf85000b905e3b5dda61409d08",
     "shared/notes/find.css": "593c8cc86229313bd28a8d9ea745da03b42f7b0051c944e64a005387a0811051",
-    "shared/notes/editorPosition.js": "988936d7ce4ae7eeb6fecaa2a402ebc249799f8a6bb537689becee11d8121239",
+    "shared/notes/editorPosition.js": "27266359bfe8ca34206ec0b732d06d71e58b621e9827623007567316179fa059",
     "shared/notes/editorOutline.js": "57d1a6a215be04ecd6a40fbfa716171040fb27c06c62870ec495329ee6d76e6a",
     "shared/notes/editorWriting.js": "d5e4d66fecee7085ebf194ab900f730c56d8778b7820c6c78b788f91b33449c6",
     "shared/notes/editorFind.js": "22788487f29b89d6f95c6c7a23de0ef837526bbad4facd7a417a65414268b664",
-    "shared/notes/editorReading.js": "f624363918ba8740e159da2335018d46d7aeae27cd994a58bc4a3804d067b199",
+    "shared/notes/editorReading.js": "150b37807f6c121103d9ef32d21b0fbc2c9a9669a49a08813692e35e094e04d6",
     "shared/notes/editorCodeCopy.js": "06d961df4d107532228f154c401bb3f924eba7d67db5a196b0f52c12deab7b0b",
     "shared/presentation/PresentationPage.tsx": "a0e39f8660d30dcbca4f5f9c3ed2a341a94c0bd2b0adb8fff341e053557fdfa6",
     "shared/conversation/remarkPresentations.ts": "74e99e6b7d7006fc376adc3338df0006e89447928a4282945d75133aefb43b6e",
@@ -2845,6 +2845,9 @@
     "shared/browser/discardResources.ts": "54ae6b9b2f3aefba896abd134932c3fe7fe47345c757d5a3de4b00448a4a0e3d",
     "packages/ppt/preview.txt": "bf376415193548b63b667d5eac5356a8367131563b2c8f528c0c3e104cbb6d93",
     "packages/ppt/editor.txt": "ab726d3def642948c67d9153a66a7cdab6dc667acc1db81effb0d8976ec29a0f",
-    "shared/chat/DiscoveryReferences.tsx": "71159c8aaf6e780d0aa9a061115128cd2ea008b5d5e34efb60b0ba7e985beebf"
+    "shared/chat/DiscoveryReferences.tsx": "71159c8aaf6e780d0aa9a061115128cd2ea008b5d5e34efb60b0ba7e985beebf",
+    "shared/notes/editorViewport.js": "5f10d6b29bee140aaf5b67da9619f30c9b1bc1f62d5aa8762dbe2bc9ded71e76",
+    "shared/notes/useEditorReload.ts": "380a33b3b12716c422718c90bea2d9ab38a746466bbf003ce1ecaf4fe33fc004",
+    "shared/notes/editorBookmark.ts": "f087b86733afe71c79e4bb0c0bc99b1833e0193f8fab98387899fffe8a0da1fa"
   }
 }
