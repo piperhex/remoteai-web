@@ -1,3 +1,4 @@
+import { useDiscoveryRequests } from '../../chat/DiscoveryReferences';
 import { displayText } from '../../localization/browserClient';
 import { displayError } from '../../localization/browserClient';
 import { TaskRecoveryPrompt } from '../../conversation/recovery/TaskRecoveryPrompt';
@@ -128,6 +129,7 @@ function ConnectedChatContent({ chat, device, devices, phones, phone, active, sc
   useLanguage();
   const cli = useCliGui()!;
   const { state, controller, foreground } = chat;
+  useDiscoveryRequests(controller.discovery);
   const hub = useRemoteAgentHub(state, controller);
   const { external, runningTurn, thread, cwd, codexActions } = hub;
   const conversationActive = active && !workspacePage;
