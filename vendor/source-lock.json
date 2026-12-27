@@ -1,9 +1,24 @@
 {
   "repository": "https://github.com/piperhex/remoteai",
-  "revision": "8f45f539198abc4b43dc40ca427940ffe56f32ba",
+  "revision": "4d31a9f96aa5c4062d28d4425c2309ebf7e77906",
   "sharedSource": {
     "repository": "https://github.com/piperhex/remoteai-shared",
-    "revision": "8ec1e7c33e30cb296fcde512194726ab8f191395"
+    "revision": "d56e44ec276c00ed8ddbd69439ae1e7dcbabf2cb"
+  },
+  "retainedTestSources": {
+    "repository": "https://github.com/piperhex/remoteai",
+    "revision": "8f45f539198abc4b43dc40ca427940ffe56f32ba",
+    "paths": [
+      "apps/desktop/e2e/"
+    ]
+  },
+  "retainedDesktopSources": {
+    "repository": "https://github.com/piperhex/remoteai",
+    "revision": "8f45f539198abc4b43dc40ca427940ffe56f32ba",
+    "paths": [
+      "apps/desktop/src/",
+      "apps/desktop/src-tauri/tauri.conf.json"
+    ]
   },
   "nativeSource": {
     "repository": "https://github.com/piperhex/remoteai-native.git",
@@ -2866,11 +2881,11 @@
     "apps/desktop/src/remoteChat/projectRelay.ts": "78e1058dedb576821a641bbdd6a5098ef5f19bf9595d58defb0758593ec0293a",
     "apps/desktop/src/remoteChat/conversationToolClient.ts": "4c69fac7717fb07e0c8275ef5069d3f7dd9ac558380ba4ad87e51f60a9989553",
     "shared/webhooks/WebhookPage.tsx": "66218af05527d85cfdc852cb70e7164eee11d85ab2b2b4d265a88fb8ed4635b4",
-    "shared/webhooks/protocol.ts": "d381eb5b2f28db5a781adab1b4de035841184573f833da3c3c6966cd987013f2",
-    "shared/webhooks/Common.tsx": "53964227904761caceae8e3f3802fa25c8e5e66a9ec9f0613b5e83e5c1ef6665",
-    "shared/webhooks/Dialogs.tsx": "13f1de3e5104b28363d6ec0af65b6ed9d97786fbeb4bbd3dbd27f422ec538a27",
+    "shared/webhooks/protocol.ts": "992aa50892571ef13255d939fbd56d4fad6b2f63aa861518d765ad40d7dd682d",
+    "shared/webhooks/Common.tsx": "a4b926e0afad21828166a2555f403914d62ad595218fb0aaa3d89aff2a8f7567",
+    "shared/webhooks/Dialogs.tsx": "ba10b092af0531d881e5e5247c96576e80681b8cac1239237281cdbb14a76d12",
     "shared/webhooks/Inbox.tsx": "6314e286bf42a7109226da34ec9891f6d258afd7d8c9c37da38748442c3a8b2b",
-    "shared/webhooks/Integrations.tsx": "c9f9d9747845bff8c317832fb5c41669df79a5dd76eecb18a5c0015d41ca0c2b",
+    "shared/webhooks/Integrations.tsx": "d8eaf0b05b33c81f43aa040a636b9d61b3d65f112d53ffacffdbab75f23f6496",
     "shared/webhooks/useWebhooks.ts": "88a86bf1b7147054af218b99c057038d0cd39e7a64f212f0b157b931fa2060de",
     "shared/webhooks/webhooks.module.less": "d8b59fc05dca26acd9ab083ff531fbc55034d8a2a09d10493a84a5ea6b0feffa",
     "shared/cli-gui/ProjectPermission.tsx": "c53c7e897a4b7b38b953d115f009ce54901d4288f690ab91d3e6a4b67b2dbc07",
@@ -2940,6 +2955,7 @@
     "apps/desktop/e2e/git-staging-fixture.ts": "d670c7e1429d2a2f67c180052a59c9ed895ae6b8e487ce2ef73ea4a93d037786",
     "apps/desktop/e2e/git-sync-fixture.ts": "0bb6c1a2d80a8e7ba3fca1da6f4786f3d1c222d7b73fd5a87888afdb580159bb",
     "apps/desktop/e2e/git-timeline-fixture.ts": "1fe5bf5b7e4d0772c0f25364e8fe4611df57728236bd4d1f0183efe868e8230d",
-    "apps/desktop/e2e/git-fixture-environment.ts": "2ece0cdee638a6ff6f1c06c9a38c324b6e599e965475928afd7b95c10d6940fd"
+    "apps/desktop/e2e/git-fixture-environment.ts": "2ece0cdee638a6ff6f1c06c9a38c324b6e599e965475928afd7b95c10d6940fd",
+    "shared/webhooks/address.ts": "c25e3f024e04ebf207e2a18305347b6742eff6f39bc8caaac50c1e4bf7917df5"
   }
 }

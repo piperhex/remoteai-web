@@ -1,7 +1,9 @@
 import type { MessageKey } from '../localization/messages';
+import { publicWebhookBase } from './address';
 
 export interface Webhook {
   id: string;
+  address?: string;
   name: string;
   enabled: boolean;
   createdAt: string;
@@ -25,7 +27,7 @@ export interface Snapshot {
   messages: InboxEntry[];
 }
 
-export interface IssuedKey { id: string; key: string }
+export interface IssuedKey { id: string; key: string; address?: string }
 export interface Conversation { threadId: string; name: string; cwd?: string | null }
 export interface ConversationPage { conversations: Conversation[]; nextCursor?: string | null }
 export interface Draft { id: string; message: string; threadId?: string; cwd?: string }
@@ -54,9 +56,10 @@ export function secureServer(base: string) {
   } catch { return false; }
 }
 
-export function hookAddress(base: string, id: string) {
-  if (!secureServer(base) || !isUuid(id)) throw new WebhookError('client.webhooks.secure');
-  return `${base.replace(/\/+$/, '')}/api/v1/webhooks/${id}`;
+export function hookAddress(base: unknown, id: string) {
+  if (!isUuid(id)) throw new WebhookError('client.webhooks.secure');
+  const endpoint = publicWebhookBase(base);
+  return endpoint && `${endpoint}/api/v1/webhooks/${id}`;
 }
 
 export class WebhookError extends Error {
@@ -104,10 +107,10 @@ function conversation(value: unknown): value is Conversation {
 
 function invalid(): never { throw new WebhookError('client.webhooks.failed'); }
 
-function oneTimeKey(data: Record<string, unknown>): IssuedKey {
-  const { id, key } = data;
+function oneTimeKey(data: Record<string, unknown>, base: string): IssuedKey {
+  const { id, key, publicBaseUrl = base } = data;
   if (!isUuid(id) || typeof key !== 'string' || !/^whk_[\w-]{43}$/.test(key)) return invalid();
-  return { id, key };
+  return { id, key, address: hookAddress(publicBaseUrl, id) };
 }
 
 /** A transport is pinned to one account and one PC. Never persist the key in the live dashboard. */
@@ -122,13 +125,16 @@ export function webhookClient(base: string, transport: Transport) {
   };
   return {
     async snapshot(): Promise<Snapshot> {
-      const { connected, hooks, messages } = await call();
+      // Only a missing field means same-service. Explicit null disables address copying.
+      const { connected, hooks, messages, publicBaseUrl = base } = await call();
       if (typeof connected !== 'boolean' || !Array.isArray(hooks) || !hooks.every(hook)
         || !Array.isArray(messages) || !messages.every(entry)) return invalid();
-      return { connected, hooks, messages };
+      return { connected, messages, hooks: hooks.map(item => ({
+        ...item, address: hookAddress(publicBaseUrl, item.id),
+      })) };
     },
-    create: async (name: string) => oneTimeKey(await call({ action: 'create', name: name.trim() })),
-    rotate: async (id: string) => oneTimeKey(await call({ action: 'rotate', id })),
+    create: async (name: string) => oneTimeKey(await call({ action: 'create', name: name.trim() }), base),
+    rotate: async (id: string) => oneTimeKey(await call({ action: 'rotate', id }), base),
     edit: async (action: Edit, id: string) => { await call({ action, id }); },
     async open(id: string) {
       const data = await call({ action: 'open', id });
@@ -149,7 +155,6 @@ export function webhookClient(base: string, transport: Transport) {
       }
       return threadId;
     },
-    address: (id: string) => hookAddress(base, id),
   };
 }
 export type WebhookClient = ReturnType<typeof webhookClient>;

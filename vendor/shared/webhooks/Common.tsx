@@ -37,6 +37,15 @@ export function CopyValue({ value, label, action }: { value: string; label: stri
   </div>;
 }
 
+export function AddressField({ address }: { address?: string }) {
+  const label = t('client.webhooks.address');
+  if (address) return <CopyValue value={address} label={label} action={t('client.webhooks.copyAddress')} />;
+  return <div className={styles.field}>
+    <strong>{label}</strong>
+    <span className={styles.hint} role="status">{t('client.accounts.unavailable')}</span>
+  </div>;
+}
+
 export function Problem({ issue }: { issue?: MessageKey }) {
   if (!issue) return null;
   return <div className={styles.problem} role="alert"><TriangleAlert size="1.2em" />{t(issue)}</div>;

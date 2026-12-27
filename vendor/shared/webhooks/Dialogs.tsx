@@ -2,7 +2,7 @@ import { useState, type CSSProperties } from 'react';
 import { Button, Input, Modal } from 'antd';
 import { KeyRound, ShieldAlert } from 'lucide-react';
 import { t } from '../localization/browserClient';
-import { CopyValue, Problem } from './Common';
+import { AddressField, CopyValue, Problem } from './Common';
 import { ForwardDialog } from './ForwardDialog';
 import type { Manager } from './useWebhooks';
 import styles from './webhooks.module.less';
@@ -49,8 +49,7 @@ export function Dialogs(props: Props) {
       {t('client.webhooks.saved')}</Button>}>
     <div style={palette} className={styles.dialog}>
       <div className={styles.warning}><KeyRound size="1.2em" />{t('client.webhooks.saveKey')}</div>
-      <CopyValue label={t('client.webhooks.address')} action={t('client.webhooks.copyAddress')}
-        value={manager.client.address(dialog.credentials.id)} />
+      <AddressField address={dialog.credentials.address} />
       <CopyValue label={t('client.webhooks.key')} action={t('client.webhooks.copyKey')} value={dialog.credentials.key} />
     </div>
   </Modal>;

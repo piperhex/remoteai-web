@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Button } from 'antd';
 import { Braces, KeyRound, Plus, Power, Trash2, Webhook as HookIcon } from 'lucide-react';
 import { t } from '../localization/browserClient';
-import { Back, Center, CopyButton, CopyValue, formatTime } from './Common';
+import { AddressField, Back, Center, CopyButton, formatTime } from './Common';
 import { operations, requestExample } from './examples';
 import type { Webhook } from './protocol';
 import type { Manager } from './useWebhooks';
@@ -38,8 +38,7 @@ function Status({ enabled }: { enabled: boolean }) {
 }
 
 function Details({ hook, manager }: { hook: Webhook; manager: Manager }) {
-  const address = manager.client.address(hook.id);
-  const { enabled, lastUsedAt, id } = hook;
+  const { enabled, lastUsedAt, id, address } = hook;
   return <article className={styles.detail} aria-label={hook.name}>
     <Back onBack={() => manager.select(undefined)} />
     <div className={styles.titleRow}>
@@ -48,7 +47,7 @@ function Details({ hook, manager }: { hook: Webhook; manager: Manager }) {
     </div>
     <p className={styles.hint}>{lastUsedAt ? t('client.webhooks.lastUsed', { time: formatTime(lastUsedAt) })
       : t('client.webhooks.unused')}</p>
-    <CopyValue label={t('client.webhooks.address')} action={t('client.webhooks.copyAddress')} value={address} />
+    <AddressField address={address} />
     <div className={styles.actions}>
       <Button icon={<Power size="1.12em" />} disabled={manager.busy}
         onClick={() => void manager.edit(enabled ? 'disable' : 'enable', id)}>
@@ -59,7 +58,7 @@ function Details({ hook, manager }: { hook: Webhook; manager: Manager }) {
       <Button danger icon={<Trash2 size="1.12em" />} disabled={manager.busy}
         onClick={() => manager.open({ kind: 'delete', hook })}>{t('client.webhooks.delete')}</Button>
     </div>
-    <Example address={address} connected={!!manager.snapshot?.connected} />
+    {address && <Example address={address} connected={!!manager.snapshot?.connected} />}
   </article>;
 }
 
