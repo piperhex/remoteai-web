@@ -1,13 +1,13 @@
 {
   "repository": "https://github.com/piperhex/remoteai",
-  "revision": "59a859ad185d2540a1e746f5b2b5ce3ea38d2c2e",
+  "revision": "651641bfd74f40806c092a8363f63927c7a5d8b9",
   "sharedSource": {
     "repository": "https://github.com/piperhex/remoteai-shared",
-    "revision": "4fdc5c843748a71594fda621fb4c59eb5a05c1d8"
+    "revision": "c3ed47223f460157cc6f236e6f64e1b2b12b7d16"
   },
   "nativeSource": {
     "repository": "https://github.com/piperhex/remoteai-native.git",
-    "revision": "7ca5f40ffc0e9910811b843954ad391eda89d694"
+    "revision": "e9534e4574c9ec75e4d978cd7d38bcdbd34a9fc1"
   },
   "i18n": "https://github.com/piperhex/remoteai-i18n/releases/download/i18n-v0.1.178/remoteai-i18n-0.1.178.tgz",
   "workbookEditor": {
@@ -1863,12 +1863,12 @@
     "shared/browser/browserPage.css": "4bf914a8723da1543a1963e58c051daad547f5eb0979110e41d3bae406288cf5",
     "shared/browser/bookmarks/channel.ts": "d86a18bbebc35d1786ed119d05f835a4f109ef867b474069b9fe1622588ce39b",
     "shared/browser/bookmarks/store.ts": "c9501be61d70ff74e07d2f89a79c25fa807cb1bead8a307b208ff6643202403e",
-    "shared/browser/bookmarks/useBrowserBookmarks.tsx": "106f0884a8b549c3aef6a040537daceed6d6a9b530c0548e5305f30cfa5f276f",
+    "shared/browser/bookmarks/useBrowserBookmarks.tsx": "7d9add68f77b33b186d4453a33e4d5810a5471a8a535a04043706abdb6225fae",
     "shared/browser/bookmarks/model.ts": "1edefc05a39f73cbddd690ceefc469895e4e9456f2141264a8d8ea97d9dae0d8",
     "shared/browser/bookmarks/BookmarkBar.tsx": "9cc4af307c95ebb84b8758e5a5dbd73fac66924a0aaf1b9c115770489c26af3d",
     "shared/browser/bookmarks/BookmarkEditor.tsx": "32ac60ae4f767561d84b06cdf97b2391055c1ed0ceb16d5bcac3141be895c0d0",
     "shared/browser/bookmarks/BookmarkManager.tsx": "b84f1c91239bda150c0a315b34da265a992c96662829146cc420a48d89d15d9b",
-    "shared/browser/bookmarks/bookmarks.css": "43b718edf22af580cde519f6cbe08b38eea8b688223895da303dbfcf4046828a",
+    "shared/browser/bookmarks/bookmarks.css": "20fd0db7913d39d0152c1f2c444575264252790ac7f47fd4170dbdba2886e205",
     "apps/desktop/e2e/nested-scroll-checks.ts": "d069d4904859fd6d130d21f6d8169cdd17e45e65c6ffa7d443d3dbfd8f06dbb4",
     "shared/chat/canScrollWithin.ts": "8d95c7965ce767bd659b54250f5d97462b6337596f5ad87930bf6fc00004318d",
     "shared/browser/bookmarks/BookmarkContextMenu.tsx": "21d62c8418758f585646b91e9ecb2926da4247a5ef59367cc9a58f2d3b04cc8f",
@@ -1883,9 +1883,9 @@
     "shared/browser/searchEngine.ts": "e18ec650aa72f2343d87278970dde255001cf1f0197c1c5b9a6f45e8d97c6c51",
     "shared/browser/searchPreference.ts": "562280fbb72b19a6c4fec5ac4d0cc797bb30db675016b7d5cf19d571a32d50cc",
     "shared/browser/MobileBrowserToolbar.tsx": "297574bebde7ba1951d45a543a424d98a658bb3333c44d099fb74559aa17f082",
-    "shared/browser/BrowserPages.tsx": "2212dfc61978a475c405387a13c66d080e8e191de4db706528d5c335b57f0e4f",
+    "shared/browser/BrowserPages.tsx": "c0ec5340b52d8b8d782a566c0d2967d41ad4421cc985350801aaef61463a012d",
     "shared/browser/BrowserEdgeGestures.tsx": "1577ede3c8eae8703d1c9bfebc103ae158ed8c90a432785aca6bfaa557f44748",
-    "shared/browser/mobileBrowser.css": "c34cb8c7e21cdcb099a4fffeb988d9979a82edc054337cf50656fa7d44ae5aa5",
+    "shared/browser/mobileBrowser.css": "6235f0ab99a256285541b68369e2282e58983852919cbf346e7f09365d5dcb92",
     "shared/browser/BrowserSiteModeSetting.tsx": "83bbe064d816a63907e6c7fb43e36972b0f86d7dd39a3c67252be3420b29ba4e",
     "shared/browser/bookmarks/useCurrentBookmark.ts": "462056ddc2baf95b0a88bb4a6304ad9ec5f01e4b1a971706e10c7fbc32b7dc8d",
     "shared/browser/SwipeableBrowserPage.tsx": "8c2ce15b6a02ec9a6c1a1f58ecc0318da17f7c453809882224563f58fb938dd2",
@@ -1894,8 +1894,7 @@
     "shared/remote-chat/views/MobileChatBrowser.tsx": "a8ea4e5a022a073146a672a07ee625f81c4f1850c6eb8409639a72544f369713",
     "shared/file-preview/resourceAddress.ts": "187c6ceee885c205d4cd30fb090edff4045f43828649c16c4969f4e6a2dea4a8",
     "shared/browser/useMobileBrowserHome.ts": "cff187b0ae588a8d2d87b623da77fbf982302202e3266394adfb16e266bd69aa",
-    "shared/browser/BrowserHome.tsx": "d1d36e0ce38512f8a162f839825330e770485d8084db5b04ff84c887abcdd838",
-    "shared/browser/browserHome.css": "1734ca821077f2e9cc9b3093c7efcdc96d792c68b43b94555bf1313466f7d84b",
+    "shared/browser/BrowserHome.tsx": "0d3608795a288e345541faf3270e8d6ba49d003a6a6f1954bb389b74676603bc",
     "shared/browser/BrowserPortMappings.tsx": "8886575d1c15e15868d7347a72d2eb51007dfef7f4792061d852374ed18ef506",
     "shared/port-mapping/browserMappings.ts": "d446e037ac6f8fb6dc96a4664e442474de20f84884fb0a055e200320511b3cae",
     "shared/browser/browserPortMappings.css": "34fb523d3ad70f341f394df6ec384aadd0a102d0388d77f66d4383249e281e61",
@@ -2691,7 +2690,7 @@
     "shared/conversation/ImageAccountSettings.module.less": "804b6948d3c44037462ad8a9e7bd09eaaba96195b5502c67b5a053a6bd773fab",
     "shared/conversation/ImageFailureNotice.module.less": "fe66138a4b5a7898cc9d39290aec9249ea97dfa8462ec4794fedf7643a19fef4",
     "shared/library/useOpenLibraryFile.ts": "0588e60badabf6a225a5764631f1ca6c86e000dc6ef527a5feac9b3e25ad905c",
-    "shared/browser/browserSettingsScroll.less": "dcd4e63836319a3dd91eb139b4520af245bb7288c5624d84b77e033bd4beec93",
+    "shared/browser/browserSettingsScroll.less": "f581ac44632407e7b0f3e3b950a6161e7b10b92172b79cdec21cbd970e5c32bd",
     "shared/remote-chat/directRetry.ts": "5ff116b854d438b2919dfe2f5451a2074f2c840e5ea358a20e813ded77c16a54",
     "shared/remote-chat/client/session.ts": "67fe32fed924f825f13eb25a3ebc81c05bfdd348524f903b1f53607884defcd0",
     "shared/remote-chat/client/sessionClients.ts": "d4519d62bed6e19180f5edc3127f8987c35b3cb5c0f80395bd46e693f3157c2b",
@@ -2942,6 +2941,8 @@
     "apps/desktop/e2e/git-timeline-fixture.ts": "1fe5bf5b7e4d0772c0f25364e8fe4611df57728236bd4d1f0183efe868e8230d",
     "apps/desktop/e2e/git-fixture-environment.ts": "2ece0cdee638a6ff6f1c06c9a38c324b6e599e965475928afd7b95c10d6940fd",
     "shared/webhooks/address.ts": "c25e3f024e04ebf207e2a18305347b6742eff6f39bc8caaac50c1e4bf7917df5",
-    "apps/desktop/e2e/project-computer-review.ts": "80cd720c7e1137662b1f383a79244c7247076619f4d4f207ecba4ea65898e135"
+    "apps/desktop/e2e/project-computer-review.ts": "80cd720c7e1137662b1f383a79244c7247076619f4d4f207ecba4ea65898e135",
+    "shared/browser/bookmarks/homeShortcuts.ts": "64b6846c4279834a4cc21b287021fbe62cb9c0a6126f1b32033fe62468f82fbc",
+    "shared/browser/browserHome.less": "774f214eccc72c24ca93105a8385988735261e984c759d52b92d29f57672b35a"
   }
 }
