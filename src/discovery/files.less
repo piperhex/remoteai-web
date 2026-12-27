@@ -38,11 +38,10 @@
   .files-entry small { margin-top: 2px; font-size: 13px; line-height: 1.45; color: var(--files-muted); }
   .folder { color: var(--app-warning, #c78a16); fill: var(--app-warning-soft, #f8cb61); }
   .drive, .file { color: var(--app-info, #4488ba); }
-  .files-row { display: flex; align-items: center; position: relative; min-width: 0; }
+  .files-row { display: flex; align-items: center; min-width: 0; }
   .files-entry { flex: 1; min-width: 0; touch-action: pan-y; user-select: none; -webkit-touch-callout: none; }
   .files-more, .files-dismiss { flex-shrink: 0; display: grid; place-items: center; width: 44px; min-height: 44px;
     color: var(--files-muted); }
-  .tiles .files-more { position: absolute; top: 0; right: 0; }
   .tiles { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); }
   .tiles .files-entry { flex-direction: column; gap: 6px; padding: 14px 6px; text-align: center; }
   .files-status { padding: 32px 20px; margin: 0; color: var(--files-muted); text-align: center; }

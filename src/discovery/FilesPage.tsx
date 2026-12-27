@@ -16,8 +16,8 @@ import './files.less';
 const shortcutIcons = { home: House, desktop: Monitor, documents: FileText, pictures: Image, videos: Film };
 const FilePresentation = lazy(() => import('./FilePresentation'));
 
-function FileRow({ entry, root, open, menu }: {
-  entry: ExplorerEntry; root: boolean; open: () => void; menu: () => void;
+function FileRow({ entry, root, showMenuButton, open, menu }: {
+  entry: ExplorerEntry; root: boolean; showMenuButton: boolean; open: () => void; menu: () => void;
 }) {
   const gesture = useTreeGesture(menu);
   const Icon = root ? HardDrive : entry.directory ? FolderClosed : File;
@@ -26,8 +26,9 @@ function FileRow({ entry, root, open, menu }: {
       <Icon className={root ? 'drive' : entry.directory ? 'folder' : 'file'} size={30} />
       <span><strong>{entry.name}</strong>{!root && <small>{fileCaption(entry, getLocale(), t)}</small>}</span>
     </button>
-    <button className="files-more" aria-haspopup="menu" aria-label={t('client.desktopGuiErrors.message',
-      { value1: t('client.projectBrowser.fileActions'), value2: entry.name })} onClick={menu}><Ellipsis size={18} /></button>
+    {showMenuButton && <button className="files-more" aria-haspopup="menu" onClick={menu}
+      aria-label={t('client.desktopGuiErrors.message', { value1: t('client.projectBrowser.fileActions'),
+        value2: entry.name })}><Ellipsis size={18} /></button>}
   </div>;
 }
 
@@ -98,8 +99,8 @@ export function FilesPage(props: DiscoveryFilesProps<RemoteDevice>) {
       <div key={browser.directory} className="files-scroll">
         {browser.status && <p className="files-status" role="status">{t(browser.status)}</p>}
         {props.ready && <div className={'files-entries ' + browser.layout}>{browser.entries.map(entry =>
-          <FileRow key={entry.path} entry={entry} root={!browser.directory} open={() => browser.open(entry)}
-            menu={() => actions.showEntry(entry)} />)}</div>}
+          <FileRow key={entry.path} entry={entry} root={!browser.directory} showMenuButton={browser.layout === 'list'}
+            open={() => browser.open(entry)} menu={() => actions.showEntry(entry)} />)}</div>}
         {browser.truncated && <p className="files-status">{t(textKey('truncated'))}</p>}
       </div>
     </>}
