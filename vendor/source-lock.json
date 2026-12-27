@@ -1,9 +1,9 @@
 {
   "repository": "https://github.com/piperhex/remoteai",
-  "revision": "0c26878ae94ed446cd3616e3c29d779b4cfb687b",
+  "revision": "86282fc23bec67b18f2029e34bedba363c174507",
   "sharedSource": {
     "repository": "https://github.com/piperhex/remoteai-shared",
-    "revision": "400da2fb8a434d5f5efaaba9810d991571ffc4db"
+    "revision": "3ceb75966a997a685a4f2676494c13e1910d8ab9"
   },
   "nativeSource": {
     "repository": "https://github.com/piperhex/remoteai-native.git",
@@ -2766,20 +2766,20 @@
     "shared/appearance/SettingsSearch.module.less": "07f538c4633ffee1cf23909a8e2b177c31730cc8ade3884df9e139b7155ea2f2",
     "shared/conversation/ProxyTransportSettings.tsx": "84da1e1281d4898a85d8f4264dedce903c3332a42fb34e8c05797581b8f0c351",
     "shared/conversation/ProxyTransportSettings.module.less": "372241d300efee94323ca2e110ffa67f25b68b734dfb7cb72dcb701edd548325",
-    "shared/android-display/protocol.ts": "ec67c4c518a744cf3222296a3a6c78b2934e0280a73ffd647aa957fb8d58a206",
+    "shared/android-display/protocol.ts": "4a01c45d6e7883427127bc6c9b7abfdcaef1f56b8efeb355ac53ea60b84b0902",
     "shared/android-display/AndroidWorkspace.tsx": "cd2680302afbc5fc3af65c75db13c7ab49ea27d32dbcc433eeb0b0fc41d73f4d",
-    "shared/android-display/useWorkspace.ts": "7a7873f78dc7ee0efd1e09284b74a540a51d9c2681811b8043f141a97ebbbcdd",
-    "shared/android-display/Applications.tsx": "857ec4fd2f9cea05a5ac8b6aa3d380613a767d137caee1b6b802692f4c96cbb6",
+    "shared/android-display/useWorkspace.ts": "f2ae9728b4cc6f8504d8972b749c0f8ef4de0320065a7c7797664e001b893952",
+    "shared/android-display/Applications.tsx": "2a6e42e236ac546a16ab2421f0cd6815ff7c48833404eeacdd179caafb4b4dee",
     "shared/android-display/Devices.tsx": "d62596f09a28c4953b7980f24a0365a0e52f149f6a4c5ed33e58d6d6d9c7b627",
-    "shared/android-display/Dialogs.tsx": "1cce71941163050f8c8ed3d70a40cd743ef6d06bddb6cb9d68d0a9813c6e6623",
-    "shared/android-display/Player.tsx": "4ac94c44e6235cad7cac299ea774f700c408e43504bba563d21065ed0b24f050",
-    "shared/android-display/model.ts": "8ed8c47bc100f84ed942fd3c2a5e6b216ecb7d3463aa694388a2ec37ab8ac9ea",
-    "shared/android-display/workspace.module.less": "290579af4f3731630a8d4fabd4734bce0e339c6ba52639cfc1663137b3bf5762",
+    "shared/android-display/Dialogs.tsx": "c53c1c4b548bdf86f74eef33f11599a3144e4d88e5d07c18541d5bde7dc5328d",
+    "shared/android-display/Player.tsx": "36ecbc81dc86393b4d21ceec31576e6d8d8c8193fdec4f47abe4c9cb446ea72e",
+    "shared/android-display/model.ts": "6d3c9069bc82e17ac33c9a90f6afb0c10ab1d136d07d12b2d476992d09f1faaf",
+    "shared/android-display/workspace.module.less": "d329cb5ee4f5bc01a9e82344b52fd8373337ab25c3e52226d817b8173b38100b",
     "shared/android-display/media.ts": "3beae1465bc5dfc38150b9475bc9a11d25a31be3e8eb2c3013a875c5a61a4f56",
-    "shared/android-display/Toolbar.tsx": "8a6d5b41587508bd46aa3678639579ebb57aeeb782ce86800fba1084d35ac16d",
-    "shared/android-display/useVideo.ts": "bafcabce945861b2f99b3e450b87b4d5dea6cc805ef0270a03df10c7ee1d5d94",
+    "shared/android-display/Toolbar.tsx": "295a4f6f2c4a9873350000a5951adef308641353174b6ca70cc321a062daeb08",
+    "shared/android-display/useVideo.ts": "656c6756f70db192ba73e2a99b5f5a2c1a3bddaaa38c742418f0c39f67d09703",
     "shared/android-display/playback.ts": "26777328b0b6db1f46340eb44e75940ac450f20007b9add8ec8052eefda0f432",
-    "shared/android-display/input.ts": "165860c4615e8e613cce819805f7b2919a3d8f0d8bff507bfef97d11f6e1a647",
+    "shared/android-display/input.ts": "e3b98c98f4545b3ab3878aadc61001a5a31bd27e8e121c33ca7630ee6469aa65",
     "shared/android-display/windows/route.ts": "246349abda6fadc1d07807d3cbff6e87f3206670e7391e60002c59b19bc76e7d",
     "shared/android-display/windows/Detached.tsx": "44b2a49b9c7cf22409c89455fcafab1ab73dcc02951b7aecd2e0a184d536d8ea",
     "shared/android-display/windows/TabStrip.tsx": "3a56ef8314ab1a4e450eac44b12023c72d0b0d2f30b9b33e6aef6a51d85ae9c7",
@@ -2957,6 +2957,7 @@
     "shared/navigation/AndroidMenuIcon.tsx": "c85f28eb7b6361f2b5d318fd38f9f2571e2f0d554525b2e4cd614165d085ff6e",
     "shared/android-display/AppManagement.tsx": "9df7bf936beefc49b4fac6d0be940e89bc6e9dc7e530ea1e8b90c8ac8215e1ae",
     "shared/android-display/AppManagement.module.less": "85b213e52609d9eebadc2d8f5bd87ee1877592c3393514e2d22dd71340f5943c",
-    "shared/android-display/apkTransfer.ts": "c2ef39396d58a273e2d575823044aac46b95251ee475d2547f193289d478ae13"
+    "shared/android-display/apkTransfer.ts": "c2ef39396d58a273e2d575823044aac46b95251ee475d2547f193289d478ae13",
+    "shared/android-display/ime.ts": "e7abc34f29fed42ebe0d923f9749b93f1d7795816039b9871c2cd0f904fd1b9b"
   }
 }

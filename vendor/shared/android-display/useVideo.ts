@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { bindCanvas, InputQueue } from './input';
+import type { InputNotice } from './ime';
 import { adaptiveSize, problem, recall, save } from './model';
 import { VideoView, type Metrics } from './media';
 import type { AndroidClient, Binding, Session, Size } from './protocol';
@@ -107,10 +108,17 @@ export function useVideo(client: AndroidClient, session: Session, options: Video
   const audible = usePlaybackVolume(ticket || frozen ? 0 : volume, options.multiple);
   const [binding, setBinding] = useState<Binding>();
   const ime = useRef<HTMLTextAreaElement>(null);
+  const [inputNotice, setInputNotice] = useState<InputNotice>();
   const waiting = useRef(!!ticket);
   const paused = useRef(false);
   const canControl = active && !ticket && !frozen && !error && !!size;
   const resizeError = useAdaptiveSize(options.resizeToFit, session, space, { active: canControl, generation });
+
+  useEffect(() => {
+    if (!inputNotice) return;
+    const dismiss = window.setTimeout(() => setInputNotice(undefined), 5000);
+    return () => window.clearTimeout(dismiss);
+  }, [inputNotice]);
 
   useLayoutEffect(() => {
     if (frozen) {
@@ -180,19 +188,20 @@ export function useVideo(client: AndroidClient, session: Session, options: Video
     if (!canControl || !node || !binding) return;
     const queue = new InputQueue(client, binding, reason => {
       if (!paused.current) { setError(problem(reason)); player.current?.stop(); }
-    });
+    }, setInputNotice);
     controls.current = queue;
-    const unbind = bindCanvas(node, queue, ime.current);
+    const unbind = bindCanvas(node, queue, ime.current, session.config.computerInput);
     if (waiting.current) {
       waiting.current = false;
       (ime.current ?? node).focus({ preventScroll: true });
     }
     return () => { unbind(); controls.current = undefined; };
-  }, [canControl, client, binding]);
+  }, [canControl, client, binding, session.config.computerInput]);
 
   useLayoutEffect(() => { player.current?.setVolume(audible); }, [audible]);
 
   return { area, canvas, ime, space, size: active ? size : undefined, metrics, volume, setVolume, toggleMute, noAudio,
+    inputNotice: canControl ? inputNotice : undefined,
     back: () => controls.current?.back(), retry: () => setGeneration(value => value + 1),
     error: session.connected ? error ?? resizeError : 'disconnected' as const };
 }

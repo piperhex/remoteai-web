@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { InputNumber, Modal, Radio } from 'antd';
+import { InputNumber, Modal, Radio, Switch, Typography } from 'antd';
+import { Keyboard } from 'lucide-react';
 import { AppIcon } from './Applications';
 import { label, needsRestart } from './model';
 import { OrientationButton } from './OrientationButton';
@@ -36,10 +37,27 @@ const fields = {
   bitrate: { min: 0.25, max: 40, step: 0.5, title: 'bitrate' },
 } as const;
 
+function InputPreference({ enabled, supported, change }: {
+  enabled: boolean; supported: boolean; change: (enabled: boolean) => void;
+}) {
+  return <div className={styles.inputPreference}>
+    <label>
+      <Keyboard size="1.25em" aria-hidden="true" />
+      <span>{label('computerInput')}</span>
+      <Switch checked={enabled} disabled={!supported} onChange={change} aria-label={label('computerInput')} />
+    </label>
+    <Typography.Text type="secondary">
+      {label(supported ? 'computerInputHint' : 'computerInputRequires')}
+    </Typography.Text>
+  </div>;
+}
+
 export function DisplaySettings({ target, initial, close, apply }: SettingsProps) {
   const [config, setConfig] = useState(initial);
   const interrupted = target.session?.connected === false;
   const restart = interrupted || !!target.session && needsRestart(target.session.config, config);
+  const inputChanged = !!target.session?.config.computerInput !== !!config.computerInput;
+  const restartHint = inputChanged ? 'inputRestartHint' : 'restartHint';
   const valid = config.width * config.height <= 4096 * 2160;
   const keys = Object.keys(fields) as Array<keyof typeof fields>;
   return <Modal open centered title={label('settings')} width={424} onCancel={close}
@@ -50,6 +68,8 @@ export function DisplaySettings({ target, initial, close, apply }: SettingsProps
       <OrientationButton config={config} onChange={setConfig} />
     </div>
     <div className={styles.settings}>
+      <InputPreference enabled={!!config.computerInput} supported={!!target.app.supportsComputerInput}
+        change={computerInput => setConfig({ ...config, computerInput })} />
       <Radio.Group value={config.fit} onChange={event => setConfig({ ...config, fit: event.target.value === true })}
         aria-label={label('resolution')}>
         <Radio value={true}>{label('auto')}</Radio><Radio value={false}>{label('manual')}</Radio>
@@ -66,7 +86,7 @@ export function DisplaySettings({ target, initial, close, apply }: SettingsProps
         </label>;
       })}
       {!valid && <p role="alert">{label('invalid')}</p>}
-      {restart && <p role="status">{label(interrupted ? 'disconnected' : 'restartHint')}</p>}
+      {restart && <p role="status">{label(interrupted ? 'disconnected' : restartHint)}</p>}
     </div>
   </Modal>;
 }

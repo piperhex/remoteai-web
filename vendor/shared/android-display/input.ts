@@ -1,4 +1,6 @@
 import type { AndroidClient, Binding, Control, Point } from './protocol';
+import { bindIme, fitsCommit, imeKey, localTextKey, placeIme, type InputNotice } from './ime';
+import { problem } from './model';
 
 const KEYS: Record<string, number> = {
   ArrowUp: 19, ArrowDown: 20, ArrowLeft: 21, ArrowRight: 22, Enter: 66, Backspace: 67,
@@ -8,7 +10,7 @@ const KEYS: Record<string, number> = {
 // Android can post the click resulting from ACTION_UP after a key injected in the same dispatch.
 // Separate the first key after a tap by up to two 60 Hz refreshes. Drags and typing stay unthrottled.
 const TAP_COMMIT_MS = 34;
-const keyboard = (event: Control) => event.kind === 'key' || event.kind === 'text';
+const keyboard = (event: Control) => event.kind === 'key' || event.kind === 'text' || event.kind === 'commit';
 
 export function position(canvas: HTMLCanvasElement, event: Pick<PointerEvent, 'clientX' | 'clientY'>): Point {
   const { left, top, width, height } = canvas.getBoundingClientRect();
@@ -43,11 +45,16 @@ export class InputQueue {
   private stopped = false;
   private nextKeyAt = 0;
 
-  constructor(private client: AndroidClient, private target: Binding, private error: (error: unknown) => void) {}
+  constructor(private client: AndroidClient, private target: Binding, private error: (error: unknown) => void,
+    readonly notice: (key?: InputNotice) => void = () => {}) {}
 
   send = (event: Control) => {
     if (this.stopped) return;
     const last = this.pending.at(-1);
+    if (event.kind === 'commit' && last?.kind === 'commit' && fitsCommit(last.text + event.text)) {
+      last.text += event.text;
+      return;
+    }
     if (event.kind === 'touch' && event.action === 2 && last?.kind === 'touch' && last.action === 2) {
       this.pending.pop();
     }
@@ -61,15 +68,28 @@ export class InputQueue {
   };
 
   private batch() {
+    if (this.pending[0].kind === 'commit') return this.pending.splice(0, 1);
     let count = 0;
     let tap = false;
     for (const event of this.pending) {
-      if (count === 64 || (tap && keyboard(event))) break;
+      if (count === 64 || event.kind === 'commit' || (tap && keyboard(event))) break;
       if (event.kind === 'touch' && event.action === 1) tap = true;
       count++;
     }
     if (tap) this.nextKeyAt = performance.now() + TAP_COMMIT_MS;
     return this.pending.splice(0, count);
+  }
+
+  private async submit(events: Control[]) {
+    const editing = events[0].kind === 'commit';
+    try {
+      await this.client.call({ action: 'input', ...this.target, sequence: ++this.sequence, events });
+      if (editing && !this.stopped) this.notice();
+    } catch (error) {
+      // A rejected field is recoverable. Keep video, pointer input and sequence numbers alive.
+      if (!editing || problem(error) !== 'inputUnavailable') throw error;
+      if (!this.stopped) this.notice('inputUnavailable');
+    }
   }
 
   private async drain() {
@@ -82,8 +102,7 @@ export class InputQueue {
           await new Promise(resolve => window.setTimeout(resolve, delay));
           if (this.stopped) return;
         }
-        await this.client.call({ action: 'input', ...this.target,
-          sequence: ++this.sequence, events: this.batch() });
+        await this.submit(this.batch());
       }
     } catch (error) {
       if (!this.stopped) this.error(error);
@@ -102,24 +121,67 @@ export class InputQueue {
   }
 }
 
-export function bindCanvas(canvas: HTMLCanvasElement, queue: InputQueue, ime?: HTMLTextAreaElement | null) {
+interface KeyboardOptions {
+  ime?: HTMLTextAreaElement | null;
+  computer: boolean;
+  signal: AbortSignal;
+}
+
+function bindKeyboard(canvas: HTMLCanvasElement, queue: InputQueue, { ime, computer, signal }: KeyboardOptions) {
+  const options = { signal };
+  const keys = new Set<number>();
+  const release = () => {
+    keys.forEach(code => queue.send({ kind: 'key', code, down: false, meta: 0 }));
+    keys.clear();
+  };
+  const onKey = (event: KeyboardEvent) => {
+    const down = event.type === 'keydown';
+    // Still release a forwarded shortcut when its modifier was lifted before the printable key.
+    if (imeKey(event) || (down && computer && event.target === ime && localTextKey(event))) {
+      event.stopPropagation();
+      return;
+    }
+    if (event.key === 'Escape' && document.fullscreenElement) return;
+    const input = keyInput(event, down);
+    if (!input) return;
+    event.preventDefault();
+    event.stopPropagation();
+    if (input.kind === 'key') {
+      if (input.down) keys.add(input.code);
+      else if (!keys.delete(input.code)) return;
+    }
+    queue.send(input);
+  };
+  const targets: HTMLElement[] = ime ? [canvas, ime] : [canvas];
+  for (const target of targets) {
+    target.addEventListener('keydown', onKey, options);
+    target.addEventListener('keyup', onKey, options);
+    target.addEventListener('blur', release, options);
+  }
+  if (ime && computer) canvas.addEventListener('focus', () => ime.focus({ preventScroll: true }), options);
+  window.addEventListener('blur', release, options);
+  if (ime) return bindIme(ime, { signal, computer, send: queue.send, notice: queue.notice });
+}
+
+export function bindCanvas(canvas: HTMLCanvasElement, queue: InputQueue,
+  ime?: HTMLTextAreaElement | null, computer = false) {
   const controller = new AbortController();
   const options = { signal: controller.signal };
-  const keys = new Set<number>();
+  const cancelComposition = bindKeyboard(canvas, queue, { ...options, ime, computer });
   let pointer: number | undefined;
   let last: Point | undefined;
   const releaseTouch = () => {
     if (last) queue.send({ kind: 'touch', action: 1, ...last });
     last = pointer = undefined;
   };
-  const release = () => {
-    releaseTouch();
-    keys.forEach(code => queue.send({ kind: 'key', code, down: false, meta: 0 }));
-    keys.clear();
-  };
   canvas.addEventListener('pointerdown', event => {
     if (event.button !== 0 || pointer !== undefined) return;
     event.preventDefault();
+    if (computer && ime) {
+      cancelComposition?.();
+      queue.notice();
+      placeIme(ime, event);
+    }
     (ime ?? canvas).focus({ preventScroll: true });
     canvas.setPointerCapture(event.pointerId);
     pointer = event.pointerId;
@@ -147,57 +209,12 @@ export function bindCanvas(canvas: HTMLCanvasElement, queue: InputQueue, ime?: H
     queue.send({ kind: 'scroll', ...position(canvas, event),
       dx: scroll(event.deltaX * unit), dy: scroll(event.deltaY * unit) });
   }, { ...options, passive: false });
-  const onKey = (event: KeyboardEvent) => {
-    if (ime?.dataset.composing === 'true' || event.isComposing) return;
-    const type = event.type;
-    if (event.key === 'Escape' && document.fullscreenElement) return;
-    const input = keyInput(event, type === 'keydown');
-    if (!input) return;
-    event.preventDefault();
-    event.stopPropagation();
-    if (input.kind === 'key') {
-      if (input.down) keys.add(input.code);
-      else if (!keys.delete(input.code)) return;
-    }
-    queue.send(input);
-  };
-  const targets: (HTMLElement | null | undefined)[] = [canvas, ime];
-  for (const target of targets) {
-    if (!target) continue;
-    target.addEventListener('keydown', onKey, options);
-    target.addEventListener('keyup', onKey, options);
-    target.addEventListener('blur', release, options);
-  }
-  if (ime) {
-    let composing = false;
-    const cancel = () => {
-      composing = false;
-      delete ime.dataset.composing;
-      ime.value = '';
-    };
-    ime.addEventListener('compositionstart', () => {
-      composing = true;
-      ime.dataset.composing = 'true';
-    }, options);
-    ime.addEventListener('compositionend', event => {
-      if (composing && document.activeElement === ime) {
-        // Split only between code points. Each scrcpy text control is limited to 300 UTF-8 bytes.
-        const characters = Array.from(event.data);
-        for (let i = 0; i < characters.length; i += 64) {
-          queue.send({ kind: 'text', text: characters.slice(i, i + 64).join('') });
-        }
-      }
-      cancel();
-    }, options);
-    ime.addEventListener('blur', cancel, options);
-    ime.addEventListener('input', () => { if (!composing) ime.value = ''; }, options);
-    ime.addEventListener('paste', event => event.preventDefault(), options);
-    window.addEventListener('blur', cancel, options);
-  }
-  window.addEventListener('blur', release, options);
+  canvas.addEventListener('blur', releaseTouch, options);
+  ime?.addEventListener('blur', releaseTouch, options);
+  window.addEventListener('blur', releaseTouch, options);
   return () => {
     controller.abort();
     queue.stop();
-    if (ime) { delete ime.dataset.composing; ime.value = ''; ime.blur(); }
+    ime?.blur();
   };
 }

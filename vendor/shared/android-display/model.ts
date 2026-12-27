@@ -13,10 +13,11 @@ export const label = (key: TextKey, values?: TranslationValues) => t(`client.and
 const problems = ['adbMissing', 'adbFailed', 'connectFailed', 'pairFailed', 'invalid', 'unavailable', 'catalogFailed',
   'unsupported', 'startFailed', 'closed', 'disconnected', 'replaced', 'busy', 'decoder', 'update',
   'captureFailed', 'invalidApk', 'apkTooLarge', 'systemApp', 'installFailed', 'uninstallFailed',
-  'packageUnknown', 'transferFailed'] as const;
+  'packageUnknown', 'transferFailed', 'inputUnavailable', 'computerInputRequires'] as const;
 
 export function problem(error: unknown, fallback: typeof problems[number] = 'unavailable') {
-  const message = error instanceof Error ? error.message : String(error);
+  // RPC adapters can serialize an Error with its name. Only accept exact, known error identifiers.
+  const message = (error instanceof Error ? error.message : String(error)).replace(/^Error: /, '');
   return problems.find(key => message === 'client.androidDisplay.' + key) ?? fallback;
 }
 
@@ -45,7 +46,8 @@ export function oriented(config: DisplayConfig, landscape: boolean): DisplayConf
 }
 
 export function needsRestart(old: DisplayConfig, next: DisplayConfig) {
-  return old.dpi !== next.dpi || old.fps !== next.fps || old.bitrate !== next.bitrate;
+  return old.dpi !== next.dpi || old.fps !== next.fps || old.bitrate !== next.bitrate
+    || !!old.computerInput !== !!next.computerInput;
 }
 
 export function scaledSize(source: Size, space: Size, zoom: number) {

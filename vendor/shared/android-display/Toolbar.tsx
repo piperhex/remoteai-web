@@ -1,5 +1,5 @@
 import { Dropdown, Popover, Slider, Tooltip, type MenuProps } from 'antd';
-import { Activity, ArrowLeft, Camera, Check, Ellipsis, Fullscreen, House, Minimize, PanelsTopLeft, RefreshCw,
+import { Activity, ArrowLeft, Camera, Check, Ellipsis, Fullscreen, House, Keyboard, Minimize, PanelsTopLeft, RefreshCw,
   Settings2, SquareStack, Volume2, VolumeX, ZoomIn, type LucideIcon } from 'lucide-react';
 import { label } from './model';
 import { OrientationButton } from './OrientationButton';
@@ -20,13 +20,13 @@ interface Props {
   act: (action: Action) => void;
 }
 
-function Tool({ title, icon: Icon, onClick, disabled, global }: {
-  title: string; icon: LucideIcon; onClick?: () => void; disabled?: boolean; global?: boolean;
+function Tool({ title, icon: Icon, onClick, disabled, global, active }: {
+  title: string; icon: LucideIcon; onClick?: () => void; disabled?: boolean; global?: boolean; active?: boolean;
 }) {
   const message = global ? title + ' · ' + label('globalDisabled') : title;
   return <Tooltip title={message} mouseEnterDelay={0.45} placement="bottom">
     <span className={global ? styles.global : undefined}>
-      <button type="button" className={styles.action} aria-label={title}
+      <button type="button" className={styles.action} aria-label={title} data-active={active}
         aria-description={global ? label('globalDisabled') : undefined} onClick={onClick} disabled={global || disabled}>
         <Icon />
       </button>
@@ -80,6 +80,8 @@ export function Toolbar(props: Props) {
     <OrientationButton config={props.config} onChange={props.rotate} disabled={props.busy || !video.size} />
     <Tool title={label('capture')} icon={Camera} onClick={() => act('capture')} disabled={!video.size} />
     <Volume video={video} />
+    <Tool title={label(props.config.computerInput ? 'usingComputerInput' : 'usingPhoneInput')} icon={Keyboard}
+      active={!!props.config.computerInput} onClick={() => act('settings')} disabled={props.busy} />
     <Zoom zoom={props.zoom} setZoom={props.setZoom} />
     <span className={styles.toolbarSpace} />
     {video.size && <span className={styles.resolution}>{video.size.width} × {video.size.height}</span>}

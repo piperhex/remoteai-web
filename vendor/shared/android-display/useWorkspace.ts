@@ -10,6 +10,8 @@ export interface Target { app: AndroidApp; session?: Session; serial: string }
 
 const orientationKey = (scope: string, target: Target) =>
   [scope, target.serial, 'orientation', target.app.package].join('/');
+const inputKey = (scope: string, target: Target) =>
+  [scope, target.serial, 'computer-input', target.app.package].join('/');
 
 async function openSession(client: AndroidClient, target: Target, config: DisplayConfig, restart: boolean) {
   const { app, session, serial } = target;
@@ -198,8 +200,13 @@ export function useWorkspace(scope: string, source?: AndroidClient, options?: Wi
     return enqueue(execute);
   };
 
-  const configFor = (target: Target) => target.session?.config
-    ?? oriented(DEFAULT_CONFIG, recall(orientationKey(scope, target)) === 'landscape');
+  const configFor = (target: Target) => {
+    if (target.session) return target.session.config;
+    const config = oriented(DEFAULT_CONFIG, recall(orientationKey(scope, target)) === 'landscape');
+    // An older host rejects unknown config fields. Never replay a local preference against it.
+    if (!target.app.supportsComputerInput || recall(inputKey(scope, target)) !== '1') return config;
+    return { ...config, computerInput: true };
+  };
 
   const open = (target: Target, config?: DisplayConfig, restart = false) => {
     const { app, session } = target;
@@ -209,6 +216,9 @@ export function useWorkspace(scope: string, source?: AndroidClient, options?: Wi
     const restarting = restart || !!session && (!session.connected || needsRestart(session.config, next));
     void run(session && !restarting ? true : app, async client => {
       const tab = await openSession(client, target, next, restarting);
+      if (config && tab.app.supportsComputerInput) {
+        save(inputKey(scope, tab), tab.config.computerInput ? '1' : '0');
+      }
       if (config && tab.config.width !== tab.config.height) {
         save(orientationKey(scope, tab), tab.config.width > tab.config.height ? 'landscape' : 'portrait');
       }

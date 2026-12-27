@@ -252,6 +252,7 @@
   border-bottom: 1px solid var(--app-border);
   > span { display: inline-flex; }
   button.action { color: var(--app-ink); }
+  button.action[data-active=true] { color: var(--accent); background: var(--selected); }
   button.orientation {
     min-width: 2.15em;
     height: 2.15em;
@@ -282,14 +283,14 @@
 @container display-panel (max-width: 30em) {
   .page .toolbar button.action { width: 1.9em; }
 }
-@container display-panel (max-width: 23em) {
+@container display-panel (max-width: 26em) {
   .page .toolbar button.orientation { width: 2.15em; padding: 0; }
   .orientationTitle { display: none; }
 }
-@container display-panel (max-width: 320px) or (max-width: 19em) {
+@container display-panel (max-width: 320px) or (max-width: 21em) {
   .page .toolbar .global { display: none; }
 }
-@container display-panel (max-width: 15em) {
+@container display-panel (max-width: 17em) {
   .page .toolbar {
     flex-wrap: wrap;
     button.action { width: 1.65em; }
@@ -311,6 +312,17 @@
   padding: 0;
   border: 0;
   opacity: 0;
+  &[data-computer=true] {
+    --compose-width: min(17em, 90%);
+    font: inherit;
+    left: clamp(5%, var(--input-left, 50%), calc(95% - var(--compose-width)));
+    top: clamp(6px, calc(var(--input-top, 50%) + 1.3em), calc(100% - 3em));
+    bottom: auto;
+    transform: none;
+    box-sizing: border-box;
+    overflow: hidden;
+    &[data-composing=true] { width: var(--compose-width); }
+  }
   &[data-composing=true] {
     opacity: 1;
     font: inherit;
@@ -330,6 +342,10 @@
   min-width: 0;
   overflow: hidden;
   background: color-mix(in srgb, var(--app-canvas) 95%, #101116);
+  &:has(.ime[data-computer=true]:focus-visible) .area canvas {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
 }
 .preview {
   position: absolute;
@@ -369,7 +385,12 @@
   max-width: min(400px, 90%);
 }
 .stats { top: 20px; left: 20px; flex-wrap: wrap; pointer-events: none; }
-.notice { bottom: 16px; left: 50%; transform: translateX(-50%); }
+.notice {
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  &[role=status] { width: max-content; text-wrap: balance; pointer-events: none; }
+}
 .warning {
   color: var(--app-ink);
   background: var(--app-warningBg);
@@ -432,7 +453,16 @@
   gap: 10px;
   > label { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
   :global(.ant-input-number) { flex: none; width: 8em; }
-  p { margin: 0; max-width: 400px; }
+  p { margin: 0; max-width: 400px; text-wrap: balance; }
+}
+.inputPreference {
+  display: grid;
+  gap: .3em;
+  margin-bottom: .35em;
+  label { display: flex; gap: .55em; align-items: center; }
+  label > span { flex: 1; }
+  svg, button { flex: none; }
+  > span { max-width: 400px; text-wrap: balance; }
 }
 .manage {
   display: grid;

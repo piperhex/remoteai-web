@@ -6,6 +6,7 @@ export type DeviceStatus = 'online' | 'offline' | 'unauthorized';
 export interface AndroidDevice { serial: string; name: string; wifi: boolean; status: DeviceStatus }
 export interface AndroidApp {
   package: string; name: string; version: string; icon: string; audio: boolean; removable?: boolean;
+  supportsComputerInput?: boolean;
 }
 export interface AppPage {
   apps: AndroidApp[];
@@ -17,6 +18,7 @@ export type Codec = 'h264' | 'vp8';
 export interface Size { width: number; height: number }
 export interface DisplayConfig extends Size {
   dpi: number; fps: number; bitrate: number; fit: boolean; codec: Codec;
+  computerInput?: boolean;
 }
 export interface Session {
   id: string; serial: string; app: AndroidApp; displayId: number; config: DisplayConfig; connected: boolean;
@@ -28,6 +30,7 @@ export interface Point extends Size { x: number; y: number }
 export type Control =
   | { kind: 'key'; code: number; down: boolean; meta: number }
   | { kind: 'text'; text: string }
+  | { kind: 'commit'; text: string }
   | ({ kind: 'touch'; action: 0 | 1 | 2 } & Point)
   | ({ kind: 'scroll'; dx: number; dy: number } & Point);
 

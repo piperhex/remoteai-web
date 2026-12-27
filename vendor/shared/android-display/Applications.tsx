@@ -5,7 +5,7 @@ import { AppWindow, CirclePlay, Ellipsis, Info, Monitor, RotateCw, Search, Slide
 import { ThreadContextMenu } from '../chat/ThreadContextMenu';
 import { useAppManagement } from './AppManagement';
 import managementStyles from './AppManagement.module.less';
-import { DEFAULT_CONFIG, filterApps, label, oriented, type Filter } from './model';
+import { filterApps, label, oriented, type Filter } from './model';
 import type { AndroidApp } from './protocol';
 import type { Target, Workspace } from './useWorkspace';
 import styles from './workspace.module.less';
@@ -29,7 +29,7 @@ type RowProps = Props & { app: AndroidApp; management: ReturnType<typeof useAppM
 function appMenu(props: RowProps, target: Target, favorite: boolean): MenuProps {
   const { workspace: ws, management } = props;
   const { session, app } = target;
-  const open = (landscape: boolean) => ws.open(target, oriented(session?.config ?? DEFAULT_CONFIG, landscape));
+  const open = (landscape: boolean) => ws.open(target, oriented(ws.configFor(target), landscape));
   const disabled = !session || !!ws.busy;
   return { items: [
     { key: 'open', icon: <CirclePlay size={16} />, label: label('open'), onClick: () => ws.open(target) },
