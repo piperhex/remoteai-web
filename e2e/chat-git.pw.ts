@@ -1,7 +1,8 @@
-import { expect, test, type Locator, type Page } from '@playwright/test';
+import { expect, test, type APIRequestContext, type Locator, type Page, type TestInfo } from '@playwright/test';
 import { connect, fixtureUrl, login, navigate, openChatList, screenshot, state } from './chat-helpers';
 import { openChatTool } from './chat-tool-actions';
 import { checkInternalGitDrawer } from '../../desktop/e2e/git-drawer-checks';
+import { testText } from '../../../scripts/i18n-fixture.mjs';
 import { readFile } from 'node:fs/promises';
 
 async function holdRow(page: Page, row: Locator) {
@@ -141,7 +142,7 @@ test('remote commit context actions and patches reach this browser download mana
     name: info.project.name === 'desktop' ? '关闭详情抽屉' : '关闭 Git', exact: true,
   }).click();
   await navigate(page, '发现');
-  await page.getByRole('button', { name: '下载管理', exact: true }).click();
+  await page.locator('.discovery-list').getByRole('button', { name: '下载管理', exact: true }).click();
   const card = page.getByRole('article', { name: '72c48df04444.patch', exact: true });
   await expect(card).toContainText('文件已就绪');
   await expect(card).toContainText('我的工作电脑');
@@ -154,6 +155,43 @@ test('remote commit context actions and patches reach this browser download mana
   expect((await state(request)).operations.find(op => op.operation === 'downloadOpen'))
     .toMatchObject({ gitCommit: '72c48df0'.padEnd(40, '4'), cwd: expect.any(String) });
 });
+
+async function commitOnLegacyHost(drawer: Locator, request: APIRequestContext, info: TestInfo) {
+  const message = drawer.getByRole('textbox', { name: '提交说明' });
+  const mixed = drawer.getByRole('checkbox', { name: '选择 src/theme.css', exact: true });
+  await drawer.getByRole('checkbox', { name: '全选', exact: true }).check();
+  await expect(mixed).toBeChecked();
+  await expect(drawer.getByRole('note')).toHaveText(testText('client.gitStaging.upgradeMixed'));
+  await expect(drawer.getByRole('button', { name: 'AI 生成', exact: true })).toBeDisabled();
+  await message.fill('完成剩余改动');
+  await expect(drawer.getByRole('button', { name: '提交 5 个文件', exact: true })).toBeDisabled();
+  await expect(drawer.getByRole('button', { name: '提交并推送', exact: true })).toBeDisabled();
+  await screenshot(drawer.page(), info, 'git-legacy-mixed', 'initial');
+  const commits = async () => (await state(request)).operations.filter(op => op.operation === 'guiGitCommit');
+  const previous = await commits();
+  await message.press('Control+Enter');
+  await mixed.uncheck();
+  await expect(message).toHaveValue('完成剩余改动');
+  await expect(drawer.getByRole('note')).toBeHidden();
+  await drawer.getByRole('button', { name: '提交 4 个文件', exact: true }).click();
+  await expect(drawer.getByRole('button', { name: '查看 README.md', exact: true })).toHaveCount(0);
+  await expect(mixed).not.toBeChecked();
+  await screenshot(drawer.page(), info, 'git-legacy-preserved', 'initial');
+  const submitted = await commits();
+  expect(submitted).toHaveLength(previous.length + 1);
+  const committed = submitted.at(-1);
+  expect(committed?.files).toHaveLength(4);
+  expect(committed?.files).not.toContainEqual(expect.objectContaining({ path: 'src/theme.css' }));
+
+  // Leave a clean fixture for the existing sync checks by explicitly discarding only the remaining file.
+  await mixed.check();
+  await drawer.getByRole('button', { name: '回退所选文件', exact: true }).click();
+  await drawer.page().getByRole('dialog', { name: '回退文件', exact: true })
+    .getByRole('button', { name: '确认回退', exact: true }).click();
+  await expect(drawer).toContainText('工作区没有未提交的改动。');
+  const action = (await state(request)).operations.filter(op => op.operation === 'guiGitFileAction').at(-1);
+  expect(action).toMatchObject({ action: 'rollback', files: [{ path: 'src/theme.css', version: 'theme-v1' }] });
+}
 
 test('tools open Git changes, commit only checked files and draw merge history', async ({ page, request }, info) => {
   await request.post(`${fixtureUrl}/test/reset`);
@@ -254,10 +292,7 @@ test('tools open Git changes, commit only checked files and draw merge history',
   await drawer.getByRole('button', { name: '执行 获取 Fetch', exact: true }).click();
   await expect(drawer.getByRole('status')).toHaveText('已获取远程记录');
   await drawer.getByRole('tab', { name: /^改动/ }).click();
-  await drawer.getByRole('checkbox', { name: '全选', exact: true }).check();
-  await message.fill('完成剩余改动');
-  await drawer.getByRole('button', { name: '提交 5 个文件', exact: true }).click();
-  await expect(drawer).toContainText('工作区没有未提交的改动。');
+  await commitOnLegacyHost(drawer, request, info);
   await drawer.getByRole('button', { name: '拉取 Pull', exact: true }).click();
   await drawer.getByLabel('整合方式', { exact: true }).selectOption('rebase');
   await drawer.getByRole('button', { name: '更新项目', exact: true }).click();

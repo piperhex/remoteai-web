@@ -29,7 +29,8 @@ export function RemoteGuiProject({ state, controller, computers, active }: {
   const here = !!location && location.deviceId === computers.localDevice?.deviceId;
   const showComputer = key.startsWith(PROJECT_PREFIX) || (!selected && agent && !computers.phone
     && state.agentProjectsSupported && (cli?.state.engine === 'claude'
-      || cli?.state.engine === 'codex' && state.codexProjectsSupported));
+      || cli?.state.engine === 'codex' && state.codexProjectsSupported
+      || cli?.state.engine === 'gemini' && state.geminiProjectsSupported));
   const choose = (path: string) => {
     if (!path) { void controller.selectProject(null); return; }
     const folder = directoryProject(path);

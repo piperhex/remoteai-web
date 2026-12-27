@@ -1,0 +1,75 @@
+@import '../../../../shared/chat/threadScrollbar.less';
+
+.discovery-ssh-content { .thread-scrollbar(var(--app-muted)); }
+
+.mobile-popup.ssh-discovery-sheet {
+  --ssh-online: #0b8065;
+  --ssh-offline: #c74e47;
+  [data-theme='dark'] & { --ssh-online: #61d6ad; --ssh-offline: #ff9894; }
+
+  max-height: 82dvh; max-width: 400px; margin-inline: auto; padding: 0; border-radius: 28px 28px 0 0;
+  .sheet-handle { width: 44px; height: 5px; }
+  .sheet-header { padding: 0 16px 19px; border: 0; align-items: flex-start; }
+  .sheet-header h2 { font-size: 21px; font-weight: 800; letter-spacing: normal; line-height: 1.67; }
+  .sheet-header p {
+    max-width: none; font-size: 12px; line-height: 1.83; white-space: normal; overflow-wrap: anywhere;
+    display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2;
+  }
+  .sheet-close { border-radius: 50%; font-size: 25px; }
+  .adaptive-sheet-content, .ssh-device-body { display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
+  .adaptive-sheet-content { padding: 0; }
+  .ssh-device-body { outline: 0; }
+  .discovery-ssh-menu-list {
+    .thread-scrollbar(var(--app-muted));
+    display: flex; flex-direction: column; overflow-y: auto; overscroll-behavior: contain;
+    gap: 12px; padding: 4px 16px 16px;
+    > * { flex: none; }
+    > div { display: flex; gap: 8px; flex-wrap: wrap; }
+    p { margin: 0; color: var(--app-muted); font-size: 12px; line-height: 1.75; overflow-wrap: anywhere; }
+    p[role='alert'] { color: var(--app-danger); }
+    button {
+      min-height: 44px; padding: 8px 12px; border: 0; border-radius: 10px; overflow-wrap: anywhere;
+      background: var(--app-canvas); color: var(--app-ink); font: inherit; font-size: 13px;
+      line-height: 1.85; cursor: pointer;
+      &:disabled { opacity: .45; cursor: default; }
+      &:active:not(:disabled) { background: var(--app-accentSoft); }
+      &:focus-visible { outline: 2px solid var(--app-accent); outline-offset: 1px; }
+    }
+  }
+  &.ssh-device-picker .ssh-device-body > div:first-child {
+    flex: none; margin: 0 16px 8px; border-radius: 12px; background: var(--app-canvas); padding-right: 0;
+    .ant-input-affix-wrapper { height: auto; min-height: 44px; padding-left: 12px; font-size: 15px; }
+    .ant-input-prefix svg { width: 18px; height: 18px; }
+    input::placeholder { color: var(--app-muted); opacity: 1; }
+    button { min-width: 44px; min-height: 44px; color: var(--ssh-online); }
+    button svg { width: 20px; height: 20px; }
+    &:focus-within { outline: 2px solid var(--app-accent); }
+  }
+  .ssh-device-list {
+    .thread-scrollbar(var(--app-muted));
+    overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column;
+    padding: 4px 16px 16px; gap: 8px;
+    p { margin: 0; font-size: 13px; line-height: 1.69; color: var(--app-muted); overflow-wrap: anywhere; }
+    p[role='alert'] { color: var(--app-danger); }
+    p[role='status'] { display: flex; align-items: center; gap: 8px; }
+    button {
+      flex: none; display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 6px 12px;
+      border: 1px solid var(--app-border); border-radius: 12px; background: var(--app-surface);
+      color: var(--app-ink); font: inherit; font-size: 16px; cursor: pointer;
+      &:disabled { cursor: default; }
+      &:active:not(:disabled), &[aria-busy='true'] { background: var(--app-accentSoft); }
+      &:focus-visible { outline: 2px solid var(--app-accent); outline-offset: 1px; }
+      svg { flex: none; color: var(--ssh-online); }
+      &[data-online='false'] svg { color: var(--app-muted); }
+      &[data-online='false'] .ssh-device-presence { color: var(--ssh-offline); }
+    }
+    .computer-identity { flex: 1; gap: 0; line-height: 1.625; }
+    .computer-identity small { font-size: 13px; line-height: 1.69; }
+    .ssh-device-presence {
+      display: inline-flex; align-items: center; gap: 6px; max-width: 35%;
+      overflow-wrap: anywhere; color: var(--ssh-online);
+      font-size: 13px; font-weight: 600; line-height: 1.69;
+      &::before { content: ''; flex: none; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+    }
+  }
+}

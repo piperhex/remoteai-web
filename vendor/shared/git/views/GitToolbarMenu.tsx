@@ -2,6 +2,16 @@ import type { RemoteGit } from '../../remote-chat/useRemoteGit';
 import { GIT_ACTIONS } from '../../remote-chat/gitActions';
 import type { GitAction } from '../../remote-chat/gitTypes';
 import { displayText, t } from '../../localization/browserClient';
+import { Button } from 'antd';
+import { GitBranch, GitFork, Network, Tag } from 'lucide-react';
+import type { SyncMode } from '../../remote-chat/gitExtras/sync';
+
+const MANAGEMENT = [
+  { mode: 'branches', label: 'client.gitSync.branches', icon: GitBranch },
+  { mode: 'tags', label: 'client.gitSync.tags', icon: Tag },
+  { mode: 'remotes', label: 'client.gitSync.remotes', icon: Network },
+  { mode: 'mappings', label: 'client.gitSync.mappings', icon: GitFork },
+] as const;
 
 interface MenuProps {
   panel: RemoteGit;
@@ -14,11 +24,20 @@ export function GitBranchMenu({ panel, disabled, onClose, query, onQueryChange }
 }) {
   const branch = panel.changes?.branch ?? t('client.git.detachedHead');
   const selection = panel.repository?.upstream ? `${branch} → ${panel.repository.upstream}` : branch;
+  const manage = panel.syncClient && panel.repository?.syncVersion === 1;
+  const open = (mode: SyncMode) => { onClose(); panel.requestSync(mode); };
   return <div className="git-menu" role="region" aria-label={t('client.git.switchBranch')}>
+    {manage && <div className="git-management-grid">
+      {MANAGEMENT.map(({ mode, label, icon: Icon }) => <Button key={mode} type="text"
+        disabled={disabled} icon={<Icon size={15} />} onClick={() => open(mode)}>{t(label)}</Button>)}
+    </div>}
     <div className="git-menu-heading"><strong>{t('client.git.switchBranch')}</strong></div>
+    {manage && (panel.repository?.repositories?.length ?? 0) > 1 && <p>
+      {t('client.gitSync.quickSwitch', { repository: panel.changes?.root ?? panel.cwd })}</p>}
     <input aria-label={t('client.git.searchBranches')} placeholder={t('client.git.searchBranches')} value={query}
       onChange={event => onQueryChange(event.target.value)} />
-    <div className="git-branch-list">{panel.repository?.branches.filter(item => item.name.includes(query))
+    <div className="git-branch-list">{panel.repository?.branches.filter(item =>
+      item.name.toLocaleLowerCase().includes(query.toLocaleLowerCase()))
       .map(item => <button key={item.ref} type="button"
         disabled={disabled || item.occupied || (!item.remote && item.name === panel.changes?.branch)}
         onClick={() => { onClose(); void panel.action('switch', item.ref); }}>
@@ -39,6 +58,8 @@ export function GitSyncMenu({ panel, disabled, onClose, action }: MenuProps & {
     <div className="git-menu-heading"><strong>{t('client.git.syncProject')}</strong></div>
     <strong>{displayText(item.label)}</strong>
     <p>{updating ? t('client.gitUpdate.hint') : displayText(item.hint)}</p>
+    {repository?.repositories && repository.repositories.length > 1 && action !== 'fetch' &&
+      <p>{t(action === 'push' ? 'client.gitSync.legacyScope' : 'client.gitSync.legacyUpdate')}</p>}
     <p>{t('client.git.currentBranch')}：{panel.changes?.branch ?? 'HEAD'}<br />
       {t('client.git.trackedBranch')}：{repository?.upstream ?? t('client.accounts.notSet')}</p>
     {updating && <label className="git-strategy">{t('client.git.updateMethod')}

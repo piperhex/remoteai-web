@@ -42,6 +42,7 @@ import { encodeTokenSummary, QUOTA_HISTORY_FORMAT } from '../../../../shared/rem
 import { readTokenSummary } from './tokenSummary';
 import { CONTEXT_READ_OPERATION, CONTEXT_WRITE_OPERATION } from '../../../../shared/remote-chat/contextSettings';
 import { contextSettingsRequest } from './contextSettings';
+import { gitWorkflowRead } from '../../../../shared/remote-chat/gitExtras/protocol';
 import { GUI_TOOL_OPERATIONS } from '../../../../shared/remote-chat/guiTools';
 import { LIST_PORTS } from '../../../../shared/port-manager/protocol';
 import { ANDROID_DISPLAY, transientAndroidRequest } from '../../../../shared/android-display/protocol';
@@ -219,6 +220,7 @@ export class ChatOperations {
     const readOnly = request.method === 'request' && (READ_OPERATIONS.has(operation ?? '')
       || (operation === 'cliGui' && ['status', 'list', 'syncList', 'read', 'catalog', 'image', 'threadLinks']
         .includes(String(object(object(request.body).request).action)))
+      || gitWorkflowRead(payload)
       || (operation === 'guiGitSettings' && payload.autoMessage === undefined)
       || (operation === 'guiGitWorkspace' && object(payload.request).operation === 'status')
       || (operation === DESKTOP_OPERATION && object(request.body).action === 'signal'));
@@ -318,7 +320,8 @@ export class ChatOperations {
         // Use the authenticated transport for the same upload policy as a native Codex send.
         const request = cli.action === 'send' && cli.attachments !== undefined ? {
           ...cli, transferMode: options.mode === 'direct' ? 'direct' : 'relay',
-          attachments: remoteAttachments(cli.attachments, options.mode, cli.engine === 'claude'),
+          attachments: remoteAttachments(cli.attachments, options.mode,
+            cli.engine === 'claude' || cli.engine === 'gemini'),
         } : cli;
         const result = await invoke<unknown>('cli_gui_request', { request });
         if (result && typeof result === 'object' && 'checkpoint' in result) {
@@ -558,7 +561,7 @@ export class ChatOperations {
         portStreamsV1: true, portManagerV1: true, androidDisplayV1: true,
         conversationViewsV1: true, taskRecoveryV1: true,
         runningAgentsV1: true, conversationToolsV1: true, phoneChatsV1: true, agentCommandsV1: true,
-        agentProjectsV1: true, codexProjectsV1: true };
+        agentProjectsV1: true, codexProjectsV1: true, geminiProjectsV1: true };
     } catch (error) { throw new Error(guiConnectionError(error)); }
   }
 

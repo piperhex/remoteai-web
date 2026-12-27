@@ -1,7 +1,7 @@
-.discovery-ssh-page { flex: 1; min-height: 0; overflow-y: auto; background: var(--app-canvas, #ededed);
+.discovery-ssh-page { display: flex; flex-direction: column; flex: 1; min-height: 0;
+  overflow: hidden; background: var(--app-canvas, #ededed);
   color: var(--app-ink, #181818); }
-.discovery-ssh-heading { padding: 0 20px; }
-.discovery-ssh-header { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+.discovery-ssh-header { display: grid; flex: none; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center; min-height: 48px; padding-block: 6px; }
 .discovery-ssh-header h1 { margin: 0; padding-block: 2px; font-size: 18px; font-weight: 600;
   line-height: 1.56; text-align: center; }
@@ -13,9 +13,18 @@
 .discovery-ssh-create > span { min-width: 0; padding-block: 2px; line-height: 1.5; overflow-wrap: anywhere; }
 .discovery-ssh-create:active { opacity: .65; }
 .discovery-ssh-create:focus-visible { outline: 2px solid var(--green); outline-offset: -2px; }
-.discovery-ssh-device { display: inline-flex; align-items: center; gap: 8px; min-height: 44px;
-  padding: 0; border: 0; background: transparent; color: var(--app-muted, #777); font: inherit; cursor: pointer; }
-.discovery-ssh-content { display: flex; flex-direction: column; gap: 12px; padding: 16px 16px 24px; }
+.discovery-ssh-terminal { display: flex; align-items: center; gap: 10px; min-height: 48px;
+  padding: 8px 16px; border: 0; border-radius: 12px; background: var(--app-surface, #fff);
+  color: var(--app-muted, #777); font: inherit; font-size: 14px; line-height: 1.57; cursor: pointer; }
+.discovery-ssh-terminal svg { flex: none; }
+.discovery-ssh-terminal svg:first-child { color: var(--app-accent, #07b775); }
+.discovery-ssh-terminal strong { flex: 1; min-width: 0; overflow-wrap: anywhere; text-align: right;
+  font-weight: 400; color: var(--app-ink, #181818); }
+.discovery-ssh-terminal:active { opacity: .65; }
+.discovery-ssh-content { display: flex; flex-direction: column; gap: 12px; padding: 16px 16px 24px;
+  min-height: 0; overflow-y: auto; overflow-anchor: none; }
+.discovery-ssh-content > * { flex: none; }
+.discovery-ssh-drawer .ant-drawer-extra { display: flex; align-items: center; }
 .discovery-ssh-section { display: flex; align-items: center; justify-content: space-between; gap: 12px;
   color: var(--app-muted, #777); font-size: 14px; }
 .discovery-ssh-card { display: flex; align-items: center; border-radius: 12px; background: var(--app-surface, #fff); }

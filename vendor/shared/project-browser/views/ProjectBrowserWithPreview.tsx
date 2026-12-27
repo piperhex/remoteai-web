@@ -3,6 +3,7 @@ import { browserFileRenderer } from '../../file-preview/BrowserFilePreview';
 import { projectPreviewLoader } from '../../file-preview/projectLoader';
 import { ProjectBrowser, type ProjectBrowserHandle } from '../ProjectBrowser';
 import { ProjectDownloadCard } from './ProjectDownloadCard';
+import '../fileHistoryScrollbar.less';
 
 type Props = Omit<ComponentPropsWithoutRef<typeof ProjectBrowser>, 'renderPreview'>;
 

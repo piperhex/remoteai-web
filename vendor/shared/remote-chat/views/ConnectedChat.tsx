@@ -136,6 +136,9 @@ function ConnectedChatContent({ agent, chat, device, devices, phones, phone, act
   const hub = useRemoteAgentHub(state, controller, agent);
   const { external, runningTurn, thread, cwd, codexActions } = hub;
   const project = controller.projectClients.forWorkspace(cwd);
+  const externalProject = external && hub.id && project.deviceId !== undefined
+    ? { threadId: hub.id, cwd, send: (text: string) => hub.send({ text, access: state.settings.access }) }
+    : undefined;
   const conversationActive = active && !workspacePage;
   const documents = useMemo(() => project.deviceId === undefined ? undefined : projectDocuments(cwd, project.tools),
     [cwd, project.deviceId, project.tools]);
@@ -335,7 +338,8 @@ function ConnectedChatContent({ agent, chat, device, devices, phones, phone, act
       {state.desktopOnly && <p className="chat-muted">
         {t("client.remoteDesktop.theDesktopIsReadyOpenRemoteDesktopAndSignIn")}</p>}
     </div></div>
-      {renderHistory && <TaskReviewProvider controller={controller} state={state} active={conversationActive && foreground}>
+      {renderHistory && <TaskReviewProvider controller={controller} state={state} externalProject={externalProject}
+        active={conversationActive && foreground}>
       <ChatRetryProvider controller={controller} state={state}>
       <ChatMessages thread={state.olderView?.display ?? state.olderView?.thread ?? thread} offline={!ready}
         active={conversationActive && foreground}

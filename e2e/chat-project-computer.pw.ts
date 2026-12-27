@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { checkProjectReview } from '../../desktop/e2e/project-computer-review';
 import { assertSurfaceReadable } from '../../desktop/e2e/chat-surface-theme-checks';
 import { testBrowserLaunchOptions } from '../../../scripts/test-browser.mjs';
 import { connect, fixtureUrl, login, state } from './chat-helpers';
@@ -12,10 +13,10 @@ test.use({ navigationTimeout: 120_000, launchOptions: testBrowserLaunchOptions({
 }) });
 
 for (const dark of [false, true]) for (const font of [14, 20]) {
-  for (const engine of ['Codex', 'Claude']) {
+  for (const engine of ['Codex', 'Claude', 'Gemini']) {
     test(`${engine} project computer on Web ${dark ? 'dark' : 'light'} ${font}px`, async ({ page, request }, info) => {
       const codex = engine === 'Codex';
-      const prefix = codex ? 'codex-web' : 'web';
+      const prefix = engine === 'Claude' ? 'web' : engine.toLowerCase() + '-web';
       test.skip(info.project.name !== 'desktop', 'The composer project bar is for desktop layouts');
       const many = dark !== (font === 20);
       const reset = await request.post(fixtureUrl + '/test/reset', { data: { webProject: many ? 'many' : true } });
@@ -35,8 +36,8 @@ for (const dark of [false, true]) for (const font of [14, 20]) {
       await expect(selector).toContainText('Codex GUI');
       if (!codex) {
         await selector.click();
-        await page.getByRole('menuitem', { name: 'Claude GUI' }).click();
-        await expect(selector).toContainText('Claude GUI');
+        await page.getByRole('menuitem', { name: engine + ' GUI' }).click();
+        await expect(selector).toContainText(engine + ' GUI');
       }
       const more = page.getByRole('button', { name: '更多项目选项' });
       if (await more.isVisible()) await more.click();
@@ -49,6 +50,7 @@ for (const dark of [false, true]) for (const font of [14, 20]) {
       await expect(search).toBeFocused();
       await expect(windows).toHaveCSS('caret-color', 'rgba(0, 0, 0, 0)');
       await expect(search).not.toHaveCSS('caret-color', 'rgba(0, 0, 0, 0)');
+      await expect(page.locator('.adm-toast-mask')).toHaveCount(0);
       await capture('computers');
       expect(await menu.evaluate(el => el.scrollHeight > el.clientHeight)).toBe(many);
       expect(await menu.evaluate(el => Math.round(el.parentElement!.getBoundingClientRect().right
@@ -91,21 +93,7 @@ for (const dark of [false, true]) for (const font of [14, 20]) {
       await capture('chat');
       await page.getByRole('button', { name: '允许这一次', exact: true }).click();
       await expect(prompt).toBeHidden();
-      if (codex && font === 14) {
-        await expect(page.getByText(/已编辑 1 个文件/).first()).toBeVisible({ timeout: 12_000 });
-        await page.getByRole('button', { name: '新对话', exact: true }).first().click();
-        await expect(bound).toBeHidden();
-        await page.getByText('检查 storefront 项目', { exact: true }).first().click();
-        await expect(bound).toBeDisabled({ timeout: 12_000 });
-        await expect(page.getByText(/已编辑 1 个文件/).first()).toBeVisible({ timeout: 12_000 });
-        await capture('restored');
-        await page.getByRole('button', { name: '验收结果', exact: true }).first().click();
-        const panel = page.locator('.chat-review-panel');
-        await expect(panel).toContainText('windows-ci', { timeout: 15_000 });
-        await expect(panel.getByRole('button', { name: '预览恢复' })).toHaveCount(0);
-        await capture('checks');
-        await page.getByRole('button', { name: '关闭详情抽屉', exact: true }).click();
-      }
+      if (font === 14) await checkProjectReview(page, { bound, engine, selector, capture });
       if (font === 14) {
         await page.getByRole('button', { name: '文件浏览', exact: true }).first().click();
         await page.getByRole('treeitem', { name: 'notes.txt', exact: true }).click();
@@ -126,15 +114,25 @@ for (const dark of [false, true]) for (const font of [14, 20]) {
         expect(operations).toContainEqual(expect.objectContaining({ operation: 'start', cwd }));
         expect(operations).toContainEqual(expect.objectContaining({ operation: 'send',
           attachments: [expect.objectContaining({ name: 'README.md', path: cwd + '/README.md' })] }));
-      } else expect(operations).toContainEqual(expect.objectContaining({ operation: 'cliGui',
-        request: expect.objectContaining({ action: 'create', engine: 'claude', cwd }) }));
+      } else {
+        const cli = engine.toLowerCase();
+        expect(operations).toContainEqual(expect.objectContaining({ operation: 'cliGui',
+          request: expect.objectContaining({ action: 'create', engine: cli, cwd }) }));
+        expect(operations).toContainEqual(expect.objectContaining({ operation: 'cliGui',
+          request: expect.objectContaining({ action: 'send', engine: cli,
+            attachments: [expect.objectContaining({ name: 'README.md', path: cwd + '/README.md' })] }) }));
+        expect(operations).toContainEqual(expect.objectContaining({ operation: 'cliGui',
+          request: expect.objectContaining({ action: 'approve', engine: cli,
+            actionId: engine === 'Gemini' ? 'proceed_once' : 'once:exact' }) }));
+      }
       expect(operations).toContainEqual(expect.objectContaining({ operation: 'agentProjectForward', deviceId: viewer,
         input: expect.objectContaining({ operation: 'guiTerminalOpen', cwd: 'F:/projects/storefront' }) }));
       if (font === 14) expect(operations).toContainEqual(expect.objectContaining({ operation: 'agentProjectForward',
         deviceId: viewer,
         input: expect.objectContaining({ operation: 'projectFileWrite', text: 'Saved on Windows' }) }));
       expect(operations.some(op =>
-        op.operation === 'guiTerminalOpen' || op.operation === 'projectFileWrite')).toBe(false);
+        op.operation === 'guiTerminalOpen' || op.operation === 'projectFileWrite'
+        || op.operation === 'guiTaskReview')).toBe(false);
     });
   }
 }

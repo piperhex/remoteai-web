@@ -1,9 +1,47 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Locator } from '@playwright/test';
 import { connect, fixtureUrl, login, navigate, operationCount, screenshot, state } from './chat-helpers';
 import { testText } from '../../../scripts/i18n-fixture.mjs';
+import { testBrowserLaunchOptions } from '../../../scripts/test-browser.mjs';
 import { computers, devicePicker, provideComputers } from './chat-device-fixture';
-import { openDeviceDisconnect } from '../../../shared/testing/phonePicker.mts';
+import { openDeviceDisconnect, waitForPicker } from '../../../shared/testing/phonePicker.mts';
 import { mockDiscoverySshStore } from './discovery-ssh-store';
+
+// Starting both the host and Web Vite fixtures from cold caches can take longer than a warm navigation.
+test.use({ navigationTimeout: 90_000, launchOptions: testBrowserLaunchOptions({
+  args: ['--enable-caret-browsing', '--blink-settings=caretBrowsingEnabled=true'],
+  ignoreDefaultArgs: ['--hide-scrollbars'],
+}) });
+
+async function waitForSshSheet(item: Locator) {
+  await waitForPicker(item);
+  // The mobile spring updates transforms directly and can outlive CSS transitions.
+  await expect.poll(() => item.evaluate(element =>
+    Math.abs(element.closest('.ssh-discovery-sheet')!.getBoundingClientRect().bottom - innerHeight))).toBeLessThan(1);
+}
+
+async function swipeToLast(list: Locator) {
+  const page = list.page();
+  const bounds = await list.evaluate(el => ({ overflow: el.scrollHeight > el.clientHeight,
+    width: getComputedStyle(el, '::-webkit-scrollbar').width,
+    inset: el.closest('.ssh-discovery-sheet')!.getBoundingClientRect().right - el.getBoundingClientRect().right }));
+  expect(bounds).toEqual({ overflow: true, width: '8px', inset: 0 });
+  // Lift the finger at rest so the next tap is not consumed by inertial scrolling.
+  const rect = (await list.boundingBox())!;
+  const touch = await page.context().newCDPSession(page);
+  try {
+    const point = (phase: number) => ({ x: rect.x + rect.width / 2, y: rect.y + rect.height * (0.85 - 0.7 * phase) });
+    for (let swipe = 0; swipe < 10; swipe++) {
+      if (await list.evaluate(el => el.scrollHeight - el.clientHeight - el.scrollTop <= 1)) break;
+      await touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point(0)] });
+      for (let step = 1; step <= 8; step++) {
+        await touch.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [point(step / 8)] });
+      }
+      await page.waitForTimeout(180);
+      await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    }
+  } finally { await touch.detach(); }
+  await expect(list.getByRole('button').last()).toBeInViewport({ ratio: 1 });
+}
 
 test('desktop sidebar opens saved SSH sessions independently of the chat terminal', async ({ page, request }, info) => {
   test.skip(info.project.name !== 'desktop', 'Desktop sidebar');
@@ -47,8 +85,8 @@ test('desktop sidebar opens saved SSH sessions independently of the chat termina
   await screenshot(page, info, 'web-desktop-ssh-connected');
   await workspace.locator('.ssh-profile-card').click({ button: 'right' });
   const items = page.getByRole('menuitem');
-  await expect(items).toHaveText(['编辑', '移除']);
-  await items.first().click();
+  await expect(items).toHaveText(['引用到 Agent Hub', '编辑', '移除']);
+  await page.getByRole('menuitem', { name: '编辑', exact: true }).click();
   const editor = page.getByRole('dialog');
   await expect(editor.getByLabel('IP 或主机名', { exact: true })).toHaveValue('dev.example.test');
   await editor.getByRole('button', { name: '取消', exact: true }).click();
@@ -86,7 +124,7 @@ test('desktop sidebar opens saved SSH sessions independently of the chat termina
   await expect(workstation).toHaveAttribute('data-device-link', 'true');
 });
 
-test('saved SSH connections open directly from mobile Discover', async ({ page, request }, info) => {
+test('mobile Discover chooses a computer per SSH launch and keeps chat', async ({ page, request }, info) => {
   test.skip(info.project.name !== 'mobile', 'Mobile discovery entry');
   await request.post(`${fixtureUrl}/test/reset`);
   const profiles = Array.from({ length: 12 }, (_, index) => ({
@@ -94,8 +132,11 @@ test('saved SSH connections open directly from mobile Discover', async ({ page, 
     port: 22, username: 'dev', auth: 'password', fingerprint: 'SHA256:fixture', revision: 1,
   }));
   let mode = 'saved';
+  let credentials = 0;
+  await provideComputers(page, computers);
   await page.route('**/sync/ssh-profiles**', async route => {
     if (route.request().url().endsWith('/credentials')) {
+      credentials++;
       await route.fulfill({ json: { credentials: { password: 'fixture-password' } } }); return;
     }
     await route.fulfill(mode === 'error' ? { status: 503, json: { message: 'client.ssh.loadFailed' } }
@@ -116,14 +157,28 @@ test('saved SSH connections open directly from mobile Discover', async ({ page, 
     key: 'codex-switch.web.theme.v1', newValue: 'light',
   })));
   await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#ededed');
-  await expect(list.locator('.discovery-ssh-device')).toContainText('通过');
+  await expect(list.locator('.discovery-ssh-device')).toHaveCount(0);
   await screenshot(page, info, 'web-mobile-light-ssh-list');
   await list.getByRole('button', { name: /备份服务器 11 / }).scrollIntoViewIfNeeded();
   await expect(list.getByRole('button', { name: /备份服务器 11 / })).toBeInViewport();
-  await list.getByRole('button', { name: /开发服务器 / }).click();
+  const profile = list.getByRole('button', { name: /开发服务器 / });
+  await profile.tap();
+  const picker = page.getByRole('dialog', { name: '选择设备' });
+  const other = picker.getByRole('button', { name: '另一台电脑 在线' });
+  await waitForSshSheet(other);
+  await expect(picker.getByRole('button', { name: '离线电脑 离线' })).toBeDisabled();
+  await screenshot(page, info, 'web-mobile-light-ssh-picker', 'initial');
+  await page.touchscreen.tap(12, 20);
+  await expect(picker).toBeHidden();
+  expect(credentials).toBe(0);
+  expect(await operationCount(request, 'guiTerminalSshProbe')).toBe(0);
+  expect(await operationCount(request, 'guiTerminalSshOpen')).toBe(0);
+  await profile.tap();
+  await other.tap();
   const terminal = page.getByRole('dialog', { name: '远程终端', exact: true });
-  await expect(terminal).toBeVisible();
-  await expect(page.locator('.xterm-rows')).toContainText('SSH ready');
+  await expect(terminal).toBeVisible({ timeout: 25_000 });
+  await expect(terminal.locator('.chat-terminal-device')).toHaveText('另一台电脑');
+  await expect(terminal.locator('.xterm-rows')).toContainText('SSH ready');
   expect(await operationCount(request, 'guiTerminalOpen')).toBe(0);
   expect(await operationCount(request, 'guiTerminalSshOpen')).toBe(1);
   await page.locator('.xterm-helper-textarea').fill('echo discovery');
@@ -132,6 +187,30 @@ test('saved SSH connections open directly from mobile Discover', async ({ page, 
   await screenshot(page, info, 'web-mobile-light-ssh-terminal');
   await terminal.getByRole('button', { name: '收起终端', exact: true }).click();
   await expect(terminal).toBeHidden();
+  const previous = list.getByRole('button', { name: /终端.*另一台电脑/ });
+  await previous.click();
+  await terminal.getByRole('button', { name: '终端连接选项' }).tap();
+  const saved = page.getByRole('dialog', { name: '已保存的连接' });
+  const fromTerminal = saved.getByRole('button', { name: '开发服务器' });
+  await waitForSshSheet(fromTerminal);
+  await screenshot(page, info, 'web-mobile-light-ssh-terminal-menu', 'initial');
+  await fromTerminal.tap();
+  await waitForSshSheet(other);
+  await screenshot(page, info, 'web-mobile-light-ssh-terminal-picker', 'initial');
+  expect(credentials).toBe(1);
+  await picker.getByRole('button', { name: '我的工作电脑 在线' }).click();
+  // The outgoing drawer can still be in the accessibility tree during the closing animation.
+  await expect(terminal.locator('.chat-terminal-device')).toHaveText(['我的工作电脑']);
+  await expect(terminal.locator('.xterm-rows:visible')).toContainText('SSH ready');
+  await terminal.getByRole('button', { name: '收起终端', exact: true }).click();
+  await expect(terminal).toBeHidden();
+  await expect(list.locator('.discovery-ssh-terminal')).toHaveCount(2);
+  await previous.click();
+  await expect(terminal.locator('.chat-terminal-device')).toHaveText('另一台电脑');
+  await terminal.getByRole('button', { name: '收起终端', exact: true }).click();
+  await expect(terminal).toBeHidden();
+  expect(await operationCount(request, 'guiTerminalOpen')).toBe(0);
+  expect(await operationCount(request, 'guiTerminalSshOpen')).toBe(2);
   await page.evaluate(() => window.dispatchEvent(new StorageEvent('storage', {
     key: 'codex-switch.web.theme.v1', newValue: 'dark',
   })));
@@ -153,10 +232,8 @@ test('saved connections stay visible without a computer and copy switches offlin
   test.skip(info.project.name !== 'mobile', 'Mobile discovery entry');
   await request.post(`${fixtureUrl}/test/reset`);
   await page.setViewportSize({ width: 360, height: 740 });
-  await page.route('**/devices', route => route.fulfill({ json: { devices: [] } }));
-  await page.routeWebSocket('**/device-switch', socket => {
-    socket.onMessage(() => socket.send(JSON.stringify({ type: 'devices-snapshot', devices: [] })));
-  });
+  let entries: ReturnType<typeof computers> = [];
+  await provideComputers(page, () => entries);
   const store = await mockDiscoverySshStore(page, [{ id: 'offline',
     name: '已保存的服务器', host: 'saved.test', port: 22, username: 'dev', auth: 'password', revision: 1 }]);
   await login(page); await navigate(page, '发现');
@@ -189,10 +266,15 @@ test('saved connections stay visible without a computer and copy switches offlin
       { name: '重命名服务器' }, language), exact: true })).toBeVisible();
   }
   await list.getByRole('button', { name: /已保存的服务器 / }).click();
-  await expect(list.getByRole('status')).toBeVisible();
+  const picker = page.locator('.ssh-device-picker');
+  await waitForSshSheet(picker.getByText(testText('client.app.signInWithTheSameAccountOnYourComputerTo')));
   await screenshot(page, info, 'web-mobile-360-light-ssh-offline');
+  await page.context().setOffline(false);
+  entries = computers();
+  await picker.getByRole('button', { name: '刷新设备列表' }).tap();
+  await expect(picker.getByRole('button', { name: '另一台电脑 在线' })).toBeEnabled();
   expect(await operationCount(request, 'guiTerminalSshOpen')).toBe(0);
-  await list.getByRole('button', { name: '取消', exact: true }).click();
+  await picker.getByRole('button', { name: testText('client.projectBrowser.close'), exact: true }).click();
   await list.getByRole('button', { name: '返回发现', exact: true }).click();
   await expect(page.locator('.discovery-list')).toBeVisible();
 });
@@ -247,10 +329,87 @@ test('mobile Discover edits credentials safely and keeps failed saves retryable'
   expect(await operationCount(request, 'guiTerminalSshOpen')).toBe(0);
   for (const name of ['更新的密码服务器', '更新的私钥服务器']) {
     await list.locator('.discovery-ssh-connection').filter({ hasText: name }).click();
+    await page.locator('.ssh-device-list button:enabled').first().click();
     const terminal = page.getByRole('dialog', { name: '远程终端', exact: true });
-    await expect(page.locator('.xterm-rows')).toContainText('SSH ready');
+    await expect(terminal.locator('.xterm-rows:visible')).toContainText('SSH ready');
     await terminal.getByRole('button', { name: '收起终端', exact: true }).click();
   }
   expect(await operationCount(request, 'guiTerminalSshOpen')).toBe(2);
   await screenshot(page, info, 'web-mobile-dark-ssh-updated-list');
 });
+
+for (const mode of ['light', 'dark']) for (const font of [14, 18]) {
+  test(`mobile SSH devices, search, refresh and overflow (${mode}, ${font}px)`, async ({ page, request }, info) => {
+    test.skip(info.project.name !== 'mobile');
+    await request.post(`${fixtureUrl}/test/reset`);
+    await page.setViewportSize({ width: 360, height: 740 });
+    await page.addInitScript(({ mode, font }) => {
+      localStorage.setItem('codex-switch:global-font-size', String(font));
+      localStorage.setItem('codex-switch.web.theme.v1', mode);
+    }, { mode, font });
+    const store = await mockDiscoverySshStore(page, [{ id: 'ssh', name: '开发服务器', host: 'server.test',
+      port: 22, username: 'dev', auth: 'password', revision: 1, fingerprint: 'SHA256:fixture' }]);
+    store.secrets.set('ssh', { password: 'fixture-password' });
+    let entries = computers().map(device => device.deviceId === 'laptop'
+      ? { ...device, platform: 'darwin', ipAddress: '192.0.2.24' } : device);
+    await provideComputers(page, () => entries);
+    await login(page); await connect(page); await navigate(page, '发现');
+    await page.locator('.discovery-list').getByRole('button', { name: 'SSH', exact: true }).tap();
+    await page.locator('.discovery-ssh-connection').tap();
+    const picker = page.locator('.ssh-device-picker');
+    const list = picker.locator('.ssh-device-list');
+    const names = list.locator('strong');
+    await waitForSshSheet(names.first());
+    await expect(names).toHaveText(['我的工作电脑', '另一台电脑', '离线电脑']);
+    expect(await list.evaluate(el => el.scrollHeight <= el.clientHeight)).toBe(true);
+    const field = picker.getByRole('textbox');
+    await expect(list.getByRole('button').first()).toHaveCSS('caret-color', 'rgba(0, 0, 0, 0)');
+    await expect(field).not.toHaveCSS('caret-color', 'rgba(0, 0, 0, 0)');
+    const capture = (state: string) => screenshot(page, info, `web-mobile-${mode}-${font}-ssh-${state}`, 'initial');
+    await capture('devices');
+    await field.fill('not-in-list');
+    await expect(list.getByText(testText('client.workspaceSettings.noMatchingComputers'))).toBeVisible();
+    await field.fill('192.0.2.24');
+    await expect(names).toHaveText(['另一台电脑']);
+    await expect(list.getByRole('button')).toHaveAccessibleDescription('macOS · 192.0.2.24');
+    await field.fill('另一台');
+    await expect(names).toHaveText(['另一台电脑']);
+    await capture('search');
+    await field.clear();
+    entries = [...entries, ...Array.from({ length: 20 }, (_, i) => ({
+      ...entries[1], deviceId: 'test-' + i, name: '测试电脑 ' + (i + 1), platform: 'Linux',
+    }))];
+    await picker.getByRole('button', { name: '刷新设备列表' }).tap();
+    await expect(names).toHaveCount(23);
+    await swipeToLast(list);
+    await capture('last');
+    await picker.locator('.sheet-close').tap();
+    await expect(picker).toBeHidden();
+    expect(store.writes).toHaveLength(0);
+    expect(await operationCount(request, 'guiTerminalSshOpen')).toBe(0);
+
+    await page.locator('.discovery-ssh-connection').tap();
+    await picker.getByRole('button', { name: '我的工作电脑 在线' }).tap();
+    const terminal = page.getByRole('dialog', { name: '远程终端', exact: true });
+    await expect(terminal.locator('.xterm-rows')).toContainText('SSH ready');
+    await terminal.getByRole('button', { name: '终端连接选项' }).tap();
+    const menu = page.locator('.ssh-profile-picker');
+    const profiles = menu.locator('.discovery-ssh-menu-list');
+    await waitForSshSheet(profiles.getByRole('button', { name: '开发服务器' }));
+    expect(await profiles.evaluate(el => el.scrollHeight <= el.clientHeight)).toBe(true);
+    await capture('short-menu');
+    store.profiles.push(...Array.from({ length: 14 }, (_, i) => ({
+      ...store.profiles[0], id: 'backup-' + i, name: '备份服务器 ' + (i + 1),
+    })));
+    await profiles.getByRole('button', { name: '刷新', exact: true }).tap();
+    await expect(profiles.getByRole('button', { name: '备份服务器 14' })).toBeVisible();
+    await expect.poll(() => profiles.evaluate(el => el.clientHeight / innerHeight)).toBeGreaterThan(0.5);
+    await swipeToLast(profiles);
+    await capture('menu-last');
+    await menu.locator('.sheet-close').tap();
+    await expect(menu).toBeHidden();
+    await expect(terminal.locator('.chat-terminal-device')).toHaveText('我的工作电脑');
+    expect(await operationCount(request, 'guiTerminalOpen')).toBe(0);
+    expect(await operationCount(request, 'guiTerminalSshOpen')).toBe(1);
+  });
+}
