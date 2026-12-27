@@ -1,6 +1,6 @@
 {
   "repository": "https://github.com/piperhex/remoteai",
-  "revision": "86282fc23bec67b18f2029e34bedba363c174507",
+  "revision": "69eba1de6338d88bcd691610ed00edef439d2376",
   "sharedSource": {
     "repository": "https://github.com/piperhex/remoteai-shared",
     "revision": "3ceb75966a997a685a4f2676494c13e1910d8ab9"
@@ -2826,7 +2826,7 @@
     "shared/file-preview/office/presentationChannel.ts": "743afccde0c70cee9b5685231cae846675eb800d63df929baeb1b7b495d04206",
     "shared/browser/discardResources.ts": "54ae6b9b2f3aefba896abd134932c3fe7fe47345c757d5a3de4b00448a4a0e3d",
     "packages/ppt/preview.txt": "868c21df41e1be4f7e0b98bb8441758aef1001be63f5ac534fd8394bd58f2bea",
-    "packages/ppt/editor.txt": "eacf3444b080eeb8397dda816fab514fb028f8d90adf7918be30f9f806a9d5fa",
+    "packages/ppt/editor.txt": "18cb583ad705f43b3b106ba9ee96da58d776072c70915c0ac413f38181a6e47e",
     "shared/chat/DiscoveryReferences.tsx": "ca97f8aa69ae250fb0de368f8b7e4612e4367249698773546d54f2f0449450d2",
     "shared/notes/editorViewport.js": "5f10d6b29bee140aaf5b67da9619f30c9b1bc1f62d5aa8762dbe2bc9ded71e76",
     "shared/notes/useEditorReload.ts": "380a33b3b12716c422718c90bea2d9ab38a746466bbf003ce1ecaf4fe33fc004",
