@@ -2,10 +2,13 @@ import { testBrowserLaunchOptions } from '../../../scripts/test-browser.mjs';
 import { defineConfig } from '@playwright/test';
 
 export default defineConfig({
-  testDir: '../e2e', testMatch: '**/desktop-update.pw.ts', workers: 1,
+  testDir: '../e2e', testMatch: '**/desktop-update.pw.ts', workers: 1, timeout: 120_000,
   outputDir: '../../../.codex-tmp/desktop-update-results', reporter: 'list',
   use: {
-    launchOptions: testBrowserLaunchOptions(),
+    launchOptions: testBrowserLaunchOptions({
+      args: ['--enable-caret-browsing', '--blink-settings=caretBrowsingEnabled=true'],
+      ignoreDefaultArgs: ['--hide-scrollbars'],
+    }),
     baseURL: 'http://127.0.0.1:1427/web/', locale: 'zh-CN', headless: true,
     screenshot: 'only-on-failure', trace: 'retain-on-failure' },
   projects: [

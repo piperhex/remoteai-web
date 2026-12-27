@@ -1,5 +1,5 @@
 import http from 'node:http';
-import WebSocket from 'ws';
+import { WebSocketServer } from 'ws';
 
 const initial = () => ({ currentVersion: '1.5.0', latestVersion: null, phase: 'idle',
   notes: null, progress: null, error: null });
@@ -12,6 +12,10 @@ const devices = () => [
   { deviceId: 'offline', name: '离线电脑', platform: 'macOS', online: false,
     appVersion: '1.4.0', capabilities: ['app-update'] },
   { deviceId: 'old', name: '旧版电脑', platform: 'Windows', online: true, appVersion: '1.3.0', capabilities: [] },
+  ...Array.from({ length: scenario === 'many' ? 12 : 0 }, (_, index) => ({
+    deviceId: `extra-${index}`, name: `办公电脑 ${index + 1}`, platform: index % 3 ? 'Windows' : 'macOS',
+    online: true, appVersion: status.currentVersion, capabilities: ['app-update'],
+  })),
 ];
 const server = http.createServer((request, response) => {
   if (request.url.startsWith('/reset')) {
@@ -21,7 +25,7 @@ const server = http.createServer((request, response) => {
   response.setHeader('Content-Type', 'application/json');
   response.end(JSON.stringify({ status, requests }));
 });
-const sockets = new WebSocket.Server({ server, path: '/device-switch' });
+const sockets = new WebSocketServer({ server, path: '/device-switch' });
 sockets.on('connection', (socket) => {
   const timers = [];
   const send = (message) => { if (socket.readyState === socket.OPEN) socket.send(JSON.stringify(message)); };

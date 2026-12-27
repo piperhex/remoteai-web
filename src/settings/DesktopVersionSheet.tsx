@@ -1,12 +1,41 @@
-import { displayError } from '../../../../shared/localization/browserClient';
+import { displayError, t } from '../../../../shared/localization/browserClient';
 import { useMemo, useState } from 'react';
 import { Button } from 'antd-mobile';
 import { apiJson, getActiveSession } from '../api';
 import { AdaptiveSheet } from '../../../../shared/layout/AdaptiveSheet';
-import { t } from '../../../../shared/localization/browserClient';
+import { useDesktopLayout } from '../../../../shared/layout/useDesktopLayout';
 import { useDesktopUpdate } from '../../../../shared/desktop-update/useDesktopUpdate';
 import type { UpdateConnectionOptions } from '../../../../shared/desktop-update/connection';
 import '../../../../shared/app-update/desktop-version.css';
+import './desktopVersionSheet.less';
+
+type DesktopUpdate = ReturnType<typeof useDesktopUpdate>;
+
+function ComputerPicker({ update, desktop }: { update: DesktopUpdate; desktop: boolean }) {
+  const label = t('client.settings.chooseAComputer');
+  const { devices, selectedId, select } = update;
+  if (!devices.length) return <>
+    <strong>{label}</strong>
+    <p>{t(update.connected ? 'client.settings.noComputersYetSignInToTheDesktopAppWith'
+      : 'client.settings.connecting')}</p>
+  </>;
+  if (desktop) return <>
+    <label htmlFor="desktop-version-device">{label}</label>
+    <select id="desktop-version-device" value={selectedId} onChange={event => select(event.target.value)}>
+      {devices.map(device => <option key={device.deviceId} value={device.deviceId}>
+        {device.name} · {device.platform} · {t(device.online ? 'client.chat.online' : 'client.chat.offline')}
+      </option>)}
+    </select>
+  </>;
+  return <div className="desktop-version-devices" role="radiogroup" aria-label={label}>
+    <strong>{label}</strong>
+    {devices.map(device => <label key={device.deviceId}>
+      <strong><input type="radio" name="desktop-version-device" value={device.deviceId}
+        checked={selectedId === device.deviceId} onChange={() => select(device.deviceId)} />{device.name}</strong>
+      <span>{device.platform} · {t(device.online ? 'client.chat.online' : 'client.chat.offline')}</span>
+    </label>)}
+  </div>;
+}
 
 export function DesktopVersionSheet({ onClose, connectionOptions }: {
   onClose: () => void; connectionOptions?: UpdateConnectionOptions;
@@ -18,6 +47,7 @@ export function DesktopVersionSheet({ onClose, connectionOptions }: {
     return session;
   } }, [connectionOptions]);
   const update = useDesktopUpdate(options);
+  const desktop = useDesktopLayout();
   const [confirmation, setConfirmation] = useState<{ deviceId: string; version: string } | null>(null);
   const status = update.status;
   const canConfirm = update.canInstall && confirmation?.deviceId === update.selectedId
@@ -27,44 +57,45 @@ export function DesktopVersionSheet({ onClose, connectionOptions }: {
     update.install(confirmation.version);
     setConfirmation(null);
   };
-  return <AdaptiveSheet open title={confirmation ? t("client.settings.installDesktopUpdate") : t("client.settings.desktopVersion")} onClose={onClose} width={400}>
-    <div className="desktop-version">
-      {confirmation ? <>
-        <strong>{update.device?.name} · v{confirmation.version}</strong>
-        <p>{t("client.settings.theDesktopAppWillRestartActiveConnectionsAndTasksMay")}</p>
-        <div className="desktop-version-actions">
-          <Button onClick={() => setConfirmation(null)}>{t("client.settings.notNow")}</Button>
-          <Button color="primary" disabled={!canConfirm} onClick={install}>{t("client.settings.installAndRestart")}</Button>
-        </div>
-      </> : <>
-        <label htmlFor="desktop-version-device">{t("client.settings.chooseAComputer")}</label>
-        {!update.connected && <p>{t("client.settings.connecting")}</p>}
-        {update.connected && !update.devices.length && <p>{t("client.settings.noComputersYetSignInToTheDesktopAppWith")}</p>}
-        {!!update.devices.length && <select id="desktop-version-device" value={update.selectedId}
-          onChange={(event) => update.select(event.target.value)}>
-          {update.devices.map((device) => <option key={device.deviceId} value={device.deviceId}>
-            {device.name} · {device.platform} · {t(device.online ? "client.chat.online" : "client.chat.offline")}
-          </option>)}
-        </select>}
-        {update.device && <>
-          <dl><dt>{t("client.settings.version")}</dt><dd>{status?.currentVersion || update.device.appVersion || t("client.settings.versionUnavailable")}</dd>
-            {status?.latestVersion && <><dt>{t("client.settings.availableVersion")}</dt><dd>v{status.latestVersion}</dd></>}
-          </dl>
-          {(!status || !update.connected || !update.device.online) && update.device.appVersion
-            && <p>{t("client.settings.versionFromTheLastConnection")}</p>}
-          <p role="status">{displayError(update.message)}</p>
-          {status?.phase === 'downloading' && status.progress !== null
-            && <progress aria-label={t("client.downloads.downloadProgress")} max={100} value={status.progress} />}
-          {status?.notes && <div className="desktop-version-notes">{status.notes}</div>}
-        </>}
-        <div className="desktop-version-actions">
-          <Button disabled={!update.canCheck} onClick={update.check}>{t("client.settings.checkForUpdates")}</Button>
-          <Button color="primary" disabled={!update.canInstall} onClick={() => {
-            if (status?.latestVersion) setConfirmation({ deviceId: update.selectedId, version: status.latestVersion });
-          }}>{t("client.settings.installUpdate")}</Button>
-        </div>
-      </>}
-      {!!update.error && <p role="alert" className="desktop-version-error">{displayError(update.error)}</p>}
-    </div>
+  const title = t(confirmation ? 'client.settings.installDesktopUpdate' : 'client.settings.desktopVersion');
+  const content = confirmation ? <>
+    <strong>{update.device?.name} · v{confirmation.version}</strong>
+    <p>{t('client.settings.theDesktopAppWillRestartActiveConnectionsAndTasksMay')}</p>
+  </> : <>
+    <ComputerPicker update={update} desktop={desktop} />
+    {!update.connected && !!update.devices.length && <p>{t('client.settings.connecting')}</p>}
+    {update.device && <>
+      <dl><dt>{t('client.settings.version')}</dt>
+        <dd>{status?.currentVersion || update.device.appVersion || t('client.settings.versionUnavailable')}</dd>
+        {status?.latestVersion && <><dt>{t('client.settings.availableVersion')}</dt><dd>v{status.latestVersion}</dd></>}
+      </dl>
+      {(!status || !update.connected || !update.device.online) && update.device.appVersion
+        && <p>{t('client.settings.versionFromTheLastConnection')}</p>}
+      <p role="status">{displayError(update.message)}</p>
+      {status?.phase === 'downloading' && status.progress !== null
+        && <progress aria-label={t('client.downloads.downloadProgress')} max={100} value={status.progress} />}
+      {status?.notes && <div className="desktop-version-notes">{status.notes}</div>}
+    </>}
+  </>;
+  const actions = <div className="desktop-version-actions">
+    {confirmation ? <>
+      <Button onClick={() => setConfirmation(null)}>{t('client.settings.notNow')}</Button>
+      <Button color="primary" disabled={!canConfirm} onClick={install}>{t('client.settings.installAndRestart')}</Button>
+    </> : <>
+      <Button disabled={!update.canCheck} onClick={update.check}>{t('client.settings.checkForUpdates')}</Button>
+      <Button color="primary" disabled={!update.canInstall} onClick={() => {
+        if (status?.latestVersion) setConfirmation({ deviceId: update.selectedId, version: status.latestVersion });
+      }}>{t('client.settings.installUpdate')}</Button>
+    </>}
+  </div>;
+  const error = update.error && <p role="alert" className="desktop-version-error">{displayError(update.error)}</p>;
+  return <AdaptiveSheet open title={title} onClose={onClose} width={400} className="desktop-version-sheet"
+    presentation={desktop ? 'adaptive' : 'bottom'}>
+    {desktop ? <div className="desktop-version">{content}{actions}{error}</div> : <>
+      <div className="desktop-version-scroll">
+        <div className="desktop-version">{content}{error}</div>
+      </div>
+      {actions}
+    </>}
   </AdaptiveSheet>;
 }

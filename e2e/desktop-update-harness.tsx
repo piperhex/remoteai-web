@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { createRoot } from 'react-dom/client';
+import { ApplicationTypography } from '../../../shared/appearance/ApplicationTypography';
 import { DesktopVersionSheet } from '../src/settings/DesktopVersionSheet';
+import { initializeTheme } from '../src/theme/preference';
 import '../src/styles.css';
 
 const connectionOptions = {
@@ -13,4 +15,5 @@ function Harness() {
     {open && <DesktopVersionSheet onClose={() => setOpen(false)} connectionOptions={connectionOptions} />}
   </main>;
 }
-createRoot(document.getElementById('root')!).render(<Harness />);
+initializeTheme();
+createRoot(document.getElementById('root')!).render(<ApplicationTypography><Harness /></ApplicationTypography>);

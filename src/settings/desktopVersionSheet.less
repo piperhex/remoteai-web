@@ -1,0 +1,52 @@
+@import (reference) '../../../../shared/chat/threadScrollbar.less';
+
+.desktop-version-sheet.mobile-popup {
+  --version-muted: var(--app-muted, #7d8496);
+  max-height: 82dvh;
+  padding: 0;
+  border-radius: 28px 28px 0 0;
+  .sheet-handle { width: 44px; height: 5px; border-radius: 3px; }
+  .sheet-header { align-items: flex-start; padding: 0 20px 19px; border: 0; }
+  .sheet-header h2 { font-size: 21px; line-height: 1.48; font-weight: 800; letter-spacing: normal; }
+  .sheet-close { border-radius: 50%; background: var(--app-canvas, #eef3f0); color: var(--app-ink, #52645b); }
+  .adaptive-sheet-content { display: flex; flex-direction: column; padding: 0; overflow: hidden; }
+  .desktop-version-scroll {
+    .thread-scrollbar(var(--version-muted));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-gutter: stable both-edges;
+    padding-block: 12px;
+  }
+  // Center the cards against the full sheet even when the scrollbar occupies layout space.
+  .desktop-version { width: calc(100vw - 40px); }
+  .desktop-version, .desktop-version-devices {
+    display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px;
+    color: var(--app-ink, #101425); font-size: 15px; line-height: 1.53;
+  }
+  .desktop-version strong, .desktop-version dt { font-weight: 600; }
+  .desktop-version p:not([role=alert]), .desktop-version dd, .desktop-version-notes, .desktop-version-devices span {
+    color: var(--version-muted); font-size: 14px; line-height: 1.5;
+  }
+  .desktop-version-devices label {
+    display: grid; padding: 4px 14px; cursor: pointer;
+    border: 1px solid var(--app-border, #dce2e6); border-radius: 10px; background: var(--app-surface, #fafbfc);
+  }
+  .desktop-version-devices input {
+    appearance: none; width: .8em; height: .8em; margin: 0 .4em 0 0; font: inherit;
+    border: 1px solid currentColor; border-radius: 50%; color: inherit; cursor: pointer;
+    &:checked { background: currentColor; }
+  }
+  .desktop-version dl { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .desktop-version dd { text-align: start; font-size: 15px; }
+  .desktop-version-notes { max-height: none; overflow: visible; }
+  .desktop-version-actions {
+    flex: none; flex-wrap: nowrap; padding: 16px 20px 10px;
+    .adm-button {
+      min-width: 0; min-height: 48px; padding: 10px 14px; border-radius: 14px; border: 0;
+      white-space: normal; overflow-wrap: anywhere; font-size: 15px; line-height: 1.47; font-weight: 700;
+      color: var(--app-ink, #173128); background: var(--app-canvas, #eef3f0);
+      &:disabled { opacity: .55; }
+    }
+    .adm-button-primary { color: white; background: #0b8065; }
+  }
+}
