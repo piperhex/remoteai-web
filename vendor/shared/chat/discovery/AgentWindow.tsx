@@ -44,7 +44,7 @@ function useEditorLayer(visible: boolean) {
 export function AgentWindow({ host, children }: Props) {
   useLanguage();
   const { token } = theme.useToken();
-  const { target, open, show, hide, last, visible, report } = useAgentWindow(host);
+  const { target, open, floating, show, hide, last, visible, report } = useAgentWindow(host);
   const desktop = useDesktopLayout();
   const palette = useChatSurfaceTheme();
   const frame = useWindowFrame(!!open, target);
@@ -61,7 +61,7 @@ export function AgentWindow({ host, children }: Props) {
   return createPortal(<div ref={ref} className={styles.layer} hidden={!target}
     style={{ ...(desktop && palette), fontFamily: token.fontFamily, fontSize: token.fontSize,
       color: 'var(--app-ink, ' + token.colorText + ')' }}>
-    {!open && target && <button type="button" className={styles.launcher} onClick={show}
+    {floating && target && <button type="button" className={styles.launcher} onClick={show}
       data-editor={target.id && target.module}
       aria-haspopup="dialog" style={{ background: token.colorPrimary, color: token.colorTextLightSolid }}>
       <Sparkles size={18} aria-hidden />{title}

@@ -72,7 +72,7 @@ export function PresentationPage({ scope, mobile = false, onBack }: Props) {
     <div ref={space} className="notes-workspace" hidden={mobile && !current}>
       {current && <Notice view={view} />}
       {current && <PresentationWorkspace key={current.info.id} editorKey={library.editorKey} ref={workspace}
-        mobile={mobile} active={active}
+        mobile={mobile} active={active} assistant={view.assistant}
         initial={{ name: current.info.name, file }} sidebar={sidebar} onBack={() => library.close()}
         onDirtyChange={library.editorChanged}
         onSavingChange={setSaving} loadFrame={browserOfficeFrame}
