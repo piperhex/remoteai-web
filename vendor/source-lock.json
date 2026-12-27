@@ -1,9 +1,9 @@
 {
   "repository": "https://github.com/piperhex/remoteai",
-  "revision": "4d31a9f96aa5c4062d28d4425c2309ebf7e77906",
+  "revision": "990bd916ef94b00a0162cd9d067e37950755caf0",
   "sharedSource": {
     "repository": "https://github.com/piperhex/remoteai-shared",
-    "revision": "d56e44ec276c00ed8ddbd69439ae1e7dcbabf2cb"
+    "revision": "d079aa9e43beaf1f543b4469e5f131791e319b8d"
   },
   "retainedTestSources": {
     "repository": "https://github.com/piperhex/remoteai",
@@ -22,7 +22,7 @@
   },
   "nativeSource": {
     "repository": "https://github.com/piperhex/remoteai-native.git",
-    "revision": "11608c659466cf836cee7551c79f7093d65eb0f1"
+    "revision": "7ca5f40ffc0e9910811b843954ad391eda89d694"
   },
   "i18n": "https://github.com/piperhex/remoteai-i18n/releases/download/i18n-v0.1.177/remoteai-i18n-0.1.177.tgz",
   "workbookEditor": {
@@ -394,7 +394,7 @@
     "shared/remote-chat/projects.ts": "522aeb38ad8e2d70483c9f3096cb4b2128dd36882592a35afbfbdee98f28fcb3",
     "shared/codex-status/status.ts": "8f9eece1c83839cd4d4fa649339c865a84b05b04a1df86d65b7241d9a234ac4e",
     "shared/remote-chat/guiSettings.ts": "54da6f504894b32c84f3fa52b4ee021ff97448669b2aed364a3681ab6a31ca13",
-    "shared/remote-chat/gitTypes.ts": "35f307ba1641b0eb5e09d37024c9b194d6134c3d2295b42ddc3a7d9cd876861d",
+    "shared/remote-chat/gitTypes.ts": "663e91c92ac660ac4dcc10c58b5c6c6a64922b321c3e66c247308989145bb16e",
     "shared/remote-chat/diagnostics.ts": "0c5558b939ec378ff5d2d6943a46e89365c09e59a262df6b11c90789ea29521d",
     "shared/remote-desktop/nativeMedia.ts": "8a424cd235ae2ea25d91b9b832f6b375da49fccbd11a57e65fc944646a06b955",
     "shared/port-mapping/socket.ts": "e759533a0a9073352022422d74539119e71acb49b0528ed2f40c29439675ec57",
@@ -808,13 +808,13 @@
     "shared/token-usage/dashboardLoader.ts": "501bd69bf7d174f3fe39d6d7809fb89bbc58693040a8e2fd65e4fdb2a590cef3",
     "shared/remote-chat/client/tokenSummaryCache.ts": "ba03f9cc4c583c1a3c69fddb4a06fc649f02d1afded5542af76454493caab5e2",
     "shared/token-usage/useDocumentVisible.ts": "1cb188f903a1a8f1121f649c6a9dbc237b52f8069c443edf900989a98ca1f2ef",
-    "shared/remote-chat/useRemoteGit.ts": "1fef2b574234c5d9bf8f2c5253490814089c42e2f880b2ea4b6711ec498f427a",
+    "shared/remote-chat/useRemoteGit.ts": "aa7d59998e0f08835e5e5c638ea676e1a4fc3ef63d03a07d336910b8d1b7fbd8",
     "shared/remote-chat/useGitCommitFiles.ts": "e2ffe063cca070d244ffac7e8a43839210d788f5c903ccf492bfcae3dc70d684",
     "shared/git/views/GitHistory.tsx": "79a7e3cfd1a30cc9749a97c3a3a81eab130fb34a018f3b7ed9ef976259dd8f36",
     "shared/git/views/GitChanges.tsx": "d5e36a7abd96cae735742110d3fcf4ecf0f0db719038f753b71a0869c149fafd",
     "shared/git/views/GitCommitFiles.tsx": "d930732ceeaf1abad609abd471ede9ea045001bf16af519d7cdeabbe444a80f8",
     "shared/git/views/GitToolbar.tsx": "8296069891110173c12e525d9c23f37321876406876658c1302481f5e6a377b2",
-    "shared/remote-chat/gitWorkspaceClient.ts": "8f758b20fa370aeb7eba53e9c33aa1ca8d47a5fb6a665a48a09a11ac92f16a9e",
+    "shared/remote-chat/gitWorkspaceClient.ts": "f345af0f9d9727f1e7aa87be45a335fa3b662185b65f03a5f102ccf20b79a6cf",
     "shared/git/views/GitFileActionDialog.tsx": "cfb6302c76f50c629864d65bd7a21f312b8302e29abb1404b10e1902706f6e7b",
     "shared/git/views/GitRevisionDialog.tsx": "cd861000cfffefe7345226e500a443a6c21c3d3dcc1fe8ea209963bb7289b2af",
     "shared/downloads/gitPatch.ts": "7ead276ad266826768e3305f4c916befdc9d87b218de5725bb940e9e1c71d1be",
@@ -1344,7 +1344,7 @@
     "shared/remote-chat/useGitRequests.ts": "1f7640185ae537649b843bfe7f97d4aab4f2b6e6e7ee5296a2e6d2ebc440b715",
     "shared/remote-chat/gitSnapshot.ts": "2a794fe34800f56c4c1667148754d3328ab0adbb98901112f07f1414ce47d9ca",
     "shared/remote-chat/useGitRevisionActions.ts": "9c7c16996d31459dc2b82dfd9ec9fb001ce863f49debaabcf4d40ef3d83ecd5f",
-    "shared/remote-chat/useGitCommit.ts": "8007df72712d21715390383a9eacc26893eaf3f9e77df9be002433198674a2c4",
+    "shared/remote-chat/useGitCommit.ts": "b409c0f59d1c7e21170dfe3a4c17d1a6acfbc86e406590f50014d878136c1f41",
     "shared/remote-chat/useGitConflicts.ts": "72f505fd4c2bb661a2501add109804f4c9a9278030c502472b546270518778c8",
     "shared/remote-chat/gitGraph.ts": "518f40a7895c5997fbee7c0b2ab13e66368baabea17da0cb21fec9e831e0a5d7",
     "shared/remote-chat/gitHistoryLayout.ts": "796b05cc36c2db8c5597460eedc68fd2fc9a79b8f048ea1d6f06f2234851fe92",
@@ -1360,8 +1360,8 @@
     "shared/git/views/GitVirtualList.tsx": "b403a4b9842b3eb6d4fa72efdcd3e7de8a088d97e6d03558b663d87f25b375d9",
     "shared/remote-chat/gitCommitFiles.ts": "9ac87da150350daa598dc13ac52cc2fcf8a1a232df80444cdf7f927788680d07",
     "shared/git/views/GitToolbarMenu.tsx": "5ca430efe7ad6c7347c39b2cf0c99199f949ae65a4a2a620c29440521dcc3409",
-    "shared/remote-chat/gitWorkspaceModel.ts": "e6858810af17d8ddff9a1877101133ca3f51e7744774b28dc39773430e30fb2b",
-    "shared/remote-chat/gitWorkspaceCommit.ts": "71a211261050ee0a1976b1ae3ecf7dcf205a141551542dcaa37e8362484dd186",
+    "shared/remote-chat/gitWorkspaceModel.ts": "20efb7ec777d484f377cce3dbc5f523f6643fe4e717bfd95c0c7eea581998c61",
+    "shared/remote-chat/gitWorkspaceCommit.ts": "5e9a84d11ba1e13bd55136999e4a798f0727cd601d3ebd009dc97a5510218630",
     "shared/git/views/gitRevision.css": "49ffbd3db0bcf15241dadc5cca7ff91da40635040ef36b3a00ed8d3e3ca0782c",
     "shared/remote-chat/gitMenu.ts": "8e0f12e2b51ed3c5337f8c041a03d9da5e52eb3f0744c031f9616ea3c83f8231",
     "shared/remote-desktop/displaySession.ts": "7739076aac71547de1ba3b9999f19a2dce9993ac1ad1d79ac39c53444921c61b",
@@ -2899,7 +2899,7 @@
     "shared/project-browser/fileHistory.ts": "d90d30e72b75d3ad834ad7250a2399b42a0bc278a3568ac58aeb2703613f468c",
     "shared/project-browser/FileHistoryDialog.tsx": "cfd18269de4c5fc9915433998d27704b608cfee2e8f6259a3aae622275832ac9",
     "shared/project-browser/fileHistoryScrollbar.less": "a4b5389f515d558d1ffd2c24c05727bc7cbd5f791dc293cc40731a2cd5acc3d4",
-    "shared/remote-chat/gitExtras/staging.ts": "7657b999de4f6fcbbdb3327ddf13ce319721f45cff33c5a1b91aaf898cb0fba1",
+    "shared/remote-chat/gitExtras/staging.ts": "84b658d934dfb1e843ab3b883ff8cc0178651eaeef29f4eaf18758c24205aead",
     "shared/remote-chat/gitExtras/sync.ts": "20c2cacc248bfba783d0523c359079316cb09831e933149eb4c124a7aa0d53cb",
     "shared/remote-chat/gitExtras/workspace.ts": "dbba4cb8c05ba8e8000a55c044f329b9ac615231b44c29c7dbd7cda45ba77850",
     "shared/remote-chat/gitExtras/useTimelineSearch.ts": "703abf649613823566f289627594565d6a9b32b1ac38d222ca36f0b7ddfe4d3d",
