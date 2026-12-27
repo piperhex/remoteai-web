@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 import { openChatList, startNewChat, connect, navigate, send, settled, screenshot, state, fixtureUrl,
   openChatSettings, operationCount } from './chat-helpers';
 import { chatJourney } from './chat-journey';
-import { reliabilityJourney } from './chat-reliability';
+import { checkBrowserRecovery, reliabilityJourney } from './chat-reliability';
 import { historyJourney } from './chat-history';
 import { attachmentJourney, fileCancelJourney, originalImageFiles, pastedOriginalImages } from './chat-attachments';
 import { imageEditorJourney } from './chat-image-editor';
@@ -103,6 +103,7 @@ test('shares two P2P connections and shows both measured paths', async ({ page }
   await expect(direct.locator('dd')).toHaveCount(4);
   await expect(direct.locator('.connection-health-path-title').last()).toBeInViewport();
   await screenshot(page, info, 'dual-health', 'initial');
+  await checkBrowserRecovery(page, info);
   await page.getByRole('button', { name: '关闭', exact: true }).last().click();
   await send(page, 'dual-path-chat');
   await settled(page);

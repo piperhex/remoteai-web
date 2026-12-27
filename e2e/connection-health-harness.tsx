@@ -49,7 +49,7 @@ function dual(retry: boolean) {
   ]);
 }
 function outage() {
-  attempts.setDirectPaths([{ id: 1, transport: 'rtc', state: 'retry' }, { id: 2, transport: 'mesh', state: 'retry' }]);
+  attempts.setDirectPaths([{ id: 1, transport: 'both', state: 'retry' }, { id: 2, transport: 'both', state: 'retry' }]);
 }
 export const connectionHealthFixture = { addHistory, setLanguage, selectTransport, dual, outage };
 Object.assign(window, { connectionHealthFixture });

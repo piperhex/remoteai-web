@@ -55,6 +55,11 @@ for (const dark of [false, true]) for (const font of [14, 20]) {
     await expect(direct.locator('h3')).toContainText('0/2');
     await expect(direct.locator('dd')).toHaveCount(0);
     await expect(direct.locator('.connection-health-path-status')).toHaveText(['正在重新连接', '正在重新连接']);
+    await expect(direct.locator('.connection-health-path .connection-health-transport'))
+      .toHaveText(['WebRTC / EasyTier', 'WebRTC / EasyTier']);
+    expect(await direct.evaluate(node => node.scrollWidth <= node.clientWidth)).toBe(true);
+    await page.locator('.connection-health-summary').evaluate(node => node.scrollIntoView({ block: 'start' }));
+    await expect(direct.locator('.connection-health-path').last()).toBeInViewport();
     await page.screenshot({ path: info.outputPath('outage.png'), animations: 'disabled', caret: 'initial' });
   });
   test(`connection attempts wrap IPv6 and update live in ${theme} at ${font}`, async ({ page }, info) => {

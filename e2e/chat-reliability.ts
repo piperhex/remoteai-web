@@ -58,6 +58,36 @@ export async function reliabilityJourney(page: Page, request: APIRequestContext,
   await expect(page.locator('.chat-task-status')).toHaveCount(0);
 }
 
+/** The standalone browser never has a native traversal grant, including during a dual outage. */
+export async function checkBrowserRecovery(page: Page, info: TestInfo) {
+  const resume = await page.evaluateHandle(() => {
+    const original = RTCDataChannel.prototype.send;
+    RTCDataChannel.prototype.send = function (this: RTCDataChannel, data: unknown) {
+      if (this.label !== 'codex-chat-v1') Reflect.apply(original, this, [data]);
+    };
+    return () => { RTCDataChannel.prototype.send = original; };
+  });
+  const direct = page.locator('.connection-health-direct');
+  const summary = page.locator('.connection-health-summary');
+  const names = direct.locator('.connection-health-path .connection-health-transport');
+  try {
+    await expect(direct.locator('h3')).toContainText('0/2', { timeout: 10_000 });
+    await expect(summary).toContainText('已通过中转连接');
+    await expect(names).toHaveText(['WebRTC', 'WebRTC']);
+    await expect(direct.locator('.connection-health-path-status')).toHaveText(['正在重新连接', '正在重新连接']);
+    await expect(direct.locator('dd')).toHaveCount(0);
+    await screenshot(page, info, 'browser-retry', 'initial');
+  } finally {
+    await resume.evaluate(restore => restore());
+    await resume.dispose();
+  }
+  await expect(direct.locator('h3')).toContainText('2/2', { timeout: 20_000 });
+  await expect(summary).toContainText('已直连电脑', { timeout: 10_000 });
+  await expect(names).toHaveText(['WebRTC', 'WebRTC']);
+  await expect(direct.locator('dd')).toHaveCount(4);
+  await screenshot(page, info, 'browser-recovered', 'initial');
+}
+
 async function checkRecovery(page: Page, info: TestInfo) {
   await expect(page.locator('.chat-task-status')).toContainText('任务状态待更新');
   await page.locator('.chat-connection-status').click();
