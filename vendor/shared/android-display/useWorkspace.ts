@@ -1,12 +1,26 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { supportedCodec } from './media';
-import { DEFAULT_CONFIG, needsRestart, preferences, problem, recall, save } from './model';
-import type { AndroidApp, AndroidClient, DisplayConfig, Session } from './protocol';
+import { DEFAULT_CONFIG, needsRestart, oriented, preferences, problem, recall, save } from './model';
+import type { AndroidApp, AndroidClient, DisplayConfig, Session, Size } from './protocol';
 import { usePort, type WindowOptions } from './windows/usePort';
-import { join, MAIN } from './windows/types';
+import { join, MAIN, renderer, type Port } from './windows/types';
 
 type Problem = ReturnType<typeof problem>;
 export interface Target { app: AndroidApp; session?: Session; serial: string }
+
+const orientationKey = (scope: string, target: Target) =>
+  [scope, target.serial, 'orientation', target.app.package].join('/');
+
+async function openSession(client: AndroidClient, target: Target, config: DisplayConfig, restart: boolean) {
+  const { app, session, serial } = target;
+  if (session && !restart) {
+    const { width, height, fit } = config;
+    return client.call({ action: 'resize', id: session.id, width, height, fit });
+  }
+  const launch = { ...config, codec: await supportedCodec() };
+  if (session) return client.call({ action: 'restart', id: session.id, config: launch });
+  return client.call({ action: 'open', serial, package: app.package, config: launch });
+}
 
 export function useVisiblePage() {
   const [shown, setShown] = useState(!document.hidden);
@@ -66,6 +80,26 @@ function usePreferences(scope: string, serial: string) {
   return { ...stored, favorite: (id: string) => change(id, 'favorites'), used: (id: string) => change(id, 'recent') };
 }
 
+function useDisplayQueue(port?: Port) {
+  const operations = useRef(Promise.resolve());
+  const enqueue = useCallback((work: () => Promise<void>) => {
+    operations.current = operations.current.then(work, work);
+    return operations.current;
+  }, []);
+
+  // A delayed fit must finish before a manual rotation. Discard measurements taken
+  // in the previous orientation if the rotation was already queued first.
+  const resizeToFit = useCallback((id: string, size: Size) => enqueue(async () => {
+    if (!port) return;
+    const { host, layout } = port.snapshot();
+    const tab = host.sessions.find(item => item.id === id);
+    if (!tab?.connected || !tab.config.fit || renderer(layout, id) !== port.id) return;
+    if ((tab.config.width > tab.config.height) !== (size.width > size.height)) return;
+    await port.client.call({ action: 'resize', id, fit: true, ...size });
+  }), [enqueue, port]);
+  return { enqueue, resizeToFit };
+}
+
 export function useWorkspace(scope: string, source?: AndroidClient, options?: WindowOptions) {
   const visible = useVisiblePage();
   const { port, state } = usePort(scope, source, visible, options);
@@ -78,7 +112,7 @@ export function useWorkspace(scope: string, source?: AndroidClient, options?: Wi
   const [picked, setPicked] = useState<{ serial: string; when?: string | null }>();
   const [error, setError] = useState<Problem>();
   const [busy, setBusy] = useState<AndroidApp | true>();
-  const operations = useRef(Promise.resolve());
+  const { enqueue, resizeToFit } = useDisplayQueue(port);
   const selection = useRef(0);
   useEffect(() => () => { selection.current++; }, []);
 
@@ -131,27 +165,22 @@ export function useWorkspace(scope: string, source?: AndroidClient, options?: Wi
       catch (reason) { setError(problem(reason)); port?.refresh(); }
       finally { setBusy(undefined); }
     };
-    operations.current = operations.current.then(execute, execute);
-    return operations.current;
+    return enqueue(execute);
   };
 
+  const configFor = (target: Target) => target.session?.config
+    ?? oriented(DEFAULT_CONFIG, recall(orientationKey(scope, target)) === 'landscape');
+
   const open = (target: Target, config?: DisplayConfig, restart = false) => {
-    const { app, session, serial } = target;
+    const { app, session } = target;
     if (session && !config && !restart) return select(session);
     const current = ++selection.current;
-    const next = config ?? session?.config ?? DEFAULT_CONFIG;
+    const next = config ?? configFor(target);
     const restarting = restart || !!session && (!session.connected || needsRestart(session.config, next));
     void run(session && !restarting ? true : app, async client => {
-      let tab: Session;
-      if (!session) {
-        const codec = await supportedCodec();
-        tab = await client.call({ action: 'open', serial, package: app.package, config: { ...next, codec } });
-      } else if (restarting) {
-        const codec = await supportedCodec();
-        tab = await client.call({ action: 'restart', id: session.id, config: { ...next, codec } });
-      } else {
-        tab = await client.call({ action: 'resize', id: session.id,
-          width: next.width, height: next.height, fit: next.fit });
+      const tab = await openSession(client, target, next, restarting);
+      if (config && tab.config.width !== tab.config.height) {
+        save(orientationKey(scope, tab), tab.config.width > tab.config.height ? 'landscape' : 'portrait');
       }
       if (selection.current === current) select(tab);
     });
@@ -166,7 +195,8 @@ export function useWorkspace(scope: string, source?: AndroidClient, options?: Wi
   const hostError = state.error ? problem(state.error) : undefined;
   return { visible, client, device, devices: host.devices, serial, tabs, running, active, choose, select, open, close,
     port, layout, detached, preview, incoming, outgoing, window, sessions: host.sessions, closing, failure,
-    scope, target, prefs, catalog, busy: !!busy || !!layout.pending, opening: busy === true ? undefined : busy,
+    scope, target, configFor, resizeToFit, prefs, catalog,
+    busy: !!busy || !!layout.pending, opening: busy === true ? undefined : busy,
     refresh, loading: !!client && loading, error: error ?? hostError ?? catalog.error };
 }
 

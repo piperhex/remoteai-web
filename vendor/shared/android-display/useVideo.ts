@@ -22,6 +22,7 @@ function useSpace() {
 
 interface VideoOptions {
   visible: boolean;
+  resizeToFit: (id: string, size: Size) => Promise<void>;
   volumeKey: string;
   frozen: boolean;
   multiple: boolean;
@@ -29,7 +30,7 @@ interface VideoOptions {
   port?: Port;
 }
 
-function useAdaptiveSize(client: AndroidClient, session: Session, space: Size,
+function useAdaptiveSize(resize: VideoOptions['resizeToFit'], session: Session, space: Size,
   { active, generation }: { active: boolean; generation: number }) {
   const [density, setDensity] = useState(window.devicePixelRatio || 1);
   useEffect(() => {
@@ -48,11 +49,11 @@ function useAdaptiveSize(client: AndroidClient, session: Session, space: Size,
     if (next.width === config.width && next.height === config.height) return;
     let current = true;
     const timer = window.setTimeout(() => {
-      void client.call({ action: 'resize', id, fit: true, ...next })
+      void resize(id, next)
         .catch(reason => { if (current) setError(problem(reason)); });
     }, 280);
     return () => { current = false; window.clearTimeout(timer); };
-  }, [client, id, active, generation, density, landscape, config.fit,
+  }, [resize, id, active, generation, density, landscape, config.fit,
     config.width, config.height, space.width, space.height]);
   return error;
 }
@@ -109,7 +110,7 @@ export function useVideo(client: AndroidClient, session: Session, options: Video
   const waiting = useRef(!!ticket);
   const paused = useRef(false);
   const canControl = active && !ticket && !frozen && !error && !!size;
-  const resizeError = useAdaptiveSize(client, session, space, { active: canControl, generation });
+  const resizeError = useAdaptiveSize(options.resizeToFit, session, space, { active: canControl, generation });
 
   useLayoutEffect(() => {
     if (frozen) {

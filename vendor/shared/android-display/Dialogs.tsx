@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { InputNumber, Modal, Radio } from 'antd';
 import { AppIcon } from './Applications';
-import { DEFAULT_CONFIG, label, needsRestart } from './model';
+import { label, needsRestart } from './model';
+import { OrientationButton } from './OrientationButton';
 import type { DisplayConfig } from './protocol';
 import type { Target } from './useWorkspace';
 import styles from './workspace.module.less';
@@ -22,6 +23,7 @@ export function AppInfo({ target, close }: { target: Target; close: () => void }
 
 interface SettingsProps {
   target: Target;
+  initial: DisplayConfig;
   close: () => void;
   apply: (config: DisplayConfig) => void;
 }
@@ -34,8 +36,8 @@ const fields = {
   bitrate: { min: 0.25, max: 40, step: 0.5, title: 'bitrate' },
 } as const;
 
-export function DisplaySettings({ target, close, apply }: SettingsProps) {
-  const [config, setConfig] = useState(target.session?.config ?? DEFAULT_CONFIG);
+export function DisplaySettings({ target, initial, close, apply }: SettingsProps) {
+  const [config, setConfig] = useState(initial);
   const interrupted = target.session?.connected === false;
   const restart = interrupted || !!target.session && needsRestart(target.session.config, config);
   const valid = config.width * config.height <= 4096 * 2160;
@@ -43,7 +45,10 @@ export function DisplaySettings({ target, close, apply }: SettingsProps) {
   return <Modal open centered title={label('settings')} width={424} onCancel={close}
     okText={label(restart ? 'applyRestart' : 'apply')} cancelText={label('cancel')}
     okButtonProps={{ disabled: !valid }} onOk={() => apply(config)}>
-    <div className={styles.identity}><AppIcon app={target.app} /><strong>{target.app.name}</strong></div>
+    <div className={styles.displayIdentity}>
+      <div className={styles.identity}><AppIcon app={target.app} /><strong>{target.app.name}</strong></div>
+      <OrientationButton config={config} onChange={setConfig} />
+    </div>
     <div className={styles.settings}>
       <Radio.Group value={config.fit} onChange={event => setConfig({ ...config, fit: event.target.value === true })}
         aria-label={label('resolution')}>

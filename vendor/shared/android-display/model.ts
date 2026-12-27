@@ -37,6 +37,8 @@ export function filterApps(apps: AndroidApp[], sessions: Session[], preferences:
 }
 
 export function oriented(config: DisplayConfig, landscape: boolean): DisplayConfig {
+  // Swapping equal sides leaves a custom square display unchanged.
+  if (config.width === config.height) return { ...config, ...adaptiveSize(landscape, config, 1) };
   if (landscape === (config.width > config.height)) return config;
   return { ...config, width: config.height, height: config.width };
 }
@@ -53,8 +55,8 @@ export function scaledSize(source: Size, space: Size, zoom: number) {
 
 /** Keep orientation stable and align both dimensions to encoder-friendly multiples of eight. */
 export function adaptiveSize(landscape: boolean, space: Size, density: number) {
-  const source = oriented(DEFAULT_CONFIG, landscape);
-  const size = scaledSize(source, space, 0);
+  const bounds = landscape ? { width: space.height, height: space.width } : space;
+  const size = scaledSize(DEFAULT_CONFIG, bounds, 0);
   const short = Math.max(320, Math.min(1440, Math.min(size.width, size.height) * density));
   const long = Math.round(short * 16 / 9 / 8) * 8;
   const aligned = Math.round(short / 8) * 8;

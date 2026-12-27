@@ -66,7 +66,7 @@
 
 .head, .tools { padding-inline: 14px; flex: none; }
 .head { padding-top: 12px; }
-.crumbs, .title, .devices, .footer, .identity, .manage header, .connection, .warning {
+.crumbs, .title, .devices, .footer, .identity, .displayIdentity, .manage header, .connection, .warning {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -244,21 +244,53 @@
   &[data-full=true] { position: fixed; inset: 0; z-index: 1000; width: 100%; height: 100%; }
 }
 .page .toolbar {
-  flex-wrap: wrap;
   gap: 3px;
   padding: 5px 10px;
   border-bottom: 1px solid var(--app-border);
   > span { display: inline-flex; }
   button.action { color: var(--app-ink); }
-  .resolution { font-size: var(--metadata); color: var(--app-muted); font-variant-numeric: tabular-nums; }
+  button.orientation {
+    min-width: 2.15em;
+    height: 2.15em;
+    padding-inline: .55em;
+    gap: .4em;
+    color: var(--app-ink);
+    background: var(--selected);
+    border: 0;
+    box-shadow: none;
+    svg { color: var(--accent); }
+    .orientationTitle { overflow: hidden; text-overflow: ellipsis; }
+    &:hover:enabled { background: var(--hover); color: var(--app-ink); }
+    &:disabled { opacity: .45; }
+  }
+  .resolution {
+    font-size: var(--metadata);
+    color: var(--app-muted);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
   .divider { width: 1px; height: 1.25em; margin-inline: 5px; background: var(--app-border); }
   .toolbarSpace { flex: 1; }
 }
-@container display-panel (max-width: 490px) {
+.horizontal { transform: rotate(90deg); }
+@container display-panel (max-width: 490px) or (max-width: 36em) {
   .page .toolbar { gap: 1px; padding: 4px; .resolution, .divider { display: none; } }
 }
-@container display-panel (max-width: 320px) {
+@container display-panel (max-width: 30em) {
+  .page .toolbar button.action { width: 1.9em; }
+}
+@container display-panel (max-width: 23em) {
+  .page .toolbar button.orientation { width: 2.15em; padding: 0; }
+  .orientationTitle { display: none; }
+}
+@container display-panel (max-width: 320px) or (max-width: 19em) {
   .page .toolbar .global { display: none; }
+}
+@container display-panel (max-width: 15em) {
+  .page .toolbar {
+    flex-wrap: wrap;
+    button.action { width: 1.65em; }
+  }
 }
 .controls {
   flex: none;
@@ -369,7 +401,22 @@
   svg { width: 2.8em; height: 2.8em; stroke-width: 1.45; }
 }
 
-.identity { margin: 14px 0; strong { overflow-wrap: anywhere; } }
+.identity {
+  margin: 14px 0;
+  strong { min-width: 0; overflow-wrap: anywhere; }
+}
+.displayIdentity {
+  margin: 14px 0;
+  flex-wrap: wrap;
+  .identity { min-width: 0; margin: 0; }
+  .orientation {
+    margin-inline-start: auto;
+    max-width: 100%;
+    height: auto;
+    min-height: 2.15em;
+    white-space: normal;
+  }
+}
 .details {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);

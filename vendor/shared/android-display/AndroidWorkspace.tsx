@@ -175,7 +175,7 @@ export default function AndroidWorkspace(props: WorkspaceProps) {
       chooseLocal={props.chooseLocal && (() => { setHosts(false); props.chooseLocal?.(); })}
       choose={id => { setHosts(false); props.chooseComputer(id); }} onClose={() => setHosts(false)} />}
     {info && <AppInfo target={ws.target(info.app, info.serial)} close={() => setInfo(undefined)} />}
-    {display && <DisplaySettings target={display} close={() => setSettings(undefined)}
+    {display && <DisplaySettings target={display} initial={ws.configFor(display)} close={() => setSettings(undefined)}
       apply={config => { setSettings(undefined); ws.open(display, config); }} />}
   </section>;
 }

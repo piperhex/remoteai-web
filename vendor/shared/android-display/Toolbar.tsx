@@ -1,13 +1,18 @@
 import { Dropdown, Popover, Slider, Tooltip, type MenuProps } from 'antd';
 import { Activity, ArrowLeft, Camera, Check, Ellipsis, Fullscreen, House, Minimize, PanelsTopLeft, RefreshCw,
-  RotateCw, Settings2, SquareStack, Volume2, VolumeX, ZoomIn, type LucideIcon } from 'lucide-react';
+  Settings2, SquareStack, Volume2, VolumeX, ZoomIn, type LucideIcon } from 'lucide-react';
 import { label } from './model';
+import { OrientationButton } from './OrientationButton';
+import type { DisplayConfig } from './protocol';
 import type { Video } from './useVideo';
 import styles from './workspace.module.less';
 
-export type Action = 'rotate' | 'capture' | 'settings' | 'fullscreen' | 'restart' | 'stats';
+export type Action = 'capture' | 'settings' | 'fullscreen' | 'restart' | 'stats';
 interface Props {
   video: Video;
+  config: DisplayConfig;
+  busy: boolean;
+  rotate: (config: DisplayConfig) => void;
   zoom: number;
   setZoom: (zoom: number) => void;
   fullscreen: boolean;
@@ -72,7 +77,7 @@ export function Toolbar(props: Props) {
     <Tool title={label('home')} icon={House} global />
     <Tool title={label('tasks')} icon={SquareStack} global />
     <span className={styles.divider} />
-    <Tool title={label('rotate')} icon={RotateCw} onClick={() => act('rotate')} disabled={!video.size} />
+    <OrientationButton config={props.config} onChange={props.rotate} disabled={props.busy || !video.size} />
     <Tool title={label('capture')} icon={Camera} onClick={() => act('capture')} disabled={!video.size} />
     <Volume video={video} />
     <Zoom zoom={props.zoom} setZoom={props.setZoom} />

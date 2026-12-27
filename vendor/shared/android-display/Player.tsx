@@ -2,8 +2,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Button, ConfigProvider, Spin } from 'antd';
 import { Maximize2, RefreshCw } from 'lucide-react';
 import { saveLoungeImage } from '../lounge/saveImage';
-import { label, oriented, scaledSize } from './model';
-import type { AndroidClient, Session } from './protocol';
+import { adaptiveSize, label, scaledSize } from './model';
+import type { AndroidClient, DisplayConfig, Session } from './protocol';
 import { Toolbar, type Action } from './Toolbar';
 import { useVideo } from './useVideo';
 import { DragPreview, usePreviewSource } from './windows/DragPreview';
@@ -77,19 +77,21 @@ export function Player({ client, session, workspace: ws, settings, screen, previ
   const incoming = ws.incoming?.active === session.id ? ws.incoming.token : undefined;
   const multiple = ws.layout.windows.some(view => view.id !== ws.window?.id && !!view.selected);
   const video = useVideo(client, session, { visible: ws.visible, port: ws.port, frozen, ticket: incoming,
-    multiple, volumeKey: [ws.scope, session.serial, 'volume', session.app.package].join('/') });
+    multiple, resizeToFit: ws.resizeToFit,
+    volumeKey: [ws.scope, session.serial, 'volume', session.app.package].join('/') });
   const target = { app: session.app, serial: session.serial, session };
   const size = scaledSize(video.size ?? session.config, video.space, zoom);
   const restart = () => ws.open(target, undefined, true);
+  const rotate = (config: DisplayConfig) => {
+    if (!config.fit) return ws.open(target, config);
+    const next = adaptiveSize(config.width > config.height, video.space, window.devicePixelRatio || 1);
+    ws.open(target, { ...config, ...next });
+  };
   const act = (action: Action) => {
     if (action === 'stats') return setStats(!stats);
     if (action === 'fullscreen') return screen.toggle();
     if (action === 'restart') return restart();
     if (action === 'settings') { screen.leave(); return settings(target); }
-    if (action === 'rotate') {
-      const { width, height } = session.config;
-      return ws.open(target, oriented(session.config, width <= height));
-    }
     if (action === 'capture' && video.canvas.current) {
       setCaptureError(false);
       const image = video.canvas.current.toDataURL('image/png');
@@ -104,7 +106,8 @@ export function Player({ client, session, workspace: ws, settings, screen, previ
     <ConfigProvider getPopupContainer={() => screen.panel.current ?? document.body}>
       <div className={styles.controls} data-locked={frozen || !!incoming}
         ref={node => { if (node) node.inert = frozen || !!incoming; }}>
-        <Toolbar video={video} act={act} stats={stats} zoom={zoom} setZoom={setZoom} fullscreen={screen.full} />
+        <Toolbar video={video} act={act} stats={stats} zoom={zoom} setZoom={setZoom} fullscreen={screen.full}
+          config={session.config} busy={ws.busy} rotate={rotate} />
       </div>
       <div className={styles.stage}>
         <div className={styles.area} ref={video.area} data-zoom={!!zoom}>
