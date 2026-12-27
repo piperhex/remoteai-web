@@ -86,6 +86,7 @@ import { AgreementConsent } from '../../../shared/legal/AgreementConsent';
 import { useAgreementConsent } from '../../../shared/legal/useAgreementConsent';
 
 const WebRemoteDesktopPage = lazy(() => import('./chat/WebRemoteDesktopPage'));
+const Webhooks = lazy(() => import('./discovery/Webhooks'));
 const PULL_REFRESH_TEXT = {
   get pulling() { return t("client.accounts.pullToRefresh"); },
   get canRelease() { return t("client.accounts.releaseToRefresh"); },
@@ -341,13 +342,15 @@ function AppShell() {
   const { page, previousPage, profile, accounts, devices, phones, refreshing, error }
     = useAppSelector((state) => state.data);
   const [desktopDeviceId, setDesktopDeviceId] = useState<string>();
+  const [inboxThread, setInboxThread] = useState<{ scope: string; deviceId: string; threadId: string }>();
+  useEffect(() => { if (page !== 'chat') setInboxThread(undefined); }, [page]);
   const [settingsSearchHost, setSettingsSearchHost] = useState<HTMLDivElement | null>(null);
   useEffect(() => { setDesktopDeviceId(undefined); }, [page, session?.baseUrl, session?.email]);
   useSyncDownloadAccount(session ? downloadOwner(session) : '');
   useMailDownloads(session);
   const desktopLayout = useDesktopLayout();
   useEffect(() => {
-    if (!desktopLayout && page === 'android-display') dispatch(pageChanged('discover'));
+    if (!desktopLayout && (page === 'android-display' || page === 'webhooks')) dispatch(pageChanged('discover'));
     if (desktopLayout && page === 'port-mappings') dispatch(pageChanged('discover'));
   }, [desktopLayout, dispatch, page]);
   const pins = useDiscoveryPins(discoveryPreferences);
@@ -443,7 +446,7 @@ function AppShell() {
 
   const pageDescriptions: Record<Exclude<AppPage,
     'chat' | 'downloads' | 'lounge' | 'browser' | 'mailbox' | 'token-summary' | 'files' | 'ssh' | 'mind-map' | 'notes'
-    | 'remote-desktop' | 'ports' | 'port-mappings' | 'android-display' | 'boards' | 'workbooks'
+    | 'remote-desktop' | 'ports' | 'port-mappings' | 'android-display' | 'webhooks' | 'boards' | 'workbooks'
     | 'presentations' | 'settings'>, string> = {
     accounts: t("client.app.welcomeBackYourAccountsAtAGlance"),
     discover: t('client.discovery.title'),
@@ -457,7 +460,7 @@ function AppShell() {
     mailUnread={mailUnread} pins={pins} onOpen={card => {
       openDiscoveryTool(card);
       // These cards are not registered in the discovery analytics contract.
-      if (card === 'android-display' || card === 'presentations') return;
+      if (card === 'android-display' || card === 'presentations' || card === 'webhooks') return;
       // Sidebar shortcuts use openDiscoveryTool too. Only the list reports a card click.
       const platform = desktopLayout ? 'web-desktop' : 'web-mobile';
       void apiJson<void>('/api/v1/discovery/clicks', {
@@ -477,6 +480,13 @@ function AppShell() {
     discover: discoveryPage, 'token-summary': discoveryPage, ssh: null, files: null, ports: null,
     'port-mappings': <PortMappingsPage onBack={() => dispatch(pageChanged('discover'))} />,
     'android-display': null,
+    webhooks: session && desktopLayout && <Suspense fallback={null}>
+      <Webhooks session={session} onBack={() => dispatch(pageChanged('discover'))}
+        onOpenThread={(deviceId, threadId) => {
+          setInboxThread({ scope: downloadOwner(session), deviceId, threadId });
+          dispatch(pageChanged('chat'));
+        }} />
+    </Suspense>,
     downloads: session && <><WebSyncDownloads session={session} devices={devices} />
       <DownloadManagerPage owner={downloadOwner(session)} fromDiscovery={downloadsBack.current === 'discover'}
         onOpenMap={read => { mindMap.openDownload(read); dispatch(pageChanged('mind-map')); }}
@@ -495,7 +505,7 @@ function AppShell() {
     || page === 'android-display';
   const shellClass = ['app-shell', chatPageActive && 'chat-active',
     page === 'remote-desktop' && 'remote-desktop-active', page === 'mind-map' && 'mind-map-active',
-    page === 'boards' && 'boards-active',
+    page === 'boards' && 'boards-active', page === 'webhooks' && 'webhooks-active',
     (page === 'notes' || page === 'workbooks' || page === 'presentations') && 'notes-active',
     page === 'lounge' && 'lounge-active', page === 'mailbox' && 'mailbox-active', page === 'browser' && 'browser-active',
     (page === 'discover' || page === 'token-summary') && 'discovery-active',
@@ -563,7 +573,7 @@ function AppShell() {
       {page !== 'chat' && page !== 'downloads' && page !== 'lounge' && page !== 'browser' && page !== 'mailbox'
         && page !== 'token-summary' && page !== 'files' && page !== 'ssh' && page !== 'remote-desktop' && page !== 'mind-map'
         && page !== 'notes' && page !== 'boards' && page !== 'ports' && page !== 'workbooks'
-        && page !== 'android-display' && page !== 'presentations' && page !== 'port-mappings'
+        && page !== 'android-display' && page !== 'presentations' && page !== 'port-mappings' && page !== 'webhooks'
         && <header className="desktop-topbar"><div>
         <span>{pageTitle}</span>{page !== 'settings' && <strong>{pageDescriptions[page]}</strong>}</div>
         {desktopLayout && page === 'settings' && <div className="settings-search-host" ref={setSettingsSearchHost} />}
@@ -579,6 +589,7 @@ function AppShell() {
         <PrimaryPagePager page={page} onChange={selectTab} pages={{
           chat: session && <ChatPage key={session.baseUrl + session.email} phones={phones}
             session={session} devices={devices}
+            inboxThread={inboxThread?.scope === downloadScope ? inboxThread : undefined}
             focusMode={{ focused: chatFocused, onToggleFocus: () => setChatFocused(value => !value) }}
             reportChatUnread={unreadBadge.reportChatUnread}
             hideCompanionPet={page === 'remote-desktop'}
@@ -596,7 +607,7 @@ function AppShell() {
           accounts: otherPages.accounts, discover: discoveryPage, settings: otherPages.settings,
         }}>
         {isDiscoveryPage(page)
-          && !['files', 'ports', 'port-mappings', 'android-display', 'downloads', 'token-summary', 'lounge', 'totp',
+          && !['files', 'ports', 'port-mappings', 'android-display', 'webhooks', 'downloads', 'token-summary', 'lounge', 'totp',
             'devices', 'ssh', 'browser', 'mailbox', 'mind-map', 'notes', 'boards', 'workbooks', 'presentations']
             .includes(page)
           && <DiscoveryBackButton onBack={() => dispatch(pageChanged('discover'))} />}

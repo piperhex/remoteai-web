@@ -1,5 +1,6 @@
 import { t, useLanguage } from '../../localization/browserClient';
 import { useState } from 'react';
+import { projectConfirmation, ProjectPermission } from '../../cli-gui/ProjectPermission';
 import type { ApprovalReply, GuiEvent } from './types';
 
 export function ChatApproval({ event, ready, respond }: {
@@ -10,6 +11,7 @@ export function ChatApproval({ event, ready, respond }: {
   const [busy, setBusy] = useState(false);
   const { params, method, id } = event;
   if (id == null) return null;
+  const project = projectConfirmation(event);
   const questions = params.questions ?? [];
   const isQuestion = method === 'item/tool/requestUserInput';
   const send = async (decision: 'accept' | 'decline' | 'cancel') => {
@@ -21,6 +23,7 @@ export function ChatApproval({ event, ready, respond }: {
   };
   return <section className="chat-approval" aria-label={isQuestion ? t("client.chat.moreInformationNeeded") : t("client.chat.yourApprovalIsNeeded")}>
     <h2>{isQuestion ? t("client.chat.moreInformationNeeded") : t("client.chat.yourApprovalIsNeeded")}</h2>
+    {project && <ProjectPermission {...project} remote />}
     {params.reason && <p className="chat-muted">{params.reason}</p>}
     {params.command && <pre>{params.command}</pre>}
     {(params.cwd || params.grantRoot) && <p className="chat-muted">{params.cwd || params.grantRoot}</p>}

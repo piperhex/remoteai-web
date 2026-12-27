@@ -47,10 +47,11 @@ const AndroidWorkspace = lazy(() => import('../../../../shared/android-display/A
 const DesktopSshPage = lazy(() => import('../discovery/DesktopSshPage'));
 const WebCompanionPet = lazy(() => import('./WebCompanionPet'));
 
-interface PetThreadRequest { deviceId: string; threadId: string; requestId: string }
+interface ThreadRequest { deviceId: string; threadId: string; requestId: string }
 type ReportPetComputer = (deviceId: string, computer?: PetComputer) => void;
 
 interface Props {
+  inboxThread?: Pick<ThreadRequest, 'deviceId' | 'threadId'>;
   phones?: ChatComputer[]; phone?: ChatComputer;
   focusMode: GuiFocusMode;
   reportChatUnread?: ReportChatUnread;
@@ -66,7 +67,7 @@ interface Props {
   acceptBrowserAnnotation?: boolean;
 }
 
-export function ChatPage({ session, devices, phones: targets = [], active, openAccounts, deviceDesktop, focusMode,
+export function ChatPage({ session, devices, phones: targets = [], active, openAccounts, deviceDesktop, focusMode, inboxThread,
   tokenSummary, closeTokenSummary, filesBack, portsBack, androidBack, sshDiscovery, closeSshDiscovery,
   acceptDownload, acceptBrowserAnnotation, reportChatUnread, hideCompanionPet }: Props) {
   useLanguage();
@@ -98,8 +99,8 @@ export function ChatPage({ session, devices, phones: targets = [], active, openA
   useBrowserPetShortcut(desktop && !hideCompanionPet && !deviceDesktop);
   const showPet = petEnabled && desktop && !hideCompanionPet && !deviceDesktop;
   const [petComputers, setPetComputers] = useState<PetComputer[]>([]);
-  const [petThread, setPetThread] = useState<PetThreadRequest>();
-  const petRequestId = useRef(0);
+  const [requestedThread, setRequestedThread] = useState<ThreadRequest>();
+  const requestId = useRef(0);
   const reportPetComputer = useCallback<ReportPetComputer>((id, computer) => {
     setPetComputers(previous => {
       const others = previous.filter(entry => entry.deviceId !== id);
@@ -107,10 +108,16 @@ export function ChatPage({ session, devices, phones: targets = [], active, openA
       return others.length === previous.length ? previous : others;
     });
   }, []);
-  const openPetThread = (id: string, threadId: string) => {
+  const openThread = useCallback((id: string, threadId: string) => {
     setSelection(undefined);
-    setPetThread({ deviceId: id, threadId, requestId: String(++petRequestId.current) });
+    setRequestedThread({ deviceId: id, threadId, requestId: String(++requestId.current) });
     setDeviceId(id);
+  }, []);
+  useEffect(() => {
+    if (inboxThread) openThread(inboxThread.deviceId, inboxThread.threadId);
+  }, [inboxThread, openThread]);
+  const openPetThread = (id: string, threadId: string) => {
+    openThread(id, threadId);
     dispatch(pageChanged('chat'));
   };
   const hosts = useSshHosts(scope);
@@ -121,7 +128,7 @@ export function ChatPage({ session, devices, phones: targets = [], active, openA
     if (id === device?.deviceId) {
       setDeviceId(null);
       setSelection(undefined);
-      setPetThread(undefined);
+      setRequestedThread(undefined);
     }
     if (deviceDesktop?.deviceId === id) deviceDesktop.close();
     release(id);
@@ -130,7 +137,7 @@ export function ChatPage({ session, devices, phones: targets = [], active, openA
     const host = devices.find(entry => entry.deviceId === id);
     if (target && (!host?.online || !phones.some(item => item.deviceId === target.deviceId))) return;
     setSelection(target);
-    setPetThread(undefined);
+    setRequestedThread(undefined);
     setDeviceId(id);
   };
   return <section className="chat-page" hidden={!active && !preview} aria-label={t("client.chat.codexChat")}>
@@ -153,7 +160,7 @@ export function ChatPage({ session, devices, phones: targets = [], active, openA
           focusMode={focusMode}
           reportChatUnread={reportChatUnread}
           reportPetComputer={showPet ? reportPetComputer : undefined}
-          requestedThread={selected && petThread?.deviceId === chatDevice?.deviceId ? petThread : undefined}
+          requestedThread={selected && requestedThread?.deviceId === chatDevice?.deviceId ? requestedThread : undefined}
           deviceDesktop={deviceDesktop?.deviceId === chatDevice?.deviceId ? deviceDesktop : undefined}
           acceptBrowserAnnotation={acceptBrowserAnnotation && selected}
           acceptDownload={acceptDownload && selected}
@@ -175,7 +182,7 @@ function WebChat({ session, device, selected, reportHost, reportPetComputer, req
   disconnect: (id: string) => void;
   device?: RemoteDevice; selected: boolean; reportHost: ReportSshHost; chooseDevice: ChooseDevice;
   deviceRefresh: ComputerListRefresh;
-  reportPetComputer?: ReportPetComputer; requestedThread?: PetThreadRequest;
+  reportPetComputer?: ReportPetComputer; requestedThread?: ThreadRequest;
 }) {
   const target = useChatTarget(selected && Boolean(device), props.phone, device?.deviceId);
   const { phone } = target;

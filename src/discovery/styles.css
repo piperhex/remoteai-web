@@ -15,6 +15,7 @@
 .discovery-label { flex: 1; min-width: 0; font-size: 17px; line-height: 1.53; overflow-wrap: anywhere; }
 .discovery-devices > svg:first-child { color: var(--app-info, #3984db); }
 .discovery-mailbox > svg:first-child,
+.discovery-webhooks > svg:first-child,
 .discovery-android-display > svg:first-child,
 .discovery-ports > svg:first-child,
 .discovery-boards > svg:first-child,
@@ -49,6 +50,12 @@
   .mind-map-active .mobile-tabbar { position: static; flex: none; }
 }
 .mailbox-active .main-content { padding: 0; min-width: 0; }
+.app-shell.webhooks-active { height: 100dvh; min-height: 0; overflow: hidden; }
+.webhooks-active .main-content { padding: 0; min-width: 0; }
+.webhooks-active .content-shell, .webhooks-active .main-content,
+.webhooks-active .primary-page-viewport, .webhooks-active .primary-page-track {
+  display: flex; flex-direction: column; flex: 1; min-height: 0; height: 100%;
+}
 .app-shell:is(.notes-active, .boards-active) {
   height: var(--chat-height, 100dvh); min-height: 0; overflow: hidden;
 }

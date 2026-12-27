@@ -17,7 +17,8 @@ export function TaskReviewPanel({ turn }: { turn: Turn }) {
   useLanguage();
   const model = useTaskReview(turn);
   const read = useContext(DetailsContext)?.readSavedReview;
-  const threadId = useTaskReviewContext()?.threadId;
+  const context = useTaskReviewContext();
+  const threadId = context?.threadId;
   const comment = model.comment;
   return <div className="chat-review-panel">
     {!model.enabled && <p className="chat-review-notice">{t("client.taskReview.connectToYourComputerToRunChecksSendFeedbackOr")}</p>}
@@ -33,7 +34,8 @@ export function TaskReviewPanel({ turn }: { turn: Turn }) {
           turnId={turn.id} renderDiff={file => <ChatDiffContent file={file} onComment={model.selectLine} />} />
         : <ChatDiff files={completedTurnFiles(turn)} onComment={model.selectLine} />}
     </section>
-    <TaskReviewRestore model={model} />
+    {/* The agent has no local undo journal for the project PC. */}
+    {!context?.projectComputer && <TaskReviewRestore model={model} />}
     <TaskReviewDelivery model={model} turn={turn} />
     {comment && <AdaptiveSheet open title={t("client.taskReview.reviewFeedback")} width={400} onClose={model.closeComment}>
       <div className="chat-review-form">

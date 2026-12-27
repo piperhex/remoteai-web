@@ -1,0 +1,113 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import type { MessageKey } from '../localization/messages';
+import { failure, type Draft, type Edit, type InboxEntry, type IssuedKey, type Snapshot,
+  type Webhook, type WebhookClient } from './protocol';
+
+export const INBOX_CHANGED = 'remoteai:webhook-message';
+const REFRESH_MS = 15_000;
+
+export type Dialog =
+  | { kind: 'create' }
+  | { kind: 'rotate' | 'delete'; hook: Webhook }
+  | { kind: 'remove'; entry: InboxEntry }
+  | { kind: 'forward'; entry: InboxEntry; append: boolean }
+  | { kind: 'issued'; credentials: IssuedKey; rotated: boolean };
+
+function useDashboard(client: WebhookClient) {
+  const [snapshot, setSnapshot] = useState<Snapshot>();
+  const [problem, setProblem] = useState<MessageKey>();
+  const [loading, setLoading] = useState(false);
+  const running = useRef(false);
+  const again = useRef(false);
+  const generation = useRef(0);
+  const refresh = useCallback(async (manual = true) => {
+    if (running.current) {
+      if (manual) again.current = true;
+      return;
+    }
+    running.current = true;
+    if (manual) setLoading(true);
+    const request = generation.current;
+    try {
+      const data = await client.snapshot();
+      if (request !== generation.current) return;
+      setSnapshot(data);
+      setProblem(undefined);
+    } catch (error) {
+      if (request === generation.current) setProblem(failure(error));
+    } finally {
+      running.current = false;
+      setLoading(false);
+      if (again.current) {
+        again.current = false;
+        void refresh(false);
+      }
+    }
+  }, [client]);
+
+  useEffect(() => {
+    void refresh();
+    const changed = () => { void refresh(); };
+    const check = () => { if (!document.hidden) void refresh(false); };
+    const timer = window.setInterval(check, REFRESH_MS);
+    window.addEventListener(INBOX_CHANGED, changed);
+    document.addEventListener('visibilitychange', check);
+    return () => {
+      generation.current++;
+      again.current = false;
+      window.clearInterval(timer);
+      window.removeEventListener(INBOX_CHANGED, changed);
+      document.removeEventListener('visibilitychange', check);
+    };
+  }, [refresh]);
+  return { snapshot, problem, loading, refresh };
+}
+
+export function useWebhooks(client: WebhookClient, openThread: (id: string) => void) {
+  const dashboard = useDashboard(client);
+  const [tab, setTab] = useState<'inbox' | 'hooks'>('inbox');
+  const [selected, setSelected] = useState<string>();
+  const [dialog, setDialog] = useState<Dialog>();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<MessageKey>();
+  const submitting = useRef(false);
+  const open = (next?: Dialog) => {
+    setDialog(next);
+    setError(undefined);
+  };
+  const changeTab = (next: typeof tab, id?: string) => {
+    setTab(next);
+    setSelected(id);
+    setError(undefined);
+  };
+  const submit = async (operation: () => Promise<Dialog | void>) => {
+    if (submitting.current) return;
+    submitting.current = true;
+    setBusy(true);
+    setError(undefined);
+    try {
+      const next = await operation();
+      open(next || undefined);
+      void dashboard.refresh();
+    } catch (cause) {
+      setError(failure(cause));
+    } finally {
+      setBusy(false);
+      submitting.current = false;
+    }
+  };
+  const issue = (input: { name: string } | { id: string }) => submit(async () => {
+    const rotated = 'id' in input;
+    const credentials = rotated ? await client.rotate(input.id) : await client.create(input.name);
+    changeTab('hooks', credentials.id);
+    return { kind: 'issued', credentials, rotated };
+  });
+  const edit = (action: Edit, id: string) => submit(async () => {
+    await client.edit(action, id);
+    if (action === 'delete' || action === 'remove') setSelected(undefined);
+  });
+  const forward = (draft: Draft) => submit(async () => { await client.forward(draft); });
+  return { ...dashboard, client, tab, changeTab, selected, select: setSelected, dialog, open, busy, error,
+    issue, edit, forward, openThread };
+}
+export type Manager = ReturnType<typeof useWebhooks>;

@@ -1,21 +1,10 @@
 import { useState } from 'react';
-import { Button, Checkbox, Input, Radio, theme } from 'antd';
+import { Button, Checkbox, Input, Radio } from 'antd';
+import { projectAction, ProjectPermission } from './ProjectPermission';
 import { uiText } from '../localization/uiText';
 import type { CliPermission, CliRequest, CliSession } from './types';
 import { ShieldQuestion } from 'lucide-react';
 import styles from '../conversation/styles.module.less';
-
-function projectAction(tool: string) {
-  switch (tool) {
-    case 'mcp__remoteai_project__project_list': return uiText('client.chat.browseFiles');
-    case 'mcp__remoteai_project__project_read': return uiText('client.chat.readFile');
-    case 'mcp__remoteai_project__project_write':
-    case 'mcp__remoteai_project__project_edit': return uiText('client.shared.fileChanges');
-    case 'mcp__remoteai_project__project_execute': return uiText('client.chat.runCommand');
-    default: return tool.startsWith('mcp__remoteai_project__browser_')
-      ? uiText('client.desktopChromePlugin.chromeBrowserAssistant') : undefined;
-  }
-}
 
 export function CliPermissions({ session, busy, respond, remoteLayout = false }: {
   session: CliSession; busy: boolean; respond: (request: CliRequest) => Promise<void>; remoteLayout?: boolean;
@@ -32,7 +21,6 @@ function Permission({ permission, busy, submit, remoteLayout }: {
   permission: CliPermission; busy: boolean; remoteLayout: boolean;
   submit: (action: string, answers?: Record<string, string>) => Promise<void>;
 }) {
-  const { token } = theme.useToken();
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const answer = (question: string, value: string) => setAnswers(previous => ({ ...previous, [question]: value }));
   const project = projectAction(permission.title);
@@ -40,13 +28,10 @@ function Permission({ permission, busy, submit, remoteLayout }: {
   return <section className={remoteLayout ? 'chat-approval' : styles.approval} aria-label={uiText('client.cliGui.approval')}>
     {remoteLayout ? <h2>{uiText('client.chat.yourApprovalIsNeeded')}</h2>
       : <strong><ShieldQuestion size={17} />{uiText('client.chat.yourApprovalIsNeeded')}</strong>}
-    <p className={remoteLayout ? 'chat-muted' : undefined} style={project ? { margin: 0 } : undefined}>
-      {project ?? permission.title}
-    </p>
-    {permission.description && (project
-      ? <pre style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', margin: 0,
-        background: token.colorBgLayout, color: token.colorText }}>{permission.description}</pre>
-      : <p className={remoteLayout ? 'chat-muted' : undefined}>{permission.description}</p>)}
+    {project ? <ProjectPermission label={project} description={permission.description} remote={remoteLayout} /> : <>
+      <p className={remoteLayout ? 'chat-muted' : undefined}>{permission.title}</p>
+      {permission.description && <p className={remoteLayout ? 'chat-muted' : undefined}>{permission.description}</p>}
+    </>}
     {permission.questions?.map(question => <fieldset key={question.question} disabled={busy}>
       <legend>{question.question}</legend>
       {question.options.length > 0 && (question.multiple

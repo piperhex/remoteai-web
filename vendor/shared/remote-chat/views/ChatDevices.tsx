@@ -12,7 +12,9 @@ import { useChatSurfaceTheme } from './useChatSurfaceTheme';
 import './mobileChatDevices.less';
 
 export function ChatDevices({ devices, choose, chooseLocal, localDeviceId, localSystem, onClose, refresh,
-  phones, phone, agentHub }: {
+  phones, phone, agentHub, allowOffline }: {
+  /** Cloud-backed inboxes remain available when a desktop is disconnected. */
+  allowOffline?: boolean;
   agentHub?: boolean;
   phones?: ChatComputer[]; phone?: ChatComputer;
   devices: ChatComputer[]; choose: ChooseDevice; onClose: () => void; chooseLocal?: (target?: ChatComputer) => void;
@@ -71,7 +73,7 @@ export function ChatDevices({ devices, choose, chooseLocal, localDeviceId, local
           aria-pressed={isPhone ? phone?.deviceId === device.deviceId : undefined}
           aria-label={isPhone ? t('client.phoneChat.choose', { phone: device.name }) : `${device.name} ${status}`}
           aria-description={isPhone ? undefined : computerDetails(device)}
-          disabled={!isPhone && !device.online} onClick={select}>
+          disabled={!allowOffline && !isPhone && !device.online} onClick={select}>
           {isPhone && !agentHub && <Smartphone size={18} />}
           <ComputerIdentity name={<strong>{device.name}</strong>} device={device} />
           <span data-presence={isLocal ? undefined : device.online ? 'online' : 'offline'}>{status}</span>
