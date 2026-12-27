@@ -111,6 +111,13 @@
 .lounge-send:disabled { opacity: .45; cursor: default; }
 .lounge-composer-error, .lounge-composer-notice { max-width: 400px; font-size: 12px; margin: 4px 0 10px; }
 .lounge-composer-error { color: #dc5454; }
+.lounge-failed-draft { display: flex; align-items: center; gap: 8px; }
+.lounge-failed-draft span { flex: 1; color: var(--lounge-muted); overflow: hidden; text-overflow: ellipsis;
+  white-space: nowrap; }
+.lounge-failed-draft button { border: 0; background: transparent; color: var(--lounge-blue, var(--app-accent, #168da2));
+  font: inherit; padding: 6px 4px; cursor: pointer; }
+.lounge-failed-draft button:disabled { opacity: .45; cursor: default; }
+.lounge-mobile .lounge-failed-draft button { min-width: 44px; min-height: 44px; }
 .lounge-composer-notice { color: var(--lounge-muted); }
 .lounge-emoji-picker { display: grid; grid-template-columns: repeat(6, 36px); gap: 4px; max-width: 400px; }
 .lounge-emoji-picker button { font-size: 22px; border: 0; background: transparent; cursor: pointer; padding: 5px; }

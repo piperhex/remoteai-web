@@ -1,9 +1,10 @@
 import { useEffect, useState, type SetStateAction } from 'react';
 import type { LoungeController } from './controller';
-import type { LoungeDraft, LoungeSnapshot } from './types';
+import type { LoungeSnapshot } from './types';
+import type { ComposerDraft } from './useComposerDraft';
 
-const EMPTY_DRAFT: LoungeDraft = { text: '', images: [] };
-interface DraftEntry { value: LoungeDraft; deletedAt: number }
+const EMPTY_DRAFT: ComposerDraft = { text: '', images: [] };
+interface DraftEntry { value: ComposerDraft; deletedAt: number }
 
 /** Keep drafts within the signed-in account and invalidate them when a conversation is deleted. */
 export function useLoungeDrafts(controller: LoungeController, state: LoungeSnapshot) {
@@ -27,7 +28,7 @@ export function useLoungeDrafts(controller: LoungeController, state: LoungeSnaps
     });
   }, [controller, userId, state.deletedConversations]);
 
-  const change = (update: SetStateAction<LoungeDraft>) => setStored(current => {
+  const change = (update: SetStateAction<ComposerDraft>) => setStored(current => {
     const latest = controller.snapshot();
     if (current.controller !== controller || current.userId !== userId || latest.user?.id !== userId
       || (latest.deletedConversations?.[conversation] ?? 0) !== deletedAt) return current;

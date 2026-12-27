@@ -7,7 +7,6 @@ import { attachmentByteLimit } from './attachments';
 import { useLoungeAttachmentLimit } from './useLoungeAttachmentLimit';
 import { prepareImage } from './images';
 import { LoungeEmojiPicker } from './LoungeEmojiPicker';
-import { sendError } from './contacts';
 import type { LoungeReply } from './reply';
 import { LoungeReplyPreview } from './LoungeReplyPreview';
 import { useComposerDraft, type ComposerDraftState } from './useComposerDraft';
@@ -28,7 +27,8 @@ export function LoungeComposer({ connected, send, onHistory, mobile = false, rep
   composerRef?: Ref<LoungeComposerHandle>;
   assistance?: ReactNode; direct?: boolean; filesAvailable?: boolean;
 }) {
-  const { text, setText, images, setImages, clearSent } = useComposerDraft(draftState);
+  const editor = useComposerDraft(draftState);
+  const { text, setText, images, setImages, busy, failed } = editor;
   const imageLimit = useLoungeAttachmentLimit('image', direct);
   const [extras, setExtras] = useState(false);
   const [emojiOpen, setEmojiOpen] = useState(false);
@@ -37,7 +37,6 @@ export function LoungeComposer({ connected, send, onHistory, mobile = false, rep
     onOverlayChange?.(extras || editingImage || !mobile && emojiOpen);
     return () => onOverlayChange?.(false);
   }, [extras, editingImage, emojiOpen, mobile, onOverlayChange]);
-  const [busy, setBusy] = useState(false);
   const [processing, setProcessing] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
@@ -45,7 +44,7 @@ export function LoungeComposer({ connected, send, onHistory, mobile = false, rep
   const emojiHeight = useMobileEmojiHeight(mobile, textarea);
   const picker = useRef<HTMLInputElement>(null);
   const adding = useRef(false);
-  const submitting = useRef(false);
+  const composing = useRef(false);
   const selection = useRef({ start: text.length, end: text.length });
   useEffect(() => {
     if (!mobile || !emojiOpen) return;
@@ -63,7 +62,7 @@ export function LoungeComposer({ connected, send, onHistory, mobile = false, rep
   }, [mobile, text]);
 
   const addImages = async (files: File[]) => {
-    if (!files.length || adding.current || submitting.current || editingImage) return;
+    if (!files.length || adding.current || busy || editingImage) return;
     if (images.length + files.length > MAX_IMAGES) { setError('client.lounge.tooManyImages'); return; }
     adding.current = true; setProcessing(true); setError(''); setNotice('');
     try {
@@ -78,19 +77,15 @@ export function LoungeComposer({ connected, send, onHistory, mobile = false, rep
     } catch (failure) { setError(failure instanceof Error ? failure.message : 'client.lounge.imageFailed'); }
     finally { adding.current = false; setProcessing(false); }
   };
-  const submit = async () => {
-    if (!connected || submitting.current || adding.current || editingImage || !text.trim() && !images.length) return;
-    if ([...text].length > MAX_TEXT) { setError('client.lounge.tooLong'); return; }
-    submitting.current = true; setBusy(true); setError('');
-    const sent = { text, images, reply };
-    try {
-      await send(sent); clearSent(sent); setNotice('');
-      if (reply && !draftState) cancelReply(reply);
-    }
-    catch (failure) {
-      setError(sendError(failure));
-    }
-    finally { submitting.current = false; setBusy(false); }
+  const disabled = !connected || busy || processing || editingImage;
+  const alert = error || editor.error;
+  const submit = async (retry = false) => {
+    if (disabled || adding.current) return;
+    if (!retry && [...text].length > MAX_TEXT) { setError('client.lounge.tooLong'); return; }
+    setError('');
+    if (!await editor.submit(send, retry, reply)) return;
+    setNotice('');
+    if (!retry && reply && !draftState) cancelReply(reply);
   };
   const insertEmoji = (emoji: string) => {
     const next = insertLoungeEmoji(text, selection.current, emoji);
@@ -156,14 +151,25 @@ export function LoungeComposer({ connected, send, onHistory, mobile = false, rep
       aria-label={t('client.lounge.message')}
       placeholder={t(mobile ? 'client.lounge.mobilePlaceholder' : 'client.lounge.placeholder')}
       onChange={event => setText(event.target.value)}
+      onCompositionStart={() => { composing.current = true; }}
+      onCompositionEnd={() => { composing.current = false; }}
       onSelect={event => { if (mobile && emojiOpen) return; selection.current = { start: event.currentTarget.selectionStart,
         end: event.currentTarget.selectionEnd }; }} onPaste={paste}
       onKeyDown={event => {
-        if (!mobile && event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing && event.keyCode !== 229) {
-          event.preventDefault(); void submit();
-        }
+        if (mobile || event.key !== 'Enter' || event.shiftKey || event.defaultPrevented) return;
+        if (composing.current || event.nativeEvent.isComposing || event.keyCode === 229) return;
+        event.preventDefault();
+        if (!event.repeat) void submit();
       }} />
-    {error && <p className="lounge-composer-error" role="alert">{t(error)}</p>}
+    {alert && <div className="lounge-composer-error" role="alert">
+      {t(alert)}
+      {failed && <div className="lounge-failed-draft">
+        <span>{failed.text.trim() || t('client.lounge.quotedImages', { count: failed.images.length })}</span>
+        <button type="button" disabled={disabled} onClick={() => void submit(true)}>
+          {t('client.lounge.historyRetry')}</button>
+        <button type="button" onClick={editor.dismiss}>{t('client.lounge.cancel')}</button>
+      </div>}
+    </div>}
     {notice && <p className="lounge-composer-notice">{t(notice)}</p>}
     {mobile && <button type="button" className="lounge-more" aria-label={t('client.lounge.more')}
       onClick={() => { textarea.current?.blur(); setEmojiOpen(false); setExtras(true); }}><Plus size={24} /></button>}
@@ -173,7 +179,7 @@ export function LoungeComposer({ connected, send, onHistory, mobile = false, rep
           if (event.button === 0 && document.activeElement === textarea.current) event.preventDefault();
         }}
         aria-label={t(busy ? 'client.lounge.sending' : 'client.lounge.send')}
-        disabled={!connected || busy || processing || editingImage || !text.trim() && !images.length}>
+        disabled={disabled || !text.trim() && !images.length}>
         {mobile ? <ArrowUp size={22} /> : <><Send size={16} />{t(busy ? 'client.lounge.sending' : 'client.lounge.send')}</>}
       </button></footer>
     {mobile && emojiOpen && <MobileLoungeEmojiPanel height={emojiHeight} insert={insertEmoji} />}
