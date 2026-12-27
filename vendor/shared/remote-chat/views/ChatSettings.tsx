@@ -1,3 +1,4 @@
+import { useContextSettingsSheet } from '../client/useContextSettingsSheet';
 import { displayError } from '../../localization/browserClient';
 import { t, useLanguage } from '../../localization/browserClient';
 import { useEffect, useState } from 'react';
@@ -49,11 +50,11 @@ export function ChatSettings({ models, selection, saving, ready, error, updateSe
   const external = !!cli && cli.state.engine !== 'codex';
   const desktop = useDesktopLayout();
   const [field, setField] = useState<SettingField | null>(null);
-  const [contextOpen, setContextOpen] = useState(false);
+  const context = useContextSettingsSheet(threadId, ready && !external);
   const [imagesOpen, setImagesOpen] = useState(false);
   useEffect(() => { if (!ready || external || !connection.images) setImagesOpen(false); },
     [ready, external, connection.images]);
-  const nestedOpen = field !== null || contextOpen || imagesOpen;
+  const nestedOpen = field !== null || context.open || imagesOpen;
   const warning = error === MODEL_CATALOG_TIMEOUT ? error : undefined;
   const notice = settingsNotice({ saving, ready, error });
   const fields = external ? cliSettingsFields(cli.state, ready, selection) : composerSettingsFields(models, selection);
@@ -69,10 +70,13 @@ export function ChatSettings({ models, selection, saving, ready, error, updateSe
   };
   const usage = <ChatUsage read={readUsage} active={!nestedOpen} ready={ready} tokenUsage={tokenUsage}
     card={!desktop} readConversationMetrics={readConversationMetrics} threadId={metricsId}
-    onContextSettings={threadId && !external ? () => setContextOpen(true) : undefined} />;
+    onContextSettings={threadId && !external ? context.show : undefined} />;
   return <ChatSettingsSheet hideHeader onClose={onClose}>
     <div className={`chat-settings${desktop ? '' : ' chat-settings-mobile'}`} aria-hidden={nestedOpen}>
       {!desktop && usage}
+      {context.saved && <p role="status" className="chat-muted" style={{ maxWidth: 400 }}>
+        {t('client.chatSettings.context.saved')}
+      </p>}
       {!hideProfile && <ChatProfileMenu {...connection} variant="settings" compact={!desktop} ready={ready}
         cliLocked={cliLocked} cliCwd={cwd} />}
       {!external && connection.images && <button type="button" className="chat-setting-entry"
@@ -96,7 +100,7 @@ export function ChatSettings({ models, selection, saving, ready, error, updateSe
       className="chat-image-accounts-sheet" onBack={() => setImagesOpen(false)} onClose={() => setImagesOpen(false)}>
       <ImageAccountSettings api={connection.images} compact textOnly={textOnlyChat(models, selection.model)} />
     </AdaptiveSheet>}
-    {contextOpen && threadId && <ChatContextSettings threadId={threadId} api={contextSettings}
-      onClose={() => setContextOpen(false)} />}
+    {context.open && threadId && <ChatContextSettings key={threadId} threadId={threadId} api={contextSettings}
+      onClose={context.close} onNextTurn={context.confirm} />}
   </ChatSettingsSheet>;
 }

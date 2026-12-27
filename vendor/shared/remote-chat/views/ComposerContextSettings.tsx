@@ -1,4 +1,4 @@
-import { displayError } from '../../localization/browserClient';
+import { useContextSaveNotice } from './useContextSaveNotice';
 import { useId, useState } from 'react';
 import { AutoComplete, Button, Input, Modal, Spin } from 'antd';
 import { CONTEXT_CAPACITY_PRESETS_K, type ContextSettingsApi } from '../contextSettings';
@@ -14,7 +14,8 @@ export function ComposerContextSettings({ threadId, api, onClose }: {
   const editor = useContextSettings(threadId, api);
   const [presetsOpen, setPresetsOpen] = useState(false);
   const id = useId();
-  const save = async () => { if (await editor.save()) onClose(); };
+  const notify = useContextSaveNotice(t);
+  const save = async () => { if (await editor.save(notify)) onClose(); };
   return <Modal open centered width={360} title={t("client.chat.conversationContext")}
     onCancel={() => { if (!editor.saving) onClose(); }}
     closable={editor.saving ? false : { 'aria-label': t("client.projectBrowser.close") }}
@@ -24,8 +25,7 @@ export function ComposerContextSettings({ threadId, api, onClose }: {
         onClick={() => { void save(); }}>{t("client.projectBrowser.save")}</Button>
     </>}>
     <div className="composer-context-settings">
-      <p className="composer-context-hint">
-        {t("client.chat.appliesToThisConversationImmediatelyAnActiveReplyWillPause")}</p>
+      {editor.hint && <p className="composer-context-hint">{t(editor.hint)}</p>}
       {editor.loading && <div role="status"><Spin size="small" /> {t("client.chat.loadingContextSettings")}</div>}
       {editor.loaded && <>
         <label htmlFor={id}>{t("client.chat.contextCapacityKTokens")}</label>
@@ -44,7 +44,7 @@ export function ComposerContextSettings({ threadId, api, onClose }: {
         </div>
         <p className="composer-context-hint">{t("client.chat.usageUpdatesAfterAReplyAvailableCapacityDependsOnModel")}</p>
       </>}
-      {editor.error && <div role="alert" className="chat-error">{displayError(editor.error)}
+      {editor.error && <div role="alert" className="chat-error">{t(editor.error)}
         {!editor.loaded && <Button type="link" size="small" onClick={editor.retry}>{t("client.terminal.retry")}</Button>}
       </div>}
     </div>

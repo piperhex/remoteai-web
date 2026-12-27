@@ -319,3 +319,67 @@ test('mobile cards fit all released languages and dark appearance', async ({ pag
   await expect(page.locator('.chat-usage-card')).toHaveCSS('background-color', 'rgb(18, 22, 20)');
   await page.screenshot({ path: info.outputPath('settings-dark.png'), animations: 'disabled' });
 });
+
+test('mobile context capacity takes effect next turn and persists when reopening', async ({ page }, info) => {
+  test.skip(info.project.name !== 'mobile', 'Phone settings');
+  await page.setViewportSize({ width: 393, height: 873 });
+  for (const [scheme, scale, label] of [['light', 1, 'light'], ['dark', 1.3, 'dark-large']] as const) {
+    await page.emulateMedia({ colorScheme: scheme });
+    await page.goto('e2e/chat-settings-harness.html?images=3', { waitUntil: 'domcontentloaded', timeout: 60_000 });
+    const entry = page.getByRole('button', { name: '对话上下文设置', exact: true });
+    await expect(entry).toBeVisible();
+    await page.evaluate(value => document.documentElement.style.setProperty('--app-font-scale', String(value)), scale);
+    await entry.tap();
+    const field = page.getByRole('textbox', { name: '上下文容量（K Token）' });
+    const hint = page.getByText('新容量从下一轮开始使用，不会打断当前回复。', { exact: false });
+    const saved = page.getByText('上下文容量已保存，下一轮生效。', { exact: true });
+    await expect(hint).toBeInViewport({ ratio: 1 });
+    const preset = page.getByRole('button', { name: '400K', exact: true });
+    await preset.tap();
+    await expect(field).toHaveValue('400');
+    await expect(preset).toHaveAttribute('aria-pressed', 'true');
+    const idle = page.getByRole('button', { name: '384K', exact: true });
+    const border = await idle.evaluate(node => getComputedStyle(node).borderColor);
+    await expect(preset).not.toHaveCSS('border-color', border);
+    const save = page.getByRole('button', { name: '保存', exact: true });
+    const cancel = page.getByRole('button', { name: '取消', exact: true });
+    expect((await save.boundingBox())!.width).toBeCloseTo((await cancel.boundingBox())!.width, 0);
+    expect((await save.boundingBox())!.height).toBeGreaterThanOrEqual(48);
+    const shot = (state: string) => page.screenshot({
+      path: info.outputPath('phone-' + label + '-' + state + '.png'), animations: 'disabled', caret: 'initial',
+    });
+    await shot('edit');
+    await save.tap();
+    await expect(field).toHaveCount(0);
+    await expect(saved).toBeInViewport({ ratio: 1 });
+    await shot('saved');
+    await entry.tap();
+    await expect(field).toHaveValue('400');
+    await page.getByRole('button', { name: '返回上一层' }).last().tap();
+    await expect(entry).toBeVisible();
+    await expect(saved).toHaveCount(0);
+  }
+});
+
+test('mobile context hints and confirmations work offline in the selected language', async ({ page }, info) => {
+  test.skip(info.project.name !== 'mobile', 'Phone settings');
+  for (const [language, hint, confirmation] of [
+    ['en', 'without interrupting the current reply', 'Context capacity saved. It takes effect next turn.'],
+    ['ja', '現在の返信は中断されず', 'コンテキスト容量を保存しました。次のターンから適用されます。'],
+    ['ru', 'Текущий ответ не прервётся.', 'Изменение вступит в силу со следующего хода.'],
+    ['unknown', '不会打断当前回复', '上下文容量已保存，下一轮生效。'],
+  ]) {
+    await page.goto('e2e/chat-settings-harness.html?language=' + language,
+      { waitUntil: 'domcontentloaded', timeout: 60_000 });
+    const entry = page.locator('.chat-usage-card-context button');
+    await expect(entry).toBeVisible();
+    await page.context().setOffline(true);
+    try {
+      await entry.tap();
+      await expect(page.getByText(hint, { exact: false })).toBeVisible();
+      await page.getByRole('button', { name: '400K', exact: true }).tap();
+      await page.locator('.chat-settings:has(#chat-context-capacity) .chat-primary').last().tap();
+      await expect(page.getByText(confirmation, { exact: false })).toBeVisible();
+    } finally { await page.context().setOffline(false); }
+  }
+});

@@ -31,3 +31,29 @@
 }
 .chat-settings-connection svg { flex-shrink: 0; }
 .chat-settings-connection svg:last-child { color: var(--app-muted, #596772); }
+
+.chat-context-sheet .chat-settings { --chat-settings-gap: 12px; }
+.chat-context-sheet .chat-settings > label {
+  color: var(--chat-ink); font-size: 16px; font-weight: 700; line-height: 1.5;
+}
+.chat-context-sheet .chat-answer { padding: 10px; border-radius: 9px; }
+.chat-context-sheet .chat-settings > .chat-button { background: var(--chat-pale); }
+.chat-context-presets { display: flex; flex-wrap: wrap; gap: 8px; }
+.chat-context-presets .chat-button {
+  min-height: 44px; padding: 12px; border: 1px solid var(--chat-border); line-height: 1.5; background: transparent;
+}
+.chat-context-presets .chat-button[aria-pressed="true"] {
+  border-color: var(--chat-green); background: var(--chat-pale);
+}
+.chat-context-sheet.mobile-popup { padding-inline: 20px; }
+.chat-context-sheet.mobile-popup .sheet-header { border-bottom: 0; }
+.chat-context-sheet.mobile-popup .adaptive-sheet-content { padding-block: 8px 10px; }
+.chat-context-sheet.mobile-popup .chat-row {
+  position: sticky; bottom: 0; padding-top: 4px; background: var(--app-surface, white);
+}
+.chat-context-sheet.mobile-popup .chat-row .chat-button {
+  flex: 1; min-width: 0; min-height: 48px; border-radius: 14px; font-size: 15px; font-weight: 800;
+}
+.chat-context-sheet.mobile-popup .chat-row .chat-button:not(.chat-primary) {
+  color: var(--chat-ink); background: var(--app-canvas, #eef3f0);
+}

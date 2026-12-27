@@ -67,7 +67,7 @@ export function ComposerDesktopStatus({ props, beforeOpen, metrics }: {
   useLanguage();
   return <div className="chat-composer-status">
     <div className="chat-composer-usage" role="group" aria-label={t('client.chatQuota.currentUsage')}>
-      <ComposerContext tokenUsage={props.tokenUsage} threadId={props.threadId}
+      <ComposerContext key={props.threadId} tokenUsage={props.tokenUsage} threadId={props.threadId}
         contextSettings={props.contextSettings} ready={props.ready} beforeOpen={beforeOpen} />
       <UsageAmounts tokens={props.tokenUsage?.total.totalTokens} cost={metrics?.estimatedCostUsd}
         scope="current" translate={t} />

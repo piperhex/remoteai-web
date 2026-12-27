@@ -114,8 +114,6 @@
 .chat-project-file-list { max-height: 50dvh; }
 .chat-project-file-list .chat-ellipsis { font-size: 15px; line-height: 1.5; padding-block: 2px; }
 .chat-project-file-list svg { flex-shrink: 0; }
-.chat-context-presets { display: flex; flex-wrap: wrap; gap: 8px; }
-.chat-context-presets [aria-pressed="true"] { background: #14806f; color: #fff; }
 .chat-async-questions { max-height: 160px; padding: 6px 16px; flex-shrink: 0; }
 .chat-question-entry { display: flex; align-items: center; gap: 10px; width: 100%; max-width: 900px;
   margin: 0 auto 8px; padding: 10px 14px; border: 1px solid var(--app-border, #dfe5e1); border-radius: 12px;

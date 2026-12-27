@@ -205,10 +205,13 @@ test('changes context capacity and opens profile, account picker and token summa
     await page.getByRole('button', { name: '400K', exact: true }).click();
   }
   await expect(page.getByRole(desktop ? 'combobox' : 'textbox', { name: '上下文容量（K Token）' })).toHaveValue('400');
+  await expect(page.getByText('新容量从下一轮开始使用，不会打断当前回复。', { exact: false })).toBeVisible();
   await screenshot(page, info, 'context-capacity');
   await page.getByRole('button', { name: '保存', exact: true }).click();
   await expect.poll(async () => (await state(request)).operations.findLast(entry =>
     entry.operation === 'contextSettingsWrite')?.settings).toEqual({ capacity: 400000 });
+  await expect(page.getByText('上下文容量已保存，下一轮生效。', { exact: true })).toBeVisible();
+  await screenshot(page, info, 'context-capacity-saved');
   if (desktop) {
     await expect(page.getByRole('dialog', { name: '对话上下文设置' })).toHaveCount(0);
     await page.getByRole('button', { name: '查看上下文用量' }).click();
