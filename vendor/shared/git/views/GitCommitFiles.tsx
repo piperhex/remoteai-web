@@ -8,22 +8,37 @@ import { gitCommitColors } from './gitTheme';
 import fileIcon from '../../remote-chat/assets/git-icons/file-v2.png';
 import { getLocale, t } from '../../localization/browserClient';
 import { GitVirtualList } from './GitVirtualList';
+import { useState } from 'react';
+import type { RemoteGit } from '../../remote-chat/useRemoteGit';
+import { CommitPreview } from '../timeline/CommitPreview';
+import { historyTarget, type HistoryTarget } from '../timeline/historyActions';
 
 const fileKey = (file: GitCommitFile) => file.path;
 
 interface Props {
+  panel?: RemoteGit;
   commit: GitCommit; state: CommitFilesState; connected: boolean;
   onSelect: (file: GitCommitFile) => void; onBack: () => void;
 }
 
-export function GitCommitFiles({ commit, state, connected, onSelect, onBack }: Props) {
+export function GitCommitFiles({ commit, state, connected, onSelect, onBack, panel }: Props) {
+  const [target, setTarget] = useState<HistoryTarget>();
   return <>
     <button type="button" className="git-detail-title" onClick={onBack}>
       <ArrowLeft size={18} /><span>{t("client.git.backToHistory")}</span></button>
     <div className="git-commit-heading"><strong>{commit.subject}</strong>
       <small>{commit.hash.slice(0, 8)} · {commit.author} · {new Date(commit.date).toLocaleString(getLocale())}</small>
       {commit.parents.length > 1 && <small>{t("client.git.changesComparedWithTheFirstParent")}</small>}
+      {panel?.timeline.available && <div className="git-tools-row">
+        <button type="button" className="gt-tool" disabled={!connected || panel.busy}
+          onClick={() => setTarget(historyTarget(panel, commit, 'details'))}>{t('client.gitTimeline.details')}</button>
+        <button type="button" className="gt-tool" disabled={!connected || panel.busy}
+          onClick={() => setTarget(historyTarget(panel, commit, 'compareLocal'))}>
+          {t('client.gitTimeline.compareLocal')}</button>
+      </div>}
     </div>
+    {target && panel?.timeline.enabled && <CommitPreview target={target} client={panel.client.timeline}
+      close={() => setTarget(undefined)} />}
     {state.error && <><p role="alert" className="git-error">{displayError(state.error)}</p>
       <button type="button" className="git-more" disabled={!connected} onClick={state.retry}>{t("client.terminal.retry")}</button></>}
     {!state.files && !state.error && connected && <Spin />}

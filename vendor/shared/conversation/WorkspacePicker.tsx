@@ -37,7 +37,7 @@ export function WorkspacePicker({ cwd, disabled, onChange, onBusyChange, request
   };
   const toggle = (kind: "branch" | "location", open: boolean) => {
     setMenu(open ? kind : null);
-    if (open) { setQuery(""); void git.refresh(); }
+    if (open) { setQuery(""); void git.refresh(kind === "location"); }
   };
   const notice = git.error && <p role="alert" className={styles.notice}>{remoteErrorText(git.error)}</p>;
   const branchPanel = <div className={styles.panel} onKeyDown={(event) => {
@@ -64,6 +64,7 @@ export function WorkspacePicker({ cwd, disabled, onChange, onBusyChange, request
     <button type="button" className={`${styles.option} ${styles.create}`} disabled={locked || !git.status}
       onClick={() => openDialog("branch")}><Plus size={18} />{uiText("client.workspaceActions.createAndSwitchToANewBranch")}</button>
   </div>;
+  const alternatives = git.status?.worktrees?.filter(item => !item.current && !item.prunable) ?? [];
   const locationPanel = <div className={styles.panel} onKeyDown={(event) => {
     if (event.key === "Escape") { event.stopPropagation(); setMenu(null); }
   }}>
@@ -71,6 +72,13 @@ export function WorkspacePicker({ cwd, disabled, onChange, onBusyChange, request
     <div className={styles.option}><Laptop size={18} />
       <span>{git.status?.isWorktree ? worktreeLabel : computerLabel}<small>{cwd}</small></span>
       <Check size={17} /></div>
+    {alternatives.length > 0 && <div className={styles.list} role="group"
+      aria-label={uiText('client.gitExtras.treeList')}>
+      {alternatives.map(tree => <button type="button" key={tree.path} className={styles.option}
+        disabled={locked} onClick={() => { setMenu(null); onChange(tree.path); }}>
+        <GitFork size={17} /><span>{tree.branch ?? tree.head.slice(0, 10)}<small>{tree.path}</small></span>
+      </button>)}
+    </div>}
     <button type="button" className={styles.option} disabled={locked || !git.status}
       onClick={() => openDialog("worktree")}><GitFork size={18} /><span>{createWorktreeLabel}</span></button>
     <p className={styles.caption}>{uiText("client.workspaceActions.createASeparateCopyFromTheCurrentCommitForParallel")}</p>{notice}

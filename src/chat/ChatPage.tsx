@@ -6,7 +6,9 @@ import { accountDeviceSelected, pageChanged } from '../store';
 import type { AuthSession, RemoteDevice } from '../types';
 import { ConnectedChat } from '../../../../shared/remote-chat/views/ConnectedChat';
 import type { GuiFocusMode } from '../../../../shared/conversation/FocusModeButton';
-import { useSshHosts, type ReportSshHost } from '../../../../shared/terminal/workspace/useSshHosts';
+import type { SshHost } from '../../../../shared/terminal/workspace/useSshHosts';
+import { useSshHostRegistry } from '../../../../shared/terminal/useSshHostRegistry';
+import type { MobileSshHost } from '../../../../shared/terminal/useSshDiscovery';
 import { remoteTerminalApi } from '../../../../shared/remote-chat/terminalApi';
 import { ChatTokenSummary } from './ChatTokenSummary';
 import { FilesPage } from '../discovery/FilesPage';
@@ -49,6 +51,7 @@ const WebCompanionPet = lazy(() => import('./WebCompanionPet'));
 
 interface ThreadRequest { deviceId: string; threadId: string; requestId: string }
 type ReportPetComputer = (deviceId: string, computer?: PetComputer) => void;
+type WebSshHost = SshHost & MobileSshHost;
 
 interface Props {
   inboxThread?: Pick<ThreadRequest, 'deviceId' | 'threadId'>;
@@ -120,7 +123,7 @@ export function ChatPage({ session, devices, phones: targets = [], active, openA
     openThread(id, threadId);
     dispatch(pageChanged('chat'));
   };
-  const hosts = useSshHosts(scope);
+  const hosts = useSshHostRegistry<WebSshHost>(scope);
   const { chats: retained, release } = useRetainedChatDevices({ scope, devices, selectedId: device?.deviceId,
     requestedId: deviceDesktop?.deviceId ?? hosts.requestedId });
   const chats = device ? retained : [...retained, undefined];
@@ -150,10 +153,13 @@ export function ChatPage({ session, devices, phones: targets = [], active, openA
           directory={{ devices, get: hosts.get, request: hosts.request, refresh: deviceRefresh }} />
       </Suspense>
     </RetainedView>}
+    {!desktop && sshDiscovery && <SshPage key={scope} client={hosts.get(device?.deviceId ?? '')?.client}
+      directory={{ devices, get: hosts.get, request: hosts.request, visited: hosts.visited, refresh: deviceRefresh }}
+      onBack={closeSshDiscovery!} />}
     <ChatConnections.Provider value={links}>
     {chats.map(chatDevice => {
       const selected = chatDevice?.deviceId === device?.deviceId;
-      return <div className="chat-device-session" hidden={!selected || (desktop && sshDiscovery)}
+      return <div className="chat-device-session" hidden={!selected || sshDiscovery}
         key={JSON.stringify([scope, chatDevice?.deviceId])}>
         <WebChat phones={phones} phone={phone} session={session} device={chatDevice} devices={devices}
           selected={selected} reportHost={hosts.report} disconnect={disconnect}
@@ -180,7 +186,8 @@ export function ChatPage({ session, devices, phones: targets = [], active, openA
 function WebChat({ session, device, selected, reportHost, reportPetComputer, requestedThread, disconnect,
   ...props }: Props & {
   disconnect: (id: string) => void;
-  device?: RemoteDevice; selected: boolean; reportHost: ReportSshHost; chooseDevice: ChooseDevice;
+  device?: RemoteDevice; selected: boolean; chooseDevice: ChooseDevice;
+  reportHost: (id: string, host?: WebSshHost) => void;
   deviceRefresh: ComputerListRefresh;
   reportPetComputer?: ReportPetComputer; requestedThread?: ThreadRequest;
 }) {
@@ -202,7 +209,7 @@ function WebChat({ session, device, selected, reportHost, reportPetComputer, req
   }, [reportPetComputer, id, device?.name, device?.online, chat.controller]);
   useEffect(() => {
     reportHost(id, { deviceId: id, name: device?.name ?? '', api: terminalApi, ready: chat.state.ready,
-      error: chat.state.connectionIssue });
+      client: chat.controller.guiTools.terminal, error: chat.state.connectionIssue });
     return () => reportHost(id);
   }, [reportHost, id, device?.name, terminalApi, chat.state.ready, chat.state.connectionIssue]);
   const [workspaceCwd, setWorkspaceCwd] = useState('');
@@ -234,9 +241,6 @@ function WebChat({ session, device, selected, reportHost, reportPetComputer, req
         ready={!!device?.online && chat.state.ready} load={chat.controller.loadProjectDirectories}
         onBack={() => props.filesBack?.()} />
     </RetainedView>
-    {!desktop && props.sshDiscovery && <SshPage client={chat.controller.guiTools.terminal} connected={chat.state.ready}
-      deviceName={device?.name} devices={props.devices} chooseDevice={props.chooseDevice}
-      onBack={props.closeSshDiscovery!} />}
     {props.tokenSummary && <ChatTokenSummary read={chat.controller.readTokenSummary} ready={chat.state.ready}
       scope={JSON.stringify([session.baseUrl, session.email, device?.deviceId ?? ''])}
       deviceName={device?.name} onClose={props.closeTokenSummary} />}

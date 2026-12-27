@@ -9,7 +9,9 @@ import { displayError, t } from '../../localization/browserClient';
 import { useGitTheme } from './gitTheme';
 import './gitConflict.css';
 
-export function GitConflictEditor({ panel, connected }: { panel: RemoteGit; connected: boolean }) {
+export function GitConflictEditor({ panel, connected, manage }: {
+  panel: RemoteGit; connected: boolean; manage?: () => void;
+}) {
   const theme = useGitTheme();
   return <Modal open centered width="calc(100vw - 48px)" footer={null} className="git-merge-modal"
     styles={{ body: theme }} title={t('client.gitConflict.title')} maskClosable={false} keyboard={false}
@@ -20,6 +22,8 @@ export function GitConflictEditor({ panel, connected }: { panel: RemoteGit; conn
       {panel.busy && <Spin />}
       {panel.error && <p role="alert">{displayError(panel.error)}</p>}
       <Button disabled={panel.busy} onClick={panel.closeConflict}>{t('client.projectBrowser.close')}</Button>
+      {manage && !panel.busy && <Button type="primary" disabled={!connected} onClick={manage}>
+        {t('client.gitTimeline.conflicts')}</Button>}
       {!panel.busy && <Button disabled={!connected} onClick={() => void panel.openConflict(panel.conflictPath!)}>
         {t('client.gitConflict.reload')}</Button>}
     </div>}

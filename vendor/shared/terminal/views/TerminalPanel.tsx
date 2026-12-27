@@ -26,13 +26,14 @@ import { useTerminalPath } from '../useTerminalPath';
 import { TerminalPathBrowser } from './TerminalPathBrowser';
 
 export default function TerminalPanel({ panel, active, api, fill = false, translate = displayText, notice, empty,
-  nativeDrop, onClose }: {
+  nativeDrop, onClose, openSshMenu }: {
   panel: TerminalPanelState; active: boolean; api: TerminalApi; fill?: boolean;
   nativeDrop?: SshNativeDrop;
   translate?: (source: string, values?: { number: number }) => string;
   notice?: string;
   empty?: ReactNode;
   onClose?: () => void;
+  openSshMenu?: () => void;
 }) {
   useGuiLanguage();
   const host = useRef<HTMLElement>(null);
@@ -56,11 +57,14 @@ export default function TerminalPanel({ panel, active, api, fill = false, transl
     <div className={styles.toolbar}>
       <TerminalTabStrip tabs={panel.tabs} selected={panel.selected} select={panel.select}
         remove={panel.remove} removeTabs={panel.removeTabs} visible={visible} translate={translate} />
-      <Tooltip title={translate("client.chat.newTerminal")} styles={{ root: { maxWidth: 400 } }}>
-        <button className={styles.iconButton} aria-label={translate("client.chat.newTerminal")} onClick={panel.add}
-          disabled={panel.tabs.length >= MAX_TERMINAL_TABS}><Plus size={18} /></button>
-      </Tooltip>
-      {api.ssh && panel.adopt && <SshMenu key={panel.projectCwd} api={api.ssh} projectCwd={panel.projectCwd ?? ''}
+      {openSshMenu ? <button type="button" className={styles.iconButton}
+        aria-label={translate('client.ssh.menu')} onClick={openSshMenu}><Plus size={18} /></button>
+        : <Tooltip title={translate("client.chat.newTerminal")} styles={{ root: { maxWidth: 400 } }}>
+          <button className={styles.iconButton} aria-label={translate("client.chat.newTerminal")} onClick={panel.add}
+            disabled={panel.tabs.length >= MAX_TERMINAL_TABS}><Plus size={18} /></button>
+        </Tooltip>}
+      {!openSshMenu && api.ssh && panel.adopt && <SshMenu key={panel.projectCwd}
+        api={api.ssh} projectCwd={panel.projectCwd ?? ''}
         adopt={panel.adopt} close={api.close} className={styles.iconButton}
         disabled={panel.tabs.length >= MAX_TERMINAL_TABS} />}
       {api.ssh && selectedSession?.ssh && <Tooltip title={translate('client.ssh.files')}

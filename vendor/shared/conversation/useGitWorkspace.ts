@@ -10,13 +10,26 @@ export function useGitWorkspace({ cwd, onChange, onBusyChange, request = gitApi.
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const flight = useRef(false);
+  const needsLocations = useRef(false);
   const mounted = useRef(false);
-  const refresh = useCallback(async () => {
-    if (flight.current || !cwd || !enabled) return;
+  const refresh = useCallback(async (includeWorktrees = false) => {
+    if (!cwd || !enabled) return;
+    if (flight.current) {
+      needsLocations.current ||= includeWorktrees;
+      return;
+    }
     flight.current = true; setLoading(true);
     try {
-      const result = await request({ operation: "status", cwd });
-      if (mounted.current) { setStatus(result); setError(""); }
+      // The initial status read may still be running when the location menu opens.
+      let locations = includeWorktrees;
+      do {
+        needsLocations.current = false;
+        const result = await request({ operation: "status", cwd, ...(locations && { includeWorktrees: true }) });
+        if (!mounted.current) return;
+        setStatus(result); setError("");
+        if (locations) break;
+        locations = needsLocations.current;
+      } while (locations);
     } catch (error) {
       if (mounted.current) { setStatus(undefined); setError(error instanceof Error ? error.message : String(error)); }
     } finally { flight.current = false; if (mounted.current) setLoading(false); }

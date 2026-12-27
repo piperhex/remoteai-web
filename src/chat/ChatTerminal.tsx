@@ -25,6 +25,7 @@ const subscribeLandscape = (notify: () => void) => {
 interface Props {
   client: GuiToolsClient['terminal']; cwd: string; active: boolean; connected: boolean; deviceName?: string;
   launchId?: number; hideTrigger?: boolean;
+  openSshMenu?: () => void;
 }
 type Launcher = ReturnType<typeof useRemoteTerminalLauncher>;
 type RetentionActions = 'opened' | 'anyOpened' | 'show' | 'close';
@@ -40,7 +41,7 @@ function StandaloneTerminal(props: Props) {
   return <TerminalView {...props} panel={panel} />;
 }
 
-function TerminalView({ client, active, connected, deviceName, launchId = 0, hideTrigger = false, panel }:
+function TerminalView({ client, active, connected, deviceName, launchId = 0, hideTrigger = false, panel, openSshMenu }:
   Props & { panel: ChatTerminalPanel }) {
   useLanguage();
   const desktop = useDesktopLayout();
@@ -61,7 +62,8 @@ function TerminalView({ client, active, connected, deviceName, launchId = 0, hid
   const content = <Suspense
     fallback={<div className="chat-terminal-loading"><Spin />{t("client.chat.openingTerminal")}</div>}>
     <TerminalPanel panel={panel} api={api} active={visible} fill={!docked} translate={displayText}
-      notice={panel.tabs.length ? panel.error : undefined} empty={empty} onClose={panel.close} />
+      notice={panel.tabs.length ? panel.error : undefined} empty={empty}
+      onClose={panel.close} openSshMenu={openSshMenu} />
   </Suspense>;
   return <>
     {!hideTrigger && (desktop ? <PanelToggleButton icon={<PanelBottom size={16} />} label={label}
@@ -78,7 +80,8 @@ function TerminalView({ client, active, connected, deviceName, launchId = 0, hid
         <button type="button" className="chat-terminal-toggle" aria-label={t('client.chat.hideTerminal')}
           onClick={panel.hide}><ChevronDown size={20} /></button>
       </>}
-      rootClassName="chat-terminal-drawer" onClose={event => {
+      rootClassName={openSshMenu ? 'chat-terminal-drawer discovery-ssh-drawer' : 'chat-terminal-drawer'}
+      onClose={event => {
         if (event.target instanceof Element && event.target.closest('.ant-drawer-close')) (panel.close ?? panel.hide)();
         else panel.hide();
       }}

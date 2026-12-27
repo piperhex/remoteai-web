@@ -1,13 +1,15 @@
-import { displayText } from '../../localization/browserClient';
-import { useState } from 'react';
-import { Popover, type PopoverProps } from 'antd';
+import { displayError, displayText, t } from '../../localization/browserClient';
+import { lazy, Suspense, useEffect, useState } from 'react';
+import { Button, Popover, Spin, theme, type PopoverProps } from 'antd';
 import { GitBranch, ChevronDown, RefreshCw, Download, ArrowDown, ArrowUp, ArrowDownUp, Undo2 } from 'lucide-react';
 import type { RemoteGit } from '../../remote-chat/useRemoteGit';
 import { GIT_ACTIONS, gitSyncCounts } from '../../remote-chat/gitActions';
-import type { GitAction } from '../../remote-chat/gitTypes';
+import type { GitAction, GitClient } from '../../remote-chat/gitTypes';
 import { GitBranchMenu, GitSyncMenu } from './GitToolbarMenu';
-import { t } from '../../localization/browserClient';
 import { GitUpdateStatus } from './GitUpdateStatus';
+import '../sync/branchMenu.less';
+
+const SyncDialogs = lazy(() => import('../sync/SyncDialogs'));
 
 const ACTION_ICONS = { fetch: Download, pull: ArrowDown, update: ArrowDownUp, push: ArrowUp };
 const MENU_POPOVER_PROPS: PopoverProps = {
@@ -21,17 +23,53 @@ const MENU_POPOVER_PROPS: PopoverProps = {
 };
 type ToolbarMenu = 'branches' | Exclude<GitAction, 'switch'>;
 
-export function GitToolbar({ panel, connected, onRefresh }: {
+/** An inaccessible folder can still be retried. Never infer its state from translated error text. */
+export function showGitSetup(panel: RemoteGit, connected: boolean) {
+  return Boolean(connected && panel.cwd && !panel.changes && (panel.error || panel.syncDialog?.mode === 'setup'));
+}
+
+function GitSetup({ panel, refresh }: { panel: RemoteGit; refresh: () => void }) {
+  const folder = panel.cwd.split(/[\\/]/).filter(Boolean).at(-1);
+  const { token } = theme.useToken();
+  return <div className="git-project-empty" style={{ fontSize: token.fontSize, lineHeight: token.lineHeight }}>
+    <div className="git-setup-content">
+    <span className="git-setup-icon"><GitBranch size={24} aria-hidden /></span>
+    {folder && <strong>{folder}</strong>}
+    <code>{panel.cwd}</code>
+    {panel.error && <p role="alert">{displayError(panel.error)}</p>}
+    <div className="git-setup-actions">
+      {panel.syncClient && <Button type="primary" disabled={panel.busy} aria-haspopup="dialog"
+        onClick={() => panel.requestSync('setup')}>{t('client.gitSync.setup')}</Button>}
+      <Button disabled={panel.busy} icon={<RefreshCw size={14} />} onClick={refresh}>{t('client.git.refreshGit')}</Button>
+    </div>
+    {!panel.syncClient && <p>{t('client.gitSync.unavailable')}</p>}
+  </div></div>;
+}
+
+export function GitToolbar({ panel, connected, onRefresh, source, active = true }: {
   panel: RemoteGit; connected: boolean; onRefresh?: () => void;
+  source?: GitClient; active?: boolean;
 }) {
   const [menu, setMenu] = useState<ToolbarMenu | null>(null);
   const [query, setQuery] = useState('');
   const disabled = panel.busy || !connected || !panel.changes;
-  const counts = gitSyncCounts(panel.repository);
+  const extended = Boolean(panel.syncClient && panel.repository?.syncVersion === 1);
+  const counts: Partial<Record<GitAction, number>> = extended && (panel.repository?.repositories?.length ?? 0) > 1
+    && panel.repository
+    ? { pull: panel.repository.behind, push: panel.repository.ahead } : gitSyncCounts(panel.repository);
   const close = () => setMenu(null);
+  useEffect(() => {
+    if (!active) setMenu(null);
+  }, [active]);
   const changeMenu = (target: ToolbarMenu, open: boolean) => {
     setMenu(current => open ? target : current === target ? null : current);
   };
+  const refresh = () => { panel.setDetail(null); onRefresh?.(); void panel.refresh(); };
+  const dialogs = active && panel.syncDialog && panel.syncClient && <Suspense fallback={<Spin size="small" />}>
+    <SyncDialogs key={JSON.stringify(panel.syncDialog)} panel={panel} source={source ?? panel.client}
+      sync={panel.syncClient} dialog={panel.syncDialog} connected={connected} onRefresh={onRefresh} />
+  </Suspense>;
+  if (showGitSetup(panel, connected)) return <><GitSetup panel={panel} refresh={refresh} />{dialogs}</>;
   return <><div className="git-toolbar-container" onKeyDown={event => {
     if (event.key === 'Escape' && menu) { event.stopPropagation(); close(); }
   }}>
@@ -53,6 +91,16 @@ export function GitToolbar({ panel, connected, onRefresh }: {
           const Icon = ACTION_ICONS[item.action];
           const count = counts[item.action];
           const open = menu === item.action;
+          const label = displayText(item.label);
+          if (extended) return <button key={item.action} type="button" aria-label={label}
+            title={label} disabled={disabled} aria-haspopup="dialog"
+            className={count !== undefined ? 'git-counted-action' : undefined}
+            aria-description={count !== undefined ? t('client.git.commitsToSync', { count }) : undefined}
+            aria-expanded={panel.syncDialog?.mode === item.action}
+            onClick={() => { close(); panel.requestSync(item.action); }}>
+            <Icon size={18} />
+            {count !== undefined && <span className="git-action-count" aria-hidden="true">{count}</span>}
+          </button>;
           return <Popover key={item.action} {...MENU_POPOVER_PROPS} placement="bottomRight" open={open}
             onOpenChange={value => changeMenu(item.action, value)}
             content={<GitSyncMenu panel={panel} disabled={disabled} onClose={close} action={item.action} />}>
@@ -71,8 +119,11 @@ export function GitToolbar({ panel, connected, onRefresh }: {
           onClick={() => { close(); panel.requestFileAction('rollback'); }}><Undo2 size={18} /></button>
         <button type="button" aria-label={t('client.git.refreshGit')} title={t('client.git.refreshGit')}
           disabled={panel.busy || !connected}
-          onClick={() => { panel.setDetail(null); onRefresh?.(); void panel.refresh(); }}><RefreshCw size={18} /></button>
+          onClick={refresh}>
+          <RefreshCw size={18} /></button>
       </div>
     </div>
-  </div><GitUpdateStatus panel={panel} connected={connected} /></>;
+  </div><GitUpdateStatus panel={panel} connected={connected} />
+    {dialogs}
+  </>;
 }

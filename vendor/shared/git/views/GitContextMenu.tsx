@@ -1,5 +1,5 @@
 import { Dropdown, type DropdownProps } from 'antd';
-import { cloneElement, useCallback, useEffect, useRef } from 'react';
+import { cloneElement, useCallback, useEffect, useRef, useState } from 'react';
 import type { HTMLAttributes, PointerEvent, ReactElement } from 'react';
 import { GIT_LONG_PRESS_MS } from '../../remote-chat/gitMenu';
 import './gitContextMenu.css';
@@ -7,10 +7,12 @@ import './gitContextMenu.css';
 const MOVE_TOLERANCE_PX = 10;
 
 /** Dispatch the same context-menu event on touch, preserving Ant Design's viewport-aware positioning. */
-export function GitContextMenu({ children, ...props }: Omit<DropdownProps, 'children' | 'trigger'> & {
+export function GitContextMenu({ children, ...props }: Omit<DropdownProps,
+  'children' | 'trigger' | 'open' | 'onOpenChange'> & {
   children: ReactElement<HTMLAttributes<HTMLElement>>;
 }) {
   const timer = useRef<ReturnType<typeof setTimeout>>();
+  const [open, setOpen] = useState(false);
   const origin = useRef<{ x: number; y: number }>();
   const releaseClick = useRef<() => void>(() => {});
   const cancel = useCallback(() => {
@@ -32,8 +34,25 @@ export function GitContextMenu({ children, ...props }: Omit<DropdownProps, 'chil
     document.addEventListener('pointerdown', clear, true);
   };
   useEffect(() => () => { cancel(); releaseClick.current(); }, [cancel]);
-  useEffect(() => { if (props.disabled) cancel(); }, [props.disabled, cancel]);
-  return <Dropdown {...props} trigger={['contextMenu']}>{cloneElement(children, {
+  useEffect(() => { if (props.disabled) { cancel(); setOpen(false); } }, [props.disabled, cancel]);
+  useEffect(() => {
+    if (!open) return;
+    // The menu is portaled to the body. Consume Escape before the workspace drawer handles it.
+    const close = () => { releaseClick.current(); setOpen(false); };
+    const dismiss = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      event.preventDefault(); event.stopPropagation(); close();
+    };
+    window.addEventListener('keydown', dismiss, true);
+    window.addEventListener('blur', close);
+    document.addEventListener('visibilitychange', close);
+    return () => {
+      window.removeEventListener('keydown', dismiss, true);
+      window.removeEventListener('blur', close);
+      document.removeEventListener('visibilitychange', close);
+    };
+  }, [open]);
+  return <Dropdown {...props} open={open} onOpenChange={setOpen} trigger={['contextMenu']}>{cloneElement(children, {
     className: `${children.props.className ?? ''} git-context-trigger`,
     onPointerDown: (event: PointerEvent<HTMLElement>) => {
       cancel(); releaseClick.current();
