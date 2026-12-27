@@ -32,8 +32,10 @@ export function useVisiblePage() {
   return shown;
 }
 
+const CATALOG_RETRY_MS = 750;
+
 function useApps(client?: AndroidClient, serial?: string) {
-  const [snapshot, setSnapshot] = useState<{ serial: string; apps: AndroidApp[] }>();
+  const [snapshot, setSnapshot] = useState<{ serial: string; apps: AndroidApp[]; user?: number | null }>();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<Problem>();
   const [reload, setReload] = useState(0);
@@ -42,25 +44,45 @@ function useApps(client?: AndroidClient, serial?: string) {
     setError(undefined);
     if (!client || !serial) { setLoading(false); return; }
     let current = true;
+    let timer: number | undefined;
+    const refresh = force.current;
+    force.current = false;
+    setLoading(true);
     const load = async () => {
-      setLoading(true);
       const apps: AndroidApp[] = [];
-      const refresh = force.current;
-      force.current = false;
+      let user: number | null | undefined;
       for (;;) {
         const page = await client.call({ action: 'apps', serial, offset: apps.length, refresh });
         if (!current) return;
+        if (!apps.length) user = page.packageUser;
+        if (page.packageUser !== user) throw new Error('client.androidDisplay.unavailable');
         apps.push(...page.apps);
         if (!page.apps.length || apps.length >= page.total) break;
       }
       apps.sort((a, b) => a.name.localeCompare(b.name));
-      setSnapshot({ serial, apps });
+      setSnapshot({ serial, apps, user });
     };
-    void load().catch(reason => { if (current) setError(problem(reason)); })
-      .finally(() => { if (current) setLoading(false); });
-    return () => { current = false; };
+    const read = async (retry: boolean) => {
+      try { await load(); }
+      catch (reason) {
+        if (!current) return;
+        const issue = problem(reason);
+        // Some devices briefly stop responding after a package change. Only retry the catalog read.
+        if (retry && ['adbFailed', 'unavailable', 'catalogFailed'].includes(issue)) {
+          timer = window.setTimeout(() => void read(false), CATALOG_RETRY_MS);
+          return;
+        }
+        setError(issue);
+      }
+      if (current) setLoading(false);
+    };
+    void read(refresh);
+    return () => { current = false; window.clearTimeout(timer); };
   }, [client, serial, reload]);
-  return { apps: snapshot && snapshot.serial === serial ? snapshot.apps : [], loading, error,
+  const view = snapshot?.serial === serial ? snapshot : undefined;
+  const remove = (id: string) => setSnapshot(previous => previous && previous.serial === serial
+    ? { ...previous, apps: previous.apps.filter(app => app.package !== id) } : previous);
+  return { apps: view?.apps ?? [], user: view?.user, loading, error, remove,
     refresh: () => { force.current = true; setReload(value => value + 1); } };
 }
 
@@ -77,7 +99,15 @@ function usePreferences(scope: string, serial: string) {
     save(key, JSON.stringify(current));
     setRevision(value => value + 1);
   };
-  return { ...stored, favorite: (id: string) => change(id, 'favorites'), used: (id: string) => change(id, 'recent') };
+  const remove = (id: string) => {
+    const current = preferences(key);
+    save(key, JSON.stringify({
+      favorites: current.favorites.filter(item => item !== id), recent: current.recent.filter(item => item !== id),
+    }));
+    setRevision(value => value + 1);
+  };
+  return { ...stored, favorite: (id: string) => change(id, 'favorites'), used: (id: string) => change(id, 'recent'),
+    remove };
 }
 
 function useDisplayQueue(port?: Port) {

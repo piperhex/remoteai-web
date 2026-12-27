@@ -12,11 +12,12 @@ export const label = (key: TextKey, values?: TranslationValues) => t(`client.and
 
 const problems = ['adbMissing', 'adbFailed', 'connectFailed', 'pairFailed', 'invalid', 'unavailable', 'catalogFailed',
   'unsupported', 'startFailed', 'closed', 'disconnected', 'replaced', 'busy', 'decoder', 'update',
-  'captureFailed'] as const;
+  'captureFailed', 'invalidApk', 'apkTooLarge', 'systemApp', 'installFailed', 'uninstallFailed',
+  'packageUnknown', 'transferFailed'] as const;
 
-export function problem(error: unknown) {
+export function problem(error: unknown, fallback: typeof problems[number] = 'unavailable') {
   const message = error instanceof Error ? error.message : String(error);
-  return problems.find(key => message === 'client.androidDisplay.' + key) ?? 'unavailable';
+  return problems.find(key => message === 'client.androidDisplay.' + key) ?? fallback;
 }
 
 export interface Preferences { favorites: string[]; recent: string[] }

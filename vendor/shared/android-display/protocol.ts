@@ -4,7 +4,15 @@ export const ANDROID_DISPLAY = 'guiAndroidDisplayV1';
 
 export type DeviceStatus = 'online' | 'offline' | 'unauthorized';
 export interface AndroidDevice { serial: string; name: string; wifi: boolean; status: DeviceStatus }
-export interface AndroidApp { package: string; name: string; version: string; icon: string; audio: boolean }
+export interface AndroidApp {
+  package: string; name: string; version: string; icon: string; audio: boolean; removable?: boolean;
+}
+export interface AppPage {
+  apps: AndroidApp[];
+  total: number;
+  /** Absent on display-only hosts. Null if the host cannot identify the active Android user. */
+  packageUser?: number | null;
+}
 export type Codec = 'h264' | 'vp8';
 export interface Size { width: number; height: number }
 export interface DisplayConfig extends Size {
@@ -31,6 +39,10 @@ export type DeviceAction =
 export type DisplayRequest =
   | { action: 'state' }
   | { action: 'apps'; serial: string; offset: number; refresh: boolean }
+  | { action: 'beginInstall'; serial: string; user: number; size: number }
+  | { action: 'writeInstall'; upload: string; offset: number; data: string }
+  | { action: 'cancelInstall' | 'finishInstall'; upload: string }
+  | { action: 'uninstall'; serial: string; user: number; package: string }
   | DeviceAction
   | { action: 'open'; serial: string; package: string; config: DisplayConfig }
   | { action: 'close'; id: string }
@@ -43,7 +55,8 @@ export type DisplayRequest =
 
 export type Reply<R extends DisplayRequest> =
   R extends { action: 'state' } ? HostState :
-  R extends { action: 'apps' } ? { apps: AndroidApp[]; total: number } :
+  R extends { action: 'apps' } ? AppPage :
+  R extends { action: 'beginInstall' } ? { upload: string } :
   R extends { action: 'open' | 'restart' | 'resize' } ? Session :
   R extends { action: 'attach' } ? { binding: string } :
   R extends { action: 'read' } ? { data: string } : void;
@@ -83,5 +96,6 @@ export function remoteAndroidSource(device?: ChatComputer, state?: Connection, c
 /** Keep only non-repeatable lifecycle commands in the remote retry cache. Input and reads have sequence numbers. */
 export function transientAndroidRequest(request: unknown) {
   return !!request && typeof request === 'object' && 'action' in request
-    && ['state', 'apps', 'read', 'input', 'resize', 'reset', 'detach'].includes(String(request.action));
+    && ['state', 'apps', 'read', 'input', 'resize', 'reset', 'detach', 'writeInstall', 'cancelInstall']
+      .includes(String(request.action));
 }

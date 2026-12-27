@@ -1,8 +1,10 @@
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Dropdown, Input, Spin, theme, type MenuProps } from 'antd';
 import { AppWindow, CirclePlay, Ellipsis, Info, Monitor, RotateCw, Search, SlidersHorizontal,
-  Smartphone, Star, X } from 'lucide-react';
+  Smartphone, Star, Trash2, X } from 'lucide-react';
 import { ThreadContextMenu } from '../chat/ThreadContextMenu';
+import { useAppManagement } from './AppManagement';
+import managementStyles from './AppManagement.module.less';
 import { DEFAULT_CONFIG, filterApps, label, oriented, type Filter } from './model';
 import type { AndroidApp } from './protocol';
 import type { Target, Workspace } from './useWorkspace';
@@ -22,8 +24,10 @@ interface Props {
   info: (target: Target) => void;
 }
 
-function appMenu(props: Props, target: Target, favorite: boolean): MenuProps {
-  const { workspace: ws } = props;
+type RowProps = Props & { app: AndroidApp; management: ReturnType<typeof useAppManagement> };
+
+function appMenu(props: RowProps, target: Target, favorite: boolean): MenuProps {
+  const { workspace: ws, management } = props;
   const { session, app } = target;
   const open = (landscape: boolean) => ws.open(target, oriented(session?.config ?? DEFAULT_CONFIG, landscape));
   const disabled = !session || !!ws.busy;
@@ -42,10 +46,14 @@ function appMenu(props: Props, target: Target, favorite: boolean): MenuProps {
       onClick: () => ws.open(target, undefined, true) },
     { key: 'close', disabled, danger: true, icon: <X size={16} />, label: label('close'),
       onClick: () => { if (session) void ws.close(session); } },
+    { type: 'divider' },
+    { key: 'uninstall', danger: true, disabled: !app.removable || !management.enabled,
+      title: management.unavailable ?? (app.removable === false ? label('systemApp') : undefined),
+      icon: <Trash2 size={16} />, label: label('uninstallApp'), onClick: () => management.uninstall(app) },
   ] };
 }
 
-function Row(props: Props & { app: AndroidApp }) {
+function Row(props: RowProps) {
   const { workspace: ws, app } = props;
   const target = ws.target(app);
   const session = target.session;
@@ -100,6 +108,7 @@ function useRows(apps: AndroidApp[], selected?: string) {
 
 export function Applications(props: Props) {
   const ws = props.workspace;
+  const management = useAppManagement(ws);
   const [filter, setFilter] = useState<Filter>('all');
   const [query, setQuery] = useState('');
   const apps = useMemo(() => filterApps(ws.catalog.apps, ws.running, ws.prefs, { query, filter }),
@@ -110,8 +119,11 @@ export function Applications(props: Props) {
   const status = ws.device?.status === 'online' ? label(query ? 'noMatches' : empty[filter]) : undefined;
   return <>
     <div className={styles.tools}>
-      <Input allowClear prefix={<Search size="1.15em" />} placeholder={label('search')} value={query}
-        aria-label={label('search')} onChange={event => { reset(); setQuery(event.target.value); }} />
+      <div className={managementStyles.search}>
+        <Input allowClear prefix={<Search size="1.15em" />} placeholder={label('search')} value={query}
+          aria-label={label('search')} onChange={event => { reset(); setQuery(event.target.value); }} />
+        {management.button}
+      </div>
       <div className={styles.filters}>
         {filters.map(item => <button key={item} type="button" aria-pressed={item === filter}
           onClick={() => { reset(); setFilter(item); }}>{label(item)}</button>)}
@@ -121,7 +133,7 @@ export function Applications(props: Props) {
       aria-busy={loading} tabIndex={0}>
       {apps.length > 0 ? <div style={{ height: apps.length * view.height, position: 'relative' }}>
         <div className={styles.rows} style={{ top: view.start * view.height, gridAutoRows: view.height }}>
-          {view.rows.map(app => <Row key={app.package} {...props} app={app} />)}
+          {view.rows.map(app => <Row key={app.package} {...props} app={app} management={management} />)}
         </div>
       </div> : (loading || status) && <div className={styles.listEmpty} role="status">
         {loading ? <><Spin size="small" />{label('appsLoading')}</> : status}
@@ -130,5 +142,6 @@ export function Applications(props: Props) {
     <footer className={styles.footer}><span className={styles.dot} data-online={!!ws.running.length} />
       {label('count', { count: ws.running.length })}
     </footer>
+    {management.dialogs}
   </>;
 }

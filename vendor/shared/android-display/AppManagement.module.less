@@ -1,0 +1,35 @@
+.search {
+  display: flex;
+  align-items: stretch;
+  gap: 6px;
+  > * { min-width: 0; }
+  > :global(.ant-tooltip-disabled-compatible-wrapper) { flex: none; }
+  .importApk {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    height: auto;
+    min-height: 100%;
+    padding-inline: .6em;
+    gap: .35em;
+    svg { color: currentColor; }
+  }
+}
+.packageTask {
+  .hint { text-wrap: balance; }
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  margin-block: 16px;
+  overflow-wrap: anywhere;
+  .packageFile {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    > svg, > img { flex: none; }
+    > img { width: 2.4em; aspect-ratio: 1; object-fit: contain; }
+    > div { min-width: 0; }
+  }
+}
+.packageNotice { display: inline-block; max-width: min(400px, 75vw); overflow-wrap: anywhere; }

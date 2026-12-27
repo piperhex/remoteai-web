@@ -7,11 +7,14 @@ import { BULK_LIMITS } from './bulkLimits';
 import { recordDownloadRpcLatency } from './downloadMetrics';
 import { DICTATION_OPERATION, DICTATION_TIMEOUT_MS } from './dictation';
 import { GIT_WORKFLOW } from './gitExtras/protocol';
+import { ANDROID_DISPLAY } from '../android-display/protocol';
 
 const TRANSFER_CHARS_PER_SECOND = 128 * 1024;
 const SMALL_REQUEST_CHARS = 1024 * 1024;
 const MAX_TIMER_MS = 2_147_483_647;
 const GIT_ACTION_TIMEOUT_MS = 5 * 60_000;
+// The phone may prompt for confirmation and the host waits up to three minutes for Package Manager.
+const ANDROID_PACKAGE_TIMEOUT_MS = 5 * 60_000;
 const GIT_MESSAGE_TIMEOUT_MS = 120_000;
 // The host allows 90 seconds for the platform-specific release list on slow connections.
 const CLI_VERSIONS_TIMEOUT_MS = 105_000;
@@ -30,6 +33,10 @@ function requestTimeout(body: unknown) {
   if (operation === 'agentProjectTool') return 150_000;
   if (operation === 'conversationSync') return GIT_ACTION_TIMEOUT_MS;
   if (operation === DICTATION_OPERATION) return DICTATION_TIMEOUT_MS;
+  if (operation === ANDROID_DISPLAY) {
+    const action = (body as { request?: { action?: string } }).request?.action;
+    if (action === 'finishInstall' || action === 'uninstall') return ANDROID_PACKAGE_TIMEOUT_MS;
+  }
   if (operation === 'guiGitGenerateMessage') return GIT_MESSAGE_TIMEOUT_MS;
   if (operation === 'guiCliVersions') return CLI_VERSIONS_TIMEOUT_MS;
   if (operation === GIT_WORKFLOW || operation === 'guiGitAction' || operation === 'guiGitWorkspace'
