@@ -1,13 +1,14 @@
 import { displayText, displayError } from '../../localization/browserClient';
 import { t, useLanguage } from '../../localization/browserClient';
 import { useEffect, useState, type RefObject } from 'react';
-import { Box, Camera, File, Folder, Image, X } from 'lucide-react';
+import { Box, Camera, File, Folder, Image, MessageCirclePlus, X } from 'lucide-react';
 import type { Skill } from './types';
 import type { ComposerPlugin } from '../../conversation/attachmentTypes';
 import type { RemoteComposerCatalog } from '../composerCatalog';
 import { skillDescription, skillLabel, type SkillCatalogState } from '../../chat/skillCatalog';
 import { useComposerMenuKeyboard, type ComposerMenuOption } from './useComposerMenuKeyboard';
 import { useChatSurfaceTheme } from './useChatSurfaceTheme';
+import './composerAddMenu.less';
 
 export type ComposerAddAction = 'camera' | 'photos' | 'file' | 'projectFiles' | 'projectPhotos' | 'plugins';
 const ADD_ACTIONS = [
@@ -16,9 +17,14 @@ const ADD_ACTIONS = [
   { id: 'projectPhotos', get label() { return t("client.chat.projectPhotos"); }, icon: Image }, { id: 'plugins', get label() { return t("client.chat.plugins"); }, icon: Box },
 ] as const;
 
-export function ComposerAddMenu({ busy, choose }: { busy: boolean; choose: (action: ComposerAddAction) => void }) {
+export function ComposerAddMenu({ busy, choose, openSideChat }: {
+  busy: boolean; choose: (action: ComposerAddAction) => void; openSideChat?: () => void;
+}) {
   useLanguage();
   return <div className="chat-add-menu" role="menu" aria-label={t("client.chat.addContent")}>
+    {openSideChat && <button type="button" role="menuitem" onClick={openSideChat}>
+      <MessageCirclePlus size={20} /><span>{t('client.sideChat.title')}</span>
+    </button>}
     {ADD_ACTIONS.map(({ id, label, icon: Icon }) => <button key={id} type="button" role="menuitem"
       disabled={busy} onClick={() => choose(id)}><Icon size={20} /><span>{label}</span></button>)}
   </div>;

@@ -1,0 +1,11 @@
+@import '../../chat/threadScrollbar.less';
+
+:root .chat-composer-popover:has(> .chat-add-menu) {
+  .thread-scrollbar(var(--app-muted, #7b8981));
+  .chat-add-menu {
+    gap: 2px;
+    padding: 8px;
+    button { padding: 5px 10px; gap: 10px; cursor: pointer; font-size: inherit; }
+    svg { padding: 5px; flex-shrink: 0; }
+  }
+}

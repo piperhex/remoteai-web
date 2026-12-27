@@ -1,5 +1,5 @@
 import { useContext, useEffect, useId, useMemo } from "react";
-import { PanelRight, PanelRightClose } from "lucide-react";
+import { FileDiff, PanelRight, PanelRightClose } from "lucide-react";
 import { PanelToggleButton } from '../chat/PanelToggleButton';
 import { WorkspaceDrawerContext } from '../chat/workspaceDrawer';
 import type { Conversation } from "./types";
@@ -25,16 +25,13 @@ export function ConversationChangesButton({ value, git, cwd = '', threadId }: {
   const register = panel?.setConversationChanges;
   useEffect(() => { register?.(entry); }, [register, entry]);
   const showingChanges = Boolean(panel?.visible && panel.showingChanges);
-  const sidebar = Boolean(workspace && !git && !hasReviewFiles(entry));
-  const showingStart = Boolean(workspace?.tabs.visible && workspace.tabs.selected === 'start');
-  const expanded = sidebar ? Boolean(workspace?.visible) : showingChanges || showingStart;
-  const label = sidebar ? t('client.desktopGuiExtras.sidebarContent')
-    : t(showingChanges ? "client.chat.hideFileChanges" : "client.chat.viewFileChanges");
-  return <PanelToggleButton icon={expanded ? <PanelRightClose size={16} /> : <PanelRight size={16} />}
-    label={label} expanded={expanded} active={workspace?.hasOpenTabs ?? Boolean(panel?.visible)}
-    onClick={() => {
-      if (expanded) panel?.close();
-      else if (sidebar) workspace?.open();
-      else panel?.open(entry);
-    }} />;
+  const review = Boolean(git || hasReviewFiles(entry));
+  return <>
+    {(review || !workspace) && <PanelToggleButton icon={<FileDiff size={16} />} expanded={showingChanges}
+      label={t(showingChanges ? 'client.chat.hideFileChanges' : 'client.chat.viewFileChanges')}
+      onClick={() => showingChanges ? panel?.close() : panel?.open(entry)} />}
+    {workspace && <PanelToggleButton icon={workspace.visible ? <PanelRightClose size={16} /> : <PanelRight size={16} />}
+      label={t('client.desktopGuiExtras.sidebarContent')} expanded={workspace.visible} active={workspace.hasOpenTabs}
+      onClick={() => workspace.visible ? panel?.close() : workspace.open()} />}
+  </>;
 }

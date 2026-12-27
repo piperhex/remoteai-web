@@ -14,6 +14,7 @@ export function useDetailsPanel({ selected, enabled, active, remoteFiles = false
   const [expanded, setExpanded] = useState(false);
   const [viewId, setViewId] = useState(0);
   const [hasConversationChanges, setHasConversationChanges] = useState(false);
+  const [canReviewWorkspace, setCanReviewWorkspace] = useState(false);
   const changes = useRef(EMPTY_CHANGES);
   const rememberOpener = drawer.rememberOpener;
   const openTab = drawer.open;
@@ -52,7 +53,9 @@ export function useDetailsPanel({ selected, enabled, active, remoteFiles = false
   }, []);
   const setConversationChanges = useCallback((next: DiffPanelEntry) => {
     changes.current = next;
-    setHasConversationChanges(Boolean(next.workspaceReview || hasReviewFiles(next)));
+    // A Git service makes review available but does not itself constitute an open changes tab.
+    setCanReviewWorkspace(Boolean(next.workspaceReview));
+    setHasConversationChanges(hasReviewFiles(next));
   }, []);
   const close = useCallback(() => {
     cancel(); hide();
@@ -70,7 +73,7 @@ export function useDetailsPanel({ selected, enabled, active, remoteFiles = false
   [open, update, close, openFile, openRemoteFile, remoteFiles, openWebsite, openResource, setConversationChanges,
     visible, showingChanges]);
   return { context, entry, preview, websites, navigation, hasFileHistory, openBrowser, hasConversationChanges,
-    showingChanges, visible, viewId, expanded, setExpanded,
+    canReviewWorkspace, showingChanges, visible, viewId, expanded, setExpanded,
     showChanges: () => { if (!hasReviewFiles(entry)) setEntry(changes.current); cancel(); openTab("changes"); },
     showPreview: () => { cancel(); openTab("preview"); } };
 }

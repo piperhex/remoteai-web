@@ -1,6 +1,8 @@
-.start { display: flex; flex: 1; align-items: center; justify-content: center;
-  min-height: 0; overflow: auto; padding: 24px; }
-.actions { width: 100%; max-width: 480px;
+@import '../chat/threadScrollbar.less';
+
+.start { display: flex; flex: 1; min-height: 0; overflow: auto;
+  .thread-scrollbar(var(--gui-muted)); }
+.actions { width: 100%; max-width: 528px; box-sizing: border-box; padding: 24px; margin: auto;
   button { display: flex; align-items: center; gap: 14px; width: 100%; padding: 16px 12px;
     border: 0; border-bottom: 1px solid var(--gui-border); border-radius: 0;
     color: var(--ink); background: transparent; font: inherit; text-align: start; cursor: pointer;

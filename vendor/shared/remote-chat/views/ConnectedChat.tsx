@@ -53,6 +53,7 @@ import { ChatQuotesProvider } from './ChatQuotes';
 import { ChatFileReferencesProvider } from '../../chat/ChatFileReferences';
 import { ImageAnnotationsProvider } from '../../chat/ImageAnnotations';
 import { ChatDetailsWorkspace } from './ChatDetailsWorkspace';
+import { SideChatWorkspace } from '../../conversation/sideChat/SideChatWorkspace';
 import { ChatBrowserProvider } from './ChatBrowserProvider';
 import { ChatTerminalLayout } from './ChatTerminalLayout';
 import { ConversationChangesButton } from '../../conversation/ConversationChangesButton';
@@ -280,6 +281,9 @@ function ConnectedChatContent({ agent, chat, device, devices, phones, phone, act
     <ImageAnnotationsProvider shareWithParent={acceptBrowserAnnotation}>
     <ChatDetailsWorkspace standalone={!!agent} readSavedReview={controller.guiTools.git.savedReview}
       selected={hub.id} active={active && !workspacePage} enabled={showDesktopDiffs}>
+    {showDesktopDiffs && state.sideChatSupported && !external && !hub.state.origin && !hub.archived &&
+      <SideChatWorkspace client={controller.sideChat} parentId={hub.codexId} connected={ready}
+        settings={state.settings} />}
     <ChatFileReferencesProvider>
     <ChatQuotesProvider scope={hub.draftScope ?? hub.id} sending={hub.composer.sending}
     enabled={(conversationActive || !!acceptBrowserAnnotation) && !hub.archived}>

@@ -43,6 +43,7 @@ export function DetailsWorkspace({ selected, active, children, enabled = true, c
   const host = useRef<HTMLDivElement>(null);
   const drawer = useWorkspaceDrawer(active);
   const launchers = useWorkspaceLaunchers();
+  const sideChat = launchers.launchers.get('sideChat');
   const presentations = usePresentationLinks(launchers.launchers.get('files'));
   const closeButton = useRef<HTMLButtonElement>(null);
   const panelId = useId();
@@ -50,7 +51,9 @@ export function DetailsWorkspace({ selected, active, children, enabled = true, c
   const { entry, preview, viewId, expanded, showingChanges } = panel;
   const details = useMemo(() => ({ ...panel.context, readSavedReview }), [panel.context, readSavedReview]);
   const { summary } = useReviewFiles(entry?.files, entry?.workspaceReview ? undefined : entry?.turnReview);
-  const hasChanges = Boolean(enabled && (hasReviewFiles(entry) || panel.hasConversationChanges));
+  const hasChanges = Boolean(enabled &&
+    (entry?.workspaceReview || hasReviewFiles(entry) || panel.hasConversationChanges));
+  const canReview = enabled && (hasChanges || panel.canReviewWorkspace);
   const showingPreview = drawer.tabs.selected === "preview";
   const showingStart = enabled && drawer.tabs.selected === 'start';
   const tool = drawer.tabs.entries.find(tab => tab.id === drawer.tabs.selected);
@@ -64,14 +67,15 @@ export function DetailsWorkspace({ selected, active, children, enabled = true, c
     ...drawer.tabs.entries,
   ].filter(tab => !drawer.tabs.closed.has(tab.id));
   const tabActions = useWorkspaceTabActions({ launchers: launchers.launchers,
-    openBrowser: enabled ? panel.openBrowser : undefined, showChanges: hasChanges ? panel.showChanges : undefined,
+    openBrowser: enabled ? panel.openBrowser : undefined, showChanges: canReview ? panel.showChanges : undefined,
     entries: drawer.tabs.entries, openTabs: tabs, openTab: drawer.tabs.open });
   const hasOpenTabs = Boolean(enabled && ((hasChanges && !drawer.tabs.closed.has('changes'))
     || (preview && !drawer.tabs.closed.has('preview'))))
     || drawer.tabs.entries.some(tab => !drawer.tabs.closed.has(tab.id));
   const workspace = useMemo(() => ({ active, visible, tabs: drawer.tabs, hasOpenTabs,
+    openSideChat: sideChat?.enabled ? sideChat.open : undefined,
     open: () => drawer.tabs.open(tabs.find(tab => tab.id === drawer.tabs.selected)?.id ?? tabs[0]?.id ?? 'start'),
-  }), [active, visible, drawer.tabs, hasOpenTabs, tabs]);
+  }), [active, visible, drawer.tabs, hasOpenTabs, tabs, sideChat]);
   const label = showingStart ? startTitle
     : tool?.title ?? t(showingChanges ? "client.chat.fileChangeDetails" : "client.desktopGuiExtras.previewDetails");
   const resize = useDrawerResize(host);

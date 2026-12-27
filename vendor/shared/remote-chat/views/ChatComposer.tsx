@@ -1,6 +1,7 @@
 import { displayError, displayText } from '../../localization/browserClient';
 import { flushSync } from 'react-dom';
 import { ComposerDictation } from '../../chat/dictation/ComposerDictation';
+import { WorkspaceDrawerContext } from '../../chat/workspaceDrawer';
 import { useComposerSuggestion } from '../../chat/useComposerSuggestion';
 import { ComposerSuggestion } from './ComposerSuggestion';
 import { ComposerInput } from './ComposerInput';
@@ -49,6 +50,7 @@ export function ChatComposer(props: ComposerProps) {
   const cli = useCliGui();
   const external = !!cli && cli.state.engine !== 'codex';
   const desktop = useDesktopLayout();
+  const sideChat = useContext(WorkspaceDrawerContext)?.openSideChat;
   const usageSnapshot = useContext(DesktopUsageContext);
   const { codexId, contextId, metricsId } = hubServiceIds(cli?.state, props.threadId);
   const metrics = useConversationMetrics(props.readConversationMetrics, metricsId,
@@ -149,7 +151,8 @@ export function ChatComposer(props: ComposerProps) {
         data-devices={!adding && menu.computers || undefined} onKeyDown={event => {
         if (event.defaultPrevented || event.nativeEvent.isComposing || event.keyCode === 229) return;
         if (event.key === 'Escape') { setAdding(false); menu.close(); menu.input.current?.focus(); }
-      }}>{adding && <ComposerAddMenu busy={busy} choose={chooseAdd} />}
+      }}>{adding && <ComposerAddMenu busy={busy} choose={chooseAdd}
+        openSideChat={desktop && sideChat ? () => { setAdding(false); sideChat(); } : undefined} />}
         {!adding && menu.conversations && props.loadConversations && <ComposerConversationMenu
           key={threadId} input={menu.input} query={menu.query} threadId={codexId} ready={ready && !busy}
           load={props.loadConversations} close={menu.close}
