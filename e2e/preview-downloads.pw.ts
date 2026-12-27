@@ -1,7 +1,11 @@
 import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { expect, test, type Page } from '@playwright/test';
+import { isDesktop } from './chat-settings';
 
+const viewOriginal = (page: Page) => page.getByRole('button', {
+  name: isDesktop(page) ? '查看原图' : '原图', exact: true,
+});
 const originalRequests = (page: Page) => page.evaluate(() => window.previewFixture.requests
   .filter(request => request.operation === 'previewOpen' && request.preview === 'image').length);
 async function open(page: Page) {
@@ -14,9 +18,16 @@ async function open(page: Page) {
 test('previews use binary downloads, opening only shows the thumbnail, and explicit save reuses original bytes', async ({ page }, info) => {
   await open(page);
   expect(await originalRequests(page)).toBe(0);
-  await expect(page.getByRole('button', { name: '查看原图', exact: true })).toBeVisible();
+  await expect(viewOriginal(page)).toBeVisible();
+  if (!isDesktop(page)) {
+    const button = (await viewOriginal(page).boundingBox())!;
+    const zoom = (await page.locator('.cs-image-toolbar').boundingBox())!;
+    expect(button.y).toBeGreaterThan(page.viewportSize()!.height / 2);
+    expect(button.y + button.height).toBeLessThanOrEqual(zoom.y);
+    await page.screenshot({ path: info.outputPath('web-mobile-original-no-editor.png') });
+  }
   await expect(page.getByText('正在加载原图…')).toHaveCount(0);
-  await page.getByRole('button', { name: '查看原图', exact: true }).click();
+  await viewOriginal(page).click();
   await expect(page.getByText('正在加载原图…')).toHaveCount(0);
   await expect.poll(() => page.evaluate(() => window.previewFixture.tasks().filter(task => task.source.preview === 'image')
     .every(task => task.status === 'ready'))).toBe(true);
@@ -44,7 +55,7 @@ test('save before viewing explicitly fetches original and reload reuses the pers
   expect(await originalRequests(page)).toBe(1);
   await page.reload();
   await page.getByRole('button', { name: '放大查看：透明图片' }).click();
-  await page.getByRole('button', { name: '查看原图', exact: true }).click();
+  await viewOriginal(page).click();
   await expect(page.getByText('正在加载原图…')).toHaveCount(0);
   expect(await originalRequests(page)).toBe(0);
 });
@@ -52,21 +63,24 @@ test('save before viewing explicitly fetches original and reload reuses the pers
 test('retry continues a paused preview from verified blocks instead of starting again', async ({ page }) => {
   await open(page);
   await page.evaluate(() => { window.previewFixture.delay = 500; });
-  await page.getByRole('button', { name: '查看原图', exact: true }).click();
+  await viewOriginal(page).click();
   await expect.poll(() => page.evaluate(() => window.previewFixture.tasks()
     .find(task => task.source.preview === 'image')?.received ?? 0)).toBeGreaterThanOrEqual(1024 * 1024);
   await page.evaluate(async () => {
     const task = window.previewFixture.tasks().find(task => task.source.preview === 'image')!;
     await window.previewFixture.pause(task.id); window.previewFixture.offsets = [];
   });
-  await page.getByRole('button', { name: '重新加载原图', exact: true }).click();
+  const retry = page.getByRole('button', { name: '重新加载原图', exact: true });
+  await expect(retry).toBeVisible();
+  await page.screenshot({ path: test.info().outputPath('original-retry.png') });
+  await retry.click();
   await expect(page.getByText('正在加载原图…')).toHaveCount(0);
   expect(await page.evaluate(() => window.previewFixture.offsets[0])).toBeGreaterThanOrEqual(1024 * 1024);
 });
 
 test('the image file header exports the same cached original as the full-screen viewer', async ({ page }) => {
   await open(page);
-  await page.getByRole('button', { name: '查看原图', exact: true }).click();
+  await viewOriginal(page).click();
   await expect(page.getByText('正在加载原图…')).toHaveCount(0);
   await page.getByRole('button', { name: '关闭图片' }).click();
   await page.getByRole('button', { name: '打开图片文件' }).click();
@@ -81,7 +95,7 @@ test('the image file header exports the same cached original as the full-screen 
 test('original images and code previews show compact live byte progress and speed', async ({ page }, info) => {
   await open(page);
   await page.evaluate(() => { window.previewFixture.delay = 1500; });
-  await page.getByRole('button', { name: '查看原图', exact: true }).click();
+  await viewOriginal(page).click();
   const imageProgress = page.locator('.cs-image-transfer .cs-preview-progress');
   await expect(imageProgress.locator('strong')).toHaveText('49%');
   await expect(imageProgress).toContainText('1 / 2 MB');
