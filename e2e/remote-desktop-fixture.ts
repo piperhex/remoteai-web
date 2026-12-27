@@ -5,6 +5,7 @@ import { RemoteDesktopHost } from '../../desktop/src/remoteDesktop/host';
 import { HostSession } from './rtc-host/hostSession';
 import { setNativeDesktopRuntime } from '../../../shared/remote-desktop/runtime';
 import { createGuiToolsClient } from '../../../shared/remote-chat/guiTools';
+import type { DiagnosticFields } from '../../../shared/remote-chat/diagnostics';
 import type { IceServer } from '../../../shared/remote-chat/protocol';
 import { clipboardFixture, desktopClipboard } from './remote-desktop-clipboard-fixture';
 import type { ClipboardContent, ClipboardMessage } from '../../../shared/remote-desktop/clipboard';
@@ -72,6 +73,7 @@ export const desktopTest = { inputs: [] as DesktopInput[], settings: [] as Deskt
   settingsRequests: [] as { id: string; settings: DesktopSettings }[],
   displays,
   peers: [] as RTCPeerConnection[],
+  videoDiagnostics: [] as DiagnosticFields[],
   standbyReady: [] as RTCPeerConnection[],
   iceErrors: [] as string[],
   frames: 0, captures: 0, closed: 0, concurrent: 0, maxConcurrent: 0, errors: [] as string[] };
@@ -300,7 +302,9 @@ export async function desktopRequest<T>(body: object): Promise<T> {
   }
   catch (error) { desktopTest.errors.push(String(error)); throw error; }
 }
-export const client = createGuiToolsClient(desktopRequest);
+export const client = createGuiToolsClient(desktopRequest, (event, fields) => {
+  if (event === 'desktop-video' && fields) desktopTest.videoDiagnostics.push(fields);
+});
 Object.assign(window, { desktopTest });
 window.desktopTakeoverTest = createTakeoverFixture(host);
 window.addEventListener('beforeunload', () => host.release());

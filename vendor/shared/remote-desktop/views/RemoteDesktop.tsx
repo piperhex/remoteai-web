@@ -21,6 +21,7 @@ import { useVideoViewport } from './useVideoViewport';
 import { useMousePanel } from '../useMousePanel';
 import { useMouseViewport } from '../useMouseViewport';
 import { useDesktopZoom } from '../useDesktopZoom';
+import { useVideoOutput } from '../useVideoOutput';
 import { desktopStatusAction } from '../statusAction';
 import { useInputViewport } from '../useInputViewport';
 import { useDesktopInputFocus } from '../useDesktopInputFocus';
@@ -117,6 +118,7 @@ function DesktopViewer({ client, active, visible = true, connected = true, close
   const viewport = useMouseViewport(session.pointer, zoom.viewport,
     panelVisible ? (panel.expanded ? MOUSE_PANEL_SIZE : MOUSE_ICON_SIZE) : undefined,
     { manual: zoom.modified, inputOpen: keyboard && !hardware, inputFocus });
+  useVideoOutput(playbackVisible ? session.stream : undefined, viewport.content, hostWindow.devicePixelRatio);
   const trackpad = useTrackpad({ pointer: session.pointer, viewport, direct, panel, id: 'stage', zoom: zoom.gestures });
   const wheel = (delta: number, horizontal = false) => {
     session.pointer.synchronize(); session.input({ kind: 'wheel', delta, ...(horizontal ? { horizontal } : {}) });

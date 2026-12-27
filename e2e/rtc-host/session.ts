@@ -47,6 +47,7 @@ export class DesktopHostSession {
   private timer?: ReturnType<typeof setTimeout>;
   private expires: ReturnType<typeof setTimeout>;
   private lastStats = 0;
+  private videoSample = new URLSearchParams(location.search).has('video-sample') ? 1000 : undefined;
   private frames = 0;
   private settings: DesktopCaptureSettings;
   private observer?: RtcObserver;
@@ -228,6 +229,7 @@ export class DesktopHostSession {
     await this.applyProfile(profile);
     if (this.channel.readyState === 'open' && !this.stopped) {
       this.channel.send(JSON.stringify({ kind: 'stats', width: encodedWidth ?? this.capture.canvas.width,
+        videoSender: this.videoSample === undefined ? undefined : { sample: ++this.videoSample },
         height: encodedHeight ?? this.capture.canvas.height,
         fps: Math.round(encodedFps ?? this.frames * 1000 / (now - this.lastStats)),
         bitrate: profile.bitrate, connection }));

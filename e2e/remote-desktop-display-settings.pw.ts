@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import type { desktopTest } from './remote-desktop-fixture';
+import { exitFullscreenForResize, waitForDesktopVideo } from './remote-desktop-viewport';
 
 declare global { interface Window { desktopTest: typeof desktopTest } }
 
@@ -7,7 +8,7 @@ async function openSettings(page: Page) {
   await page.goto('e2e/remote-desktop-harness.html?displays');
   await page.getByRole('button', { name: '打开工具' }).click();
   await page.getByRole('button', { name: '远程桌面', exact: true }).click();
-  await expect.poll(() => page.locator('video').evaluate(video => video.videoWidth)).toBeGreaterThan(0);
+  await waitForDesktopVideo(page);
   await page.getByRole('button', { name: '显示', exact: true }).click();
   return page.getByRole('complementary', { name: '显示设置' });
 }
@@ -15,6 +16,7 @@ async function openSettings(page: Page) {
 test('scrolls all settings in a short window while keeping the header and close button visible', async ({ page }, info) => {
   const panel = await openSettings(page);
   await page.screenshot({ path: info.outputPath('display-settings.png') });
+  await exitFullscreenForResize(page);
   await page.setViewportSize({ width: page.viewportSize()!.width, height: 320 });
   const scroller = panel.getByRole('region', { name: '显示设置选项' });
   const close = panel.getByRole('button', { name: '关闭显示设置' });

@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import type { desktopTest } from './remote-desktop-fixture';
+import { exitFullscreenForResize, waitForDesktopVideo } from './remote-desktop-viewport';
 
 declare global { interface Window { desktopTest: typeof desktopTest } }
 type Touch = { x: number; y: number; id: number };
@@ -9,7 +10,7 @@ async function openDesktop(page: Page) {
   await page.goto('e2e/remote-desktop-harness.html');
   await page.getByRole('button', { name: '打开工具' }).click();
   await page.getByRole('button', { name: '远程桌面', exact: true }).click();
-  await expect.poll(() => page.locator('video').evaluate(video => video.videoWidth)).toBeGreaterThan(0);
+  await waitForDesktopVideo(page);
   await expect(page.getByText('正在连接桌面…')).not.toBeVisible();
 }
 
@@ -33,6 +34,7 @@ test('keeps the desktop open when the separate chat connection drops', async ({ 
 
 test('fits the complete desktop inside the available stage after resizing', async ({ page }, info) => {
   await openDesktop(page);
+  await exitFullscreenForResize(page);
   const sizes = [page.viewportSize()!, { width: 900, height: 650 },
     { width: 2048, height: 1122 }, { width: 2560, height: 900 }];
   for (const size of sizes) {
@@ -81,6 +83,7 @@ test('shows live multiline stats with a close button on the right and can restor
 test('pinches and pans outside the mouse panel without sending mouse input, then resets on rotation',
   async ({ page }, info) => {
     await openDesktop(page);
+    await exitFullscreenForResize(page);
     const touch = await touchDriver(page);
     const stage = (await page.locator('.rd-stage').boundingBox())!;
     const original = (await page.locator('video').boundingBox())!;
@@ -157,6 +160,7 @@ test('keeps mouse panel gestures separate and maps direct touches accurately aft
 test('keeps text input and its actions inside a short landscape viewport', async ({ page }) => {
   await page.setViewportSize({ width: 844, height: 390 });
   await openDesktop(page);
+  await exitFullscreenForResize(page);
   await page.getByRole('button', { name: '键盘', exact: true }).click();
   await page.setViewportSize({ width: 844, height: 140 });
   const input = page.getByRole('textbox', { name: '发送到电脑的文字' });
