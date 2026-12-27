@@ -23,7 +23,8 @@ export interface Transfer {
   index: number;
 }
 
-export interface Hit { target: string; index: number; edge: number | null }
+/** Coordinates in the receiving strip's CSS pixels, independent of window DPI. */
+export interface Hit { target: string; index: number; x: number; grab: number }
 export interface Drag {
   id: string;
   token: string;
@@ -47,7 +48,8 @@ export interface Dock {
   screenX: number;
   screenY: number;
 }
-export interface Point { x: number; y: number; scale: number; mouse: boolean }
+export interface Grab { x: number; y: number }
+export interface Point extends Grab { scale: number; mouse: boolean; grab?: Grab; slot?: number }
 export interface Catalog { ids: string[]; live: string[]; selected?: string; replace?: [string, string] }
 export interface Motion { kind: 'drag'; id: string; token: string; point: Point; drop: boolean }
 export type UserAction =

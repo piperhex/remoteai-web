@@ -97,18 +97,22 @@ export default function AndroidWorkspace(props: WorkspaceProps) {
   useEffect(() => {
     if (title) document.title = title + ' · Remote AI';
   }, [title]);
+  // A Web popup may take keyboard focus while the opener still holds pointer capture.
+  const { drag, pending } = ws.layout;
+  const previewFocused = drag && ws.port && !ws.port.native && drag.source !== ws.port.id
+    && (drag.floating === ws.port.id || drag.hit?.target === ws.port.id);
+  const cancelToken = pending?.token ?? (previewFocused ? drag.token : undefined);
   useEffect(() => {
-    const token = ws.layout.pending?.token;
-    if (!token || !ws.port) return;
+    if (!cancelToken || !ws.port) return;
     const onKey = (event: KeyboardEvent) => {
       if (event.key !== 'Escape') return;
       event.preventDefault();
       event.stopPropagation();
-      void ws.port?.act({ kind: 'cancel', token }).catch(() => undefined);
+      void ws.port?.act({ kind: 'cancel', token: cancelToken }).catch(() => undefined);
     };
     window.addEventListener('keydown', onKey, true);
     return () => window.removeEventListener('keydown', onKey, true);
-  }, [ws.port, ws.layout.pending?.token]);
+  }, [ws.port, cancelToken]);
   const [devices, setDevices] = useState(false);
   const [info, setInfo] = useState<Target>();
   const [settings, setSettings] = useState<Target>();

@@ -1,7 +1,7 @@
 import { invoke } from '@tauri-apps/api/core';
 import type { BrowserPopup } from './popup';
 
-export function dragVisibility(popup: BrowserPopup) {
+export function dragVisibility(popup: Pick<BrowserPopup, 'id' | 'view' | 'nativeWindow'>) {
   let coveredBy: Window | null = null;
   let size: { width: number; height: number } | undefined;
   const nativeVisible = (visible: boolean) => invoke<void>('browser_tab_drag_visibility', { windowId: popup.id, visible });

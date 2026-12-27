@@ -45,12 +45,18 @@ interface TabProps {
   tab: Session;
   ws: Workspace;
   drag: ReturnType<typeof useTabDrag>;
-  shift: number;
 }
 
-function Tab({ ws, tab, drag, shift }: TabProps) {
+function TabContents({ tab }: { tab: Session }) {
+  return <><AppIcon app={tab.app} /><span className={styles.name}>{tab.app.name}</span>
+    <span role="img" className={styles.dot} data-online={tab.connected}
+      aria-label={label(tab.connected ? 'running' : 'disconnected')} /></>;
+}
+
+function Tab({ ws, tab, drag }: TabProps) {
   const selected = ws.window?.selected === tab.id;
   const ref = useRef<HTMLDivElement>(null);
+  const held = drag.pointer?.id === tab.id && drag.pointer.point.slot != null;
   const moving = ws.layout.drag?.id === tab.id || ws.outgoing?.ids.includes(tab.id);
   useEffect(() => {
     if (selected) ref.current?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
@@ -58,16 +64,15 @@ function Tab({ ws, tab, drag, shift }: TabProps) {
   const menu = tabMenu(ws, tab);
   return <ThreadContextMenu menu={menu} overlayClassName={styles.menu} disabled={ws.busy}>
     <div ref={ref} className={styles.tab + ' ' + tabs.tab} data-active={selected} data-tab-id={tab.id}
-      data-moving={!!moving} style={{ transform: shift ? 'translateX(' + shift + 'px)' : undefined }}>
+      data-overflow-tab="" data-path={tab.id} data-moving={!!moving}
+      role={held ? 'status' : undefined} aria-label={held ? label('dockPreview') : undefined}>
       <button type="button" role="tab" aria-selected={selected} aria-label={tab.app.name}
         title={tab.app.name + ' · ' + tab.serial} onPointerDown={event => {
           if (!ws.busy && tab.connected) drag.start(tab.id, event);
         }} onClick={event => {
           if (!ws.busy && (!tab.connected || !event.detail || drag.clicked())) ws.select(tab);
         }}>
-        <AppIcon app={tab.app} /><span className={styles.name}>{tab.app.name}</span>
-        <span role="img" className={styles.dot} data-online={tab.connected}
-          aria-label={label(tab.connected ? 'running' : 'disconnected')} />
+        <TabContents tab={tab} />
       </button>
       <button type="button" className={styles.action} disabled={ws.busy}
         aria-label={label('closeApp', { app: tab.app.name })} onClick={() => ws.close(tab)}><X /></button>
@@ -116,62 +121,44 @@ function WindowTools({ ws }: { ws: Workspace }) {
   </div>;
 }
 
-function Chip({ tab }: { tab: Session }) {
-  return <><AppIcon app={tab.app} /><span className={styles.name}>{tab.app.name}</span></>;
-}
-
-interface TabBox { left: number; width: number }
-
-/** Measure untransformed slots. A local reorder leaves a single gap the size of
- * the moving tab, even while the remaining labels animate past the pointer. */
-function insertionPreview(boxes: TabBox[], slot: number | undefined, from: number, strip: HTMLElement | null) {
-  const available = strip?.clientWidth || 420;
-  const scroll = strip?.scrollLeft ?? 0;
-  const gap = 4;
-  const width = boxes[from]?.width ?? Math.min(146, Math.max(72, available / 3));
-  const span = width + gap;
-  const end = (boxes.at(-1)?.left ?? -gap) + (boxes.at(-1)?.width ?? 0) + gap;
-  const start = slot === undefined ? 0 : boxes[slot]?.left ?? end;
-  const before = slot !== undefined && from >= 0 && from < slot;
-  const left = Math.max(scroll, Math.min(start - (before ? span : 0), scroll + available - width));
-  const shift = (index: number) => {
-    if (slot === undefined || from === index) return 0;
-    if (from < 0) return index >= slot ? span : 0;
-    if (index > from && index < slot) return -span;
-    if (index >= slot && index < from) return span;
-    return 0;
-  };
-  return { shift, left, width };
+function PreviewTab({ tab, docking = false }: { tab: Session; docking?: boolean }) {
+  return <div className={styles.tab + ' ' + tabs.tab} data-active="true"
+    data-tab-dock-preview={docking ? '' : undefined} role={docking ? 'status' : undefined}
+    aria-label={docking ? label('dockPreview') : undefined} aria-hidden={docking ? undefined : true}>
+    <button type="button" tabIndex={-1} aria-hidden="true" className={tabs.previewTitle}>
+      <TabContents tab={tab} />
+    </button>
+    <button type="button" tabIndex={-1} aria-hidden="true" className={styles.action}><X /></button>
+  </div>;
 }
 
 export function TabStrip({ ws, expand }: { ws: Workspace; expand?: () => void }) {
-  const drag = useTabDrag(ws.port);
-  const { hit, id } = ws.layout.drag ?? {};
+  const { hit, id, source, token } = ws.layout.drag ?? {};
+  const drag = useTabDrag(ws.port, source === ws.port?.id ? token : undefined);
   const target = hit && hit.target === ws.window?.id ? hit : undefined;
   const dockable = ws.visible && !ws.window?.fullscreen && !ws.closing;
-  const { ref, geometry, slot } = useStrip(ws.port, ws.tabs.map(item => item.id).join('/'), dockable, target);
+  const incoming = ws.layout.drag?.source !== ws.window?.id ? target : undefined;
+  const ref = useStrip(ws.port, ws.tabs.map(item => item.id).join('/'), dockable, incoming);
   const held = ws.sessions.find(tab => tab.id === (id ?? drag.pointer?.id));
   const floating = ws.sessions.find(tab => tab.id === ws.preview?.id);
-  const from = ws.tabs.findIndex(item => item.id === id);
-  const { left, width, shift } = insertionPreview(geometry, slot, from, ref.current);
   return <>
     <div className={styles.strip}>
       {expand && <button type="button" className={styles.action} onClick={expand}
         aria-label={label('expand')} title={label('expand')}><PanelLeftOpen /></button>}
       <div className={styles.tabs + ' ' + tabs.dock} role="tablist" aria-label={label('tabs')}
-        data-docking={slot !== undefined} ref={ref}>
-        {!ws.tabs.length && !floating && slot === undefined && <div className={tabs.dropHere}>
+        ref={ref}>
+        {!ws.tabs.length && !floating && !incoming && <div className={tabs.dropHere}>
           <GalleryHorizontal size="1.18em" />{label('dockHere')}
         </div>}
-        {ws.tabs.map((tab, i) => <Tab key={tab.id} ws={ws} tab={tab} drag={drag} shift={shift(i)} />)}
-        {floating && <div className={styles.tab} data-active="true"><Chip tab={floating} /></div>}
-        {held && slot !== undefined && <div className={tabs.insertion} role="status"
-          aria-label={label('dockPreview')} style={{ left, width }}><Chip tab={held} /></div>}
+        {ws.tabs.map(tab => <Tab key={tab.id} ws={ws} tab={tab} drag={drag} />)}
+        {floating && <PreviewTab tab={floating} />}
+        {held && incoming && <PreviewTab tab={held} docking />}
       </div>
       {ws.detached && <WindowTools ws={ws} />}
     </div>
-    {held && drag.pointer && !hit && !ws.layout.drag?.floating && <div className={tabs.ghost} aria-hidden="true"
-      style={{ left: drag.pointer.point.x + 12, top: drag.pointer.point.y + 16 }}><Chip tab={held} /></div>}
+    {held && drag.pointer && drag.pointer.point.slot == null && !hit && !ws.layout.drag?.floating &&
+      <div className={tabs.ghost} aria-hidden="true"
+      style={{ left: drag.pointer.point.x + 12, top: drag.pointer.point.y + 16 }}><TabContents tab={held} /></div>}
     {ws.closing && ws.tabs.length > 0 && <CloseWindow ws={ws} />}
   </>;
 }

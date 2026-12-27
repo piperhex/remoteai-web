@@ -1,5 +1,6 @@
 import type { AndroidClient, Binding, Codec, Session, Size } from './protocol';
 import { Playback } from './playback';
+import { FrameRate } from './frameRate';
 
 const HEADER_BYTES = 17;
 const MAX_BYTES = 16 * 1024 * 1024;
@@ -94,6 +95,7 @@ export class VideoView {
   private timer = 0;
   private watchdog = 0;
   private retries = 0;
+  private readonly frameRate = new FrameRate();
   private frames = 0;
   private bytes = 0;
 
@@ -107,13 +109,16 @@ export class VideoView {
   setVolume(volume: number) { this.audio.set(volume); }
 
   private meter() {
+    window.clearInterval(this.timer);
+    this.frameRate.reset();
+    this.frames = this.bytes = 0;
     let previous = performance.now();
     this.timer = window.setInterval(() => {
       const now = performance.now();
       const elapsed = now - previous;
       previous = now;
       const { width, height } = this.host.canvas;
-      this.host.stats({ width, height, fps: Math.round(this.frames * 1000 / elapsed),
+      this.host.stats({ width, height, fps: this.frameRate.sample(this.frames, elapsed),
         rate: (this.bytes * 8 / elapsed / 1000).toFixed(2) });
       this.frames = this.bytes = 0;
     }, 1000);
@@ -201,8 +206,8 @@ export class VideoView {
     if (packet.kind === AUDIO) return this.audio.play(packet.data);
     const key = packet.kind === KEY;
     if (!key && packet.kind !== DELTA) return;
-    this.bytes += packet.data.byteLength;
     if (key) this.configure(packet);
+    this.bytes += packet.data.byteLength;
     if (!this.decoder) return;
     if (this.decoder.decodeQueueSize >= QUEUE_LIMIT) return this.recover();
     const chunk = new EncodedVideoChunk({ data: packet.data, timestamp: packet.time, type: key ? 'key' : 'delta' });
@@ -243,7 +248,10 @@ export class VideoView {
 
   private dropDecoder() {
     this.resumeBatch?.();
-    if (this.decoder && this.decoder.state !== 'closed') this.decoder.close();
+    if (!this.decoder) return;
+    // Do not mix a partial sample from the old layout with a new decoder's frames.
+    if (!this.stopped && !this.paused) this.meter();
+    if (this.decoder.state !== 'closed') this.decoder.close();
     this.decoder = undefined;
   }
 

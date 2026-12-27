@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent as ReactPointer } from 'react';
 import { randomUUID } from '../../crypto/randomUUID';
+import { DETACH_MARGIN, tabPreview } from './tabPreview';
 import type { Dock, Hit, Motion, Point, Port } from './types';
 
 function measure(strip: HTMLDivElement, id: string): Dock {
@@ -12,22 +13,6 @@ function measure(strip: HTMLDivElement, id: string): Dock {
     scale: devicePixelRatio || 1, centers, screenX: window.screenX + frame, screenY: window.screenY + title };
 }
 
-function pan(strip: HTMLDivElement, edge: number, width: number) {
-  const direction = edge < strip.clientWidth / 2 ? -1 : 1;
-  const limit = Math.max(0, width - strip.clientWidth);
-  let last = performance.now();
-  let frame = 0;
-  const tick = (now: number) => {
-    const delta = direction * Math.min(16, Math.max(1, (now - last) * .4));
-    const previous = strip.scrollLeft;
-    strip.scrollLeft = Math.max(0, Math.min(limit, previous + delta));
-    last = now;
-    if (Math.abs(strip.scrollLeft - previous) > .1) frame = requestAnimationFrame(tick);
-  };
-  frame = requestAnimationFrame(tick);
-  return () => cancelAnimationFrame(frame);
-}
-
 function wheel(event: WheelEvent) {
   const strip = event.currentTarget as HTMLElement;
   if (event.ctrlKey || event.deltaX || !event.deltaY || strip.scrollWidth <= strip.clientWidth) return;
@@ -38,7 +23,7 @@ function wheel(event: WheelEvent) {
 
 export function useStrip(port: Port | undefined, ids: string, visible: boolean, hit?: Hit) {
   const ref = useRef<HTMLDivElement>(null);
-  const [geometry, setGeometry] = useState<{ left: number; width: number }[]>([]);
+  const preview = useRef<ReturnType<typeof tabPreview>>();
   useLayoutEffect(() => {
     const strip = ref.current;
     if (!strip || !port || !visible) return;
@@ -48,8 +33,6 @@ export function useStrip(port: Port | undefined, ids: string, visible: boolean, 
       const key = JSON.stringify(area);
       if (key === last) return;
       last = key;
-      setGeometry(Array.from(strip.querySelectorAll<HTMLElement>('[data-tab-id]'),
-        tab => ({ left: tab.offsetLeft, width: tab.offsetWidth })));
       port.area(area.width > 0 ? area : undefined);
     };
     let display = window.matchMedia('(resolution: ' + devicePixelRatio + 'dppx)');
@@ -77,38 +60,65 @@ export function useStrip(port: Port | undefined, ids: string, visible: boolean, 
       port.area();
     };
   }, [port, ids, visible]);
-  const edge = hit?.edge;
-  const end = geometry.at(-1);
-  // Ignore transforms used for previews. Measuring scrollWidth here would
-  // let the animated gap extend the pan beyond the last real tab.
-  const width = end ? end.left + end.width : 0;
-  useEffect(() => {
+  const grab = hit?.grab;
+  useLayoutEffect(() => {
     const strip = ref.current;
-    if (!strip || !visible || edge == null || width <= strip.clientWidth) return;
-    return pan(strip, edge, width);
-  }, [visible, edge, width]);
-  const pointer = edge == null ? null : edge + (ref.current?.scrollLeft ?? 0);
-  const slot = pointer === null ? hit?.index : geometry.filter(box => box.left + box.width / 2 < pointer).length;
-  return { ref, geometry, slot };
+    const tab = strip?.querySelector<HTMLElement>('[data-tab-dock-preview]');
+    if (!strip || !tab || !visible || grab == null) return;
+    preview.current = tabPreview(strip, tab, grab);
+    return () => {
+      preview.current?.finish(false);
+      preview.current = undefined;
+    };
+  }, [grab, visible, ids]);
+  useLayoutEffect(() => {
+    if (hit) preview.current?.move(hit.x);
+  }, [hit, visible, ids]);
+  return ref;
 }
 
-const threshold = 7;
-const toPoint = (event: PointerEvent): Point => ({
-  x: event.clientX, y: event.clientY, scale: window.devicePixelRatio || 1, mouse: event.pointerType === 'mouse',
-});
+const DRAG_THRESHOLD = 7;
+function sourceDrag(node: HTMLElement, event: PointerEvent) {
+  const tab = node.closest<HTMLElement>('[data-tab-id]')!;
+  const strip = tab.closest<HTMLElement>('[role=tablist]')!;
+  const grab = { x: event.clientX - tab.getBoundingClientRect().left,
+    y: event.clientY - strip.getBoundingClientRect().top };
+  let preview: ReturnType<typeof tabPreview> | undefined;
+  const finish = (commit: boolean) => {
+    preview?.finish(commit);
+    preview = undefined;
+  };
+  return { finish, update(e: PointerEvent, floating: boolean): Point {
+    const { clientX: x, clientY: y } = e;
+    const box = strip.getBoundingClientRect();
+    const point: Point = { x, y, grab, scale: window.devicePixelRatio || 1, mouse: e.pointerType === 'mouse' };
+    if (floating || Math.max(box.left - x, x - box.right, box.top - y, y - box.bottom) > DETACH_MARGIN) {
+      finish(false);
+    } else {
+      preview ??= tabPreview(strip, tab, grab.x);
+      point.slot = preview.move(x - box.left);
+    }
+    return point;
+  } };
+}
 
 /** One native operation in flight. Do not enqueue stale positions while a new
  * WebView2 controller is being created. A release or Escape wins over queued moves. */
 class DragQueue {
   private busy = false;
+  private started = false;
   private queued?: Motion;
   private ended = false;
   private readonly token = randomUUID();
 
-  constructor(private port: Port, private id: string) {}
+  constructor(private port: Port, private id: string, private settle: (commit: boolean) => void) {}
 
   send(point: Point, drop = false) {
     if (this.ended) return;
+    // Sorting is local until the pointer leaves the strip. Keep the compositor
+    // independent of native IPC and other windows' snapshot/render latency.
+    if (!this.started && point.slot != null && !drop) return;
+    this.started = true;
     this.ended = drop;
     this.queued = { kind: 'drag', token: this.token, id: this.id, point, drop };
     void this.drain();
@@ -122,15 +132,17 @@ class DragQueue {
         const motion = this.queued;
         this.queued = undefined;
         await this.port.act(motion);
+        if (motion.drop) this.settle(!this.port.snapshot().failure && motion.point.slot != null);
       }
-    } catch { this.cancel(); }
+    } catch { this.settle(false); this.cancel(); }
     finally { this.busy = false; }
   }
 
-  cancel() {
+  cancel(retired = false) {
     if (this.ended) return;
     this.ended = true;
     this.queued = undefined;
+    if (!this.started || retired) return;
     void this.port.act({ kind: 'cancel', token: this.token }).catch(() => undefined);
   }
 }
@@ -144,60 +156,107 @@ interface Start {
   stop: (dragged: boolean) => void;
 }
 
-function capture(start: Start) {
-  const { node, event, id, port } = start;
+function watchPointer(start: Start, move: (event: PointerEvent) => void,
+  end: (release?: PointerEvent) => void, dragging: () => boolean) {
+  const { node, event } = start;
   const listeners = new AbortController();
   const options = { signal: listeners.signal, capture: true };
   const pointer = event.pointerId;
+  node.setPointerCapture(pointer);
+  window.addEventListener('pointermove', e => { if (e.pointerId === pointer) move(e); }, options);
+  window.addEventListener('pointerup', e => { if (e.pointerId === pointer) end(e); }, options);
+  window.addEventListener('pointercancel', e => { if (e.pointerId === pointer) end(); }, options);
+  window.addEventListener('lostpointercapture', e => {
+    if (e.pointerId === pointer && (e.target === node || !node.isConnected)) end();
+  }, options);
+  window.addEventListener('keydown', e => {
+    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); end(); }
+  }, options);
+  window.addEventListener('contextmenu', e => {
+    // A slow touch can start a drag while still inside the long-press tolerance.
+    if (dragging()) { e.preventDefault(); e.stopPropagation(); }
+    else end();
+  }, options);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) end(); }, options);
+  window.addEventListener('pagehide', () => end(), options);
+  listeners.signal.addEventListener('abort', () => {
+    if (node.hasPointerCapture(pointer)) node.releasePointerCapture(pointer);
+  }, { once: true });
+  return listeners;
+}
+
+function capture(start: Start) {
+  const { node, event, id, port } = start;
+  const previousFocus = document.activeElement;
   let active: DragQueue | undefined;
   let animation = 0;
-  let next: Point | undefined;
-
-  const end = (release?: PointerEvent) => {
+  let next: PointerEvent | undefined;
+  const sort = sourceDrag(node, event);
+  const update = (e: PointerEvent) => sort.update(e, port.snapshot().layout.drag?.floating === port.id);
+  const activate = (e: PointerEvent) => {
+    if (!active && Math.hypot(e.clientX - event.clientX, e.clientY - event.clientY) >= DRAG_THRESHOLD) {
+      active = new DragQueue(port, id, sort.finish);
+    }
+    return active;
+  };
+  const end = (release?: PointerEvent, retired = false) => {
     if (listeners.signal.aborted) return;
     listeners.abort();
     cancelAnimationFrame(animation);
-    if (node.hasPointerCapture(pointer)) node.releasePointerCapture(pointer);
-    if (release) active?.send(toPoint(release), true);
-    else active?.cancel();
+    // A fast release outside the view can be the first event past the threshold.
+    const drop = release && node.isConnected && activate(release);
+    if (drop && release) drop.send(update(release), true);
+    else {
+      active?.cancel(retired);
+      sort.finish(false);
+      // A popup cancellation can end capture during React's layout cleanup.
+      // Restore the player after React restores the pressed tab, without stealing
+      // focus from a control the user has since selected.
+      if (active && previousFocus instanceof HTMLElement) queueMicrotask(() => {
+        if (node === document.activeElement && previousFocus.isConnected) previousFocus.focus({ preventScroll: true });
+      });
+    }
     start.marker();
     start.stop(!!active);
   };
   const move = (e: PointerEvent) => {
-    if (e.pointerId !== pointer) return;
-    if (!active && Math.hypot(e.clientX - event.clientX, e.clientY - event.clientY) < threshold) return;
+    if (!activate(e)) return;
     e.preventDefault();
-    active ??= new DragQueue(port, id);
-    next = toPoint(e);
+    next = e;
     if (!animation) animation = requestAnimationFrame(() => {
       animation = 0;
-      if (next) { start.marker(next); active?.send(next); }
+      if (!next || !node.isConnected) return end();
+      const point = update(next);
+      start.marker(point);
+      active?.send(point);
     });
   };
-  node.setPointerCapture(pointer);
-  window.addEventListener('pointermove', move, options);
-  window.addEventListener('pointerup', e => { if (e.pointerId === pointer) end(e); }, options);
-  window.addEventListener('pointercancel', e => { if (e.pointerId === pointer) end(); }, options);
-  node.addEventListener('lostpointercapture', e => { if (e.pointerId === pointer) end(); }, options);
-  window.addEventListener('keydown', e => {
-    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); end(); }
-  }, options);
-  window.addEventListener('contextmenu', () => end(), options);
-  document.addEventListener('visibilitychange', () => { if (document.hidden) end(); }, options);
-  window.addEventListener('pagehide', () => end(), options);
-  return () => end();
+  const listeners = watchPointer(start, move, end, () => !!active);
+  return (retired = false) => end(undefined, retired);
 }
 
-export function useTabDrag(port?: Port) {
-  const pending = useRef<() => void>();
+export function useTabDrag(port?: Port, sourceToken?: string) {
+  const pending = useRef<(retired?: boolean) => void>();
   const suppress = useRef(false);
   const [pointer, setPointer] = useState<{ id: string; point: Point }>();
   useEffect(() => () => pending.current?.(), [port]);
+  // Drop the captured pointer as soon as another window cancels this gesture.
+  useLayoutEffect(() => {
+    if (!sourceToken) return;
+    const stop = pending.current;
+    return () => stop?.(port?.snapshot().layout.drag?.token !== sourceToken);
+  }, [port, sourceToken]);
   const start = (id: string, event: ReactPointer<HTMLElement>) => {
     if (!port || !event.isPrimary || event.button !== 0 || pending.current) return;
+    // Reserve the primary mouse button for dragging, even after a stationary hold.
+    // Touch long-press and the secondary mouse button still reach the context menu.
+    if (event.pointerType === 'mouse') event.stopPropagation();
     suppress.current = false;
     pending.current = capture({ node: event.currentTarget, event: event.nativeEvent, port, id,
-      marker: point => setPointer(point && { id, point }),
+      marker: point => setPointer(last => {
+        if (last?.id === id && last.point.slot != null && point?.slot != null) return last;
+        return point && { id, point };
+      }),
       stop: dragged => { suppress.current = dragged; pending.current = undefined; } });
   };
   return { start, pointer, clicked: () => !suppress.current };
