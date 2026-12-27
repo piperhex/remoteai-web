@@ -76,32 +76,40 @@ for (const theme of ['light', 'dark']) for (const fontSize of [14, 18]) {
     await expect(list.locator('.discovery-chevron')).toHaveCount(0);
     await expect(list.locator('.discovery-label')).toHaveText([
       '在线交流', '下载管理', '2FA', '邮箱', '笔记', '表格', '思维导图', '画板', '端口映射', '端口管理',
-      '设备', '文件浏览', 'PPT', 'SSH', 'Token 汇总',
+      '设备&远程桌面', '文件浏览', 'PPT', 'SSH', 'Token 汇总',
     ]);
     await expect(cards.last()).toBeInViewport({ ratio: 1 });
     expect(await list.evaluate(el => el.scrollHeight === el.clientHeight)).toBe(true);
     await screenshot(page, info, name, 'initial');
+    await list.getByRole('button', { name: '设备&远程桌面', exact: true }).tap();
+    await expect(page.getByRole('heading', { name: '设备管理', exact: true })).toBeVisible();
+    await screenshot(page, info, name + '-devices', 'initial');
+    await page.getByRole('button', { name: '返回发现', exact: true }).tap();
+    await expect(list.locator('.discovery-devices')).toHaveAccessibleName('设备&远程桌面');
     await page.setViewportSize({ width: 320, height: 600 });
     await expect(cards.last()).not.toBeInViewport();
     const layout = await cards.evaluateAll(items => items.map(item => {
       const card = item.getBoundingClientRect();
       const icon = item.querySelector('svg')!.getBoundingClientRect();
       const label = item.querySelector('.discovery-label')!;
-      return [card.width, icon.left - card.left, icon.width, label.getBoundingClientRect().left - icon.right,
-        label.scrollWidth <= label.clientWidth, label.scrollHeight <= label.clientHeight, card.height >= 70];
+      const text = label.getBoundingClientRect();
+      return [card.width, icon.left - card.left, icon.width, text.left - icon.right,
+        label.scrollWidth <= label.clientWidth, label.scrollHeight <= label.clientHeight, card.height >= 70,
+        text.top >= card.top && text.bottom <= card.bottom];
     }));
-    for (const metrics of layout) expect(metrics).toEqual([layout[0][0], 16, 32, 10, true, true, true]);
+    for (const metrics of layout) expect(metrics).toEqual([layout[0][0], 16, 32, 10, true, true, true, true]);
     expect(await list.evaluate(el => [el.getBoundingClientRect().right, el.scrollWidth === el.clientWidth,
       getComputedStyle(el, '::-webkit-scrollbar').width])).toEqual([320, true, '8px']);
     await screenshot(page, info, name + '-narrow', 'initial');
     await swipeUpList(list);
+    if (await list.evaluate(el => el.scrollTop + el.clientHeight < el.scrollHeight)) await swipeUpList(list);
     await expect(cards.last()).toBeInViewport({ ratio: 1 });
     await expect(page.locator('#discovery-title')).toBeInViewport();
     await screenshot(page, info, name + '-end', 'initial');
   });
 }
 
-test('phone cards keep the compact PPT label across offline language changes', async ({ page, isMobile }) => {
+test('phone cards localize Devices & Remote Desktop and keep PPT offline', async ({ page, isMobile }) => {
   test.skip(!isMobile, 'Phone layout only.');
   await page.setViewportSize({ width: 320, height: 600 });
   await page.context().setOffline(true);
@@ -114,6 +122,15 @@ test('phone cards keep the compact PPT label across offline language changes', a
     }, language);
     await expect(page.locator('#discovery-title')).toHaveText(testText('client.discovery.title', {}, language));
     await expect(list.getByRole('button', { name: 'PPT', exact: true })).toHaveCount(1);
+    const devices = testText('client.discovery.devicesAndRemoteDesktop', {}, language);
+    const card = list.locator('.discovery-devices');
+    await expect(card).toHaveAccessibleName(devices);
+    await expect(card.locator('.discovery-label')).toHaveText(devices);
+    expect(await card.evaluate(button => {
+      const bounds = button.getBoundingClientRect();
+      const text = button.querySelector('.discovery-label')!.getBoundingClientRect();
+      return text.top >= bounds.top && text.bottom <= bounds.bottom && text.right <= bounds.right;
+    })).toBe(true);
     await expect(list.getByRole('button')).toHaveCount(15);
     expect(await list.evaluate(el => el.scrollWidth === el.clientWidth)).toBe(true);
   }

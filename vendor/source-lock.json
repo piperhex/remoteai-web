@@ -1,15 +1,15 @@
 {
   "repository": "https://github.com/piperhex/remoteai",
-  "revision": "7edac39fc2b600641b0088a9f012a0eef85240cb",
+  "revision": "ce8a394e43e73cd99fa9dac8a2fbd0780cea1189",
   "sharedSource": {
     "repository": "https://github.com/piperhex/remoteai-shared",
-    "revision": "c3bf2a4b3a57961d449a6f09109e189fb8a16e09"
+    "revision": "1a51a7ed0fd0934903e5502e5913f066d1aa9253"
   },
   "nativeSource": {
     "repository": "https://github.com/piperhex/remoteai-native.git",
-    "revision": "f57bbe06f48139da3b6dc2175716d815bc8ff833"
+    "revision": "62492f0b7ca11b143269a7989763b2ed8024cd2b"
   },
-  "i18n": "https://github.com/piperhex/remoteai-i18n/releases/download/i18n-v0.1.173/remoteai-i18n-0.1.173.tgz",
+  "i18n": "https://github.com/piperhex/remoteai-i18n/releases/download/i18n-v0.1.175/remoteai-i18n-0.1.175.tgz",
   "workbookEditor": {
     "repository": "https://github.com/ChristopherVR/ooxml",
     "revision": "5c3f4679af5e9db3f513748c191b3885b686f2c5",
@@ -218,7 +218,7 @@
     "shared/realtime/deviceStatusConnection.ts": "ef15d4eda810cab26300837173bb11a9d71ce6be9436ca16e15d9b73a018140c",
     "shared/totp/TotpSyncSwitch.tsx": "6fa39ad826906051fa6aca4095f3822be55f7e95d9530f0dd23246e9fd5f2e4a",
     "shared/downloads/DownloadCountIcon.tsx": "4d81eecdb5fc97c698c938ec276edd6864e5e910d0dd1b62f83c9c3018964b84",
-    "shared/navigation/discovery.ts": "01b64c848ab75cdfea63ca0419051a2d7d809589ee65505ef20fb8cefe80ea0f",
+    "shared/navigation/discovery.ts": "8ce64644ae63b462f012ec31426a198676f62aebebbff4f86f51d2d2583b66d9",
     "shared/lounge/LoungePage.tsx": "3f105bc5871f3b23f0969906bcfcbc6b4306cda2a123a5bb783df47f742ec58d",
     "shared/lounge/LoungeIcon.tsx": "79132d775b5be9e122e30d6ecc0930bb04b8a939c58645071a1738c0a3162e74",
     "shared/lounge/LoungeAvatar.tsx": "9fd1efd47cd846360f73f27977a971d245e34071e53977d1157f0944d36c6c26",

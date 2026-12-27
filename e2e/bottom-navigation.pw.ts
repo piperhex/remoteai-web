@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { testText } from '../../../scripts/i18n-fixture.mjs';
 
 for (const dark of [false, true]) test(`icon navigation retains the browser ${dark}`, async ({ page }, info) => {
   const width = dark ? 390 : 320;
@@ -34,14 +35,15 @@ for (const dark of [false, true]) test(`icon navigation retains the browser ${da
   expect(await navigation.innerText()).toBe('');
   expect((await navigation.boundingBox())?.height).toBe(45);
   expect(await tabs.locator('svg').evaluateAll(nodes => nodes.map(node => node.getBoundingClientRect().width)))
-    .toEqual([23, 23, 23, 23, 23]);
+    .toEqual([25, 25, 25, 25, 25]);
   await navigation.getByRole('tab', { name: '发现' }).click();
   await expect(page.locator('.discovery-page')).toBeVisible();
   await expect(page.locator('.discovery-page').getByRole('button', { name: '浏览器', exact: true })).toHaveCount(0);
   const label = `web-mobile-${width}-${dark ? 'dark-20px' : 'light-14px'}`;
   await expect(page.locator('.adm-toast-mask')).toHaveCount(0);
   await page.screenshot({ path: info.outputPath(`${label}-discovery.png`), animations: 'disabled' });
-  await page.locator('.discovery-list').getByRole('button', { name: '设备', exact: true }).click();
+  const devices = testText('client.discovery.devicesAndRemoteDesktop');
+  await page.locator('.discovery-list').getByRole('button', { name: devices, exact: true }).click();
   const back = page.getByRole('button', { name: '返回发现', exact: true });
   await expect(back).toBeVisible();
   await navigation.getByRole('tab', { name: '浏览器' }).click();

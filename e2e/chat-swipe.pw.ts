@@ -103,7 +103,9 @@ test('swiping discovery rows changes tabs without opening them and leaves subpag
   async ({ page, isMobile }) => {
     test.skip(!isMobile, 'Touch navigation belongs to the mobile layout.');
     await page.locator('.mobile-tabbar').getByRole('tab', { name: '发现', exact: true }).click();
-    const row = page.locator('.discovery-list').getByRole('button', { name: '设备', exact: true });
+    const row = page.locator('.discovery-list').getByRole('button', {
+      name: testText('client.discovery.devicesAndRemoteDesktop'), exact: true,
+    });
     const bounds = (await row.boundingBox())!;
     const y = bounds.y + bounds.height / 2;
     await swipe(page, [{ x: 280, y }, { x: 250, y }, { x: 190, y }, { x: 100, y }]);
@@ -121,7 +123,9 @@ test('swiping from Accounts to Discover resumes the tool until the tab is select
   async ({ page, isMobile }, info) => {
     test.skip(!isMobile, 'Touch navigation belongs to the mobile layout.');
     const discover = page.getByRole('tab', { name: '发现', exact: true });
-    const row = page.locator('.discovery-list').getByRole('button', { name: '设备', exact: true });
+    const row = page.locator('.discovery-list').getByRole('button', {
+      name: testText('client.discovery.devicesAndRemoteDesktop'), exact: true,
+    });
     const back = page.getByRole('button', { name: '返回发现', exact: true });
     await discover.tap();
     await row.tap();

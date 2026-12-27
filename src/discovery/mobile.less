@@ -9,7 +9,7 @@
   .discovery-header { flex: none; min-height: 50px; }
   .discovery-list {
     display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start;
-    gap: 13px 8px; padding: 17px 10px 20px;
+    grid-auto-rows: max-content; gap: 13px 8px; padding: 17px 10px 20px;
     flex: 1; min-height: 0; overflow-y: auto;
     .thread-scrollbar(var(--app-muted, #838892));
   }
@@ -19,6 +19,9 @@
     text-align: start;
   }
   .discovery-label { font-weight: 500; line-height: 1.47; text-wrap: balance; }
+  .discovery-devices { padding-inline-end: 6px; }
+  .discovery-devices .discovery-label { display: flex; flex-wrap: wrap; }
+  .discovery-devices .discovery-label > span { min-width: 0; }
   .discovery-list .discovery-row > :first-child { flex: none; color: var(--app-accent, #0acb78); }
   .discovery-list .discovery-devices > svg:first-child { color: var(--app-info, #198edb); }
   .discovery-row .lounge-nav-badge, .discovery-row .download-count-badge {

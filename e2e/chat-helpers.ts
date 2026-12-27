@@ -26,7 +26,9 @@ export async function navigate(page: Page, label: string) {
   const mobile = (page.viewportSize()?.width ?? 0) <= 860;
   const language = (await page.locator('html').getAttribute('lang'))?.split('-')[0] ?? 'zh';
   if (label === testText('client.app.chat', {}, language)) label = testText('client.agentHub.title', {}, language);
-  const discoveryChild = label === testText('client.app.devices', {}, language) || label === '2FA';
+  const devices = label === testText('client.app.devices', {}, language);
+  const discoveryChild = devices || label === '2FA';
+  if (mobile && devices) label = testText('client.discovery.devicesAndRemoteDesktop', {}, language);
   const destination = discoveryChild ? testText('client.discovery.title', {}, language) : label;
   await click(mobile
     ? page.locator('.mobile-tabbar').getByRole('tab', { name: destination, exact: true })

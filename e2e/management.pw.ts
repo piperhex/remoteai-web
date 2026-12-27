@@ -38,7 +38,12 @@ async function noOverflow(page: Page) {
 async function openDeviceModel(page: Page) {
   await page.locator('.device-card').filter({ hasText: '我的工作电脑' }).locator('.device-card-main').click();
   const modelAction = page.getByRole('button', { name: '切换模型', exact: true });
-  if (await page.locator('.device-menu-trigger').count() === 0) await modelAction.click();
+  if (await page.locator('.device-menu-trigger').count() === 0) {
+    await modelAction.click();
+    // Wait for the action sheet to release focus before interacting with the model drawer.
+    await expect(page.locator('.device-bottom-sheet .device-action')).toHaveCount(0);
+    await expect(page.getByRole('group', { name: '切换目标' })).toBeInViewport({ ratio: 1 });
+  }
 }
 
 test.beforeEach(async ({ page, request }) => {
@@ -128,7 +133,9 @@ test('2FA search, sorting, eight digits, editing and failed clipboard', async ({
   await expect(page.locator('.discovery-row')).toHaveText(tools.map(entry => testText(entry.label)));
   await noOverflow(page);
   await page.screenshot({ path: info.outputPath('discover.png') });
-  await page.locator('.discovery-list').getByRole('button', { name: '设备', exact: true }).click();
+  const devices = testText(info.project.name === 'desktop'
+    ? 'client.app.devices' : 'client.discovery.devicesAndRemoteDesktop');
+  await page.locator('.discovery-list').getByRole('button', { name: devices, exact: true }).click();
   await expect(page.locator('.devices-page')).toBeVisible();
   await page.getByRole('button', { name: '返回发现', exact: true }).click();
   await expect(page.getByRole('heading', { name: '发现', exact: true })).toBeVisible();

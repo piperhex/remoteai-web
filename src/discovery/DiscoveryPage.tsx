@@ -1,6 +1,7 @@
 import { ChevronLeft, ChevronRight, Compass } from 'lucide-react';
 import { resources } from '@remoteai/i18n/desktop';
 import { DiscoveryCard } from '../../../../shared/navigation/DiscoveryCard';
+import { deviceLabelParts } from '../../../../shared/navigation/discovery';
 import type { DiscoveryPins } from '../../../../shared/navigation/useDiscoveryPins';
 import { t, useLanguage } from '../../../../shared/localization/browserClient';
 import { DownloadCountIcon } from '../../../../shared/downloads/DownloadCountIcon';
@@ -42,7 +43,10 @@ export function DiscoveryPage({ owner, loungeUnread = 0, mailUnread = 0, pins, o
             ? <DownloadCountIcon owners={[owner]} target>{icon}</DownloadCountIcon>
             : count > 0 ? <UnreadNavigationIcon unread={count}>{icon}</UnreadNavigationIcon>
             : icon}
-          <span className="discovery-label">{name}</span>
+          <span className="discovery-label">
+            {!desktop && page === 'devices'
+              ? deviceLabelParts(name).map(part => <span key={part}>{part}</span>) : name}
+          </span>
           {desktop && <ChevronRight className="discovery-chevron" size={20} aria-hidden="true" />}
         </button>;
         if (!desktop || !discoveryPreferences.accepts(page)) return open;
