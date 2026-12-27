@@ -175,7 +175,10 @@
   }
   .notes-row {
     padding: 14px 18px; gap: 12px; border-radius: 0;
-    strong { font-size: 17px; }
+    strong {
+      display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2;
+      font-size: 15px; white-space: normal; overflow-wrap: anywhere;
+    }
     > span { justify-content: space-between; }
     small, time { font-size: 13px; }
   }

@@ -3,11 +3,11 @@
   "revision": "651641bfd74f40806c092a8363f63927c7a5d8b9",
   "sharedSource": {
     "repository": "https://github.com/piperhex/remoteai-shared",
-    "revision": "c3ed47223f460157cc6f236e6f64e1b2b12b7d16"
+    "revision": "83d072f09d53724c26238a414219fcc02d9cda03"
   },
   "nativeSource": {
     "repository": "https://github.com/piperhex/remoteai-native.git",
-    "revision": "e9534e4574c9ec75e4d978cd7d38bcdbd34a9fc1"
+    "revision": "650d7c107bd7ba7bf457909a23a7d2742eb8a05b"
   },
   "i18n": "https://github.com/piperhex/remoteai-i18n/releases/download/i18n-v0.1.178/remoteai-i18n-0.1.178.tgz",
   "workbookEditor": {
@@ -2628,7 +2628,7 @@
     "shared/library/actions.ts": "33df8c66d9e9751fc9d2dc4c18f06b359d96c4550a2556db754b9f5be0501d85",
     "shared/library/LibraryTree.tsx": "4f3ef226103b18405f9033c89dc69b8884509d3951b75f6df394e541e7470faf",
     "shared/library/useTreeDrag.ts": "5d1e930a4f67d54f4a1c1028502adfd5373fbc99e221ade53b09c1acae09d22c",
-    "shared/library/library.less": "29a9f87b6a05024ce316d58b8035fbb860484606e6a925fb35898e76bca5d897",
+    "shared/library/library.less": "d73c942f402383984f51af43c7eb3b1219fae4e4d555e5f632d08b9aad1478d4",
     "shared/library/useLibraryTree.ts": "8924df0d755394adb0e1da553046fb709b595a930619ac4ad9787c02a3b68a56",
     "shared/replicas/useReplicaDialog.ts": "d503e157d71fd50cfde824dc9e0776bd899a054f8f0c7780927dbfa9f90447f1",
     "shared/mind-map/useMapCover.ts": "b3b717ff6871f7431814589963bb29a96ef2287ced9945be6bef48248b5953aa",
