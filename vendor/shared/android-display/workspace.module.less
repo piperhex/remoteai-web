@@ -78,7 +78,10 @@
   color: var(--app-muted);
   button { gap: 3px; min-height: 1.8em; &:hover { color: var(--accent); } }
   button:first-child { flex: none; margin-inline-start: -3px; }
-  .host { max-width: 65%; }
+  .host {
+    max-width: 65%;
+    &[aria-expanded=true] { color: var(--accent); svg:last-child { transform: rotate(180deg); } }
+  }
 }
 
 .title {

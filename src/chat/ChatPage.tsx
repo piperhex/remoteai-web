@@ -227,6 +227,7 @@ function WebChat({ session, device, selected, reportHost, reportPetComputer, req
   return <TerminalWorkspaceProvider panel={terminal}>
     {props.androidBack && <Suspense fallback={null}>
       <AndroidWorkspace scope={JSON.stringify([session.baseUrl, session.email, id])} hostName={device?.name}
+        hostId={device?.deviceId}
         source={remoteAndroidSource(device, chat.state, chat.controller.guiTools.android)}
         computers={props.devices} chooseComputer={props.chooseDevice} refreshHosts={props.deviceRefresh}
         windows={{ openMain: () => { props.chooseDevice(id); dispatch(pageChanged('android-display')); } }}

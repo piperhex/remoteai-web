@@ -1,9 +1,9 @@
 {
   "repository": "https://github.com/piperhex/remoteai",
-  "revision": "45dda7f58f9b734dc30862bc22866c3bbbd32c6f",
+  "revision": "e70d843684a238321857bb1fab6c40457ab67955",
   "sharedSource": {
     "repository": "https://github.com/piperhex/remoteai-shared",
-    "revision": "1aad37728bf5bcea332baacb634aed5473420c3f"
+    "revision": "41dc5cdbcd5aced7a2899ebdc9e09a7c42bf22fd"
   },
   "nativeSource": {
     "repository": "https://github.com/piperhex/remoteai-native.git",
@@ -2767,14 +2767,14 @@
     "shared/conversation/ProxyTransportSettings.tsx": "84da1e1281d4898a85d8f4264dedce903c3332a42fb34e8c05797581b8f0c351",
     "shared/conversation/ProxyTransportSettings.module.less": "372241d300efee94323ca2e110ffa67f25b68b734dfb7cb72dcb701edd548325",
     "shared/android-display/protocol.ts": "07f1dac858eac91201788e42de47fba4287e258bd6b059a7a0f238a30e3431ec",
-    "shared/android-display/AndroidWorkspace.tsx": "e71ad19c3c8eaaa79b425b6de486b141a0ee837b330c35bd6a1c5b3abf92c776",
+    "shared/android-display/AndroidWorkspace.tsx": "cd2680302afbc5fc3af65c75db13c7ab49ea27d32dbcc433eeb0b0fc41d73f4d",
     "shared/android-display/useWorkspace.ts": "77f043755738f810143e519119c93b2173aec5e1f1efdea912b531ef881b9d0b",
     "shared/android-display/Applications.tsx": "d814e616c2fc0cd6c6965905f09f124ca82bde2a99d30083114d4db5ecaea120",
     "shared/android-display/Devices.tsx": "d62596f09a28c4953b7980f24a0365a0e52f149f6a4c5ed33e58d6d6d9c7b627",
     "shared/android-display/Dialogs.tsx": "1cce71941163050f8c8ed3d70a40cd743ef6d06bddb6cb9d68d0a9813c6e6623",
     "shared/android-display/Player.tsx": "4ac94c44e6235cad7cac299ea774f700c408e43504bba563d21065ed0b24f050",
     "shared/android-display/model.ts": "5396850aef29b4d96580a913b1a98b4294856a8ff3a5f365640ec8c983c37ad4",
-    "shared/android-display/workspace.module.less": "c5ebecc17856ac770ea30412a283ad72f43a1fb173c253820252bf5cd0cdbf73",
+    "shared/android-display/workspace.module.less": "290579af4f3731630a8d4fabd4734bce0e339c6ba52639cfc1663137b3bf5762",
     "shared/android-display/media.ts": "3beae1465bc5dfc38150b9475bc9a11d25a31be3e8eb2c3013a875c5a61a4f56",
     "shared/android-display/Toolbar.tsx": "8a6d5b41587508bd46aa3678639579ebb57aeeb782ce86800fba1084d35ac16d",
     "shared/android-display/useVideo.ts": "bafcabce945861b2f99b3e450b87b4d5dea6cc805ef0270a03df10c7ee1d5d94",
@@ -2951,6 +2951,8 @@
     "shared/conversation/sideChat/SideChatPanel.tsx": "a5ffeef290a6dc1a7102b97b37b9ad27f2327497ba4d2f56445016bd2f653ade",
     "shared/conversation/sideChat/session.ts": "73f3bd9c1043f4cb47e1b9dc69224306e0a5ba908177b501b3cee9183cbc1171",
     "shared/conversation/sideChat/SideChatMessages.tsx": "2bf6f1a8df134988a09b623e9cfa0e15c69b9d1b2099b7e3cbe20317ce65a643",
-    "shared/conversation/sideChat/SideChat.module.less": "91567d4a853dcb6502f444bec6e25ccfc942702c0a3fc5a07ea14c64ab617c98"
+    "shared/conversation/sideChat/SideChat.module.less": "91567d4a853dcb6502f444bec6e25ccfc942702c0a3fc5a07ea14c64ab617c98",
+    "shared/android-display/HostPicker.tsx": "124437946d14f349ad7ba90693931bc9b428fcc073432722ae37b1020af74457",
+    "shared/android-display/HostPicker.module.less": "9b2407eb189698452cce2e1dd76eb1d251568ff49602486424ac2243ad6a9fb3"
   }
 }

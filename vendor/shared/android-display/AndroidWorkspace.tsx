@@ -1,12 +1,10 @@
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } from 'react';
 import { Button, Spin, theme } from 'antd';
-import { AlertTriangle, ChevronLeft, ChevronRight, Monitor, MonitorSmartphone, PanelLeftClose,
+import { AlertTriangle, ChevronLeft, MonitorSmartphone, PanelLeftClose,
   Plus, RefreshCw, X } from 'lucide-react';
 import { t, useLanguage } from '../localization/browserClient';
-import { ChatDevices } from '../remote-chat/views/ChatDevices';
 import { useChatSurfaceTheme } from '../remote-chat/views/useChatSurfaceTheme';
-import type { ChatComputer, ComputerSystem } from '../remote-chat/devices';
-import type { ComputerListRefresh } from '../remote-chat/ComputerSearchBar';
+import { HostPicker, type HostPickerProps } from './HostPicker';
 import type { Source } from './protocol';
 import { TabStrip } from './windows/TabStrip';
 import { DragPreview, usePreviewImage } from './windows/DragPreview';
@@ -19,16 +17,10 @@ import { Player, useFullscreen } from './Player';
 import { label, recall, save } from './model';
 import styles from './workspace.module.less';
 
-export interface WorkspaceProps {
+export interface WorkspaceProps extends HostPickerProps {
   windows?: WindowOptions;
   scope: string;
   source: Source;
-  hostName?: string;
-  computers: ChatComputer[];
-  chooseComputer: (id: string) => void;
-  chooseLocal?: () => void;
-  localSystem?: ComputerSystem;
-  refreshHosts?: ComputerListRefresh;
   onBack: () => void;
 }
 
@@ -118,7 +110,6 @@ export default function AndroidWorkspace(props: WorkspaceProps) {
     return () => window.removeEventListener('keydown', onKey, true);
   }, [ws.port, ws.layout.pending?.token]);
   const [devices, setDevices] = useState(false);
-  const [hosts, setHosts] = useState(false);
   const [info, setInfo] = useState<Target>();
   const [settings, setSettings] = useState<Target>();
   const display = settings && ws.target(settings.app, settings.serial);
@@ -133,11 +124,7 @@ export default function AndroidWorkspace(props: WorkspaceProps) {
           <button type="button" onClick={props.onBack} aria-label={t('client.discovery.back')}>
             <ChevronLeft size="1.15em" />{t('client.discovery.title')}
           </button>
-          <button type="button" className={styles.host} onClick={() => setHosts(true)}
-            aria-label={t('client.settings.chooseAComputer')} title={props.hostName}>
-            <Monitor size="1em" /><span>{props.hostName || t('client.settings.chooseAComputer')}</span>
-            <ChevronRight size="1em" />
-          </button>
+          <HostPicker {...props} />
         </div>
         <div className={styles.title}><h1>{label('title')}</h1>
           <button type="button" className={styles.action} onClick={ws.refresh} aria-label={label('refresh')}
@@ -171,9 +158,6 @@ export default function AndroidWorkspace(props: WorkspaceProps) {
       </div>}
     </section>
     {devices && <DeviceManager workspace={ws} close={() => setDevices(false)} />}
-    {hosts && <ChatDevices devices={props.computers} refresh={props.refreshHosts} localSystem={props.localSystem}
-      chooseLocal={props.chooseLocal && (() => { setHosts(false); props.chooseLocal?.(); })}
-      choose={id => { setHosts(false); props.chooseComputer(id); }} onClose={() => setHosts(false)} />}
     {info && <AppInfo target={ws.target(info.app, info.serial)} close={() => setInfo(undefined)} />}
     {display && <DisplaySettings target={display} initial={ws.configFor(display)} close={() => setSettings(undefined)}
       apply={config => { setSettings(undefined); ws.open(display, config); }} />}
