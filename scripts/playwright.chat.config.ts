@@ -15,6 +15,7 @@ export default defineConfig({
     '**/proxy-websockets.pw.ts',
     '**/file-preview.pw.ts', '**/chat-devices.pw.ts', '**/image-editor-csp.pw.ts', '**/chat-diff.pw.ts',
     '**/chat-terminal.pw.ts', '**/chat-terminal-tabs.pw.ts', '**/chat-terminal-display.pw.ts',
+    '**/chat-project-computer.pw.ts',
     '**/chat-terminal-links.pw.ts', '**/chat-website-links.pw.ts', '**/discovery-ssh.pw.ts', '**/discovery-pins.pw.ts',
     '**/chat-activities.pw.ts', '**/chat-cli-versions.pw.ts', '**/mobile-message-actions.pw.ts', '**/downloads.pw.ts',
     '**/mailbox-pagination.pw.ts',

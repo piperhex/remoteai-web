@@ -18,6 +18,7 @@ import { remotePromptSuggestion } from '../client/promptSuggestion';
 import { t, useLanguage } from '../../localization/browserClient';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { remoteFileActions } from '../remoteFileActions';
+import { projectDocuments } from '../client/projectDocuments';
 import { PanelLeftClose, PanelLeftOpen, Sparkles } from 'lucide-react';
 import type { ChatComputer } from '../devices';
 import type { ComputerListRefresh } from '../ComputerSearchBar';
@@ -134,8 +135,12 @@ function ConnectedChatContent({ agent, chat, device, devices, phones, phone, act
   useDiscoveryRequests(controller.discovery);
   const hub = useRemoteAgentHub(state, controller, agent);
   const { external, runningTurn, thread, cwd, codexActions } = hub;
+  const project = controller.projectClients.forWorkspace(cwd);
   const conversationActive = active && !workspacePage;
-  const fileActions = useMemo(() => remoteFileActions(controller), [controller]);
+  const documents = useMemo(() => project.deviceId === undefined ? undefined : projectDocuments(cwd, project.tools),
+    [cwd, project.deviceId, project.tools]);
+  const fileActions = useMemo(() => remoteFileActions(controller, documents), [controller, documents]);
+  const fileThread = (documents ? hub.id : state.selected?.id) ?? null;
   const [drawer, setDrawer] = useState(false);
   const desktop = useDesktopLayout();
   const mobileEdit = desktop ? undefined : mobileEditTarget(state, conversationActive && foreground);
@@ -264,10 +269,10 @@ function ConnectedChatContent({ agent, chat, device, devices, phones, phone, act
     send: imageAiSender({ snapshot: controller.snapshot, send: hub.send }, prepareImageEdit) }}>
     <ChatImageContext.Provider value={{ threadId: hub.id, ready,
       load: hub.imagePreview, save: controller.managedPreviews ? controller.savePreviewImage : undefined }}>
-    <ChatAttachmentMetadata controller={controller} ready={ready} threadId={state.selected?.id ?? null}>
-    <ChatFileContext.Provider value={{ threadId: state.selected?.id ?? null, ready, client: controller.files,
-      deviceId: phone?.deviceId ?? device?.deviceId,
-      load: controller.textPreview, actions: fileActions }}>
+    <ChatAttachmentMetadata controller={controller} ready={ready} threadId={fileThread} files={documents?.files}>
+    <ChatFileContext.Provider value={{ threadId: fileThread, ready, client: documents?.client ?? controller.files,
+      deviceId: documents?.deviceId ?? phone?.deviceId ?? device?.deviceId,
+      load: documents?.load ?? controller.textPreview, actions: fileActions }}>
     <ChatBrowserProvider controller={controller}>
     <ImageAnnotationsProvider shareWithParent={acceptBrowserAnnotation}>
     <ChatDetailsWorkspace standalone={!!agent} readSavedReview={controller.guiTools.git.savedReview}
@@ -298,8 +303,8 @@ function ConnectedChatContent({ agent, chat, device, devices, phones, phone, act
         onClick={() => { void controller.archive().then(drawerMotion.openDrawer); }}>
         {t("client.chat.restore")}</button>}
       {headerActions}
-      {!workspacePage && showDesktopDiffs && <ConversationChangesButton git={controller.guiTools.git}
-        cwd={cwd} threadId={thread?.id} value={thread?.turns ? { turns: thread.turns } : undefined} />}
+      {!workspacePage && showDesktopDiffs && <ConversationChangesButton git={project.tools.git}
+        cwd={project.cwd} threadId={thread?.id} value={thread?.turns ? { turns: thread.turns } : undefined} />}
       {headerEnd}
       {(desktop || draggableHeader) && <RunningConversations threads={state.threads}
         entries={remoteRunningConversations(state)}

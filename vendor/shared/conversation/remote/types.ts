@@ -23,6 +23,7 @@ export interface GuiComputerNavigation {
     choose: (device: GuiComputer) => void;
   };
   localSystem?: ComputerSystem;
+  localDevice?: GuiComputer;
   current: GuiComputer | null;
   phone?: GuiComputer;
   phones?: GuiComputer[];

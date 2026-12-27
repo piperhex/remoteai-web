@@ -198,8 +198,9 @@ function WebChat({ session, device, selected, reportHost, reportPetComputer, req
       error: chat.state.connectionIssue });
     return () => reportHost(id);
   }, [reportHost, id, device?.name, terminalApi, chat.state.ready, chat.state.connectionIssue]);
-  const [cwd, setWorkspaceCwd] = useState('');
-  const terminal = useRemoteTerminalLauncher({ client: chat.controller.guiTools.terminal,
+  const [workspaceCwd, setWorkspaceCwd] = useState('');
+  const { cwd, tools, deviceId: projectId } = chat.controller.projectClients.forWorkspace(workspaceCwd);
+  const terminal = useRemoteTerminalLauncher({ client: tools.terminal,
     cwd, connected: chat.state.ready });
   const installer = useRemoteCliInstaller(chat.controller.guiTools,
     desktop && props.active && chat.foreground && chat.state.ready);
@@ -247,11 +248,12 @@ function WebChat({ session, device, selected, reportHost, reportPetComputer, req
       deviceId={device.deviceId} active={props.active && chat.foreground}
       onSynced={() => { void chat.controller.list(); }} />}
     headerActions={<div className="chat-header-tools">
-      <ChatTools client={chat.controller.guiTools} active={props.active} terminal={terminal}
+      <ChatTools key={projectId ?? id} client={tools} active={props.active} terminal={terminal}
         closeDeviceDesktop={props.deviceDesktop?.close}
         desktopActions={<RemoteGuiTools controller={chat.controller} state={chat.state}
           installer={installer} active={props.active} />}
-        connected={chat.state.ready} deviceName={device?.name}
+        connected={chat.state.ready} deviceName={projectId === undefined ? device?.name
+          : props.devices.find(item => item.deviceId === projectId)?.name}
         cwd={cwd} />
     </div>}
     scope={chatStorageId(JSON.stringify([session.baseUrl, session.email, device?.deviceId ?? '']), phone)} />
