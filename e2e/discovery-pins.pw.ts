@@ -193,15 +193,22 @@ test('Discover pins control desktop shortcuts and preserve phone navigation', as
   await screenshot(page, info, 'web-desktop-unpinned');
 
   await page.setViewportSize({ width: 980, height: 640 });
-  for (const tool of await gallery.getByRole('group').all()) {
+  const desktopTools = [
+    '邮箱', 'Webhook', '笔记', '表格', 'PPT 演示文稿', '思维导图', '画板', '浏览器',
+    'Android 副屏', '端口管理', '设备', 'SSH', '2FA', '下载管理', 'Token 汇总',
+  ];
+  const groups = gallery.getByRole('group');
+  await expect(groups).toHaveCount(desktopTools.length);
+  for (const tool of await groups.all()) {
     const add = tool.getByRole('button', { name: '添加到侧栏', exact: true });
     if (await add.count()) await add.click();
   }
   await expect(gallery).toBeVisible();
-  await expect(gallery.locator('button[aria-pressed="true"]')).toHaveCount(14);
-  await expect(sidebar.getByRole('button', { name: '画板', exact: true })).toBeVisible();
-  await expect(sidebar.getByRole('button', { name: '表格', exact: true })).toBeVisible();
-  await expect(sidebar.getByRole('button', { name: '邮箱', exact: true })).toBeVisible();
+  for (const name of desktopTools) {
+    const tool = gallery.getByRole('group', { name, exact: true });
+    await expect(tool.getByRole('button', { pressed: true })).toBeVisible();
+    await expect(sidebar.getByRole('button', { name, exact: true })).toBeVisible();
+  }
   await expect.poll(() => sidebar.evaluate(nav => nav.scrollHeight > nav.clientHeight)).toBe(true);
   await sidebar.hover();
   await page.mouse.wheel(0, 700);
