@@ -5,3 +5,30 @@
 .lounge-avatar-menu { display: inline-flex; align-self: flex-start; flex-shrink: 0; border-radius: 50%; }
 .lounge-copy-notice .ant-message-notice-content { max-width: min(400px, calc(100vw - 32px)); overflow-wrap: anywhere; }
 .lounge-preview-menu-target { position: absolute; inset: 0; }
+.lounge-agent-access { display: grid; gap: 12px; overflow-wrap: anywhere; padding-block: 4px; }
+.ant-modal:not(.lounge-agent-dialog-mobile) .lounge-agent-access .ant-checkbox-wrapper { text-wrap: balance; }
+.lounge-agent-quote { padding: 9px 12px; border-inline-start: 3px solid; }
+.lounge-agent-quote > div { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+  overflow: hidden; margin-top: 3px; }
+.lounge-agent-dialog-mobile.ant-modal { max-width: calc(100vw - 32px); }
+.lounge-agent-dialog-mobile.ant-modal .ant-modal-content { border-radius: 16px; padding: 16px 20px;
+  background: var(--lounge-paper); color: var(--lounge-text); }
+.lounge-agent-dialog-mobile.ant-modal .ant-modal-header { background: transparent; margin-bottom: 12px; }
+.lounge-agent-dialog-mobile.ant-modal .ant-modal-title {
+  font-size: 17px; line-height: 1.42; color: var(--lounge-text); }
+.lounge-agent-dialog-mobile .lounge-agent-access { font-size: 14px; line-height: 1.58; padding: 0; }
+.lounge-agent-dialog-mobile .lounge-agent-access .ant-checkbox-wrapper {
+  font: inherit; color: inherit; min-height: 44px; align-items: center; }
+.lounge-agent-dialog-mobile.ant-modal .lounge-agent-access .ant-checkbox-wrapper .ant-checkbox-inner {
+  width: 17px; height: 17px; border-radius: 3px; border-color: var(--lounge-muted); background: transparent; }
+.lounge-agent-dialog-mobile.ant-modal .lounge-agent-access .ant-checkbox-wrapper
+  .ant-checkbox-checked .ant-checkbox-inner {
+  background: var(--lounge-blue); border-color: var(--lounge-blue); }
+.lounge-agent-dialog-mobile.ant-modal .lounge-agent-access .ant-checkbox-inner::after {
+  border-color: var(--lounge-paper); }
+.lounge-agent-dialog-mobile .ant-modal-footer { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
+.lounge-agent-dialog-mobile.ant-modal .ant-modal-footer .ant-btn { min-height: 44px; height: auto; white-space: normal;
+  margin: 0; border-radius: 6px; box-shadow: none; background: transparent;
+  border-color: var(--lounge-line); color: var(--lounge-text); }
+.lounge-agent-dialog-mobile.ant-modal .ant-modal-footer .ant-btn-primary {
+  background: var(--lounge-blue); border-color: var(--lounge-blue); color: var(--lounge-paper); }

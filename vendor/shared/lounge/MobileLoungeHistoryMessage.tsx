@@ -12,17 +12,19 @@ export function MobileLoungeHistoryMessage({ row, props, state, locale }: {
   const { message, date } = row;
   const { close, direct, profile, mention, controller, locate, reply, preview } = props;
   const own = message.sender.id === state.user?.id;
+  const showProfile = profile ? () => profile(message.sender) : undefined;
   const startDirect = state.directAvailable && !own ? () => { close(); direct(message.sender); } : undefined;
   return <>
     {date && <div className="lounge-history-date"><span>{date}</span></div>}
     <article className={`lounge-history-message lounge-message${own ? ' is-own' : ''}`}>
       <LoungeAvatar user={message.sender} onDirect={startDirect}
-        onProfile={profile ? () => profile(message.sender) : undefined}
+        onProfile={showProfile}
         onLongPress={!own && mention ? () => mention(message.sender) : undefined} />
       <div className="lounge-message-main">
         <LoungeSender user={message.sender} />
         <LoungeMessageBody mobile history showDelivery={false} message={message} preview={preview}
-          controller={controller} locate={locate} actions={{ reply, direct: startDirect }} />
+          controller={controller} locate={locate}
+          actions={{ reply, direct: startDirect, profile: own ? undefined : showProfile }} />
         <footer className="lounge-history-message-footer">
           <time dateTime={message.sentAt}>{new Date(message.sentAt).toLocaleTimeString(locale,
             { hour: '2-digit', minute: '2-digit' })}</time>

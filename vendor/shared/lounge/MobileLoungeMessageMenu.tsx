@@ -1,21 +1,24 @@
 import { cloneElement, useEffect, useLayoutEffect, useRef, useState,
   type CSSProperties, type HTMLAttributes, type ReactElement } from 'react';
 import { createPortal } from 'react-dom';
-import { Ban, Copy, MessageCircle, Quote, UserRound } from 'lucide-react';
+import { Ban, Cpu, Copy, MessageCircle, Quote, UserRound } from 'lucide-react';
+import { DEFAULT_FONT_SIZE, useGlobalFontSize } from '../appearance/fontSize';
 import { displayText as t } from '../localization/messages';
 import { useThreadLongPress } from '../chat/useThreadLongPress';
-import { messageMenuActions } from './messageMenuActions';
-import { MESSAGE_MENU_PADDING, messageMenuPosition, messageMenuSize, type MenuAnchor } from './messageMenuLayout';
-import type { LoungeMessageMenuActions } from './LoungeMessageMenu';
-import './mobileMessageMenu.css';
+import type { messageMenuActions } from './messageMenuActions';
+import {
+  MESSAGE_MENU_PADDING, messageMenuMaxHeight, messageMenuPosition, messageMenuSize, type MenuAnchor,
+} from './messageMenuLayout';
+import './mobileMessageMenu.less';
 
-const icons = { copy: Copy, reply: Quote, direct: MessageCircle, block: Ban, profile: UserRound };
+const icons = { copy: Copy, reply: Quote, reference: Cpu, direct: MessageCircle, block: Ban, profile: UserRound };
 type ActionKey = keyof typeof icons;
-type Props = LoungeMessageMenuActions & {
+type Props = {
+  actions: ReturnType<typeof messageMenuActions>;
   children: ReactElement<HTMLAttributes<HTMLElement>>; select: (key: ActionKey) => void;
 };
 
-export function MobileLoungeMessageMenu({ children, select, ...actions }: Props) {
+export function MobileLoungeMessageMenu({ children, select, actions }: Props) {
   const [anchor, setAnchor] = useState<MenuAnchor>();
   const trigger = useRef<HTMLElement>();
   const close = () => setAnchor(undefined);
@@ -26,7 +29,7 @@ export function MobileLoungeMessageMenu({ children, select, ...actions }: Props)
   });
   return <>{cloneElement(children, { ...gestures,
     className: `${children.props.className ?? ''} lounge-mobile-menu-trigger${anchor ? ' is-menu-open' : ''}`,
-  })}{anchor && <MessagePopover anchor={anchor} actions={messageMenuActions(actions)} close={close}
+  })}{anchor && <MessagePopover anchor={anchor} actions={actions} close={close}
     select={key => { close(); select(key); }} restoreFocus={() => trigger.current?.focus({ preventScroll: true })} />}</>;
 }
 
@@ -35,7 +38,10 @@ function MessagePopover({ anchor, actions, close, select, restoreFocus }: {
   select: (key: ActionKey) => void; restoreFocus: () => void;
 }) {
   const menu = useRef<HTMLDivElement>(null);
-  const size = messageMenuSize({ actionCount: actions.length, viewportWidth: window.visualViewport?.width ?? innerWidth });
+  const fontScale = useGlobalFontSize() / DEFAULT_FONT_SIZE;
+  const maxHeight = messageMenuMaxHeight(window.visualViewport?.height ?? innerHeight);
+  const size = messageMenuSize({ actionCount: actions.length, viewportWidth: window.visualViewport?.width ?? innerWidth,
+    fontScale, reference: actions.some(action => action.key === 'reference') });
   const [position, setPosition] = useState<ReturnType<typeof messageMenuPosition>>();
   useLayoutEffect(() => {
     const node = menu.current;
@@ -56,12 +62,15 @@ function MessagePopover({ anchor, actions, close, select, restoreFocus }: {
     const escape = (event: KeyboardEvent) => {
       if (event.key === 'Escape') { event.preventDefault(); close(); restoreFocus(); }
     };
+    const onScroll = (event: Event) => {
+      if (!(event.target instanceof Node && menu.current?.contains(event.target))) close();
+    };
     document.addEventListener('keydown', escape, true);
-    window.addEventListener('resize', close); window.addEventListener('scroll', close, true);
+    window.addEventListener('resize', close); window.addEventListener('scroll', onScroll, true);
     window.visualViewport?.addEventListener('resize', close);
     return () => {
       document.removeEventListener('keydown', escape, true);
-      window.removeEventListener('resize', close); window.removeEventListener('scroll', close, true);
+      window.removeEventListener('resize', close); window.removeEventListener('scroll', onScroll, true);
       window.visualViewport?.removeEventListener('resize', close);
     };
   }, [close, restoreFocus]);
@@ -80,11 +89,11 @@ function MessagePopover({ anchor, actions, close, select, restoreFocus }: {
         const index = buttons.indexOf(document.activeElement as HTMLButtonElement);
         buttons[(index + (previous ? -1 : 1) + buttons.length) % buttons.length]?.focus();
       }}>
-      {actions.map(action => {
+      <div className="lounge-mobile-menu-actions" style={{ maxHeight }}>{actions.map(action => {
         const Icon = icons[action.key];
         return <button key={action.key} type="button" role="menuitem" onClick={() => select(action.key)}>
           <Icon size={20} aria-hidden /><span>{t(action.label)}</span></button>;
-      })}
+      })}</div>
     </div>
   </div>, document.body);
 }

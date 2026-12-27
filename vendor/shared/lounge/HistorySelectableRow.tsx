@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactNode } from 'react';
+import { forwardRef, type CSSProperties, type ReactNode } from 'react';
 import { theme } from 'antd';
 import { Check } from 'lucide-react';
 import { displayText as t } from '../localization/messages';
@@ -7,13 +7,18 @@ import type { LoungeMessage } from './types';
 import type { LoungeHistoryActions } from './useLoungeHistoryActions';
 import './historyActions.css';
 
-/** Selection captures the entire row, including nested links, media and avatar actions. */
-export function HistorySelectableRow({ actions, message, children, className, restore }: {
+interface HistoryRowProps {
   actions: LoungeHistoryActions; message: LoungeMessage; children: ReactNode; className: string; restore: () => void;
-}) {
+}
+
+/** Let the virtual list measure wrapped messages so the newest bubble stays reachable at narrow widths. */
+export const HistorySelectableRow = forwardRef<HTMLDivElement, HistoryRowProps>(function HistorySelectableRow(
+  { actions, message, children, className, restore }, ref,
+) {
   const { token } = theme.useToken();
   const selected = actions.selected.has(historyKey(message));
-  return <div className={`${className} lounge-history-selectable-row${actions.selecting ? ' is-selecting' : ''}`}
+  return <div ref={ref}
+    className={`${className} lounge-history-selectable-row${actions.selecting ? ' is-selecting' : ''}`}
     style={{ '--history-selection-color': token.colorPrimary, '--history-selection-background': token.colorPrimaryBg,
       '--history-selection-check': token.colorTextLightSolid } as CSSProperties}
     data-history-key={historyKey(message)} onLoadCapture={restore}
@@ -39,4 +44,4 @@ export function HistorySelectableRow({ actions, message, children, className, re
       {children}
     </div>
   </div>;
-}
+});

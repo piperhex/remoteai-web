@@ -34,6 +34,7 @@ export function LoungeMessageBody({ message, preview, onImageLoad, actions, cont
       <img src={source} alt={t('client.lounge.image')} onLoad={onImageLoad} />
     </button>)}
   </div>;
-  return <>{actions ? <LoungeMessageMenu mobile={mobile} message={message} {...actions}>{bubble}</LoungeMessageMenu> : bubble}
+  return <>{actions ? <LoungeMessageMenu mobile={mobile} controller={controller} message={message} {...actions}>
+    {bubble}</LoungeMessageMenu> : bubble}
     {showDelivery && <LoungeDeliveryStatus delivery={message.delivery} message={message} controller={controller} />}</>;
 }
