@@ -216,10 +216,9 @@ export function bindCanvas(canvas: HTMLCanvasElement, queue: InputQueue,
   canvas.addEventListener('wheel', event => {
     event.preventDefault();
     event.stopPropagation();
-    if (pointer !== undefined) return;
-    if (pinch && event.deltaY) return zoom.wheel(position(canvas, event), event);
-    if (pinch && !event.deltaX) return;
-    // Horizontal wheels and older hosts retain the original scroll protocol.
+    if (pointer !== undefined || (!event.deltaX && !event.deltaY)) return;
+    if (pinch && event.ctrlKey && event.deltaY) return zoom.wheel(position(canvas, event), event);
+    // Lift both contacts before scrolling, even if Ctrl was just released.
     zoom.end();
     const unit = event.deltaMode === 0 ? 1 : 40;
     queue.send({ kind: 'scroll', ...position(canvas, event),

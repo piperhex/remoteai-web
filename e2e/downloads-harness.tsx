@@ -1,6 +1,10 @@
 import { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { DownloadManagerPage } from '../src/downloads/DownloadManagerPage';
+import { WebLocaleProvider } from '../src/i18n/WebLocaleProvider';
+import { initializeTheme } from '../src/theme/preference';
+import { ApplicationTypography } from '../../../shared/appearance/ApplicationTypography';
+import { enqueueWebsiteDownload } from '../../../shared/browser/downloads/websiteDownloads';
 import { downloadManager } from '../../../shared/downloads/manager';
 import { ChatFilePreview } from '../../../shared/remote-chat/views/ChatFilePreview';
 import type { DownloadClient } from '../../../shared/remote-chat/downloads';
@@ -16,9 +20,12 @@ import { openPreparedDownload, type ArchiveProgress } from '../../../shared/remo
 import { setLanguage } from '../../../shared/localization/browserClient';
 
 Object.defineProperty(window, 'showSaveFilePicker', { value: undefined, configurable: true });
+const website = new URLSearchParams(location.search).has('website');
+if (website) initializeTheme();
 
 const fixture = { ...resumeFixture, size: 4 * 1024 * 1024, revision: 'first', corrupt: false,
   setLanguage,
+  website: (url: string) => enqueueWebsiteDownload('owner', new URL(url, location.href), '下载示例.zip'),
   opens: 0, openFailures: 0, mimeType: 'application/octet-stream', textContent: '',
   offsets: [] as number[], closes: 0,
   archiveReady: false, archivePolls: 0,
@@ -82,6 +89,7 @@ function Harness() {
   const [owner, setOwner] = useState('owner');
   useEffect(() => {
     void downloadManager.initialize();
+    if (website) return;
     setChatConnectionMode(ready ? mode : 'offline');
     bulk.path(mode === 'relay' ? 'relay' : 'direct');
     downloadManager.bind({ owner, ready, mode: ready ? mode : 'offline', deviceId: 'computer', deviceName: '测试电脑',
@@ -89,7 +97,7 @@ function Harness() {
   }, [owner, ready, mode]);
   useEffect(() => () => downloadManager.unbind(files), []);
   return <main>
-    <nav style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+    {!website && <nav style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
       <button onClick={() => setVisible(value => !value)}>切换页面</button>
       <button onClick={() => setPreview(true)}>预览文件</button>
       <button onClick={() => setReady(value => !value)}>{ready ? '断开电脑' : '连接电脑'}</button>
@@ -97,11 +105,13 @@ function Harness() {
       <button onClick={() => setOwner(value => value === 'owner' ? 'other' : 'owner')}>切换用户</button>
       <button onClick={() => { void downloadManager.enqueue({ owner, deviceId: 'computer', deviceName: '测试电脑',
         scope: 'project', cwd: 'C:/project', path: 'C:/project/folder' }); }}>压缩下载文件夹</button>
-    </nav>
+    </nav>}
     {visible && <DownloadManagerPage owner={owner} onBack={() => setVisible(false)} />}
     {!visible && <p>其他页面</p>}
     {preview && <ChatFilePreview path="C:/project/sample.bin" context={{ client: files, ready, threadId: 'thread',
       load: async path => ({ path, text: 'Download fixture' }) }} onClose={() => setPreview(false)} />}
   </main>;
 }
-createRoot(document.getElementById('root')!).render(<Harness />);
+createRoot(document.getElementById('root')!).render(website
+  ? <ApplicationTypography><WebLocaleProvider><Harness /></WebLocaleProvider></ApplicationTypography>
+  : <Harness />);

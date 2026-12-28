@@ -1,4 +1,4 @@
-import { AlertCircle, ArrowDown, CheckCircle2, Download, FolderOpen, MoreVertical,
+import { AlertCircle, ArrowDown, CheckCircle2, Download, FolderOpen, Link2, MoreVertical,
   Pause, Play, RotateCw, Share2, Trash2 } from 'lucide-react';
 import { Dropdown } from 'antd';
 import { displayError } from '../../localization/browserClient';
@@ -7,6 +7,7 @@ import { exportTitleKey } from '../exportSource';
 import type { DownloadOperation, DownloadTask } from '../types';
 import { downloadConnectionHint, formatBytes } from '../DownloadCard';
 import { canShareDownload } from '../shareDownload';
+import { canCopyDownloadLink } from '../copyDownloadLink';
 import { downloadCompletionDetails } from '../completion';
 import { downloadManager } from '../manager';
 import { DownloadFileIcon } from './DownloadFileIcon';
@@ -17,18 +18,23 @@ export interface DownloadItemProps {
   task: DownloadTask; busy: boolean; connected: boolean; selected: boolean; selecting: boolean;
   retryAttempt: number; text: DownloadText; toggle: () => void;
   run: (task: DownloadTask, operation?: DownloadOperation) => void;
+  copyLink: (task: DownloadTask) => void;
   allowShare?: boolean; allowReveal?: boolean; externalOpenLabel?: string;
 }
 
-function TaskMenu({ task, busy, run, text, allowShare, retryAttempt }: DownloadItemProps) {
+function TaskMenu({ task, busy, run, copyLink, text, allowShare, retryAttempt }: DownloadItemProps) {
   const items = [{ key: 'remove', label: text('client.projectBrowser.deleted'),
     icon: <Trash2 size={16} />, danger: true, onClick: () => run(task, 'remove') }];
+  const copy = canCopyDownloadLink(task) ? [{
+    key: 'copyLink', label: text('client.mobile.copyLink'), icon: <Link2 size={16} />,
+    onClick: () => copyLink(task),
+  }] : [];
   const share = !task.sync && !task.browser && allowShare && isDownloadReady(task) && canShareDownload(task)
     ? [{ key: 'share', label: text('client.downloads.share'), icon: <Share2 size={16} />,
       danger: false, onClick: () => run(task, 'share') }] : [];
   const pause = retryAttempt ? [{ key: 'pause', label: text('client.downloads.pause'), icon: <Pause size={16} />,
     danger: false, onClick: () => run(task) }] : [];
-  return <Dropdown trigger={['click']} menu={{ items: [...pause, ...share, ...items] }}
+  return <Dropdown trigger={['click']} menu={{ items: [...pause, ...copy, ...share, ...items] }}
     overlayClassName="dw-task-menu" placement="bottomRight">
     <button type="button" className="dw-icon-button" disabled={busy}
       aria-label={text('client.downloads.workspace.taskActions', { name: task.name })}>

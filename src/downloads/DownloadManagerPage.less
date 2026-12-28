@@ -1,5 +1,30 @@
 @import (reference) '../../../../shared/chat/threadScrollbar.less';
 
+.ant-message .mobile-download-copy {
+  padding: 0;
+  pointer-events: none;
+  .ant-message-notice-content {
+    max-width: min(400px, calc(100vw - 40px));
+    min-height: 44px;
+    padding: 11px 16px;
+    border-radius: 13px;
+    background: #126e58;
+    color: white;
+    box-shadow: 0 4px 10px rgb(7 27 20 / 20%);
+    overflow-wrap: anywhere;
+  }
+  .ant-message-custom-content {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-size: 16px;
+    font-weight: 900;
+    line-height: 1.2;
+    > span { font-size: .875em; font-weight: 700; line-height: 1.43; }
+  }
+  &.ant-message-notice-error .ant-message-notice-content { background: #b74740; }
+}
+
 .downloads-page.mobile-downloads-page {
   display: flex;
   flex-direction: column;

@@ -76,6 +76,25 @@
 .download-export .download-actions { margin: 0; padding-top: 8px; justify-content: space-between;
   border-top: 1px solid var(--app-border, #e5ece9); }
 .download-export .download-button { border: 0; background: transparent; font-weight: 600; }
+.download-export-status:has(.download-copy-link) { justify-content: flex-start; flex-wrap: wrap; }
+.download-export .download-copy-link { margin-inline-start: auto; padding-inline: 8px; gap: 6px;
+  max-width: 100%; font-size: 13px; overflow-wrap: anywhere; }
+.download-copy-link svg { flex: none; }
+.download-export .download-transfer { background: var(--app-accentSoft, #e8f4ef); padding-inline: 14px; }
+.download-export-status[data-status="paused"] span {
+  background: var(--app-canvas, #f3f1eb); color: var(--app-warning, #8f7b50); }
+.download-export-status[data-status="failed"] span {
+  background: var(--app-canvas, #fbeeee); color: var(--app-danger, #c25b55); }
+.download-export progress { appearance: none; border: 0; border-radius: 4px; height: 5px;
+  background: var(--app-elevated, #edf2f0); margin-block: 0; }
+.download-export progress::-webkit-progress-bar { background: transparent; }
+.download-export progress::-webkit-progress-value {
+  background: var(--progress-color, var(--app-accent, #087f69)); border-radius: 4px; }
+.download-export progress::-moz-progress-bar {
+  background: var(--progress-color, var(--app-accent, #087f69)); border-radius: 4px; }
+.download-export-status[data-status="paused"] + progress { --progress-color: var(--app-warning, #b8a77e); }
+.download-export-status[data-status="failed"] + progress { --progress-color: var(--app-danger, #c25b55); }
+.download-export .download-task-meta { color: var(--app-muted, #7c8b86); font-size: 11px; line-height: 1.55; }
 .download-export .download-danger { color: var(--app-muted, #7c8b86); font-weight: 400; font-size: 12px; }
 @media (max-width: 360px) {
   .download-export .download-actions { gap: 4px; }

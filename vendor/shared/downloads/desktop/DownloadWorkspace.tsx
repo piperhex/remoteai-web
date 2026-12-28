@@ -2,6 +2,7 @@ import { useState, type ReactNode } from 'react';
 import { ArrowDownUp, ArrowLeft, ArrowRight, Check, Download, LayoutGrid, Search, X } from 'lucide-react';
 import { displayError, displayText } from '../../localization/browserClient';
 import { downloadManager } from '../manager';
+import { useCopyDownloadLink } from '../copyDownloadLink';
 import { DownloadBatchActions } from '../DownloadBatchActions';
 import { DownloadRetrySettings } from '../DownloadRetrySettings';
 import type { DownloadTask } from '../types';
@@ -29,6 +30,7 @@ export function DownloadWorkspace({ tasks, owner, busy, error, run, removeTasks,
   const [sort, setSort] = useState<DownloadSort>('recent');
   const [query, setQuery] = useState('');
   const [batch, setBatch] = useState(false);
+  const { copyLink, feedback } = useCopyDownloadLink(text);
   const visible = visibleDownloads(tasks, { filter, query, sort });
   const selection = useDownloadSelection(visible, `${owner}:${filter}:${query}`);
   const ready = visible.filter(isDownloadReady);
@@ -44,7 +46,7 @@ export function DownloadWorkspace({ tasks, owner, busy, error, run, removeTasks,
     });
   };
   const itemProps = (task: DownloadTask): DownloadItemProps => ({
-    task, busy, text, run, allowShare, allowReveal, externalOpenLabel, selecting,
+    task, busy, text, run, copyLink, allowShare, allowReveal, externalOpenLabel, selecting,
     selected: selection.selected.has(task.id),
     toggle: () => { setBatch(true); selection.toggle(task.id); },
     connected: downloadManager.taskConnected(task),
@@ -52,6 +54,7 @@ export function DownloadWorkspace({ tasks, owner, busy, error, run, removeTasks,
   });
   const reset = () => { setFilter('all'); setQuery(''); };
   return <section className="download-workspace" aria-label={text('client.downloads.downloads')}>
+    {feedback}
     <header className="dw-header">
       {onBack && <button type="button" className="dw-icon-button dw-back" onClick={onBack}
         aria-label={backLabel ?? text('client.discovery.back')}><ArrowLeft size={22} /></button>}

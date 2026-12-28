@@ -54,7 +54,7 @@ test('mobile browser sends readable website downloads to the app manager', async
   } }));
   await page.route('**/website-download-page', route => route.fulfill({ contentType: 'text/html',
     body: `
-      <a download="website-report.txt" href="/website-download-file">Download report</a>
+      <a download="website-report.txt" href="/website-download-file?part=1%2B2&amp;part=3#preview">Download report</a>
       <button onclick="exportReport()">Export generated report</button>
       <a download="inline.txt" href="data:text/plain;base64,AAH+/w==">Export inline file</a>
       <script>
@@ -68,7 +68,9 @@ test('mobile browser sends readable website downloads to the app manager', async
         }
       </script>
     ` }));
-  await page.route('**/website-download-file', route => route.fulfill({ contentType: 'text/plain', body: 'website report' }));
+  await page.route('**/website-download-file?*', route =>
+    route.fulfill({ contentType: 'text/plain', body: 'website report' }));
+  await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
   await page.goto('./');
   await page.locator('.mobile-tabbar').getByRole('tab', { name: '浏览器', exact: true }).click();
   const browser = page.locator('.browser-main-page');
@@ -88,6 +90,11 @@ test('mobile browser sends readable website downloads to the app manager', async
   const task = page.getByRole('article', { name: 'website-report.txt' });
   await expect(task.getByText('文件已就绪')).toBeVisible();
   await page.screenshot({ path: info.outputPath('web-mobile-browser-download-ready.png'), animations: 'disabled' });
+  await task.getByRole('button', { name: '复制链接' }).click();
+  await expect(page.getByText('已复制链接', { exact: true })).toBeVisible();
+  expect(await page.evaluate(() => navigator.clipboard.readText()))
+    .toBe(new URL(info.project.use.baseURL!).origin + '/website-download-file?part=1%2B2&part=3');
+  await expect(task.getByRole('checkbox')).not.toBeChecked();
   const saved = page.waitForEvent('download');
   await task.getByRole('button', { name: '保存到设备' }).click();
   const file = await saved;
@@ -107,6 +114,7 @@ test('mobile browser sends readable website downloads to the app manager', async
   ] as const) {
     const generated = page.getByRole('article', { name, exact: true });
     await expect(generated.getByText('文件已就绪')).toBeVisible();
+    await expect(generated.getByRole('button', { name: '复制链接' })).toHaveCount(0);
     const saved = page.waitForEvent('download');
     await generated.getByRole('button', { name: '保存到设备' }).click();
     const savedFile = await saved;

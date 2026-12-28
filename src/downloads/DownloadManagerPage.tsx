@@ -1,10 +1,10 @@
-import { displayError } from '../../../../shared/localization/browserClient';
 import { useState } from 'react';
 import { ChevronLeft, Download, Folder, Monitor } from 'lucide-react';
-import { t, useLanguage } from '../../../../shared/localization/browserClient';
+import { displayError, displayText, t, useLanguage } from '../../../../shared/localization/browserClient';
 import { DownloadSources } from './DownloadSources';
 import { DownloadBrowser } from './DownloadBrowser';
 import { DownloadCard } from '../../../../shared/downloads/DownloadCard';
+import { useCopyDownloadLink } from '../../../../shared/downloads/copyDownloadLink';
 import { useDownloadTasks } from '../../../../shared/downloads/useDownloadTasks';
 import { useDownloadSelection } from '../../../../shared/downloads/useDownloadSelection';
 import { DownloadBatchActions } from '../../../../shared/downloads/DownloadBatchActions';
@@ -23,6 +23,7 @@ export function DownloadManagerPage({ owner, onBack, fromDiscovery = true, onRef
 }) {
   useLanguage();
   const desktop = useDesktopLayout();
+  const { copyLink, feedback } = useCopyDownloadLink(displayText, 'mobile');
   const backLabel = t(fromDiscovery ? 'client.discovery.back' : 'client.mobile.back');
   const { connection, tasks, error, busy, run, removeTasks } = useDownloadTasks(owner, { onOpenMap });
   const { selected, toggle, allSelected, toggleAll } = useDownloadSelection(tasks, owner);
@@ -38,6 +39,7 @@ export function DownloadManagerPage({ owner, onBack, fromDiscovery = true, onRef
         onClick={() => setView('computer')}><Monitor size={17} />{t('client.downloads.thisComputer')}</button>
     </>} />;
   return <section className="downloads-page mobile-downloads-page">
+    {feedback}
     <header className="downloads-header download-manager-navigation"><button type="button" className="download-icon-button"
       aria-label={backLabel} onClick={onBack}>
       <ChevronLeft size={24} /></button><h2>{t('client.downloads.downloads')}</h2><DownloadRetrySettings mobile /></header>
@@ -50,7 +52,7 @@ export function DownloadManagerPage({ owner, onBack, fromDiscovery = true, onRef
         <small>{t('client.downloads.tasks', { count: tasks.length })}</small>
       </div>
       <div className="download-tasks">{tasks.map(task => <DownloadCard key={task.id} task={task} busy={!!busy}
-        selected={selected.has(task.id)} toggleSelection={() => toggle(task.id)}
+        selected={selected.has(task.id)} toggleSelection={() => toggle(task.id)} copyLink={copyLink}
         connected={downloadManager.taskConnected(task)}
         action={() => { void run(task); }} open={() => { void run(task, 'open'); }}
         openMenu={<DownloadFileMenu task={task} busy={!!busy || task.status === 'saving'}
