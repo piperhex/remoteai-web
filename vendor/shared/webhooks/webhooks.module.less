@@ -78,8 +78,12 @@
   }
 }
 
-.center, .loading {
+// Keep the chat track above the desktop dark theme's global scrollbar colors.
+:global(:root) .page :is(.center, .loading, .rows, .detail),
+:global(:root) :global(.ant-modal) :is(.dialog, .conversations, .editor) {
   .thread-scrollbar(var(--wh-muted));
+}
+.center, .loading {
   display: flex;
   flex: 1;
   flex-direction: column;
@@ -129,7 +133,6 @@
   }
 }
 .rows, .detail, .dialog, .conversations, .editor {
-  .thread-scrollbar(var(--wh-muted));
   overflow: auto;
   overscroll-behavior: contain;
 }
@@ -204,6 +207,13 @@
   gap: 14px;
   grid-template-columns: minmax(0, 1fr);
 }
+.exampleHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  > button { margin-inline-start: auto; }
+}
 .copy, .script {
   background: color-mix(in srgb, var(--app-canvas) 65%, var(--app-surface));
   border: 1px solid var(--app-border);
@@ -225,7 +235,9 @@
 }
 .scriptHeader { border-bottom: 1px solid var(--app-border); padding: 8px 14px; justify-content: space-between; }
 .dialog {
-  max-height: calc(100dvh - 180px);
+  // Stay inside Web's modal body limit so only the form itself scrolls.
+  max-height: min(75dvh, calc(100dvh - 180px));
+  box-sizing: border-box;
   padding-block: 6px;
   display: flex;
   flex-direction: column;
@@ -233,6 +245,24 @@
   > * { flex-shrink: 0; }
 }
 .field { display: flex; min-width: 0; flex-direction: column; gap: 6px; }
+.targetPopup:global(.ant-select-dropdown) {
+  padding-inline: 0;
+  :global(.rc-virtual-list-holder) {
+    .thread-scrollbar(var(--wh-muted));
+    overscroll-behavior: contain;
+  }
+  :global(.ant-select-item-option-content) { white-space: normal; }
+}
+.targetOption {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+  overflow-wrap: anywhere;
+  > span:first-child { flex: 1 1 9em; }
+  > span + span, code { color: var(--wh-muted); font-weight: 400; font-size: .88em; }
+  code { flex-basis: 100%; }
+}
 .project {
   display: flex;
   flex-wrap: wrap;

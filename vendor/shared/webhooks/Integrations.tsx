@@ -1,25 +1,32 @@
 import { useState } from 'react';
 import { Button } from 'antd';
-import { Braces, FolderOpen, KeyRound, Plus, Power, Trash2, Webhook as HookIcon } from 'lucide-react';
+import { Braces, KeyRound, Monitor, Plus, Power, Trash2, Webhook as HookIcon } from 'lucide-react';
 import { t } from '../localization/browserClient';
 import { AddressField, Back, Center, CopyButton, formatTime } from './Common';
-import { operations, requestExample } from './examples';
+import { allExamples, availableOperations, requestExample, type Operation, type Routing } from './examples';
 import type { Webhook } from './protocol';
 import type { Manager } from './useWebhooks';
 import styles from './webhooks.module.less';
 
-function Example({ address, connected }: { address: string; connected: boolean }) {
-  const [index, setIndex] = useState(0);
-  const current = operations[index];
-  const code = requestExample(address, current.action);
+function Example({ address, connected, routing }: { address: string; connected: boolean; routing: Routing }) {
+  const [selected, setSelected] = useState<Operation>('message');
+  const operations = availableOperations(routing);
+  const current = operations.find(item => item.action === selected) ?? operations[0];
+  const code = requestExample(address, current.action, routing);
+  const listing = current.action === 'device.list';
   return <section className={styles.example}>
-    <h3><Braces size="1.2em" />{t('client.webhooks.example')}</h3>
+    <div className={styles.exampleHeader}>
+      <h3><Braces size="1.2em" />{t('client.webhooks.example')}</h3>
+      <CopyButton label={t('client.webhooks.copyAll')} value={allExamples(address, routing)} />
+    </div>
     <div className={styles.options}>
-      {operations.map(({ action, label }, position) => <Button type={index === position ? 'primary' : 'default'}
-        key={action} aria-pressed={index === position} onClick={() => setIndex(position)}>{t(label)}</Button>)}
+      {operations.map(({ action, label }) => <Button type={current.action === action ? 'primary' : 'default'}
+        key={action} aria-pressed={current.action === action} onClick={() => setSelected(action)}>{t(label)}</Button>)}
     </div>
     <p>{t(current.hint)}</p>
-    {!connected && current.action !== 'message' && <p className={styles.hint}>{t('client.webhooks.offline')}</p>}
+    {routing === 'request' && !listing && <p className={styles.hint}>{t('client.webhooks.deviceHint')}</p>}
+    {routing !== 'request' && !connected && !listing && current.action !== 'message' &&
+      <p className={styles.hint}>{t('client.webhooks.offline')}</p>}
     <div className={styles.script}>
       <div className={styles.scriptHeader}>
         <span>cURL</span>
@@ -40,6 +47,8 @@ function Status({ enabled }: { enabled: boolean }) {
 function Details({ hook, manager }: { hook: Webhook; manager: Manager }) {
   const { enabled, lastUsedAt, id, address } = hook;
   const host = manager.host(hook.deviceId);
+  const editable = manager.snapshot?.deviceRouting;
+  const routing = hook.deviceId === null ? 'request' : editable ? 'fixed' : 'legacy';
   return <article className={styles.detail} aria-label={hook.name}>
     <Back onBack={() => manager.select(undefined)} />
     <div className={styles.titleRow}>
@@ -51,12 +60,17 @@ function Details({ hook, manager }: { hook: Webhook; manager: Manager }) {
     <AddressField address={address} />
     <div className={styles.project}>
       <div>
-        <strong>{t('client.webhooks.defaultProject')}</strong>
+        <span className={styles.meta}>{t('client.webhooks.target')}
+          <strong>{hook.deviceId === null ? t('client.webhooks.byRequest') : host?.name || hook.deviceId}</strong>
+        </span>
+        {hook.deviceId && <span className={styles.meta}>{t('client.webhooks.defaultProject')}
         {hook.defaultCwd ? <code>{hook.defaultCwd}</code> : <span>{t('client.webhooks.noProject')}</span>}
-        <span className={styles.meta}>{t('client.webhooks.device')} {host?.name}</span>
+        </span>}
       </div>
-      <Button icon={<FolderOpen size="1.12em" />} disabled={manager.busy}
-        onClick={() => manager.open({ kind: 'project', hook })}>{t('client.webhooks.editProject')}</Button>
+      <Button icon={<Monitor size="1.12em" />} disabled={manager.busy}
+        onClick={() => manager.open({ kind: 'project', hook })}>
+        {t(editable ? 'client.webhooks.editTarget' : 'client.webhooks.editProject')}
+      </Button>
     </div>
     <div className={styles.actions}>
       <Button icon={<Power size="1.12em" />} disabled={manager.busy}
@@ -68,7 +82,7 @@ function Details({ hook, manager }: { hook: Webhook; manager: Manager }) {
       <Button danger icon={<Trash2 size="1.12em" />} disabled={manager.busy}
         onClick={() => manager.open({ kind: 'delete', hook })}>{t('client.webhooks.delete')}</Button>
     </div>
-    {address && <Example address={address} connected={!!host?.connected} />}
+    {address && <Example address={address} routing={routing} connected={!!host?.connected} />}
   </article>;
 }
 
@@ -86,7 +100,10 @@ export function Integrations({ hooks, manager }: { hooks: Webhook[]; manager: Ma
         {hooks.map(item => <button className={styles.row} key={item.id} aria-current={hook.id === item.id}
           onClick={() => manager.select(item.id)} type="button">
           <span className={styles.rowTitle}><HookIcon size="1.1em" /><strong>{item.name}</strong></span>
-          <Status enabled={item.enabled} />
+          <span className={styles.meta}>
+            <Status enabled={item.enabled} />
+            {item.deviceId === null ? t('client.webhooks.byRequest') : manager.host(item.deviceId)?.name}
+          </span>
         </button>)}
       </div>
     </aside>

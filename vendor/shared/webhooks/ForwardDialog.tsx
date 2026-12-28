@@ -76,7 +76,7 @@ export function ForwardDialog({ manager, entry, append, palette }: {
   manager: Manager; entry: InboxEntry; append: boolean; palette: CSSProperties;
 }) {
   const [message, setMessage] = useState(entry.message);
-  const project = manager.project(entry.hookId);
+  const project = manager.project(entry);
   const [threadId, selectThread] = useState('');
   useLayoutEffect(() => { selectThread(''); }, [project]);
   const [customPath, setPath] = useState<string>();

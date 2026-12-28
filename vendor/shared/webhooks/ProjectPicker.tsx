@@ -74,10 +74,11 @@ function HostProjects({ client, computer, selected, search, disabled, choose }: 
 
 export function ProjectPicker({ manager, value, editing, onSelect }: Props) {
   const toggle = useRef<HTMLButtonElement>(null);
-  const [expanded, setExpanded] = useState(editing);
+  const [expanded, setExpanded] = useState(editing && value.deviceId !== null);
   const [search, setSearch] = useState('');
+  const filterByDevice = manager.snapshot?.deviceRouting ? value.deviceId !== null : editing;
   const hosts = manager.snapshot?.computers.filter(item =>
-    item.projects && (!editing || item.deviceId === value.deviceId)) ?? [];
+    item.projects && (!filterByDevice || item.deviceId === value.deviceId)) ?? [];
   const label = t('client.webhooks.searchProject');
   const select = (target: Destination) => {
     onSelect(target);
@@ -109,6 +110,8 @@ export function ProjectPicker({ manager, value, editing, onSelect }: Props) {
         {!hosts.length && <p>{t('client.webhooks.projectsOffline')}</p>}
       </div>
     </>}
-    <p className={styles.hint}>{t('client.webhooks.projectHint')}</p>
+    <p className={styles.hint}>
+      {t(value.deviceId === null ? 'client.webhooks.projectBinds' : 'client.webhooks.projectHint')}
+    </p>
   </div>;
 }

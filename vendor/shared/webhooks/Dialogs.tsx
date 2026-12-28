@@ -5,6 +5,7 @@ import { t } from '../localization/browserClient';
 import { AddressField, CopyValue, Problem } from './Common';
 import { ForwardDialog } from './ForwardDialog';
 import { ProjectPicker } from './ProjectPicker';
+import { TargetPicker } from './TargetPicker';
 import type { Destination, Webhook } from './protocol';
 import type { Manager } from './useWebhooks';
 import styles from './webhooks.module.less';
@@ -17,6 +18,8 @@ interface Props {
 
 function initialTarget({ manager, preferredHost, hook }: Props & { hook?: Webhook }): Destination {
   if (hook) return { deviceId: hook.deviceId, cwd: hook.defaultCwd };
+  if (manager.snapshot?.deviceRouting) return { deviceId: null };
+  // Older servers require a computer on creation and cannot change it later.
   const hosts = manager.snapshot?.computers ?? [];
   const host = hosts.find(item => item.deviceId === preferredHost)
     ?? hosts.find(item => item.projects) ?? hosts.find(item => item.connected) ?? hosts[0];
@@ -28,15 +31,20 @@ function SettingsDialog(props: Props & { hook?: Webhook }) {
   const [name, setName] = useState(hook?.name ?? '');
   const [target, setTarget] = useState(() => initialTarget(props));
   const host = manager.host(target.deviceId);
+  const routing = manager.snapshot?.deviceRouting;
+  const unbound = routing && target.deviceId === null;
+  const validTarget = unbound ? !target.cwd : !!host && (!target.cwd || host.projects);
+  const changed = !hook || hook.deviceId !== target.deviceId || (hook.defaultCwd ?? '') !== (target.cwd ?? '');
   const validName = name.trim() && !/[\x00-\x1f\x7f]/.test(name);
-  const valid = !!host && validName && (!target.cwd || host.projects) && (!hook || hook.defaultCwd !== target.cwd);
+  const valid = validTarget && validName && changed;
+  const title = routing ? t('client.webhooks.editTarget') : t('client.webhooks.editProject');
   const { busy } = manager;
   const submit = () => {
     if (!valid || busy) return;
-    if (hook) void manager.setProject(hook.id, target.cwd ?? '');
+    if (hook) void manager.saveTarget(hook, target);
     else void manager.issue({ name, ...target });
   };
-  return <Modal open centered width={480} title={t(hook ? 'client.webhooks.editProject' : 'client.webhooks.create')}
+  return <Modal open centered width={480} title={hook ? title : t('client.webhooks.create')}
     onCancel={() => manager.open()} onOk={submit} okText={t(hook ? 'client.webhooks.save' : 'client.webhooks.create')}
     okButtonProps={{ disabled: !valid }} confirmLoading={busy} cancelText={t('client.webhooks.cancel')}
     cancelButtonProps={{ disabled: busy }} keyboard={!busy} closable={!busy} maskClosable={false}>
@@ -47,10 +55,18 @@ function SettingsDialog(props: Props & { hook?: Webhook }) {
             if (!event.nativeEvent.isComposing) submit();
           }} />
       </label>}
+      {routing && <TargetPicker computers={manager.snapshot?.computers ?? []} disabled={busy}
+        value={target} onSelect={setTarget} />}
+      {routing && <p className={styles.hint}>
+        {t(unbound ? 'client.webhooks.deviceHint' : 'client.webhooks.fixedHint')}
+      </p>}
       <ProjectPicker manager={manager} value={target} editing={!!hook} onSelect={setTarget} />
-      {host && <div className={styles.meta}>{t('client.webhooks.device')}<strong>{host.name}</strong></div>}
-      {!hook && <div className={styles.warning}><ShieldAlert size="1.25em" />{t('client.webhooks.permission')}</div>}
-      <Problem issue={host ? manager.error : 'client.webhooks.choose'} />
+      {!routing && host && <div className={styles.meta}>{t('client.webhooks.device')}<strong>{host.name}</strong></div>}
+      {(!hook || hook.deviceId !== target.deviceId) && <div className={styles.warning}>
+        <ShieldAlert size="1.25em" />
+        {t(unbound ? 'client.webhooks.unboundPermission' : 'client.webhooks.permission')}
+      </div>}
+      <Problem issue={unbound || host ? manager.error : 'client.webhooks.choose'} />
     </div>
   </Modal>;
 }

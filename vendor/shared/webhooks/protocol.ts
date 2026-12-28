@@ -4,7 +4,7 @@ import { pendingStore } from './pending';
 
 export interface Webhook {
   id: string;
-  deviceId: string;
+  deviceId: string | null;
   defaultCwd?: string;
   address?: string;
   name: string;
@@ -36,10 +36,11 @@ export interface Snapshot {
   computers: Computer[];
   hooks: Webhook[];
   messages: InboxEntry[];
+  deviceRouting: boolean;
 }
 
 export interface Project { name: string; cwd: string }
-export interface Destination { deviceId: string; cwd?: string }
+export interface Destination { deviceId: string | null; cwd?: string }
 export interface NewHook extends Destination { name: string }
 export interface IssuedKey { id: string; key: string; address?: string }
 export interface Conversation { threadId: string; name: string; cwd?: string | null }
@@ -47,7 +48,10 @@ export interface ConversationPage { conversations: Conversation[]; nextCursor?: 
 export interface Draft { id: string; message: string; threadId?: string; cwd?: string }
 export type Edit = 'enable' | 'disable' | 'delete' | 'remove' | 'resolve' | 'reopen';
 export type WebhookRequest =
-  | ({ action: 'create' } & NewHook)
+  | { action: 'create'; name: string; deviceId: string; cwd?: string }
+  | { action: 'createUnbound'; name: string }
+  | { action: 'setTarget'; id: string; deviceId: string; cwd?: string }
+  | { action: 'clearTarget'; id: string }
   | { action: 'pending' }
   | { action: 'older'; id: string }
   | { action: 'projects'; deviceId: string; search?: string; cursor?: string }
@@ -95,7 +99,7 @@ function problem(status: number, data: unknown): MessageKey {
     case 'project_mismatch': return 'client.webhooks.projectMismatch';
     case 'busy': case 'rate_limited': return 'client.webhooks.busy';
     case 'limit': return 'client.webhooks.limit';
-    case 'unknown_device': return 'client.webhooks.choose';
+    case 'invalid_device': case 'unknown_device': case 'device_required': return 'client.webhooks.choose';
     case 'not_found': return 'client.webhooks.failed';
   }
   return status === 404 || status === 405 ? 'client.webhooks.unsupported' : 'client.webhooks.failed';
@@ -105,8 +109,9 @@ function record(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
-function hook(value: unknown): value is Webhook {
-  return record(value) && isUuid(value.id) && isUuid(value.deviceId)
+function hook(value: unknown, unbound: boolean): value is Webhook {
+  return record(value) && isUuid(value.id)
+    && (unbound ? value.deviceId === null && !value.defaultCwd : isUuid(value.deviceId))
     && (value.defaultCwd === undefined || typeof value.defaultCwd === 'string')
     && typeof value.name === 'string' && typeof value.enabled === 'boolean'
     && typeof value.createdAt === 'string' && (value.lastUsedAt === null || typeof value.lastUsedAt === 'string');
@@ -142,7 +147,24 @@ function oneTimeKey(data: Record<string, unknown>, base: string): IssuedKey {
   return { id, key, address: hookAddress(publicBaseUrl, id) };
 }
 
-/** Keep keys out of the account snapshot. Use a computer only to resolve a project or start a new integration. */
+function validateTarget({ deviceId, cwd }: Destination) {
+  if (deviceId === null ? !!cwd : !isUuid(deviceId)) throw new WebhookError('client.webhooks.choose');
+}
+
+function readHooks(page: Record<string, unknown>, base: string) {
+  const { hooks, unboundHooks = [], publicBaseUrl = base } = page;
+  if (!Array.isArray(hooks) || !hooks.every((item): item is Webhook => hook(item, false))
+    || !Array.isArray(unboundHooks) || !unboundHooks.every((item): item is Webhook => hook(item, true))) {
+    return invalid();
+  }
+  const all = [...hooks, ...unboundHooks];
+  if (unboundHooks.length) all.sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt));
+  return all.map(({ id, deviceId, name, enabled, createdAt, lastUsedAt, defaultCwd }) => ({
+    id, deviceId, name, enabled, createdAt, lastUsedAt, defaultCwd, address: hookAddress(publicBaseUrl, id),
+  }));
+}
+
+/** Keep keys out of the account snapshot. Unbound access always requires an explicit operation. */
 export function webhookClient(base: string, transport: Transport) {
   const call = async (request?: WebhookRequest) => {
     if (!secureServer(base)) throw new WebhookError('client.webhooks.secure');
@@ -162,9 +184,10 @@ export function webhookClient(base: string, transport: Transport) {
       const updateCount = pending.begin();
       // Only a missing field means same-service. Explicit null disables address copying.
       let page = await call();
-      const { computers, hooks, publicBaseUrl = base } = page;
-      if (!Array.isArray(computers) || !computers.every(computer)
-        || !Array.isArray(hooks) || !hooks.every(hook)) return invalid();
+      const { computers } = page;
+      if (!Array.isArray(computers) || !computers.every(computer)) return invalid();
+      const deviceRouting = page.unboundHooks !== undefined;
+      const hooks = readHooks(page, base);
       const messages: InboxEntry[] = [];
       const cursors = new Set<string>();
       while (true) {
@@ -177,14 +200,21 @@ export function webhookClient(base: string, transport: Transport) {
         page = await call({ action: 'older', id });
       }
       updateCount(messages.filter(item => !item.handled).length);
-      const integrations = hooks.map(({ id, deviceId, name, enabled, createdAt, lastUsedAt, defaultCwd }) => ({
-        id, deviceId, name, enabled, createdAt, lastUsedAt, defaultCwd, address: hookAddress(publicBaseUrl, id),
-      }));
-      return { computers, messages, hooks: integrations };
+      return { computers, messages, hooks, deviceRouting };
     },
     async create(input: NewHook) {
-      if (!isUuid(input.deviceId)) throw new WebhookError('client.webhooks.choose');
-      return oneTimeKey(await call({ action: 'create', ...input, name: input.name.trim() }), base);
+      validateTarget(input);
+      const name = input.name.trim();
+      const data = await call(input.deviceId === null ? { action: 'createUnbound', name }
+        : { action: 'create', name, deviceId: input.deviceId, cwd: input.cwd });
+      return oneTimeKey(data, base);
+    },
+    async setTarget(id: string, target: Destination) {
+      validateTarget(target);
+      const { deviceId, cwd } = target;
+      const data = await call(deviceId === null ? { action: 'clearTarget', id }
+        : { action: 'setTarget', id, deviceId, cwd });
+      if (data.id !== id || data.deviceId !== deviceId || data.defaultCwd !== (cwd ?? '')) return invalid();
     },
     async projects(deviceId: string, search: string, cursor?: string) {
       if (!isUuid(deviceId)) throw new WebhookError('client.webhooks.choose');
