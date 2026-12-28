@@ -4,6 +4,7 @@ import { CheckCheck, Inbox as InboxIcon, MessageSquarePlus, MessagesSquare, Rota
 import { t } from '../localization/browserClient';
 import type { MessageKey } from '../localization/messages';
 import { Back, Center, CopyButton, formatTime, Problem } from './Common';
+import { MessageBody } from './MessageBody';
 import { failure, type InboxEntry } from './protocol';
 import type { Manager } from './useWebhooks';
 import styles from './webhooks.module.less';
@@ -40,7 +41,7 @@ function Message({ item, manager }: { item: InboxEntry; manager: Manager }) {
     {error && <><Problem issue={error} />
       <Button onClick={() => setAttempt(value => value + 1)}>{t('client.webhooks.refresh')}</Button></>}
     {!loaded && !error && <Spin />}
-    {loaded && <div className={styles.message} tabIndex={0}>{loaded.message}</div>}
+    {loaded && <MessageBody text={loaded.message} />}
     <div className={styles.actions}>
       {threadId ? <div className={styles.sent}>
         <CheckCheck size="1.2em" />{t('client.webhooks.sent')}

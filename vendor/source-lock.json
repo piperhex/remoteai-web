@@ -1,9 +1,16 @@
 {
   "repository": "https://github.com/piperhex/remoteai",
-  "revision": "99a5b9478617508f0a370c6f433a0b44ee63a606",
+  "revision": "763165dcf0aa6b470edd2631305d89ddc0665990",
   "sharedSource": {
     "repository": "https://github.com/piperhex/remoteai-shared",
-    "revision": "06b763df17c073996176eb26e815579cbf129d24"
+    "revision": "f049d8e1d06e8037313483e8aa0b95519b393536"
+  },
+  "retainedTestSources": {
+    "repository": "https://github.com/piperhex/remoteai",
+    "revision": "99a5b9478617508f0a370c6f433a0b44ee63a606",
+    "paths": [
+      "apps/desktop/e2e/"
+    ]
   },
   "retainedDesktopSources": {
     "repository": "https://github.com/piperhex/remoteai",
@@ -2876,10 +2883,10 @@
     "shared/webhooks/protocol.ts": "1d4b2b6aae9865b5ac837b362d42f8066e6d21b9f613231b13d5646ba4f1ba5c",
     "shared/webhooks/Common.tsx": "a4b926e0afad21828166a2555f403914d62ad595218fb0aaa3d89aff2a8f7567",
     "shared/webhooks/Dialogs.tsx": "bce23327aa107c8185482824c8c4c8642d2f97122ac1c9010644f18cb5b0f53c",
-    "shared/webhooks/Inbox.tsx": "7855c62d892198e73c0492840e95fb85479d3a14768334dd7fb2a4fb31e610ab",
+    "shared/webhooks/Inbox.tsx": "fa3eb7eeb19b12f4f268f81bfcb263b71ba1ab88506845b7741fbba826d1ac97",
     "shared/webhooks/Integrations.tsx": "d81893099a0aea6c2e4273768ffec4894acd9a5b28118327dc8f9fc178f6b8f5",
     "shared/webhooks/useWebhooks.ts": "4a3dbfd0b361ca3399dad7fae7ba4108d22be4de97a33093efd512cc81479b7e",
-    "shared/webhooks/webhooks.module.less": "2ce4a8ee1d21ddffa182fc558e607f96fda696d5843b75b6c49f06974ebff97d",
+    "shared/webhooks/webhooks.module.less": "52f106d1613370dc034749d017c7cf3c764cece1a056b3cc0a06af4b63165ed0",
     "shared/cli-gui/ProjectPermission.tsx": "c53c7e897a4b7b38b953d115f009ce54901d4288f690ab91d3e6a4b67b2dbc07",
     "shared/webhooks/ForwardDialog.tsx": "836dedd199ec68ec56bba82613f8f64bc4d35a7912d64cc3d83c0bbdc51f8748",
     "shared/webhooks/examples.ts": "10e57f325544dac6e5f2b00345991dfaf24936a484239dc5bbbc824905ef978d",
@@ -2985,6 +2992,7 @@
     "shared/downloads/downloadUrl.ts": "63c85af448af49e6b636af2537feea2957c7957c2e77e80250a98842bb250243",
     "shared/browser/BrowserAddressError.tsx": "f05fe6940a89fe3443fcb98b98d197e14752bd8e8ff73d9d2eab52014b187585",
     "shared/webhooks/TargetPicker.tsx": "fa2693b8a4a8e6dfe64ce9e40b1f668deb401b42fe162044bb4d0bda2cc9d033",
-    "apps/desktop/e2e/git-delete-checks.ts": "23171054ffae17235a5dce5882f9bcbe0689d647f605e919923c92f43af6b0ed"
+    "apps/desktop/e2e/git-delete-checks.ts": "23171054ffae17235a5dce5882f9bcbe0689d647f605e919923c92f43af6b0ed",
+    "shared/webhooks/MessageBody.tsx": "d99e6828672ea6dc4433fa3a4f282f85b832d87def0989b2c3da6a07afa49985"
   }
 }
