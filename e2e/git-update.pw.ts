@@ -1,5 +1,17 @@
 import { test } from '@playwright/test';
 import { checkSafeUpdate } from '../../desktop/e2e/git-update-checks';
+import { checkGitDeletion } from '../../desktop/e2e/git-delete-checks';
+
+for (const mode of ['web', 'phone'] as const) {
+  test.describe(mode, () => {
+    test.use({ hasTouch: mode === 'phone' });
+    for (const enlarged of [false, true]) {
+      test(`staged file deletion (enlarged=${enlarged})`, async ({ page }, info) => {
+        await checkGitDeletion(page, info, mode, enlarged);
+      });
+    }
+  });
+}
 
 for (const enlarged of [false, true]) {
   test(`web: safe update ${enlarged ? 'dark narrow font20' : 'light wide font14'}`, async ({ page }, info) => {

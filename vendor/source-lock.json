@@ -1,9 +1,9 @@
 {
   "repository": "https://github.com/piperhex/remoteai",
-  "revision": "eb91195ca767b61f0d92a7e5b73a2545a7532cbd",
+  "revision": "99a5b9478617508f0a370c6f433a0b44ee63a606",
   "sharedSource": {
     "repository": "https://github.com/piperhex/remoteai-shared",
-    "revision": "2e2257abddae509e3cd44ecc9dac8c4e83316dc6"
+    "revision": "06b763df17c073996176eb26e815579cbf129d24"
   },
   "retainedDesktopSources": {
     "repository": "https://github.com/piperhex/remoteai",
@@ -15,9 +15,9 @@
   },
   "nativeSource": {
     "repository": "https://github.com/piperhex/remoteai-native.git",
-    "revision": "bc54bb4eb257ccc57d8fc6151848023fd9e5b7b9"
+    "revision": "56c18f2befba3ff92ab465fcd38d78004249202b"
   },
-  "i18n": "https://github.com/piperhex/remoteai-i18n/releases/download/i18n-v0.1.186/remoteai-i18n-0.1.186.tgz",
+  "i18n": "https://github.com/piperhex/remoteai-i18n/releases/download/i18n-v0.1.187/remoteai-i18n-0.1.187.tgz",
   "workbookEditor": {
     "repository": "https://github.com/ChristopherVR/ooxml",
     "revision": "5c3f4679af5e9db3f513748c191b3885b686f2c5",
@@ -262,7 +262,7 @@
     "shared/remote-desktop/useDesktopLauncher.ts": "8b312acf073fbec0cafc7c6780c133219ae20e13dabbdbd23ad060497aaeb22e",
     "shared/git/views/ChatGit.tsx": "2b558db7b85fb325e6e24d60fcf0d591748852785652687e03a5452d5e46758e",
     "shared/remote-desktop/views/RemoteDesktop.tsx": "4bf940e719cf6944602842a3214857ce3e7e4e279f8b239416ab13ccc4046045",
-    "shared/git/views/git.css": "8a300638a59d6cb65696e5a6b502d6ac6b3e6bf427dbf661f12ab3caf4c56ce1",
+    "shared/git/views/git.css": "f49bdff459d0e04749f27bd101665d541e71a7a099e0dccf58c24c13fd4c645f",
     "shared/project-browser/views/ProjectBrowserDrawer.tsx": "8eb7525e68d72a013f6363be64a329a3c554462e216ddbe6bf69c6c30671913d",
     "shared/project-browser/useProjectBrowsers.ts": "223bff35060248e5edf65033d362034fad1b6329119eeef51600b36fe7d203a8",
     "shared/remote-chat/views/EditableChatMessage.tsx": "d040bccff3f0d98f6c30a66692ffff6022cfbfae33dcb1bf460d26a50674b444",
@@ -387,7 +387,7 @@
     "shared/remote-chat/projects.ts": "522aeb38ad8e2d70483c9f3096cb4b2128dd36882592a35afbfbdee98f28fcb3",
     "shared/codex-status/status.ts": "8f9eece1c83839cd4d4fa649339c865a84b05b04a1df86d65b7241d9a234ac4e",
     "shared/remote-chat/guiSettings.ts": "54da6f504894b32c84f3fa52b4ee021ff97448669b2aed364a3681ab6a31ca13",
-    "shared/remote-chat/gitTypes.ts": "663e91c92ac660ac4dcc10c58b5c6c6a64922b321c3e66c247308989145bb16e",
+    "shared/remote-chat/gitTypes.ts": "f5c330e7e4240c0cd13b033dbb554a0c841a26b18811d18b553f22cda95dccb0",
     "shared/remote-chat/diagnostics.ts": "0c5558b939ec378ff5d2d6943a46e89365c09e59a262df6b11c90789ea29521d",
     "shared/remote-desktop/nativeMedia.ts": "8a424cd235ae2ea25d91b9b832f6b375da49fccbd11a57e65fc944646a06b955",
     "shared/port-mapping/socket.ts": "e759533a0a9073352022422d74539119e71acb49b0528ed2f40c29439675ec57",
@@ -711,7 +711,7 @@
     "shared/remote-chat/views/ChatToolContent.tsx": "052d21082e492bf6e829e8d1b856c9f545b62f6d8d30765a09131dd19a22b6c9",
     "apps/desktop/e2e/git-repositories-fixture.ts": "aa3128687f1ca5fa2d71cd0eff585c11dc9b06e78738911e1c7259704ca64d41",
     "apps/desktop/e2e/git-large-fixture.ts": "1f6480956cee3a4ee985fc51cf63234cef8df49b717c9796b237a98b9592a3a9",
-    "shared/remote-chat/testing/gitFixture.ts": "6a8ec2043fdd18746d3f5b48cd2092016228c6fe6323d7c39ea7b3dc602d8df4",
+    "shared/remote-chat/testing/gitFixture.ts": "680155456c77ba498d58e09c4f5c0c73a8c6399532ae3b469f0888e2474a92fa",
     "apps/desktop/e2e/ssh-mentions-harness.tsx": "c7f3e623193cb7f1238d71d5cc93275ef8bf1a5267123a5febd36f86986b9251",
     "shared/chat/imageEditorAsset.ts": "0318b8050f3fdbcad85aa6e0c5fd5c5c94eda334d4d22d0511d2d0309481b568",
     "shared/chat/imageEditorScript.ts": "6dafede5c94ce685ea38257e67c620d3f63249d61815962ca6fbe24fdc525443",
@@ -801,14 +801,14 @@
     "shared/token-usage/dashboardLoader.ts": "501bd69bf7d174f3fe39d6d7809fb89bbc58693040a8e2fd65e4fdb2a590cef3",
     "shared/remote-chat/client/tokenSummaryCache.ts": "ba03f9cc4c583c1a3c69fddb4a06fc649f02d1afded5542af76454493caab5e2",
     "shared/token-usage/useDocumentVisible.ts": "1cb188f903a1a8f1121f649c6a9dbc237b52f8069c443edf900989a98ca1f2ef",
-    "shared/remote-chat/useRemoteGit.ts": "aa7d59998e0f08835e5e5c638ea676e1a4fc3ef63d03a07d336910b8d1b7fbd8",
+    "shared/remote-chat/useRemoteGit.ts": "13ba8fae60136690c1b3088a0c81a6a71766855459bffa3043ed2542870820f0",
     "shared/remote-chat/useGitCommitFiles.ts": "e2ffe063cca070d244ffac7e8a43839210d788f5c903ccf492bfcae3dc70d684",
     "shared/git/views/GitHistory.tsx": "79a7e3cfd1a30cc9749a97c3a3a81eab130fb34a018f3b7ed9ef976259dd8f36",
     "shared/git/views/GitChanges.tsx": "d5e36a7abd96cae735742110d3fcf4ecf0f0db719038f753b71a0869c149fafd",
     "shared/git/views/GitCommitFiles.tsx": "d930732ceeaf1abad609abd471ede9ea045001bf16af519d7cdeabbe444a80f8",
     "shared/git/views/GitToolbar.tsx": "8296069891110173c12e525d9c23f37321876406876658c1302481f5e6a377b2",
     "shared/remote-chat/gitWorkspaceClient.ts": "f345af0f9d9727f1e7aa87be45a335fa3b662185b65f03a5f102ccf20b79a6cf",
-    "shared/git/views/GitFileActionDialog.tsx": "cfb6302c76f50c629864d65bd7a21f312b8302e29abb1404b10e1902706f6e7b",
+    "shared/git/views/GitFileActionDialog.tsx": "4c13168e53f16ff9e059085ec3da21ef0f7d2ba625e0293f4704a03444c15781",
     "shared/git/views/GitRevisionDialog.tsx": "cd861000cfffefe7345226e500a443a6c21c3d3dcc1fe8ea209963bb7289b2af",
     "shared/downloads/gitPatch.ts": "7ead276ad266826768e3305f4c916befdc9d87b218de5725bb940e9e1c71d1be",
     "shared/git/views/GitDiff.tsx": "0eeec9e25b529fb4bd929077825346e6bd8a2670fddc3052b178bdaa05626294",
@@ -1356,7 +1356,7 @@
     "shared/remote-chat/gitWorkspaceModel.ts": "20efb7ec777d484f377cce3dbc5f523f6643fe4e717bfd95c0c7eea581998c61",
     "shared/remote-chat/gitWorkspaceCommit.ts": "5e9a84d11ba1e13bd55136999e4a798f0727cd601d3ebd009dc97a5510218630",
     "shared/git/views/gitRevision.css": "49ffbd3db0bcf15241dadc5cca7ff91da40635040ef36b3a00ed8d3e3ca0782c",
-    "shared/remote-chat/gitMenu.ts": "8e0f12e2b51ed3c5337f8c041a03d9da5e52eb3f0744c031f9616ea3c83f8231",
+    "shared/remote-chat/gitMenu.ts": "f8de6eca8db2ae74a9a3654868e606b8cd936cbb0652fca7209f322138e1246e",
     "shared/remote-desktop/displaySession.ts": "7739076aac71547de1ba3b9999f19a2dce9993ac1ad1d79ac39c53444921c61b",
     "shared/remote-desktop/recovery.ts": "727538cd691f9c8739142e27cf38ab30b603bfc2d62a0be1f35d63a5bd464603",
     "shared/remote-desktop/displayActions.ts": "aed2505754e095bed237807283833669e36b336bfbda75da6d57b44dc2f8eab2",
@@ -1985,7 +1985,7 @@
     "apps/desktop/e2e/workspace-add-tab-checks.ts": "1bc3abcff0a15b93037f51be70b15792052349ced763edcba83efa06368af2f0",
     "shared/conversation/useWorkspaceTabActions.tsx": "dc01f0f0e925ed5180a118a5a37299e2ded4e84d4535908e7dff9662ea09b6e3",
     "shared/chat/WorkspaceDrawerMenu.tsx": "ba74a8e38758cd8f4b34292cd9a9cde6936b364e4bbcae7576ad8b1111eac475",
-    "apps/desktop/e2e/git-update.tsx": "33bbb618ab6fb1f926d4dd0794d208db5c67dbdeccf2775f5126e1b3b0ab9bda",
+    "apps/desktop/e2e/git-update.tsx": "f11d733a3b88149930e46168e648b1194f2fc8bef1c7972ece6c5a2696c297d4",
     "apps/desktop/e2e/git-update-checks.ts": "8ec27941af26dd3d2bbe8b0e177eb1f0bb325f3df3f205eebd4476461e7f46fd",
     "shared/remote-chat/useGitSync.ts": "9c099508a0f6dbd52f9021e6b13fa187048e0481eff42550d7a154eb8238a51d",
     "shared/git/views/GitUpdateStatus.tsx": "5af51f3c789573cf045cb4c87d8acf6286e22ca128a53faf119429f874b2027d",
@@ -2984,6 +2984,7 @@
     "shared/downloads/copyDownloadLink.ts": "1efac8097f8f64abf1a1c5192da9326a6752649da59187d735f5e66bf0bb51d4",
     "shared/downloads/downloadUrl.ts": "63c85af448af49e6b636af2537feea2957c7957c2e77e80250a98842bb250243",
     "shared/browser/BrowserAddressError.tsx": "f05fe6940a89fe3443fcb98b98d197e14752bd8e8ff73d9d2eab52014b187585",
-    "shared/webhooks/TargetPicker.tsx": "fa2693b8a4a8e6dfe64ce9e40b1f668deb401b42fe162044bb4d0bda2cc9d033"
+    "shared/webhooks/TargetPicker.tsx": "fa2693b8a4a8e6dfe64ce9e40b1f668deb401b42fe162044bb4d0bda2cc9d033",
+    "apps/desktop/e2e/git-delete-checks.ts": "23171054ffae17235a5dce5882f9bcbe0689d647f605e919923c92f43af6b0ed"
   }
 }
