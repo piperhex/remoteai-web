@@ -49,7 +49,7 @@ test('mobile long presses open file, folder and commit actions without opening d
   const commitDialog = page.getByRole('dialog', { name: '提交 2 个文件', exact: true });
   await expect(commitDialog.locator('li')).toHaveText(['src/chat/tools.ts', 'src/chat/menu.ts']);
   await commitDialog.getByRole('button', { name: '取消', exact: true }).click();
-  await drawer.getByRole('tab', { name: '提交记录', exact: true }).click();
+  await drawer.getByRole('tab', { name: '日志', exact: true }).click();
   const commitRow = drawer.locator('.git-history-row').nth(1);
   await holdRow(page, commitRow);
   await expect(page.getByRole('menuitem')).toHaveCount(4);
@@ -118,7 +118,7 @@ test('remote commit context actions and patches reach this browser download mana
   await page.getByRole('button', { name: '移动端聊天体验', exact: true }).click();
   await openChatTool(page, 'Git');
   const drawer = page.getByRole('dialog', { name: 'Git', exact: true });
-  await drawer.getByRole('tab', { name: '提交记录', exact: true }).click();
+  await drawer.getByRole('tab', { name: '日志', exact: true }).click();
   const row = drawer.locator('.git-history-row').nth(1);
   await row.click({ button: 'right' });
   await expect(page.getByRole('menuitem')).toHaveCount(4);
@@ -224,8 +224,10 @@ test('tools open Git changes, commit only checked files and draw merge history',
   await drawer.getByRole('button', { name: '展开或收起 src/chat', exact: true }).click();
   await expect(drawer.getByRole('checkbox', { name: '选择 src/chat/tools.ts', exact: true })).toHaveCount(0);
   await app.check();
-  await drawer.getByRole('button', { name: '查看 src/app.ts', exact: true }).click();
   const desktop = info.project.name === 'desktop';
+  const view = drawer.getByRole('button', { name: '查看 src/app.ts', exact: true });
+  if (desktop) await view.dblclick();
+  else await view.click();
   const diff = desktop ? page.getByRole('dialog', { name: '文件更改详情', exact: true })
     : drawer.locator('.git-diff');
   await expect(diff).toContainText('new code');
@@ -248,7 +250,7 @@ test('tools open Git changes, commit only checked files and draw merge history',
   await expect(drawer.getByRole('checkbox', { name: '选择 README.md', exact: true })).not.toBeChecked();
   const submitted = (await state(request)).operations.filter(op => op.operation === 'guiGitCommit').at(-1);
   expect(submitted?.files).toEqual([{ path: 'src/app.ts', version: 'app-v1' }]);
-  await drawer.getByRole('tab', { name: '提交记录', exact: true }).click();
+  await drawer.getByRole('tab', { name: '日志', exact: true }).click();
   await expect(drawer.locator('.git-history-row')).toHaveCount(6);
   await expect(drawer.getByRole('button', { name: '加载更多提交' })).toHaveCount(0);
   await expect(drawer.locator('.git-history svg circle')).toHaveCount(6);
@@ -291,7 +293,7 @@ test('tools open Git changes, commit only checked files and draw merge history',
   await drawer.getByRole('button', { name: '获取 Fetch', exact: true }).click();
   await drawer.getByRole('button', { name: '执行 获取 Fetch', exact: true }).click();
   await expect(drawer.getByRole('status')).toHaveText('已获取远程记录');
-  await drawer.getByRole('tab', { name: /^改动/ }).click();
+  await drawer.getByRole('tab', { name: '提交', exact: true }).click();
   await commitOnLegacyHost(drawer, request, info);
   await drawer.getByRole('button', { name: '拉取 Pull', exact: true }).click();
   await drawer.getByLabel('整合方式', { exact: true }).selectOption('rebase');
