@@ -2,6 +2,13 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import { fetchRemoteDevices, parseDeviceStatusMessage, setActiveSession } from '../api';
 
+it('recognizes account webhook events without copying message content or a routing target', () => {
+  for (const type of ['webhook-message', 'webhook-changed']) {
+    const input = JSON.stringify({ type, deviceId: 'other', message: 'private' });
+    expect(parseDeviceStatusMessage(input)).toEqual({ type });
+  }
+});
+
 afterEach(() => {
   setActiveSession(null);
   vi.unstubAllGlobals();

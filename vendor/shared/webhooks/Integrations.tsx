@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Button } from 'antd';
-import { Braces, KeyRound, Plus, Power, Trash2, Webhook as HookIcon } from 'lucide-react';
+import { Braces, FolderOpen, KeyRound, Plus, Power, Trash2, Webhook as HookIcon } from 'lucide-react';
 import { t } from '../localization/browserClient';
 import { AddressField, Back, Center, CopyButton, formatTime } from './Common';
 import { operations, requestExample } from './examples';
@@ -39,6 +39,7 @@ function Status({ enabled }: { enabled: boolean }) {
 
 function Details({ hook, manager }: { hook: Webhook; manager: Manager }) {
   const { enabled, lastUsedAt, id, address } = hook;
+  const host = manager.host(hook.deviceId);
   return <article className={styles.detail} aria-label={hook.name}>
     <Back onBack={() => manager.select(undefined)} />
     <div className={styles.titleRow}>
@@ -48,6 +49,15 @@ function Details({ hook, manager }: { hook: Webhook; manager: Manager }) {
     <p className={styles.hint}>{lastUsedAt ? t('client.webhooks.lastUsed', { time: formatTime(lastUsedAt) })
       : t('client.webhooks.unused')}</p>
     <AddressField address={address} />
+    <div className={styles.project}>
+      <div>
+        <strong>{t('client.webhooks.defaultProject')}</strong>
+        {hook.defaultCwd ? <code>{hook.defaultCwd}</code> : <span>{t('client.webhooks.noProject')}</span>}
+        <span className={styles.meta}>{t('client.webhooks.device')} {host?.name}</span>
+      </div>
+      <Button icon={<FolderOpen size="1.12em" />} disabled={manager.busy}
+        onClick={() => manager.open({ kind: 'project', hook })}>{t('client.webhooks.editProject')}</Button>
+    </div>
     <div className={styles.actions}>
       <Button icon={<Power size="1.12em" />} disabled={manager.busy}
         onClick={() => void manager.edit(enabled ? 'disable' : 'enable', id)}>
@@ -58,7 +68,7 @@ function Details({ hook, manager }: { hook: Webhook; manager: Manager }) {
       <Button danger icon={<Trash2 size="1.12em" />} disabled={manager.busy}
         onClick={() => manager.open({ kind: 'delete', hook })}>{t('client.webhooks.delete')}</Button>
     </div>
-    {address && <Example address={address} connected={!!manager.snapshot?.connected} />}
+    {address && <Example address={address} connected={!!host?.connected} />}
   </article>;
 }
 

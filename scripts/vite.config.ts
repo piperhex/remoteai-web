@@ -39,6 +39,7 @@ export default defineConfig(({ mode }) => {
         "/api/v1/workbooks": apiTarget,
         "/api/v1/discovery/clicks": apiTarget,
         "/api/v1/devices": apiTarget,
+        "/api/v1/account/webhooks": apiTarget,
         "/api/v1/webhooks": apiTarget,
         "/sync": apiTarget,
         "/devices": apiTarget,

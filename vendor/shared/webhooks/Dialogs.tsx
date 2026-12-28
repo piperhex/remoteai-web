@@ -4,34 +4,53 @@ import { KeyRound, ShieldAlert } from 'lucide-react';
 import { t } from '../localization/browserClient';
 import { AddressField, CopyValue, Problem } from './Common';
 import { ForwardDialog } from './ForwardDialog';
+import { ProjectPicker } from './ProjectPicker';
+import type { Destination, Webhook } from './protocol';
 import type { Manager } from './useWebhooks';
 import styles from './webhooks.module.less';
 
 interface Props {
   manager: Manager;
-  device: string;
+  preferredHost?: string;
   palette: CSSProperties;
 }
 
-function CreateDialog({ manager, device, palette }: Props) {
-  const [name, setName] = useState('');
-  const valid = name.trim() && !/[\x00-\x1f\x7f]/.test(name);
+function initialTarget({ manager, preferredHost, hook }: Props & { hook?: Webhook }): Destination {
+  if (hook) return { deviceId: hook.deviceId, cwd: hook.defaultCwd };
+  const hosts = manager.snapshot?.computers ?? [];
+  const host = hosts.find(item => item.deviceId === preferredHost)
+    ?? hosts.find(item => item.projects) ?? hosts.find(item => item.connected) ?? hosts[0];
+  return { deviceId: host?.deviceId ?? '' };
+}
+
+function SettingsDialog(props: Props & { hook?: Webhook }) {
+  const { manager, palette, hook } = props;
+  const [name, setName] = useState(hook?.name ?? '');
+  const [target, setTarget] = useState(() => initialTarget(props));
+  const host = manager.host(target.deviceId);
+  const validName = name.trim() && !/[\x00-\x1f\x7f]/.test(name);
+  const valid = !!host && validName && (!target.cwd || host.projects) && (!hook || hook.defaultCwd !== target.cwd);
   const { busy } = manager;
-  const submit = () => { if (valid && !busy) void manager.issue({ name }); };
-  return <Modal open centered width={440} title={t('client.webhooks.create')}
-    onCancel={() => manager.open()} onOk={submit} okText={t('client.webhooks.create')}
+  const submit = () => {
+    if (!valid || busy) return;
+    if (hook) void manager.setProject(hook.id, target.cwd ?? '');
+    else void manager.issue({ name, ...target });
+  };
+  return <Modal open centered width={480} title={t(hook ? 'client.webhooks.editProject' : 'client.webhooks.create')}
+    onCancel={() => manager.open()} onOk={submit} okText={t(hook ? 'client.webhooks.save' : 'client.webhooks.create')}
     okButtonProps={{ disabled: !valid }} confirmLoading={busy} cancelText={t('client.webhooks.cancel')}
     cancelButtonProps={{ disabled: busy }} keyboard={!busy} closable={!busy} maskClosable={false}>
     <div style={palette} className={styles.dialog}>
-      <div className={styles.meta}>{t('client.webhooks.device')}<strong>{device}</strong></div>
-      <label className={styles.field}>{t('client.webhooks.name')}
+      {hook ? <strong>{name}</strong> : <label className={styles.field}>{t('client.webhooks.name')}
         <Input autoFocus maxLength={80} value={name} placeholder={t('client.webhooks.nameHint')} disabled={busy}
           onChange={event => setName(event.target.value)} onPressEnter={event => {
             if (!event.nativeEvent.isComposing) submit();
           }} />
-      </label>
-      <div className={styles.warning}><ShieldAlert size="1.25em" />{t('client.webhooks.permission')}</div>
-      <Problem issue={manager.error} />
+      </label>}
+      <ProjectPicker manager={manager} value={target} editing={!!hook} onSelect={setTarget} />
+      {host && <div className={styles.meta}>{t('client.webhooks.device')}<strong>{host.name}</strong></div>}
+      {!hook && <div className={styles.warning}><ShieldAlert size="1.25em" />{t('client.webhooks.permission')}</div>}
+      <Problem issue={host ? manager.error : 'client.webhooks.choose'} />
     </div>
   </Modal>;
 }
@@ -41,7 +60,8 @@ export function Dialogs(props: Props) {
   const { dialog, busy } = manager;
   if (!dialog) return null;
   const close = () => manager.open();
-  if (dialog.kind === 'create') return <CreateDialog {...props} />;
+  if (dialog.kind === 'create') return <SettingsDialog {...props} />;
+  if (dialog.kind === 'project') return <SettingsDialog {...props} hook={dialog.hook} />;
   if (dialog.kind === 'forward') return <ForwardDialog {...props} entry={dialog.entry} append={dialog.append} />;
   if (dialog.kind === 'issued') return <Modal open centered width={440} keyboard={false}
     title={t(dialog.rotated ? 'client.webhooks.rotated' : 'client.webhooks.created')}

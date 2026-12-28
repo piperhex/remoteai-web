@@ -1,10 +1,8 @@
-import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, type CSSProperties } from 'react';
 import { Button, Spin, theme } from 'antd';
-import { ChevronDown, ChevronLeft, Inbox as InboxIcon, Monitor, Plus, RefreshCw, Webhook } from 'lucide-react';
+import { ChevronLeft, Cloud, Inbox as InboxIcon, Plus, RefreshCw, Webhook } from 'lucide-react';
 import { t, useLanguage } from '../localization/browserClient';
-import { ChatDevices } from '../remote-chat/views/ChatDevices';
-import type { ChatComputer } from '../remote-chat/devices';
-import type { ComputerListRefresh } from '../remote-chat/ComputerSearchBar';
+import { badgeCount, OPEN_INBOX } from './pending';
 import { useChatSurfaceTheme } from '../remote-chat/views/useChatSurfaceTheme';
 import { Center, Problem } from './Common';
 import { Dialogs } from './Dialogs';
@@ -15,38 +13,30 @@ import { useWebhooks, type Manager } from './useWebhooks';
 import styles from './webhooks.module.less';
 
 interface Props {
-  devices: ChatComputer[];
-  localId?: string;
-  initialDeviceId?: string;
-  clientFor?: (id: string) => WebhookClient;
+  client?: WebhookClient;
+  preferredHost?: string;
   login?: () => void;
-  deviceRefresh?: ComputerListRefresh;
   onOpenThread: (deviceId: string, threadId: string) => void;
   onBack: () => void;
 }
 
 interface Shell {
-  device: string;
   palette: CSSProperties;
-  choose: () => void;
+  preferredHost?: string;
   onBack: () => void;
-  openThread: (threadId: string) => void;
+  openThread: Props['onOpenThread'];
 }
 
-function Header({ device, choose, onBack, manager }: Shell & { manager?: Manager }) {
+function Header({ onBack, manager }: Shell & { manager?: Manager }) {
   const refresh = t('client.webhooks.refresh');
   return <header className={styles.header}>
     <Button type="text" aria-label={t('client.discovery.back')} icon={<ChevronLeft size="1.4em" />} onClick={onBack} />
     <Webhook className={styles.logo} size="1.5em" />
     <h1>{t('client.webhooks.title')}</h1>
-    {manager?.snapshot?.connected && <span className={styles.connection}>
-      {t('client.webhooks.online')}
+    {manager?.snapshot && <span className={styles.connection}>
+      <Cloud size="1.25em" />{t('client.webhooks.shared')}
     </span>}
-    <Button className={styles.device} aria-label={t('client.settings.chooseAComputer')} title={device}
-      onClick={choose} disabled={manager?.busy} icon={<Monitor size="1.14em" />}>
-      <span>{device}</span><ChevronDown size="1em" />
-    </Button>
-    {manager && <Button aria-label={refresh} title={refresh} loading={manager.loading}
+    {manager && <Button className={styles.refresh} aria-label={refresh} title={refresh} loading={manager.loading}
       icon={<RefreshCw size="1.1em" />} onClick={() => void manager.refresh()} />}
   </header>;
 }
@@ -57,7 +47,7 @@ function Navigation({ manager }: { manager: Manager }) {
   return <div className={styles.nav}>
     <div className={styles.tabs}>
       <button type="button" aria-pressed={manager.tab === 'inbox'} onClick={() => manager.changeTab('inbox')}>
-        <InboxIcon size="1.15em" />{t('client.webhooks.inbox')}{!!pending && <span>{pending}</span>}
+        <InboxIcon size="1.15em" />{t('client.webhooks.inbox')}{!!pending && <span>{badgeCount(pending)}</span>}
       </button>
       <button type="button" aria-pressed={manager.tab === 'hooks'} onClick={() => manager.changeTab('hooks')}>
         <Webhook size="1.15em" />{t('client.webhooks.manage')}
@@ -88,11 +78,17 @@ function Content({ manager }: { manager: Manager }) {
   </>;
 }
 
-function Connected({ client, choosing, ...shell }: Shell & { client: WebhookClient; choosing: boolean }) {
+function Connected({ client, ...shell }: Shell & { client: WebhookClient }) {
   const manager = useWebhooks(client, shell.openThread);
-  const { dialog, selected, select } = manager;
+  const { dialog, selected, select, changeTab } = manager;
   useEffect(() => {
-    if (dialog || choosing) return;
+    if (dialog) return;
+    const showInbox = () => changeTab('inbox');
+    window.addEventListener(OPEN_INBOX, showInbox);
+    return () => window.removeEventListener(OPEN_INBOX, showInbox);
+  }, [dialog, changeTab]);
+  useEffect(() => {
+    if (dialog) return;
     const back = (event: KeyboardEvent) => {
       if (event.key !== 'Escape' || event.defaultPrevented || (event.target as Element)?.closest?.('input')) return;
       if (selected) select(undefined);
@@ -100,52 +96,32 @@ function Connected({ client, choosing, ...shell }: Shell & { client: WebhookClie
     };
     document.addEventListener('keydown', back);
     return () => document.removeEventListener('keydown', back);
-  }, [dialog, choosing, selected, select, shell.onBack]);
+  }, [dialog, selected, select, shell.onBack]);
 
   return <>
     <Header {...shell} manager={manager} />
     <Content manager={manager} />
-    <Dialogs device={shell.device} palette={shell.palette} manager={manager} />
+    <Dialogs preferredHost={shell.preferredHost} palette={shell.palette} manager={manager} />
   </>;
 }
 
-function DevicePrompt({ shell, login, children }: { shell: Shell; login?: () => void; children?: ReactNode }) {
-  return <>
-    <Header {...shell} choose={login ?? shell.choose} />
-    <Center icon={<Monitor />} title={t(login ? 'client.webhooks.signIn' : 'client.webhooks.choose')}>
-      {children ?? <Button type="primary" onClick={login ?? shell.choose}>
-        {t(login ? 'client.webhooks.login' : 'client.settings.chooseAComputer')}
-      </Button>}
-    </Center>
-  </>;
-}
-
-export default function WebhookPage(props: Props) {
+export default function WebhookPage({ client, onOpenThread, preferredHost, onBack, login }: Props) {
   useLanguage();
-  const [choosing, setChoosing] = useState(false);
-  const [selection, setSelection] = useState(props.initialDeviceId);
   const { token } = theme.useToken();
   const surface = useChatSurfaceTheme();
-  const { devices, localId, clientFor, onBack, deviceRefresh } = props;
-  const id = selection ?? props.initialDeviceId ?? (devices.length === 1 ? devices[0].deviceId : undefined);
-  const device = devices.find(item => item.deviceId === id);
-  const target = device?.deviceId;
-  const client = useMemo(() => target && clientFor?.(target), [target, clientFor]);
   const palette = {
     ...surface, '--wh-size': token.fontSize + 'px', '--wh-heading': token.fontSizeHeading5 + 'px',
     '--wh-secondary': token.fontSizeSM + 'px', '--wh-muted': token.colorTextSecondary,
     '--wh-warning': token.colorWarningText,
     '--wh-radius': token.borderRadiusLG + 'px',
   } as CSSProperties;
-  const shell = { palette, device: device?.name || t('client.settings.chooseAComputer'),
-    openThread: (threadId: string) => { if (target) props.onOpenThread(target, threadId); },
-    choose: () => setChoosing(true), onBack };
+  const shell = { palette, preferredHost, onBack, openThread: onOpenThread };
   return <section className={styles.page} aria-label={t('client.webhooks.title')} style={palette}>
-    {client && target ? <Connected key={target} client={client} choosing={choosing} {...shell} />
-      : <DevicePrompt shell={shell} login={clientFor ? undefined : props.login}>
-        {deviceRefresh?.loading && !devices.length ? <Spin /> : undefined}
-      </DevicePrompt>}
-    {choosing && <ChatDevices allowOffline devices={devices} refresh={deviceRefresh} localDeviceId={localId}
-      choose={next => { setSelection(next); setChoosing(false); }} onClose={() => setChoosing(false)} />}
+    {client ? <Connected client={client} {...shell} /> : <>
+      <Header {...shell} />
+      <Center icon={<Webhook />} title={t('client.webhooks.signIn')}>
+        {login && <Button type="primary" onClick={login}>{t('client.webhooks.login')}</Button>}
+      </Center>
+    </>}
   </section>;
 }

@@ -1,13 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { MessageKey } from '../localization/messages';
-import { failure, type Draft, type Edit, type InboxEntry, type IssuedKey, type Snapshot,
+import { failure, type Draft, type Edit, type InboxEntry, type IssuedKey, type NewHook, type Snapshot,
   type Webhook, type WebhookClient } from './protocol';
+import { INBOX_CHANGED } from './pending';
 
-export const INBOX_CHANGED = 'remoteai:webhook-message';
 const REFRESH_MS = 15_000;
 
 export type Dialog =
   | { kind: 'create' }
+  | { kind: 'project'; hook: Webhook }
   | { kind: 'rotate' | 'delete'; hook: Webhook }
   | { kind: 'remove'; entry: InboxEntry }
   | { kind: 'forward'; entry: InboxEntry; append: boolean }
@@ -63,7 +64,7 @@ function useDashboard(client: WebhookClient) {
   return { snapshot, problem, loading, refresh };
 }
 
-export function useWebhooks(client: WebhookClient, openThread: (id: string) => void) {
+export function useWebhooks(client: WebhookClient, openThread: (deviceId: string, id: string) => void) {
   const dashboard = useDashboard(client);
   const [tab, setTab] = useState<'inbox' | 'hooks'>('inbox');
   const [selected, setSelected] = useState<string>();
@@ -75,11 +76,11 @@ export function useWebhooks(client: WebhookClient, openThread: (id: string) => v
     setDialog(next);
     setError(undefined);
   };
-  const changeTab = (next: typeof tab, id?: string) => {
+  const changeTab = useCallback((next: typeof tab, id?: string) => {
     setTab(next);
     setSelected(id);
     setError(undefined);
-  };
+  }, []);
   const submit = async (operation: () => Promise<Dialog | void>) => {
     if (submitting.current) return;
     submitting.current = true;
@@ -96,9 +97,9 @@ export function useWebhooks(client: WebhookClient, openThread: (id: string) => v
       submitting.current = false;
     }
   };
-  const issue = (input: { name: string } | { id: string }) => submit(async () => {
+  const issue = (input: NewHook | { id: string }) => submit(async () => {
     const rotated = 'id' in input;
-    const credentials = rotated ? await client.rotate(input.id) : await client.create(input.name);
+    const credentials = rotated ? await client.rotate(input.id) : await client.create(input);
     changeTab('hooks', credentials.id);
     return { kind: 'issued', credentials, rotated };
   });
@@ -107,7 +108,14 @@ export function useWebhooks(client: WebhookClient, openThread: (id: string) => v
     if (action === 'delete' || action === 'remove') setSelected(undefined);
   });
   const forward = (draft: Draft) => submit(async () => { await client.forward(draft); });
+  const setProject = (id: string, cwd: string) => submit(() => client.setProject(id, cwd));
+  const host = (deviceId: string) => dashboard.snapshot?.computers.find(item => item.deviceId === deviceId);
+  const project = (hookId: string) => dashboard.snapshot?.hooks.find(item => item.id === hookId)?.defaultCwd;
+  const available = (entry: InboxEntry) => {
+    const computer = host(entry.deviceId);
+    return !!computer?.connected && (!project(entry.hookId) || computer.projects);
+  };
   return { ...dashboard, client, tab, changeTab, selected, select: setSelected, dialog, open, busy, error,
-    issue, edit, forward, openThread };
+    issue, edit, forward, openThread, setProject, host, project, available };
 }
 export type Manager = ReturnType<typeof useWebhooks>;

@@ -292,10 +292,13 @@ export function deviceStatusWebSocketUrl(baseUrl: string) {
   return url.toString();
 }
 
-export function parseDeviceStatusMessage(value: unknown, includePhones = false): DeviceStatusSocketMessage | null {
+type StatusEvent = DeviceStatusSocketMessage | { type: 'webhook-message' } | { type: 'webhook-changed' };
+
+export function parseDeviceStatusMessage(value: unknown, includePhones = false): StatusEvent | null {
   if (typeof value !== "string") return null;
   try {
-    const message = JSON.parse(value) as DeviceStatusSocketMessage;
+    const message = JSON.parse(value) as StatusEvent;
+    if (message.type === 'webhook-message' || message.type === 'webhook-changed') return { type: message.type };
     if (message.type === "devices-snapshot" && Array.isArray(message.devices)) {
       const desktops = message.devices.filter(device => includePhones || !isAndroidDevice(device));
       return { ...message, devices: desktops.map(normalizeRemoteDevice) };

@@ -6,6 +6,7 @@ import type { DiscoveryPins } from '../../../../shared/navigation/useDiscoveryPi
 import { t, useLanguage } from '../../../../shared/localization/browserClient';
 import { DownloadCountIcon } from '../../../../shared/downloads/DownloadCountIcon';
 import { UnreadNavigationIcon } from '../../../../shared/lounge/LoungeIcon';
+import { badgeCount } from '../../../../shared/webhooks/pending';
 import { useDesktopLayout } from '../../../../shared/layout/useDesktopLayout';
 import { useMobilePageThemeColor } from '../theme/useMobilePageThemeColor';
 import {
@@ -15,10 +16,11 @@ import {
 import './styles.css';
 import './mobile.less';
 
-export function DiscoveryPage({ owner, loungeUnread = 0, mailUnread = 0, pins, onOpen }: {
+export function DiscoveryPage({ owner, loungeUnread = 0, mailUnread = 0, webhookPending = 0, pins, onOpen }: {
   owner?: string;
   loungeUnread?: number;
   mailUnread?: number;
+  webhookPending?: number;
   pins: DiscoveryPins<DesktopDiscoveryTool>;
   onOpen: (page: typeof webDiscoveryEntries[number]['page'] | DesktopDiscoveryTool) => void;
 }) {
@@ -26,6 +28,9 @@ export function DiscoveryPage({ owner, loungeUnread = 0, mailUnread = 0, pins, o
   const desktop = useDesktopLayout();
   useMobilePageThemeColor('#f4f5f7');
   const entries = desktop ? desktopDiscoveryEntries : webDiscoveryEntries;
+  const counts: Partial<Record<typeof entries[number]['page'], number>> = {
+    lounge: loungeUnread, mailbox: desktop ? 0 : mailUnread, webhooks: badgeCount(webhookPending),
+  };
   return <section className="discovery-page" aria-labelledby="discovery-title">
     <header className="discovery-header">
       {desktop && <Compass size={21} aria-hidden="true" />}
@@ -35,7 +40,7 @@ export function DiscoveryPage({ owner, loungeUnread = 0, mailUnread = 0, pins, o
       {entries.map(({ page, label, Icon }) => {
         const name = t(label);
         const icon = desktop ? <Icon size={25} aria-hidden /> : <Icon size={32} strokeWidth={1.5} aria-hidden />;
-        const count = page === 'lounge' ? loungeUnread : !desktop && page === 'mailbox' ? mailUnread : 0;
+        const count = counts[page] ?? 0;
         const open = <button key={page} type="button" className={`discovery-row discovery-${page}`}
           aria-label={name} aria-description={count > 0 ? String(count) : undefined}
           aria-keyshortcuts={desktop ? 'Shift+F10' : undefined} onClick={() => onOpen(page)}>

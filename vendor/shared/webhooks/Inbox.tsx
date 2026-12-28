@@ -12,7 +12,9 @@ function Message({ item, manager }: { item: InboxEntry; manager: Manager }) {
   const [loaded, setLoaded] = useState<InboxEntry>();
   const [error, setError] = useState<MessageKey>();
   const [attempt, setAttempt] = useState(0);
-  const { client, busy, open, edit, snapshot } = manager;
+  const { client, busy, open, edit } = manager;
+  const computer = manager.host(item.deviceId);
+  const available = manager.available(item);
   const { threadId } = item;
   useEffect(() => {
     let current = true;
@@ -21,13 +23,14 @@ function Message({ item, manager }: { item: InboxEntry; manager: Manager }) {
       .catch(cause => { if (current) setError(failure(cause)); });
     return () => { current = false; };
   }, [client, item.id, attempt]);
-  const canSend = loaded && snapshot?.connected && !busy;
+  const canSend = loaded && available && !busy;
   const action = item.handled ? 'reopen' : 'resolve';
   const forward = (append: boolean) => { if (canSend) open({ kind: 'forward', entry: loaded, append }); };
   return <article className={styles.detail} aria-label={item.title || item.source}>
     <Back onBack={() => manager.select(undefined)} />
     <div className={styles.meta}>
       <strong>{item.source}</strong>
+      {computer && <span>{computer.name}</span>}
       <time dateTime={item.createdAt}>{formatTime(item.createdAt)}</time>
       <span className={styles.badge} data-enabled={!item.handled}>
         {t(item.handled ? 'client.webhooks.handled' : 'client.webhooks.pending')}
@@ -41,7 +44,7 @@ function Message({ item, manager }: { item: InboxEntry; manager: Manager }) {
     <div className={styles.actions}>
       {threadId ? <div className={styles.sent}>
         <CheckCheck size="1.2em" />{t('client.webhooks.sent')}
-        <Button disabled={!snapshot?.connected || busy} onClick={() => manager.openThread(threadId)}>
+        <Button disabled={!computer?.connected || busy} onClick={() => manager.openThread(item.deviceId, threadId)}>
           {t('client.webhooks.read')}
         </Button>
         <CopyButton label={t('client.webhooks.copyThread')} value={threadId} compact />
@@ -58,7 +61,7 @@ function Message({ item, manager }: { item: InboxEntry; manager: Manager }) {
       <Button type="text" danger aria-label={t('client.webhooks.delete')} title={t('client.webhooks.delete')}
         icon={<Trash2 size="1.15em" />} disabled={busy} onClick={() => open({ kind: 'remove', entry: item })} />
     </div>
-    {!snapshot?.connected && <p className={styles.hint}>{t('client.webhooks.offline')}</p>}
+    {!available && <p className={styles.hint}>{t('client.webhooks.offline')}</p>}
   </article>;
 }
 

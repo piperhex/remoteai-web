@@ -1,15 +1,23 @@
 {
   "repository": "https://github.com/piperhex/remoteai",
-  "revision": "cb5c13cff60e89a9a0ad458195bd7a70fdaed4a9",
+  "revision": "86750e449b615a60a377213541bd3ae5d1c5f3f4",
   "sharedSource": {
     "repository": "https://github.com/piperhex/remoteai-shared",
-    "revision": "2e27622ec50d874075ef6c79ede737bba1f218f7"
+    "revision": "c5f7714338bfa0d9706fffbdd4e461e2a036098c"
+  },
+  "retainedDesktopSources": {
+    "repository": "https://github.com/piperhex/remoteai",
+    "revision": "cb5c13cff60e89a9a0ad458195bd7a70fdaed4a9",
+    "paths": [
+      "apps/desktop/src/",
+      "apps/desktop/src-tauri/tauri.conf.json"
+    ]
   },
   "nativeSource": {
     "repository": "https://github.com/piperhex/remoteai-native.git",
-    "revision": "18ad22af69e022d3781df8196eb6a0aba3d76556"
+    "revision": "d8c8ad33df4d402566d20d8fa638f01e4414e510"
   },
-  "i18n": "https://github.com/piperhex/remoteai-i18n/releases/download/i18n-v0.1.182/remoteai-i18n-0.1.182.tgz",
+  "i18n": "https://github.com/piperhex/remoteai-i18n/releases/download/i18n-v0.1.183/remoteai-i18n-0.1.183.tgz",
   "workbookEditor": {
     "repository": "https://github.com/ChristopherVR/ooxml",
     "revision": "5c3f4679af5e9db3f513748c191b3885b686f2c5",
@@ -2864,17 +2872,17 @@
     "apps/desktop/e2e/cli-gui-fixture.ts": "23cbd2013a5d5113cf8ef20088d1d976d1dad8c10a390566d5947e8ae6981760",
     "apps/desktop/src/remoteChat/projectRelay.ts": "7b7fdf16d1a3a313f9ab23f35539b56dec8d7fe77320b6eb7d11535431153674",
     "apps/desktop/src/remoteChat/conversationToolClient.ts": "4c69fac7717fb07e0c8275ef5069d3f7dd9ac558380ba4ad87e51f60a9989553",
-    "shared/webhooks/WebhookPage.tsx": "66218af05527d85cfdc852cb70e7164eee11d85ab2b2b4d265a88fb8ed4635b4",
-    "shared/webhooks/protocol.ts": "992aa50892571ef13255d939fbd56d4fad6b2f63aa861518d765ad40d7dd682d",
+    "shared/webhooks/WebhookPage.tsx": "f43a6e00f438747dbf50d2ffb10c2a2800652955b02ab692562aadf4a0c8285a",
+    "shared/webhooks/protocol.ts": "c133701d39ffc08c556536dfb9f4128fd0e9b862d628acf39f6e40b964e57100",
     "shared/webhooks/Common.tsx": "a4b926e0afad21828166a2555f403914d62ad595218fb0aaa3d89aff2a8f7567",
-    "shared/webhooks/Dialogs.tsx": "ba10b092af0531d881e5e5247c96576e80681b8cac1239237281cdbb14a76d12",
-    "shared/webhooks/Inbox.tsx": "6314e286bf42a7109226da34ec9891f6d258afd7d8c9c37da38748442c3a8b2b",
-    "shared/webhooks/Integrations.tsx": "d8eaf0b05b33c81f43aa040a636b9d61b3d65f112d53ffacffdbab75f23f6496",
-    "shared/webhooks/useWebhooks.ts": "88a86bf1b7147054af218b99c057038d0cd39e7a64f212f0b157b931fa2060de",
-    "shared/webhooks/webhooks.module.less": "d8b59fc05dca26acd9ab083ff531fbc55034d8a2a09d10493a84a5ea6b0feffa",
+    "shared/webhooks/Dialogs.tsx": "f1a7d8755045196d80423c9c1ef293aa229351c53552cc6ffff3956488d60f69",
+    "shared/webhooks/Inbox.tsx": "7855c62d892198e73c0492840e95fb85479d3a14768334dd7fb2a4fb31e610ab",
+    "shared/webhooks/Integrations.tsx": "3111386e512d3677271dc16695a4cc4a17e1992b67f15a61920840915ea1cdb8",
+    "shared/webhooks/useWebhooks.ts": "9bcf3f28aaf28ac1c5e87183051f422d95b9f742087f1479bf3b11fba9f0638e",
+    "shared/webhooks/webhooks.module.less": "8079e2a92685072b0b41fd104a8951d49ab2c91fd76b37bb88de86984e462131",
     "shared/cli-gui/ProjectPermission.tsx": "c53c7e897a4b7b38b953d115f009ce54901d4288f690ab91d3e6a4b67b2dbc07",
-    "shared/webhooks/ForwardDialog.tsx": "8c0400c31e00fb301d0fda0f567c96e5140d3bcc55ea4d1c2c1dbf9b40a369d9",
-    "shared/webhooks/examples.ts": "02b08e524a76f1775a104742cf0c9d51b9d79b734a124ce1dd5e7c9cf3b0d0f6",
+    "shared/webhooks/ForwardDialog.tsx": "58114b33630d2abe4cd4d94b4e9d6d5a05ce8ac5ee1a305f27cd92fa1c434599",
+    "shared/webhooks/examples.ts": "8de39555c8e5af4018e692ac1cf828fa4824e1fb04f71ff91dfbead2d6b50560",
     "shared/cli-gui/projectDescription.ts": "28a3d6ade5bafc51199b3942753dcd7edd45a13a9b3effafc6d6b9a2797cb145",
     "shared/terminal/useSshHostRegistry.ts": "97de40dd4f6be811fd09c534e3079936281a9defa77be5c06bf63b6d164e2cae",
     "shared/remote-chat/gitExtras/protocol.ts": "c89b8accba8e2324e9ff78e3cafa610d298adfb45c21b5331e4389d14f0af72c",
@@ -2960,6 +2968,9 @@
     "shared/android-display/apkTransfer.ts": "c2ef39396d58a273e2d575823044aac46b95251ee475d2547f193289d478ae13",
     "shared/android-display/ime.ts": "e7abc34f29fed42ebe0d923f9749b93f1d7795816039b9871c2cd0f904fd1b9b",
     "shared/android-display/windows/tabPreview.ts": "7a7abab1874dc8b1b2c8f2759263a102e25288263714bf20f7fa7bacb085b926",
-    "shared/android-display/frameRate.ts": "7755decafe8bec501334d1cce8d0e820c67dd8d4feca258c0822f310693f0085"
+    "shared/android-display/frameRate.ts": "7755decafe8bec501334d1cce8d0e820c67dd8d4feca258c0822f310693f0085",
+    "shared/webhooks/pending.ts": "ee21e15715a05833a540f7ad58a6835c592f608d6236aeeb1a95d0c9ceba1087",
+    "shared/webhooks/WebhookAlerts.tsx": "22bc21e976ab45cdb5e2629958d9fdf2c7216a1ebea63d310977b6dac27f4e8e",
+    "shared/webhooks/ProjectPicker.tsx": "f95668fd32f4ab45f09f54ee4a8255804a789307ad1b69196d46fab7ecc7b5be"
   }
 }

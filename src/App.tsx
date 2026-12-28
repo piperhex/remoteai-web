@@ -30,6 +30,9 @@ import { TotpPage } from "./components/TotpPage";
 import { TotpSyncSwitch } from '../../../shared/totp/TotpSyncSwitch';
 import { DownloadCountIcon } from '../../../shared/downloads/DownloadCountIcon';
 import { DiscoveryBackButton, DiscoveryPage } from './discovery/DiscoveryPage';
+import { useWebWebhookClient } from './discovery/useWebWebhookClient';
+import { inboxBadge, useWebhookPending } from '../../../shared/webhooks/pending';
+import { notifyWebhook, WebhookAlerts } from '../../../shared/webhooks/WebhookAlerts';
 import { PortMappingsPage } from './discovery/PortMappingsPage';
 import { DiscoveryIcon } from './discovery/DiscoveryIcon';
 import { desktopDiscoveryEntries, discoveryPreferences } from './discovery/tools';
@@ -86,7 +89,7 @@ import { AgreementConsent } from '../../../shared/legal/AgreementConsent';
 import { useAgreementConsent } from '../../../shared/legal/useAgreementConsent';
 
 const WebRemoteDesktopPage = lazy(() => import('./chat/WebRemoteDesktopPage'));
-const Webhooks = lazy(() => import('./discovery/Webhooks'));
+const Webhooks = lazy(() => import('../../../shared/webhooks/WebhookPage'));
 const PULL_REFRESH_TEXT = {
   get pulling() { return t("client.accounts.pullToRefresh"); },
   get canRelease() { return t("client.accounts.releaseToRefresh"); },
@@ -362,6 +365,8 @@ function AppShell() {
   }, [dispatch]);
   const mailNotificationAction = useMailPush(webMailboxScope(session), mailbox?.client.inboxUnread, openMail);
   const mailUnread = useInboxUnread(mailbox?.client.inboxUnread);
+  const webhooks = useWebWebhookClient(desktopLayout ? session : null);
+  const webhookPending = useWebhookPending(webhooks.client?.pending);
   const unreadBadge = useUnreadBadge(session ? JSON.stringify([session.baseUrl, session.email]) : '', lounge.state, mailUnread);
   const discoveryUnread = lounge.state.unread + mailUnread;
   useAppBadge(unreadBadge.count, !desktopLayout);
@@ -403,11 +408,17 @@ function AppShell() {
           connection.stop();
           throw new Error('Subscription session changed');
         }
-        return JSON.stringify({ type: 'subscribe-devices', accessToken: latest.accessToken });
+        return JSON.stringify({ type: 'subscribe-devices', accessToken: latest.accessToken,
+          capabilities: desktopLayout ? ['webhooks-account-v1'] : undefined });
       },
       message: data => {
         const message = parseDeviceStatusMessage(data, true);
+        if (message?.type === 'webhook-message' || message?.type === 'webhook-changed') {
+          if (desktopLayout) notifyWebhook(message.type);
+          return false;
+        }
         if (message) dispatch(deviceSocketMessage(message));
+        if (desktopLayout && message?.type === 'devices-snapshot') notifyWebhook('webhook-changed');
         return message?.type === 'devices-snapshot';
       },
     });
@@ -417,7 +428,7 @@ function AppShell() {
       window.removeEventListener('online', connection.retryNow);
       connection.stop();
     };
-  }, [dispatch, session]);
+  }, [dispatch, session, desktopLayout]);
 
   useEffect(() => {
     if (!session) return;
@@ -457,7 +468,7 @@ function AppShell() {
     dispatch(pageChanged(destination));
   };
   const discoveryPage = <DiscoveryPage owner={downloadScope} loungeUnread={lounge.state.unread}
-    mailUnread={mailUnread} pins={pins} onOpen={card => {
+    mailUnread={mailUnread} webhookPending={webhookPending} pins={pins} onOpen={card => {
       openDiscoveryTool(card);
       // These cards are not registered in the discovery analytics contract.
       if (card === 'android-display' || card === 'presentations' || card === 'webhooks') return;
@@ -481,7 +492,7 @@ function AppShell() {
     'port-mappings': <PortMappingsPage onBack={() => dispatch(pageChanged('discover'))} />,
     'android-display': null,
     webhooks: session && desktopLayout && <Suspense fallback={null}>
-      <Webhooks session={session} onBack={() => dispatch(pageChanged('discover'))}
+      <Webhooks key={webhooks.scope} client={webhooks.client} onBack={() => dispatch(pageChanged('discover'))}
         onOpenThread={(deviceId, threadId) => {
           setInboxThread({ scope: downloadOwner(session), deviceId, threadId });
           dispatch(pageChanged('chat'));
@@ -518,7 +529,6 @@ function AppShell() {
   const toggleInBrowser = page === 'browser' && desktopLayout;
   const pinnedTools = desktopDiscoveryEntries.filter(entry => pins.pinned.includes(entry.page) && entry.page !== 'browser')
     .map(entry => ({ key: entry.page, label: t(entry.label), icon: entry.Icon }));
-  const mailBadgePage = pins.pinned.includes('mailbox') ? 'mailbox' : 'discover';
   const sidebarItems = [
     ...navItems.filter(item => item.key !== 'browser' || pins.pinned.includes('browser')),
     { key: 'remote-desktop', label: t('client.remoteDesktop.remoteDesktop'), icon: RemoteDesktopMenuIcon },
@@ -533,6 +543,8 @@ function AppShell() {
     <DiscoveryReferenceProvider owner={downloadScope ?? ''} page={page}
       openChat={() => dispatch(pageChanged('chat'))} report={content => Toast.show({ icon: 'fail', content })}>
     <div className={shellClass}>
+    {webhooks.client && <WebhookAlerts key={webhooks.scope} active={page === 'webhooks'}
+      openInbox={() => dispatch(pageChanged('webhooks'))} />}
     {downloadScope && <InstallerReadyPrompt owner={downloadScope} />}
     {totpManager.initialized && !totpManager.syncing && totpBinding.prompt
       && <WebAccountBindingDialog prompt={totpBinding.prompt} desktop={desktopLayout} />}
@@ -543,20 +555,23 @@ function AppShell() {
           <b>Remote AI</b></div>
         {!toggleInBrowser && menuToggle}
       </div>
-      <nav>{sidebarItems.map((item) => <Tooltip key={item.key} placement="right"
+      <nav>{sidebarItems.map(item => {
+        const badge = inboxBadge(item.key, pins.pinned, mailUnread, webhookPending);
+        return <Tooltip key={item.key} placement="right"
         title={menuVisible ? undefined : item.label}>
         <button type="button" aria-label={item.label} aria-current={activeNavigationPage === item.key ? 'page' : undefined}
-          aria-description={item.key === mailBadgePage && mailUnread > 0 ? String(mailUnread) : undefined}
+          aria-description={badge > 0 ? String(badge) : undefined}
           className={`sidebar-nav-${item.key}${activeNavigationPage === item.key ? ' active' : ''}`}
           onClick={() => openDiscoveryTool(item.key)}>
-          {item.key === mailBadgePage && mailUnread > 0
-            ? <UnreadNavigationIcon unread={mailUnread}><item.icon size={19} /></UnreadNavigationIcon>
+          {badge > 0
+            ? <UnreadNavigationIcon unread={badge}><item.icon size={19} /></UnreadNavigationIcon>
             : item.key === 'discover' || item.key === 'downloads'
             ? <DownloadCountIcon owners={[downloadScope]}><item.icon size={19} /></DownloadCountIcon>
             : item.key === 'lounge' ? <LoungeIcon unread={lounge.state.unread} /> : <item.icon size={19} />}
           <span>{item.label}</span>
         </button>
-      </Tooltip>)}
+      </Tooltip>;
+      })}
       </nav>
       <Tooltip placement="right" title={menuVisible ? undefined : t("client.app.accountMenu")}>
         <Dropdown menu={{ items: userMenu }} trigger={["click"]}>
