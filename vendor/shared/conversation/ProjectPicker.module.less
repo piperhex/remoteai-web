@@ -7,6 +7,9 @@
   > span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
   &:disabled { opacity: .5; cursor: default; } }
 .name:hover:not(:disabled) { color: var(--ink); }
+.selection .name[title]:enabled:not(:hover) {
+  color: color-mix(in srgb, var(--muted) 75%, var(--ink));
+}
 .clearableName { padding-left: 0; }
 .clearTrigger { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
   width: 30px; height: 28px; padding: 3px 7px; border: 0; border-radius: 999px;

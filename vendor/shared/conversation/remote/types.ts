@@ -12,16 +12,21 @@ export interface GuiDeviceDirectory {
 }
 export interface GuiComputerNavigation {
   allowLocal?: boolean;
-  /** Only a host with a local Agent Hub backend can offer this second level. */
+  /** Only a local Agent Hub backend can make a Remote Command selection for this PC. */
   localAgents?: {
     current?: GuiComputer;
+    // Older desktop hosts supply these fields directly. The shared menu now derives them for every host.
     label?: string;
-    title: string;
-    hint: string;
-    unavailable: string;
-    available: (device: GuiComputer) => boolean;
+    title?: string;
+    hint?: string;
+    unavailable?: string;
+    available?: (device: GuiComputer) => boolean;
     choose: (device: GuiComputer) => void;
   };
+  /** A single explicit menu choice, consumed by the destination workspace after it connects. */
+  agentRequest?: { agentId: string; project: GuiComputer | null };
+  finishAgentRequest?: () => void;
+  chooseAgent?: (project: GuiComputer, agent: GuiComputer | null) => void;
   localSystem?: ComputerSystem;
   localDevice?: GuiComputer;
   current: GuiComputer | null;

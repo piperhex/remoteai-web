@@ -39,6 +39,8 @@ import { useRemoteTerminalLauncher } from '../../../../shared/remote-chat/useRem
 import { TerminalWorkspaceProvider } from '../../../../shared/terminal/TerminalWorkspaceProvider';
 import { RemoteGuiTools } from '../../../../shared/conversation/remote/RemoteGuiTools';
 import { RemoteGuiProject } from '../../../../shared/conversation/remote/RemoteGuiProject';
+import type { GuiComputerNavigation } from '../../../../shared/conversation/remote/types';
+import { resolveAgentChoice } from '../../../../shared/conversation/guiAgentSelection';
 import './desktopTools.css';
 import { ConversationSync } from './ConversationSync';
 import { useCompanionPetEnabled } from '../../../../shared/companionPet/preferences';
@@ -82,6 +84,7 @@ export function ChatPage({ session, devices, phones: targets = [], active, openA
   const [deviceId, setDeviceId] = useState<string | null>();
   const phones = chatPhones(targets);
   const [selection, setSelection] = useState<ChatComputer>();
+  const [agentRequest, setAgentRequest] = useState<GuiComputerNavigation['agentRequest']>();
   // A removed operator must show the existing empty picker until it returns or the user chooses another.
   const fallback = selection || deviceId === null ? undefined
     : devices.find(entry => entry.deviceId === lastConnectedDeviceId && entry.online)
@@ -112,6 +115,7 @@ export function ChatPage({ session, devices, phones: targets = [], active, openA
     });
   }, []);
   const openThread = useCallback((id: string, threadId: string) => {
+    setAgentRequest(undefined);
     setSelection(undefined);
     setRequestedThread({ deviceId: id, threadId, requestId: String(++requestId.current) });
     setDeviceId(id);
@@ -129,6 +133,7 @@ export function ChatPage({ session, devices, phones: targets = [], active, openA
   const chats = device ? retained : [...retained, undefined];
   const disconnect = (id: string) => {
     if (id === device?.deviceId) {
+      setAgentRequest(undefined);
       setDeviceId(null);
       setSelection(undefined);
       setRequestedThread(undefined);
@@ -139,9 +144,16 @@ export function ChatPage({ session, devices, phones: targets = [], active, openA
   const chooseDevice: ChooseDevice = (id, target) => {
     const host = devices.find(entry => entry.deviceId === id);
     if (target && (!host?.online || !phones.some(item => item.deviceId === target.deviceId))) return;
+    setAgentRequest(undefined);
     setSelection(target);
     setRequestedThread(undefined);
     setDeviceId(id);
+  };
+  const chooseAgent: GuiComputerNavigation['chooseAgent'] = (project, agent) => {
+    const choice = resolveAgentChoice({ devices }, project, agent);
+    if (!choice) return;
+    chooseDevice(choice.agent.deviceId);
+    setAgentRequest(choice.request);
   };
   return <section className="chat-page" hidden={!active && !preview} aria-label={t("client.chat.codexChat")}>
     <WebAgent session={session} device={device} phone={phone} />
@@ -163,6 +175,8 @@ export function ChatPage({ session, devices, phones: targets = [], active, openA
         key={JSON.stringify([scope, chatDevice?.deviceId])}>
         <WebChat phones={phones} phone={phone} session={session} device={chatDevice} devices={devices}
           selected={selected} reportHost={hosts.report} disconnect={disconnect}
+          agentMenu={{ chooseAgent, agentRequest: selected ? agentRequest : undefined,
+            finishAgentRequest: () => setAgentRequest(value => value === agentRequest ? undefined : value) }}
           focusMode={focusMode}
           reportChatUnread={reportChatUnread}
           reportPetComputer={showPet ? reportPetComputer : undefined}
@@ -183,10 +197,11 @@ export function ChatPage({ session, devices, phones: targets = [], active, openA
   </section>;
 }
 
-function WebChat({ session, device, selected, reportHost, reportPetComputer, requestedThread, disconnect,
+function WebChat({ session, device, selected, reportHost, reportPetComputer, requestedThread, disconnect, agentMenu,
   ...props }: Props & {
   disconnect: (id: string) => void;
   device?: RemoteDevice; selected: boolean; chooseDevice: ChooseDevice;
+  agentMenu: Pick<GuiComputerNavigation, 'chooseAgent' | 'agentRequest' | 'finishAgentRequest'>;
   reportHost: (id: string, host?: WebSshHost) => void;
   deviceRefresh: ComputerListRefresh;
   reportPetComputer?: ReportPetComputer; requestedThread?: ThreadRequest;
@@ -252,7 +267,7 @@ function WebChat({ session, device, selected, reportHost, reportPetComputer, req
     cliVersion={installer.version}
     onWorkspaceChange={setWorkspaceCwd}
     composerHeader={desktop && <RemoteGuiProject state={chat.state} controller={chat.controller}
-      active={props.active && chat.foreground} computers={{ ...props.deviceRefresh, allowLocal: false,
+      active={props.active && chat.foreground} computers={{ ...props.deviceRefresh, ...agentMenu, allowLocal: false,
         current: device ?? null, devices: props.devices, phones: props.phones, phone,
         authenticated: true, login: () => {},
         choose: (selected, target) => { if (selected) props.chooseDevice(selected.deviceId, target); } }} />}

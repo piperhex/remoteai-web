@@ -3,12 +3,6 @@
 .controls { display: flex; align-items: center; gap: 8px; min-width: 0;
   > * { min-width: 0; flex-shrink: 1; }
 }
-.inline .controls:has([data-project-computer]) {
-  flex-wrap: wrap; gap: 4px;
-  > * { flex-shrink: 0; }
-  > button { padding-inline: 7px; gap: 5px; }
-  > [data-conversation-workspace] { gap: 0; }
-}
 .more { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
   width: 30px; height: 30px; padding: 5px; border: 0; border-radius: 999px;
   background: var(--bg); color: var(--muted); cursor: pointer;
@@ -19,8 +13,8 @@
   max-height: min(480px, calc(100dvh - 80px)); overflow-y: auto; overscroll-behavior: contain;
   color: var(--ink); font-size: 13px;
   .controls { flex-direction: column; align-items: stretch; gap: 6px;
-    // The compact menu may be mounted outside the chat page and its theme variables.
-    &:has([data-project-computer]) { --bg: transparent; --muted: var(--ink); }
+    // The compact menu lives in a portal outside the chat page's theme variables.
+    --bg: transparent; --muted: var(--ink);
     > * { max-width: 100%; }
     > button { justify-content: flex-start; }
   }

@@ -2,7 +2,7 @@ import { uiText } from "../../localization/uiText";
 import type { ChatController, ChatState } from '../../remote-chat/views/types';
 import { directoryProject } from '../../remote-chat/projectDirectories';
 import { RemoteProjectPicker } from './RemoteProjectPicker';
-import { ProjectComputerPicker } from './ProjectComputerPicker';
+import { AgentProjectRequest } from './AgentProjectRequest';
 import { projectKey, projectLocation, PROJECT_PREFIX } from '../../remote-chat/projectComputer';
 import { GuiHostPicker } from '../GuiHostPicker';
 import { WorkspacePicker } from '../WorkspacePicker';
@@ -26,25 +26,23 @@ export function RemoteGuiProject({ state, controller, computers, active }: {
   const canChoose = valid && active && state.ready && !selected && !state.sending
     && !state.workspaceBusy && !cli?.state.busy;
   const agent = computers.localAgents?.current ?? computers.current;
+  const request = computers.agentRequest;
   const here = !!location && location.deviceId === computers.localDevice?.deviceId;
-  const showComputer = key.startsWith(PROJECT_PREFIX) || (!selected && agent && !computers.phone
-    && state.agentProjectsSupported && (cli?.state.engine === 'claude'
-      || cli?.state.engine === 'codex' && state.codexProjectsSupported
-      || cli?.state.engine === 'gemini' && state.geminiProjectsSupported));
   const choose = (path: string) => {
     if (!path) { void controller.selectProject(null); return; }
     const folder = directoryProject(path);
     controller.chooseDraftProject(location ? { ...folder, cwd: projectKey(location.deviceId, folder.cwd) } : folder);
   };
   return <div className="gui-remote-project">
+    {active && !computers.phone && request && request.agentId === agent?.deviceId && computers.finishAgentRequest &&
+      <AgentProjectRequest state={state} controller={controller} project={request.project}
+        close={computers.finishAgentRequest} workspace={key} />}
     <ProjectBar active={active} scope={`${agent?.deviceId}:${selected}:${key}`}
-      trailing={<GuiHostPicker navigation={computers} active={active} />}>
+      trailing={<GuiHostPicker navigation={computers} active={active} projectId={location?.deviceId} />}>
       <RemoteProjectPicker key={`${agent?.deviceId}:${selected ?? 'draft'}:${location?.deviceId}`}
         state={state} controller={controller} active={active} deviceId={location?.deviceId}
         workspace={key.startsWith(PROJECT_PREFIX) || cli?.state.origin || cli?.state.selected
           ? { cwd, disabled: !canChoose, choose } : undefined} />
-      {showComputer && <ProjectComputerPicker key={agent?.deviceId} navigation={computers} controller={controller}
-        location={location} disabled={!canChoose} fixed={!!selected} />}
       {selected && <ConversationWorkspaceStatus key={`${agent?.deviceId}:${key}`} cwd={cwd}
         enabled={active && state.ready && !state.workspaceBusy} request={tools.workspace} />}
       {!selected && <WorkspacePicker key={key} cwd={cwd} disabled={!canChoose}

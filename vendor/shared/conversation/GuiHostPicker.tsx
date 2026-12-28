@@ -6,11 +6,14 @@ import { ChevronDown, Laptop, Monitor, Smartphone } from 'lucide-react';
 import { ComputerSearchBar } from '../remote-chat/ComputerSearchBar';
 import { useDeviceMenu } from '../remote-chat/useDeviceMenu';
 import { GuiDeviceOptions } from './GuiDeviceOptions';
+import { agentReason, agentSelection } from './guiAgentSelection';
 import type { GuiComputerNavigation } from './remote/types';
 import projectStyles from './ProjectPicker.module.less';
 import styles from './GuiHostPicker.module.less';
 
-export function GuiHostPicker({ navigation, active }: { navigation: GuiComputerNavigation; active: boolean }) {
+export function GuiHostPicker({ navigation, active, projectId }: {
+  navigation: GuiComputerNavigation; active: boolean; projectId?: string;
+}) {
   const { token } = theme.useToken();
   const [open, setOpen] = useState(false);
   const menu = useDeviceMenu(navigation.phones);
@@ -20,7 +23,8 @@ export function GuiHostPicker({ navigation, active }: { navigation: GuiComputerN
   const currentId = navigation.current?.deviceId;
   const allowLocal = navigation.allowLocal !== false;
   const agents = navigation.localAgents;
-  const host = agents?.label ?? navigation.current?.name
+  const selection = agentSelection(navigation, projectId);
+  const host = selection.label
     ?? uiText(allowLocal ? 'client.git.local' : 'client.settings.chooseAComputer');
   const label = navigation.phone
     ? uiText('client.phoneChat.via', { phone: navigation.phone.name, computer: host }) : host;
@@ -30,19 +34,17 @@ export function GuiHostPicker({ navigation, active }: { navigation: GuiComputerN
     !!agents]);
   const close = () => { setOpen(false); trigger.current?.focus(); };
   const choose = (device: GuiComputerNavigation['current']) => {
-    if (!active || (device && !device.online)) return;
-    if (menu.local && device) {
-      if (!agents?.available(device)) return;
-      close();
-      agents.choose(device);
-      return;
-    }
+    if (!active || agentReason(menu.computer, device)) return;
     close();
     if (menu.target) navigation.choose(device, menu.target);
+    else if (menu.computer === null && device) agents?.choose(device);
+    else if (menu.computer && navigation.chooseAgent) navigation.chooseAgent(menu.computer, device);
+    else if (device && navigation.chooseAgent) navigation.chooseAgent(device, device);
     else navigation.choose(device);
   };
-  const panel = <div className={projectStyles.panel} style={{
+  const panel = <div className={`${projectStyles.panel} ${styles.hostPanel}`} style={{
     '--picker-hover': token.colorFillTertiary, '--picker-muted': token.colorTextSecondary,
+    '--picker-active': token.colorPrimaryText,
   } as CSSProperties} onKeyDown={event => {
     if (event.key === 'Escape'
       || (event.key === 'ArrowLeft' && menu.nested && event.target !== search.current?.input)) {
@@ -53,15 +55,18 @@ export function GuiHostPicker({ navigation, active }: { navigation: GuiComputerN
       else close();
     }
     if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
-    const options = Array.from(list.current?.querySelectorAll<HTMLButtonElement>('button:not(:disabled)') ?? []);
-    const current = options.indexOf(document.activeElement as HTMLButtonElement);
+    const options = Array.from(list.current?.querySelectorAll<HTMLButtonElement>(
+      'button:not(:disabled):not([data-agent-for])') ?? []);
+    const focused = document.activeElement as HTMLButtonElement | null;
+    const row = focused?.hasAttribute('data-agent-for') ? focused.previousElementSibling : focused;
+    const current = options.indexOf(row as HTMLButtonElement);
     const next = current < 0 && event.key === 'ArrowUp' ? options.length - 1
       : current + (event.key === 'ArrowDown' ? 1 : -1);
     event.preventDefault();
     if (next < 0 || next >= options.length) search.current?.focus();
     else options[next]?.focus();
   }}>
-    <GuiDeviceOptions navigation={navigation} menu={menu} list={list} choose={choose} />
+    <GuiDeviceOptions navigation={navigation} menu={menu} list={list} choose={choose} projectId={projectId} />
     {!navigation.authenticated ? <button type="button" className={projectStyles.option}
       onClick={() => { close(); navigation.login(); }}>{uiText("client.workspaceSettings.signInToChooseAnotherComputer")}</button> : <>
       {!menu.nested && !navigation.devices.length && !navigation.phones?.length
@@ -81,7 +86,7 @@ export function GuiHostPicker({ navigation, active }: { navigation: GuiComputerN
     <button ref={trigger} title={label} type="button" className={`${projectStyles.name} ${styles.trigger}`}
       aria-label={uiText("client.workspaceSettings.switchComputer", { value1: label })} aria-haspopup="menu" aria-expanded={open && active}>
       {navigation.phone ? <Smartphone size={16} className={navigation.phone.online ? styles.online : undefined} />
-        : !agents?.current && (currentId || !allowLocal)
+        : selection.host || !allowLocal
         ? <Monitor size={16} className={navigation.current?.online ? styles.online : undefined} />
         : <Laptop size={16} />}
       <span>{label}</span><ChevronDown size={13} />

@@ -4,6 +4,8 @@ import { assertSurfaceReadable } from '../../desktop/e2e/chat-surface-theme-chec
 import { testBrowserLaunchOptions } from '../../../scripts/test-browser.mjs';
 import { connect, fixtureUrl, login, state } from './chat-helpers';
 import { openChatTool } from './chat-tool-actions';
+import { computers, provideComputers } from './chat-device-fixture';
+import type { RemoteDevice } from '../src/types';
 
 const viewer = '00000000-0000-4000-8000-000000000001';
 // This suite can start alone, before Vite has transformed the desktop chat bundle.
@@ -30,6 +32,13 @@ for (const dark of [false, true]) for (const font of [14, 20]) {
         localStorage.setItem('codex-switch.web.theme.v1', dark ? 'dark' : 'light');
         localStorage.setItem('codex-switch:global-font-size', String(font));
       }, { dark, font });
+      const [offline, host, other] = computers();
+      const agent: RemoteDevice = { ...host, capabilities: ['remote-command'] };
+      await provideComputers(page, () => [
+        agent, { ...agent, deviceId: viewer, name: 'Windows 工作站' }, offline, other,
+        ...Array.from({ length: many ? 18 : 0 }, (_, index) =>
+          ({ ...agent, deviceId: 'studio-' + index, name: 'Studio ' + (index + 1) })),
+      ]);
       await login(page);
       await connect(page);
       const selector = page.locator('.cli-gui-engine:visible');
@@ -40,14 +49,25 @@ for (const dark of [false, true]) for (const font of [14, 20]) {
         await expect(selector).toContainText(engine + ' GUI');
       }
       const more = page.getByRole('button', { name: '更多项目选项' });
-      if (await more.isVisible()) await more.click();
-      await page.getByRole('button', { name: '项目电脑', exact: true }).click();
-      const menu = page.getByRole('menu', { name: '项目电脑' });
-      const windows = menu.getByRole('menuitemradio', { name: /Windows 工作站/ });
-      await expect(windows).toBeEnabled();
-      await expect(menu.getByRole('menuitemradio', { name: /MacBook/ })).toBeDisabled();
+      const trigger = page.getByRole('button', { name: /^切换主机：/ });
+      await expect(page.getByRole('button', { name: '项目电脑', exact: true })).toHaveCount(0);
+      await trigger.click();
+      const mode = page.locator(`[data-agent-for="${viewer}"]:visible`);
+      await expect(mode).toHaveText('本地');
       const search = page.getByRole('textbox', { name: '搜索主机' });
       await expect(search).toBeFocused();
+      await expect(page.locator('.adm-toast-mask')).toHaveCount(0);
+      await assertSurfaceReadable(mode);
+      await capture('hosts');
+      await mode.locator('svg').click();
+      const menu = page.getByRole('menu', { name: '选择运行 Agent 的电脑' });
+      const windows = menu.getByRole('menuitemradio', { name: /Windows 工作站/ });
+      await expect(windows).toBeEnabled();
+      await expect(menu.getByRole('menuitemradio').first()).toHaveAccessibleName(/Windows 工作站/);
+      await expect(windows).toContainText('本地');
+      await expect(windows).toHaveAttribute('aria-checked', 'true');
+      await expect(menu.getByRole('menuitemradio', { name: /离线电脑/ })).toBeDisabled();
+      await expect(menu.getByRole('menuitemradio', { name: /另一台电脑/ })).toBeDisabled();
       await expect(windows).toHaveCSS('caret-color', 'rgba(0, 0, 0, 0)');
       await expect(search).not.toHaveCSS('caret-color', 'rgba(0, 0, 0, 0)');
       await expect(page.locator('.adm-toast-mask')).toHaveCount(0);
@@ -60,21 +80,40 @@ for (const dark of [false, true]) for (const font of [14, 20]) {
         await expect(menu.getByRole('menuitemradio').last()).toBeInViewport();
         await capture('last');
       }
-      await search.fill('Windows');
-      await windows.click();
+      await search.fill('我的工作电脑');
+      const agentRow = menu.getByRole('menuitemradio', { name: /我的工作电脑/ });
+      await agentRow.click();
       const dialog = page.getByRole('dialog', { name: /在 Windows 工作站 上选择项目/ });
       await dialog.getByRole('option', { name: /storefront/ }).click();
       await capture('folder');
       await dialog.getByRole('button', { name: '选择文件夹' }).click();
       await expect(dialog).toBeHidden();
-      const bound = page.getByRole('button', { name: '项目 · Windows 工作站', exact: true });
+      const bound = page.getByRole('button', { name: '选择远程项目', exact: true }).filter({ hasText: 'storefront' });
       if (await more.isVisible() && !await bound.isVisible()) await more.click();
       await expect(bound).toBeEnabled();
       await expect(page.getByText('windows-main', { exact: true }).first()).toBeVisible();
       await assertSurfaceReadable(bound);
       await capture('bound');
       if (await more.isVisible() && await more.getAttribute('aria-expanded') === 'true') await more.click();
+      await trigger.click();
+      await expect(search).toBeFocused();
+      await expect(mode).toHaveText('远程');
+      await assertSurfaceReadable(mode);
+      await capture('remote');
+      await mode.locator('span').click();
+      await expect(agentRow).toHaveAttribute('aria-checked', 'true');
+      await agentRow.press('Escape');
+      await expect(mode).toBeFocused();
+      await mode.press('Escape');
+      await expect(trigger).toBeFocused();
       const input = page.getByRole('textbox', { name: '聊天消息', exact: true });
+      if (font === 20) {
+        await more.click();
+        await expect(bound).toBeEnabled();
+        if (dark) await input.focus();
+        else await input.click();
+        await expect(more).toHaveAttribute('aria-expanded', 'false');
+      }
       await input.fill('%README');
       const mentions = page.getByRole('menu', { name: '项目文件', exact: true });
       await expect(mentions.getByRole('menuitem', { name: /README.md/ }).first()).toBeVisible();
@@ -133,6 +172,21 @@ for (const dark of [false, true]) for (const font of [14, 20]) {
       expect(operations.some(op =>
         op.operation === 'guiTerminalOpen' || op.operation === 'projectFileWrite'
         || op.operation === 'guiTaskReview')).toBe(false);
+      if (font === 14) {
+        await page.getByRole('button', { name: '关闭终端 1', exact: true }).click();
+        await trigger.click();
+        await expect(mode).toHaveText('远程');
+        const row = page.getByRole('menuitemradio', { name: /我的工作电脑/ });
+        await row.getByText('我的工作电脑').click();
+        await expect(menu).toHaveCount(0);
+        await expect(trigger).toHaveAccessibleName('切换主机：我的工作电脑');
+        await expect(bound).toBeHidden();
+        await trigger.click();
+        await expect(search).toBeFocused();
+        await expect(mode).toHaveText('本地');
+        await expect(row).toHaveAttribute('aria-checked', 'true');
+        await capture('direct');
+      }
     });
   }
 }
