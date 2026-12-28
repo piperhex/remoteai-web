@@ -14,6 +14,7 @@ import { ChatTokenSummary } from './ChatTokenSummary';
 import { FilesPage } from '../discovery/FilesPage';
 import { PortManagerPage } from '../../../../shared/port-manager/PortManagerPage';
 import { remoteAndroidSource } from '../../../../shared/android-display/protocol';
+import { useAndroidHost } from '../../../../shared/android-display/useAndroidHost';
 import { remotePortSource } from '../../../../shared/port-manager/protocol';
 import { SshPage } from '../discovery/SshPage';
 import { RetainedView } from '../../../../shared/RetainedView';
@@ -128,9 +129,13 @@ export function ChatPage({ session, devices, phones: targets = [], active, openA
     dispatch(pageChanged('chat'));
   };
   const hosts = useSshHostRegistry<WebSshHost>(scope);
+  const android = useAndroidHost({ owner: JSON.stringify([session.baseUrl, session.email.toLowerCase()]),
+    devices, active: !!androidBack, allowLocal: false });
+  // Display another computer's tools without moving Agent Hub's history, phone or draft to it.
+  const visibleId = androidBack ? android.requestedId : device?.deviceId;
   const { chats: retained, release } = useRetainedChatDevices({ scope, devices, selectedId: device?.deviceId,
-    requestedId: deviceDesktop?.deviceId ?? hosts.requestedId });
-  const chats = device ? retained : [...retained, undefined];
+    requestedId: android.requestedId ?? deviceDesktop?.deviceId ?? hosts.requestedId });
+  const chats = device && visibleId ? retained : [...retained, undefined];
   const disconnect = (id: string) => {
     if (id === device?.deviceId) {
       setAgentRequest(undefined);
@@ -171,7 +176,8 @@ export function ChatPage({ session, devices, phones: targets = [], active, openA
     <ChatConnections.Provider value={links}>
     {chats.map(chatDevice => {
       const selected = chatDevice?.deviceId === device?.deviceId;
-      return <div className="chat-device-session" hidden={!selected || sshDiscovery}
+      const visible = chatDevice?.deviceId === visibleId;
+      return <div className="chat-device-session" hidden={!visible || sshDiscovery}
         key={JSON.stringify([scope, chatDevice?.deviceId])}>
         <WebChat phones={phones} phone={phone} session={session} device={chatDevice} devices={devices}
           selected={selected} reportHost={hosts.report} disconnect={disconnect}
@@ -187,18 +193,20 @@ export function ChatPage({ session, devices, phones: targets = [], active, openA
           tokenSummary={tokenSummary && selected} closeTokenSummary={closeTokenSummary}
           filesBack={selected ? filesBack : undefined}
           portsBack={selected ? portsBack : undefined}
-          androidBack={selected ? androidBack : undefined}
+          android={visible && androidBack ? { ...android, onBack: androidBack } : undefined}
           sshDiscovery={sshDiscovery && selected} closeSshDiscovery={closeSshDiscovery}
           openAccounts={openAccounts}
-          active={active && selected} chooseDevice={chooseDevice} deviceRefresh={deviceRefresh} />
+          active={active && selected && !androidBack} chooseDevice={chooseDevice} deviceRefresh={deviceRefresh} />
       </div>;
     })}
     </ChatConnections.Provider>
   </section>;
 }
 
-function WebChat({ session, device, selected, reportHost, reportPetComputer, requestedThread, disconnect, agentMenu,
+function WebChat({ session, device, selected, reportHost, reportPetComputer, requestedThread, disconnect,
+  agentMenu, android,
   ...props }: Props & {
+  android?: ReturnType<typeof useAndroidHost> & { onBack: () => void };
   disconnect: (id: string) => void;
   device?: RemoteDevice; selected: boolean; chooseDevice: ChooseDevice;
   agentMenu: Pick<GuiComputerNavigation, 'chooseAgent' | 'agentRequest' | 'finishAgentRequest'>;
@@ -238,15 +246,15 @@ function WebChat({ session, device, selected, reportHost, reportPetComputer, req
   }, [selected, chat.state.ready, device?.deviceId, session.baseUrl, session.email]);
   useDownloadConnection({ session, deviceId: device?.deviceId ?? '', deviceName: device?.name ?? '',
     controller: chat.controller, enabled: selected || desktop, selected });
-  const showTool = !!props.filesBack || !!props.sshDiscovery || !!props.portsBack || !!props.androidBack;
+  const showTool = !!props.filesBack || !!props.sshDiscovery || !!props.portsBack || !!android;
   return <TerminalWorkspaceProvider panel={terminal}>
-    {props.androidBack && <Suspense fallback={null}>
-      <AndroidWorkspace scope={JSON.stringify([session.baseUrl, session.email, id])} hostName={device?.name}
-        hostId={device?.deviceId}
-        source={remoteAndroidSource(device, chat.state, chat.controller.guiTools.android)}
-        computers={props.devices} chooseComputer={props.chooseDevice} refreshHosts={props.deviceRefresh}
-        windows={{ openMain: () => { props.chooseDevice(id); dispatch(pageChanged('android-display')); } }}
-        onBack={props.androidBack} />
+    {android && <Suspense fallback={null}>
+      <AndroidWorkspace key={android.hostId} scope={JSON.stringify([session.baseUrl, session.email, android.hostId])}
+        hostId={android.hostId} hostName={android.device?.name}
+        source={remoteAndroidSource(android.device, chat.state, chat.controller.guiTools.android)}
+        computers={props.devices} chooseComputer={android.chooseComputer} refreshHosts={props.deviceRefresh}
+        windows={{ openMain: () => { android.restore(); dispatch(pageChanged('android-display')); } }}
+        onBack={android.onBack} />
     </Suspense>}
     {props.portsBack && <PortManagerPage mobile={!desktop} devices={props.devices} deviceName={device?.name}
       source={remotePortSource(device, chat.state, chat.controller.guiTools.ports)}

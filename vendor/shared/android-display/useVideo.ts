@@ -190,13 +190,15 @@ export function useVideo(client: AndroidClient, session: Session, options: Video
       if (!paused.current) { setError(problem(reason)); player.current?.stop(); }
     }, setInputNotice);
     controls.current = queue;
-    const unbind = bindCanvas(node, queue, ime.current, session.config.computerInput);
+    const unbind = bindCanvas(node, queue, ime.current, {
+      computer: session.config.computerInput, pinch: !!session.supportsPinch, dpi: session.config.dpi,
+    });
     if (waiting.current) {
       waiting.current = false;
       (ime.current ?? node).focus({ preventScroll: true });
     }
     return () => { unbind(); controls.current = undefined; };
-  }, [canControl, client, binding, session.config.computerInput]);
+  }, [canControl, client, binding, session.config.computerInput, session.config.dpi, session.supportsPinch]);
 
   useLayoutEffect(() => { player.current?.setVolume(audible); }, [audible]);
 

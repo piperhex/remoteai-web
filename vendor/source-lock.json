@@ -1,9 +1,9 @@
 {
   "repository": "https://github.com/piperhex/remoteai",
-  "revision": "69f5ed75920ac0fde004e795d16eb4d4bf8f6bb1",
+  "revision": "3162374581c4e3f7733b7a04a708469e714ad21e",
   "sharedSource": {
     "repository": "https://github.com/piperhex/remoteai-shared",
-    "revision": "a02bd5a565c1903477b675b537e3cbe48a34f1f1"
+    "revision": "6eed26a658f3447394aa55dbf36916fd617c3cf4"
   },
   "retainedDesktopSources": {
     "repository": "https://github.com/piperhex/remoteai",
@@ -2774,7 +2774,7 @@
     "shared/appearance/SettingsSearch.module.less": "07f538c4633ffee1cf23909a8e2b177c31730cc8ade3884df9e139b7155ea2f2",
     "shared/conversation/ProxyTransportSettings.tsx": "84da1e1281d4898a85d8f4264dedce903c3332a42fb34e8c05797581b8f0c351",
     "shared/conversation/ProxyTransportSettings.module.less": "372241d300efee94323ca2e110ffa67f25b68b734dfb7cb72dcb701edd548325",
-    "shared/android-display/protocol.ts": "69519b4431f287b3629c3247a31842a6d87bf97e98ef3d3e83a9227eba46cddc",
+    "shared/android-display/protocol.ts": "aa84baf109e8999d2c10ab38c373d21e251c970219f5833b815935dda988ee56",
     "shared/android-display/AndroidWorkspace.tsx": "cf28a23a3f4d350f9b6df7b863b543c782bc039e8381473601df37d446574c71",
     "shared/android-display/useWorkspace.ts": "ff1e23721cb873dc46510b9e9103486a9eb7f2ac5b7bc33085aced713879b283",
     "shared/android-display/Applications.tsx": "2a6e42e236ac546a16ab2421f0cd6815ff7c48833404eeacdd179caafb4b4dee",
@@ -2785,9 +2785,9 @@
     "shared/android-display/workspace.module.less": "3b2f9656bf2332061f07610d1111ceea64ef65deb60f7cd5a153c4259f279d2d",
     "shared/android-display/media.ts": "893fc51df80ad09bd73f9fe40c9182efaee2c507296817d7332f7f350a495b96",
     "shared/android-display/Toolbar.tsx": "295a4f6f2c4a9873350000a5951adef308641353174b6ca70cc321a062daeb08",
-    "shared/android-display/useVideo.ts": "656c6756f70db192ba73e2a99b5f5a2c1a3bddaaa38c742418f0c39f67d09703",
+    "shared/android-display/useVideo.ts": "4238ccd2d70ce044944770dbec7d97b04d1daf2e368d06d1902555aff81c52f4",
     "shared/android-display/playback.ts": "26777328b0b6db1f46340eb44e75940ac450f20007b9add8ec8052eefda0f432",
-    "shared/android-display/input.ts": "e3b98c98f4545b3ab3878aadc61001a5a31bd27e8e121c33ca7630ee6469aa65",
+    "shared/android-display/input.ts": "48a9638b169adb35bfc3aa919186b0d2f9d3ace69879d6cc6dcac7ea4aca1440",
     "shared/android-display/windows/route.ts": "246349abda6fadc1d07807d3cbff6e87f3206670e7391e60002c59b19bc76e7d",
     "shared/android-display/windows/Detached.tsx": "44b2a49b9c7cf22409c89455fcafab1ab73dcc02951b7aecd2e0a184d536d8ea",
     "shared/android-display/windows/TabStrip.tsx": "78d280945773174fa0531370015994f6ba5aa41eb253a686a9dd38ff4edb9792",
@@ -2978,6 +2978,8 @@
     "shared/android-display/AdbSetup.tsx": "9e11dc627a8f372690e2873c41c1cfe5bea31df860f0dd6992205f8b56f17c6f",
     "shared/cli-gui/sessionActions.ts": "77a6fcba020ac763112fbcd587b8ad5dd91e31dbc3fdcb26af90ec65dc6f0f52",
     "shared/cli-gui/sessionModes.ts": "ca6df8edcdda2b6c1a20a54b54bb6c4ac8ef56e6040ba3519e1d77b2350def4d",
-    "shared/cli-gui/projectChoices.ts": "7956dcb8c6edbfb59f6330d9bac1ad7e1d80955dff4d03a58964d83ed714ea7f"
+    "shared/cli-gui/projectChoices.ts": "7956dcb8c6edbfb59f6330d9bac1ad7e1d80955dff4d03a58964d83ed714ea7f",
+    "shared/android-display/useAndroidHost.ts": "2988be9414c6f076c34f44ad0d8a0c208478e5db7afd6328c70521c45ccd59f7",
+    "shared/android-display/wheel.ts": "29ef5fc452f83df2719c383c2d7a0c28b99de6249e080ef461f573f64bdefe04"
   }
 }

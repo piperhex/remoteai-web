@@ -14,6 +14,43 @@ test.use({ navigationTimeout: 120_000, launchOptions: testBrowserLaunchOptions({
   ignoreDefaultArgs: ['--hide-scrollbars'],
 }) });
 
+test('Android display keeps its own computer alongside a remote project and agent', async ({ page, request }, info) => {
+  test.skip(info.project.name !== 'desktop', 'Android display is available in desktop layouts');
+  const reset = await request.post(fixtureUrl + '/test/reset', { data: { webProject: true } });
+  expect(reset.ok()).toBe(true);
+  await page.setViewportSize({ width: 1440, height: 930 });
+  const [, host, other] = computers();
+  const agent = { ...host, capabilities: ['remote-command'] };
+  await provideComputers(page, () => [agent, { ...agent, deviceId: viewer, name: 'Windows 工作站' }, other]);
+  await login(page);
+  await connect(page);
+  const hub = page.getByRole('button', { name: /^切换主机：/ });
+  await hub.click();
+  await page.locator(`[data-agent-for="${viewer}"]:visible`).click();
+  await page.getByRole('menuitemradio', { name: /我的工作电脑/ }).click();
+  const dialog = page.getByRole('dialog', { name: /在 Windows 工作站 上选择项目/ });
+  await dialog.getByRole('option', { name: /storefront/ }).click();
+  await dialog.getByRole('button', { name: '选择文件夹' }).click();
+  const project = page.getByRole('button', { name: '选择远程项目', exact: true });
+  await expect(project).toContainText('storefront');
+  const draft = page.getByRole('textbox', { name: '聊天消息', exact: true });
+  await draft.fill('检查项目配置');
+  const navigate = (name: string) => page.locator('.desktop-sidebar').getByRole('button', { name, exact: true }).click();
+  await navigate('发现');
+  await page.getByRole('button', { name: 'Android 副屏', exact: true }).click();
+  const display = page.getByRole('region', { name: 'Android 副屏' }).getByRole('button', { name: '选择电脑' });
+  await display.click();
+  await page.getByRole('menuitemradio', { name: '另一台电脑 在线' }).click();
+  await expect(display).toContainText('另一台电脑');
+  await navigate('Agent Hub');
+  await expect(hub).toHaveAccessibleName('切换主机：Windows 工作站 · 我的工作电脑');
+  await expect(project).toContainText('storefront');
+  await expect(draft).toHaveValue('检查项目配置');
+  await navigate('发现');
+  await page.getByRole('button', { name: 'Android 副屏', exact: true }).click();
+  await expect(display).toContainText('另一台电脑');
+});
+
 for (const dark of [false, true]) for (const font of [14, 20]) {
   for (const engine of ['Codex', 'Claude', 'Gemini']) {
     test(`${engine} project computer on Web ${dark ? 'dark' : 'light'} ${font}px`, async ({ page, request }, info) => {

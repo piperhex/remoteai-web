@@ -1,6 +1,7 @@
 import type { AndroidClient, Binding, Control, Point } from './protocol';
 import { bindIme, fitsCommit, imeKey, localTextKey, placeIme, type InputNotice } from './ime';
-import { problem } from './model';
+import { DEFAULT_CONFIG, problem } from './model';
+import { WheelPinch } from './wheel';
 
 const KEYS: Record<string, number> = {
   ArrowUp: 19, ArrowDown: 20, ArrowLeft: 21, ArrowRight: 22, Enter: 66, Backspace: 67,
@@ -11,6 +12,7 @@ const KEYS: Record<string, number> = {
 // Separate the first key after a tap by up to two 60 Hz refreshes. Drags and typing stay unthrottled.
 const TAP_COMMIT_MS = 34;
 const keyboard = (event: Control) => event.kind === 'key' || event.kind === 'text' || event.kind === 'commit';
+const pinchMove = (event?: Control) => event?.kind === 'pinch' && event.action === 2;
 
 export function position(canvas: HTMLCanvasElement, event: Pick<PointerEvent, 'clientX' | 'clientY'>): Point {
   const { left, top, width, height } = canvas.getBoundingClientRect();
@@ -58,13 +60,17 @@ export class InputQueue {
     if (event.kind === 'touch' && event.action === 2 && last?.kind === 'touch' && last.action === 2) {
       this.pending.pop();
     }
+    // A slow link may still be sending the down event. Keep an initial span and the latest one.
+    if (pinchMove(event) && pinchMove(last) && pinchMove(this.pending.at(-2))) this.pending.pop();
     if (this.pending.length >= 256) {
       this.stop();
       this.error(new Error('client.androidDisplay.disconnected'));
       return;
     }
     this.pending.push(event);
-    void this.drain();
+    // Deliver both fingers and their initial movement in one trip to a remote computer.
+    if (event.kind === 'pinch' && event.action === 0) queueMicrotask(() => void this.drain());
+    else void this.drain();
   };
 
   private batch() {
@@ -73,6 +79,7 @@ export class InputQueue {
     let tap = false;
     for (const event of this.pending) {
       if (count === 64 || event.kind === 'commit' || (tap && keyboard(event))) break;
+      if (pinchMove(event) && pinchMove(this.pending[count - 1])) break;
       if (event.kind === 'touch' && event.action === 1) tap = true;
       count++;
     }
@@ -164,19 +171,22 @@ function bindKeyboard(canvas: HTMLCanvasElement, queue: InputQueue, { ime, compu
 }
 
 export function bindCanvas(canvas: HTMLCanvasElement, queue: InputQueue,
-  ime?: HTMLTextAreaElement | null, computer = false) {
+  ime?: HTMLTextAreaElement | null, { computer = false, pinch = true, dpi = DEFAULT_CONFIG.dpi } = {}) {
   const controller = new AbortController();
   const options = { signal: controller.signal };
   const cancelComposition = bindKeyboard(canvas, queue, { ...options, ime, computer });
+  const zoom = new WheelPinch(queue.send, dpi);
   let pointer: number | undefined;
   let last: Point | undefined;
   const releaseTouch = () => {
+    zoom.end();
     if (last) queue.send({ kind: 'touch', action: 1, ...last });
     last = pointer = undefined;
   };
   canvas.addEventListener('pointerdown', event => {
     if (event.button !== 0 || pointer !== undefined) return;
     event.preventDefault();
+    zoom.end();
     if (computer && ime) {
       cancelComposition?.();
       queue.notice();
@@ -202,9 +212,15 @@ export function bindCanvas(canvas: HTMLCanvasElement, queue: InputQueue,
   canvas.addEventListener('pointercancel', event => {
     if (event.pointerId === pointer) releaseTouch();
   }, options);
-  canvas.addEventListener('contextmenu', event => { event.preventDefault(); queue.back(); }, options);
+  canvas.addEventListener('contextmenu', event => { event.preventDefault(); zoom.end(); queue.back(); }, options);
   canvas.addEventListener('wheel', event => {
     event.preventDefault();
+    event.stopPropagation();
+    if (pointer !== undefined) return;
+    if (pinch && event.deltaY) return zoom.wheel(position(canvas, event), event);
+    if (pinch && !event.deltaX) return;
+    // Horizontal wheels and older hosts retain the original scroll protocol.
+    zoom.end();
     const unit = event.deltaMode === 0 ? 1 : 40;
     queue.send({ kind: 'scroll', ...position(canvas, event),
       dx: scroll(event.deltaX * unit), dy: scroll(event.deltaY * unit) });
@@ -214,6 +230,7 @@ export function bindCanvas(canvas: HTMLCanvasElement, queue: InputQueue,
   window.addEventListener('blur', releaseTouch, options);
   return () => {
     controller.abort();
+    zoom.dispose();
     queue.stop();
     ime?.blur();
   };
