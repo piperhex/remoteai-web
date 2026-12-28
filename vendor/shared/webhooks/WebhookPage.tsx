@@ -1,6 +1,6 @@
 import { useEffect, type CSSProperties } from 'react';
 import { Button, Spin, theme } from 'antd';
-import { ChevronLeft, Cloud, Inbox as InboxIcon, Plus, RefreshCw, Webhook } from 'lucide-react';
+import { Cloud, Inbox as InboxIcon, Plus, RefreshCw, Webhook } from 'lucide-react';
 import { t, useLanguage } from '../localization/browserClient';
 import { badgeCount, OPEN_INBOX } from './pending';
 import { useChatSurfaceTheme } from '../remote-chat/views/useChatSurfaceTheme';
@@ -27,10 +27,9 @@ interface Shell {
   openThread: Props['onOpenThread'];
 }
 
-function Header({ onBack, manager }: Shell & { manager?: Manager }) {
+function Header({ manager }: { manager?: Manager }) {
   const refresh = t('client.webhooks.refresh');
   return <header className={styles.header}>
-    <Button type="text" aria-label={t('client.discovery.back')} icon={<ChevronLeft size="1.4em" />} onClick={onBack} />
     <Webhook className={styles.logo} size="1.5em" />
     <h1>{t('client.webhooks.title')}</h1>
     {manager?.snapshot && <span className={styles.connection}>
@@ -99,7 +98,7 @@ function Connected({ client, ...shell }: Shell & { client: WebhookClient }) {
   }, [dialog, selected, select, shell.onBack]);
 
   return <>
-    <Header {...shell} manager={manager} />
+    <Header manager={manager} />
     <Content manager={manager} />
     <Dialogs preferredHost={shell.preferredHost} palette={shell.palette} manager={manager} />
   </>;
@@ -118,7 +117,7 @@ export default function WebhookPage({ client, onOpenThread, preferredHost, onBac
   const shell = { palette, preferredHost, onBack, openThread: onOpenThread };
   return <section className={styles.page} aria-label={t('client.webhooks.title')} style={palette}>
     {client ? <Connected client={client} {...shell} /> : <>
-      <Header {...shell} />
+      <Header />
       <Center icon={<Webhook />} title={t('client.webhooks.signIn')}>
         {login && <Button type="primary" onClick={login}>{t('client.webhooks.login')}</Button>}
       </Center>

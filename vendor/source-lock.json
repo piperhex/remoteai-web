@@ -1,9 +1,9 @@
 {
   "repository": "https://github.com/piperhex/remoteai",
-  "revision": "86750e449b615a60a377213541bd3ae5d1c5f3f4",
+  "revision": "7bdc213a68260418ef1466617746136f32f4a023",
   "sharedSource": {
     "repository": "https://github.com/piperhex/remoteai-shared",
-    "revision": "c5f7714338bfa0d9706fffbdd4e461e2a036098c"
+    "revision": "e23604503fed99d36651733c4254d7740e252d50"
   },
   "retainedDesktopSources": {
     "repository": "https://github.com/piperhex/remoteai",
@@ -2872,14 +2872,14 @@
     "apps/desktop/e2e/cli-gui-fixture.ts": "23cbd2013a5d5113cf8ef20088d1d976d1dad8c10a390566d5947e8ae6981760",
     "apps/desktop/src/remoteChat/projectRelay.ts": "7b7fdf16d1a3a313f9ab23f35539b56dec8d7fe77320b6eb7d11535431153674",
     "apps/desktop/src/remoteChat/conversationToolClient.ts": "4c69fac7717fb07e0c8275ef5069d3f7dd9ac558380ba4ad87e51f60a9989553",
-    "shared/webhooks/WebhookPage.tsx": "f43a6e00f438747dbf50d2ffb10c2a2800652955b02ab692562aadf4a0c8285a",
+    "shared/webhooks/WebhookPage.tsx": "b1fd33f16481dffd43b93ffd473e09b23228820e1a9a25b939cc9587f4417a29",
     "shared/webhooks/protocol.ts": "c133701d39ffc08c556536dfb9f4128fd0e9b862d628acf39f6e40b964e57100",
     "shared/webhooks/Common.tsx": "a4b926e0afad21828166a2555f403914d62ad595218fb0aaa3d89aff2a8f7567",
     "shared/webhooks/Dialogs.tsx": "f1a7d8755045196d80423c9c1ef293aa229351c53552cc6ffff3956488d60f69",
     "shared/webhooks/Inbox.tsx": "7855c62d892198e73c0492840e95fb85479d3a14768334dd7fb2a4fb31e610ab",
     "shared/webhooks/Integrations.tsx": "3111386e512d3677271dc16695a4cc4a17e1992b67f15a61920840915ea1cdb8",
     "shared/webhooks/useWebhooks.ts": "9bcf3f28aaf28ac1c5e87183051f422d95b9f742087f1479bf3b11fba9f0638e",
-    "shared/webhooks/webhooks.module.less": "8079e2a92685072b0b41fd104a8951d49ab2c91fd76b37bb88de86984e462131",
+    "shared/webhooks/webhooks.module.less": "b5f2bbe393dd4d2fae4a5993a7aa25c59d80c30a9499b80c4b32b775b5726769",
     "shared/cli-gui/ProjectPermission.tsx": "c53c7e897a4b7b38b953d115f009ce54901d4288f690ab91d3e6a4b67b2dbc07",
     "shared/webhooks/ForwardDialog.tsx": "58114b33630d2abe4cd4d94b4e9d6d5a05ce8ac5ee1a305f27cd92fa1c434599",
     "shared/webhooks/examples.ts": "8de39555c8e5af4018e692ac1cf828fa4824e1fb04f71ff91dfbead2d6b50560",
