@@ -33,7 +33,9 @@ import { processActivityCount } from '../../conversation/processDetails';
 import { ChatProcessItems } from './ChatProcessItems';
 import { ConversationImageGallery } from '../../chat/ImageGallery';
 
-export type RenderUserMessage = (props: { item: Item; turn: Turn }) => ReactNode;
+export type RenderUserMessage = (props: {
+  item: Item; turn: Turn; cliEditor?: import('../../cli-gui/sessionActions').CliMessageEditor;
+}) => ReactNode;
 
 function WorkSummary({ entry, open, inline, desktop }: {
   entry: WorkEntry; open: () => void; inline: (id: string, value: boolean) => void;

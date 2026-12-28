@@ -7,7 +7,7 @@ import { textOnlyChat } from '../../conversation/imageGeneration';
 import { AdaptiveSheet } from '../../layout/AdaptiveSheet';
 import { useDesktopLayout } from '../../layout/useDesktopLayout';
 import { useCliGui } from '../../cli-gui/context';
-import { cliSettingsFields, cliSettingsPatch } from '../../cli-gui/settingsFields';
+import { changeCliSetting, cliSettingsFields } from '../../cli-gui/settingsFields';
 import { ChatUsage } from './ChatUsage';
 import { ChatContextSettings } from './ChatContextSettings';
 import { ChatProfileMenu, type ChatConnectionProps } from './ChatProfileMenu';
@@ -59,12 +59,12 @@ export function ChatSettings({ models, selection, saving, ready, error, updateSe
   const notice = settingsNotice({ saving, ready, error });
   const fields = external ? cliSettingsFields(cli.state, ready, selection) : composerSettingsFields(models, selection);
   const selectInline = (field: SettingField, value: string) => {
-    if (external && field !== 'speed') return cli.controller.patch(cliSettingsPatch(cli.state, field, value));
+    if (external && field !== 'speed') return void changeCliSetting(cli.controller, field, value);
     if (value !== selection[field] || error) void updateSettings({ [field]: value });
   };
   const choose = async (value: string) => {
     if (!field) return;
-    if (external) cli.controller.patch(cliSettingsPatch(cli.state, field, value));
+    if (external) await changeCliSetting(cli.controller, field, value);
     else if (value !== selection[field] || error) await updateSettings({ [field]: value });
     setField((current) => current === field ? null : current);
   };

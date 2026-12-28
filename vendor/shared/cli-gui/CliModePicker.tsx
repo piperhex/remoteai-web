@@ -6,7 +6,7 @@ import type { CliMode, ExternalEngine } from './types';
 import { useLanguage } from '../localization/browserClient';
 import { cliModeLabel } from './modeLabels';
 import { useCliGui } from './context';
-import { hubTarget } from './hubSession';
+import { canChangeMode, modeOptions } from './sessionModes';
 
 export interface CliModeClasses {
   trigger: string; panel: string; heading: string; option?: string; copy?: string; check?: string;
@@ -17,9 +17,9 @@ const remoteClasses: CliModeClasses = { trigger: 'chat-composer-access', panel: 
 export function AgentAccess({ classes }: { classes?: CliModeClasses }) {
   const { state, controller } = useCliGui()!;
   if (state.engine === 'codex') return null;
-  return <CliModePicker engine={state.engine} modes={state.catalog?.modes ?? []} value={state.mode}
-    disabled={state.busy || !!hubTarget(state) || !state.catalog?.modes.length}
-    onChange={mode => controller.patch({ mode })} classes={classes} />;
+  return <CliModePicker engine={state.engine} modes={modeOptions(state)} value={state.mode}
+    disabled={!canChangeMode(state)}
+    onChange={mode => void controller.changeMode(mode)} classes={classes} />;
 }
 
 export function CliModePicker({ engine, modes, value, disabled, onChange, classes = remoteClasses }: {

@@ -147,7 +147,7 @@ function ConnectedChatContent({ agent, chat, device, devices, phones, phone, act
   const fileThread = (documents ? hub.id : state.selected?.id) ?? null;
   const [drawer, setDrawer] = useState(false);
   const desktop = useDesktopLayout();
-  const mobileEdit = desktop ? undefined : mobileEditTarget(state, conversationActive && foreground);
+  const mobileEdit = desktop ? undefined : mobileEditTarget(state, conversationActive && foreground, hub.cliEditor);
   const [sidebar, setSidebar] = usePanelVisibility('chat-list');
   const [pickingDevice, setPickingDevice] = useState(false);
   const [searching, setSearching] = useState(false);
@@ -229,10 +229,11 @@ function ConnectedChatContent({ agent, chat, device, devices, phones, phone, act
       cliVersion={cliVersion === undefined ? installer.version : cliVersion}
       readServiceStatus={controller.guiTools.serviceStatus}
       serviceStatusConnected={state.mode === 'direct' || state.mode === 'relay'}
-      recoveredEdit={controller.messageEditor.recoveredDrafts.get(state.selected?.id ?? '')}
-      consumeRecoveredEdit={() => controller.messageEditor.recoveredDrafts.delete(state.selected?.id ?? '')}
+      recoveredEdit={controller.messageEditor.recoveredDrafts.get(hub.id ?? '')}
+      consumeRecoveredEdit={() => controller.messageEditor.recoveredDrafts.delete(hub.id ?? '')}
       connectionInfo={!agent && desktop ? connectionInfo : undefined}
-      projectPicker={!agent && !composerHeader && <ChatProjectSwitch state={state} controller={controller}
+      projectPicker={!agent && !composerHeader && <ChatProjectSwitch
+        state={state} controller={controller} cli={cli.state}
         active={active && foreground} pickerActive={active && (!desktop || foreground)} workspace={hub.workspace} />}
       readClipboardImages={readClipboardImages} nativeFileDrop={nativeFileDrop}
       connection={{ client: controller.guiAccounts, images: controller.guiTools.settings.images,
@@ -356,12 +357,16 @@ function ConnectedChatContent({ agent, chat, device, devices, phones, phone, act
         hasNewer={Boolean(hub.loadNewer)} loadNewer={hub.loadNewer} showLatest={hub.showLatest}
         scrollPositions={controller.scrollPositions} onHistoryScroll={controller.onHistoryScroll}
         footer={scrollableComposer ? composer : undefined}
-        renderUserMessage={agent || !codexActions ? undefined : renderUserMessage ?? (desktop ? props =>
-          <EditableChatMessage {...props}
-          state={state} controller={controller} active={conversationActive && foreground} />
-          : ({ item, turn }) => <MobileUserMessage item={item} submit={controller.messageEditor.submit}
-            load={controller.toolDetails} target={mobileEdit?.turnId === turn.id && mobileEdit.itemId === item.id
-              ? mobileEdit : undefined} />)}
+        renderUserMessage={agent || (!codexActions && !hub.cliEditor) ? undefined : props => {
+          const { item, turn } = props;
+          const cliEditor = hub.cliEditor;
+          if (renderUserMessage) return renderUserMessage({ ...props, cliEditor });
+          if (desktop) return <EditableChatMessage {...props} cliEditor={cliEditor}
+            state={state} controller={controller} active={conversationActive && foreground} />;
+          return <MobileUserMessage item={item} submit={cliEditor?.submit ?? controller.messageEditor.submit}
+            load={hub.toolDetails} target={mobileEdit?.turnId === turn.id && mobileEdit.itemId === item.id
+              ? mobileEdit : undefined} />;
+        }}
         loading={state.historyLoading || hub.loading && !thread}
         loadingMore={state.historyLoadingMore || hub.loading && !!thread}
         hasMore={state.olderView?.page.hasMore ?? hub.hasOlder}

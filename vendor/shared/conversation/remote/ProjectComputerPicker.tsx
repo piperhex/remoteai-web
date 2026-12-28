@@ -4,6 +4,8 @@ import { uiText } from '../../localization/uiText';
 import { isAndroidDevice } from '../../remote-chat/devices';
 import { projectKey } from '../../remote-chat/projectComputer';
 import { directoryProject } from '../../remote-chat/projectDirectories';
+import { useCliGui } from '../../cli-gui/context';
+import { remoteProjectChoices } from '../../cli-gui/projectChoices';
 import { ChatProjectPicker } from '../../remote-chat/views/ChatProjectPicker';
 import type { ChatController, ChatProject } from '../../remote-chat/views/types';
 import { canReferenceDevice, type RemoteComputer } from '../computerReferences';
@@ -16,6 +18,7 @@ type Props = {
 
 function ChooseProject({ controller, computer, close, cwd, choose }: Props) {
   const [projects, setProjects] = useState<ChatProject[]>([]);
+  const cli = useCliGui();
   const { tools, directories } = controller.projectClients.forDevice(computer.deviceId);
   useEffect(() => {
     let current = true;
@@ -24,7 +27,8 @@ function ChooseProject({ controller, computer, close, cwd, choose }: Props) {
     return () => { current = false; };
   }, [tools]);
   return <ChatProjectPicker title={uiText('client.cliGui.projectChoose', { computer: computer.name })}
-    load={directories} mutate={tools.projectBrowser.mutate} cwd={cwd} projects={projects} close={close}
+    load={directories} mutate={tools.projectBrowser.mutate} cwd={cwd}
+    projects={remoteProjectChoices(controller.snapshot(), cli?.state, projects, computer.deviceId)} close={close}
     choose={project => {
       const folder = directoryProject(project.cwd);
       choose({ ...folder, cwd: projectKey(computer.deviceId, folder.cwd) });
