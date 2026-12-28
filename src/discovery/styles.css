@@ -103,9 +103,9 @@
   }
   .discovery-row {
     display: grid; grid-template-columns: minmax(0, 1fr) auto; justify-items: start;
-    gap: 8px; margin-bottom: 0; padding: 16px; border-radius: 12px;
+    gap: 8px 2px; margin-bottom: 0; padding: 16px; border-radius: 12px;
   }
-  .discovery-row > span { grid-column: 1; grid-row: 2; }
+  .discovery-row > .discovery-label { grid-column: 1; grid-row: 2; }
   .discovery-row > .download-count-icon { grid-row: 1; }
   .discovery-chevron { grid-column: 2; grid-row: 2; align-self: center; }
   .discovery-back { margin-left: clamp(12px, 2vw, 42px); }

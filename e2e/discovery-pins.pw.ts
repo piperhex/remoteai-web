@@ -136,6 +136,28 @@ test('phone cards localize Devices & Remote Desktop and keep PPT offline', async
   }
 });
 
+test('desktop Webhook icon and unread count stay above the card label', async ({ page, isMobile }, info) => {
+  test.skip(isMobile, 'Webhook is only available in the desktop layout.');
+  const card = page.locator('.discovery-list .discovery-webhooks');
+  const badge = card.locator('.lounge-nav-badge');
+  await expect(card).toBeVisible();
+  await expect(badge).toHaveCount(0);
+  await page.route('**/api/v1/account/webhooks', route => route.fulfill({ json: { pending: 123 } }));
+  await page.evaluate(() => window.dispatchEvent(new Event('online')));
+  await expect(badge).toHaveText('99');
+  await expect(card).toHaveAttribute('aria-description', '99');
+  for (const width of [861, 1280, 1600]) {
+    await page.setViewportSize({ width, height: 900 });
+    const label = (await card.locator('.discovery-label').boundingBox())!;
+    const icon = (await card.locator('.lounge-nav-icon svg').boundingBox())!;
+    const count = (await badge.boundingBox())!;
+    const arrow = (await card.locator('.discovery-chevron').boundingBox())!;
+    expect(Math.max(icon.y + icon.height, count.y + count.height), `viewport ${width}px`).toBeLessThan(label.y);
+    expect(label.x + label.width, `viewport ${width}px`).toBeLessThan(arrow.x);
+  }
+  await screenshot(page, info, 'web-desktop-webhook-unread', 'initial');
+});
+
 test('large unread counts stay clear of the phone card label', async ({ page, isMobile }, info) => {
   test.skip(!isMobile, 'Phone layout only.');
   await page.route('**/api/mailbox/unread**', route => route.fulfill({ json: { counts: { team: 123 } } }));
