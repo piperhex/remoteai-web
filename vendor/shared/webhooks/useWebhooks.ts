@@ -107,17 +107,29 @@ export function useWebhooks(client: WebhookClient, openThread: (deviceId: string
     await client.edit(action, id);
     if (action === 'delete' || action === 'remove') setSelected(undefined);
   });
-  const forward = (draft: Draft) => submit(async () => { await client.forward(draft); });
+  const forward = (draft: Draft) => submit(async () => {
+    try {
+      await client.forward(draft);
+    } catch (cause) {
+      // Reconcile an uncertain receipt without replaying the command.
+      if (failure(cause) === 'client.webhooks.unknown') void dashboard.refresh();
+      throw cause;
+    }
+  });
   const saveTarget = (hook: Webhook, target: Destination) => submit(() => hook.deviceId === target.deviceId
     ? client.setProject(hook.id, target.cwd ?? '') : client.setTarget(hook.id, target));
   const host = (deviceId: string | null) => dashboard.snapshot?.computers.find(item => item.deviceId === deviceId);
   const project = (entry: InboxEntry) => dashboard.snapshot?.hooks.find(item =>
     item.id === entry.hookId && item.deviceId === entry.deviceId)?.defaultCwd;
   const available = (entry: InboxEntry) => {
+    if (dashboard.snapshot?.forwardTargets && !entry.threadId) {
+      return dashboard.snapshot.computers.some(item => item.connected &&
+        (!entry.forwardDeviceId || item.deviceId === entry.forwardDeviceId));
+    }
     const computer = host(entry.deviceId);
-    return !!computer?.connected && (!project(entry) || computer.projects);
+    return !!computer?.connected && (!!entry.threadId || !project(entry) || computer.projects);
   };
   return { ...dashboard, client, tab, changeTab, selected, select: setSelected, dialog, open, busy, error,
-    issue, edit, forward, openThread, saveTarget, host, project, available };
+    clearError: () => setError(undefined), issue, edit, forward, openThread, saveTarget, host, project, available };
 }
 export type Manager = ReturnType<typeof useWebhooks>;

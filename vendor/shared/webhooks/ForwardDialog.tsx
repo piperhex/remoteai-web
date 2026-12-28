@@ -4,25 +4,31 @@ import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from
 import { t } from '../localization/browserClient';
 import type { MessageKey } from '../localization/messages';
 import { Problem } from './Common';
-import { failure, type Conversation, type InboxEntry, type WebhookClient } from './protocol';
+import { ForwardProject } from './ForwardProject';
+import { TargetPicker } from './TargetPicker';
+import { failure, type Conversation, type Destination, type InboxEntry, type WebhookClient } from './protocol';
 import type { Manager } from './useWebhooks';
 import styles from './webhooks.module.less';
+import form from './forward.module.less';
 
 interface PickerProps {
   client: WebhookClient;
   entryId: string;
+  deviceId?: string;
+  cwd: string;
   onSelect: (id: string) => void;
   value: string;
   disabled: boolean;
 }
 
-function ConversationPicker({ client, entryId, onSelect, value, disabled }: PickerProps) {
+function ConversationPicker({ client, entryId, deviceId, cwd, onSelect, value, disabled }: PickerProps) {
   const input = useRef<InputRef>(null);
   const [search, setSearch] = useState('');
   const [items, setItems] = useState<Conversation[]>([]);
   const [cursor, setCursor] = useState<string>();
   const [more, setMore] = useState<string>();
   const [error, setError] = useState<MessageKey>();
+  const [attempt, setAttempt] = useState(0);
   const [loading, setLoading] = useState(true);
   // A project change can remove the focused conversation. Keep Escape and Tab inside the dialog.
   useLayoutEffect(() => {
@@ -33,7 +39,8 @@ function ConversationPicker({ client, entryId, onSelect, value, disabled }: Pick
     setLoading(true);
     setError(undefined);
     const timer = window.setTimeout(() => {
-      void client.conversations(entryId, search.trim(), cursor).then(page => {
+      const target = deviceId ? { deviceId, cwd } : undefined;
+      void client.conversations(entryId, search.trim(), cursor, target).then(page => {
         if (!current) return;
         setItems(previous => {
           if (!cursor) return page.conversations;
@@ -45,7 +52,7 @@ function ConversationPicker({ client, entryId, onSelect, value, disabled }: Pick
         .finally(() => { if (current) setLoading(false); });
     }, cursor || !search ? 0 : 300);
     return () => { current = false; window.clearTimeout(timer); };
-  }, [client, entryId, search, cursor]);
+  }, [client, entryId, deviceId, cwd, search, cursor, attempt]);
 
   const label = t('client.webhooks.searchThread');
   return <div className={styles.field}>
@@ -66,48 +73,103 @@ function ConversationPicker({ client, entryId, onSelect, value, disabled }: Pick
       {loading && <Spin size="small" />}
       {error && <Problem issue={error} />}
       {!loading && !error && !items.length && <p>{t('client.webhooks.noThreads')}</p>}
-      {more && !loading && <Button type="link" disabled={disabled} onClick={() => setCursor(more)}>
-        {t('client.webhooks.more')}</Button>}
+      {(more || error) && !loading && <Button type="link" disabled={disabled}
+        onClick={() => error ? setAttempt(previous => previous + 1) : setCursor(more)}>
+        {t(error ? 'client.webhooks.refresh' : 'client.webhooks.more')}</Button>}
     </div>
   </div>;
 }
 
-export function ForwardDialog({ manager, entry, append, palette }: {
-  manager: Manager; entry: InboxEntry; append: boolean; palette: CSSProperties;
-}) {
-  const [message, setMessage] = useState(entry.message);
-  const project = manager.project(entry);
-  const [threadId, selectThread] = useState('');
-  useLayoutEffect(() => { selectThread(''); }, [project]);
-  const [customPath, setPath] = useState<string>();
-  const path = customPath ?? project ?? '';
-  const { busy, error, client } = manager;
-  const available = manager.available(entry);
-  const valid = !!message.trim() && (!append || !!threadId) && available;
-  const send = () => {
-    if (valid) void manager.forward({ id: entry.id, message, ...(append ? { threadId } : { cwd: path.trim() }) });
+function useForwardTarget(manager: Manager, entry: InboxEntry) {
+  const { busy, error, snapshot } = manager;
+  // Keep the request contract stable across background refreshes. A chosen PC
+  // must never be silently dropped if a server loses support while editing.
+  const [explicit] = useState(!!snapshot?.forwardTargets);
+  const current = snapshot?.messages.find(item => item.id === entry.id);
+  const pending = current?.forwardDeviceId;
+  const [choice, setChoice] = useState<{ deviceId: string; cwd?: string }>({
+    deviceId: pending ?? entry.deviceId,
+  });
+  const deviceId = pending ?? choice.deviceId;
+  const host = manager.host(deviceId);
+  const defaultCwd = deviceId === entry.deviceId ? manager.project(entry) : undefined;
+  const cwd = (choice.deviceId === deviceId ? choice.cwd : undefined) ?? defaultCwd ?? '';
+  const available = !!host?.connected && (!cwd || host.projects);
+  const sent = current?.threadId;
+  const uncertain = error === 'client.webhooks.unknown';
+  const locked = busy || !current || !!sent || uncertain || deviceId !== choice.deviceId;
+  const selectComputer = (target: Destination) => {
+    if (!target.deviceId || target.deviceId === deviceId) return;
+    manager.clearError();
+    setChoice({ deviceId: target.deviceId });
   };
-  return <Modal open centered width={540} title={t(append ? 'client.webhooks.append' : 'client.webhooks.createChat')}
+  const selectProject = (value: string) => {
+    manager.clearError();
+    setChoice({ deviceId, cwd: value });
+  };
+  return { explicit, current, pending, deviceId, host, defaultCwd, cwd, available, sent, uncertain, locked,
+    selectComputer, selectProject };
+}
+
+interface ForwardProps { manager: Manager; entry: InboxEntry; append: boolean; palette: CSSProperties }
+
+function DestinationFields({ manager, append, target }: Pick<ForwardProps, 'manager' | 'append'> & {
+  target: ReturnType<typeof useForwardTarget>;
+}) {
+  const { explicit, deviceId, cwd, host, defaultCwd, locked, pending, sent, uncertain } = target;
+  const lockDevice = locked || !explicit || !!pending;
+  const projectDevice = host?.projects && (explicit || !append) ? deviceId : undefined;
+  return <div className={form.destination}>
+    <div className={form.targets}>
+      <TargetPicker computers={manager.snapshot?.computers ?? []} value={{ deviceId }} forwarding
+        disabled={lockDevice} onSelect={target.selectComputer} />
+      <ForwardProject key={projectDevice ?? 'unavailable'} client={manager.client} deviceId={projectDevice}
+        cwd={cwd} append={append} disabled={locked} allowEmpty={explicit || !defaultCwd}
+        onChange={target.selectProject} />
+    </div>
+    {cwd && <code>{cwd}</code>}
+    <p className={styles.hint}>{t(explicit ? 'client.webhooks.forwardScope' : 'client.webhooks.forwardLegacy')}</p>
+    {!host?.connected && !sent &&
+      <Problem issue={lockDevice ? 'client.webhooks.offline' : 'client.webhooks.forwardOffline'} />}
+    {host?.connected && !host.projects && explicit &&
+      <p className={styles.hint}>{t('client.webhooks.projectsOffline')}</p>}
+    {pending && !sent && !manager.busy && !uncertain && <Problem issue="client.webhooks.forwardPending" />}
+  </div>;
+}
+
+export function ForwardDialog({ manager, entry, append, palette }: ForwardProps) {
+  const [message, setMessage] = useState(entry.message);
+  const { busy, error, client } = manager;
+  const target = useForwardTarget(manager, entry);
+  const { explicit, deviceId, cwd, available, current, sent, locked } = target;
+  const [threadId, selectThread] = useState('');
+  useLayoutEffect(() => { selectThread(''); }, [deviceId, cwd, available]);
+  useLayoutEffect(() => {
+    if (error === 'client.webhooks.projectMismatch') selectThread('');
+  }, [error]);
+  const valid = !!message.trim() && (!append || !!threadId) && available && !locked;
+  const send = () => {
+    if (!valid) return;
+    const draft = { id: entry.id, message, ...(append ? { threadId } : {}) };
+    void manager.forward(explicit ? { ...draft, deviceId, cwd } : { ...draft, cwd: append ? undefined : cwd });
+  };
+  return <Modal open centered width={580} title={t(append ? 'client.webhooks.append' : 'client.webhooks.createChat')}
     onCancel={() => manager.open()} okText={t('client.webhooks.send')} cancelText={t('client.webhooks.cancel')}
-    confirmLoading={busy} okButtonProps={{ disabled: !valid }} onOk={send} closable={!busy} maskClosable={false}
+    confirmLoading={busy} okButtonProps={{ disabled: !valid, 'aria-label': t('client.webhooks.send') }}
+    onOk={send} closable={!busy} maskClosable={false}
     cancelButtonProps={{ disabled: busy }} keyboard={!busy}>
     <div style={palette} className={styles.dialog}>
-      <p className={styles.hint}>{t('client.webhooks.review')}</p>
-      <div className={styles.meta}>{t('client.webhooks.device')}
-        <strong>{manager.host(entry.deviceId)?.name}</strong>
-        {append && project && <code>{project}</code>}
-      </div>
-      {append ? <ConversationPicker key={project} client={client} entryId={entry.id} value={threadId}
-        onSelect={selectThread} disabled={busy} />
-        : <label className={styles.field}>{t('client.webhooks.folder')}
-          <Input value={path} maxLength={4096} disabled={busy} placeholder={t('client.webhooks.folderHint')}
-            onChange={event => setPath(event.target.value)} />
-        </label>}
-      <label className={styles.field}>{t('client.webhooks.message')}
-        <Input.TextArea rows={6} className={styles.editor} value={message} disabled={busy}
+      <DestinationFields manager={manager} append={append} target={target} />
+      {sent && <p role="status">{t('client.webhooks.sent')}</p>}
+      {!sent && append && available && <ConversationPicker key={deviceId + cwd} client={client} entryId={entry.id}
+        deviceId={explicit ? deviceId : undefined} cwd={cwd} value={threadId}
+        onSelect={id => { manager.clearError(); selectThread(id); }} disabled={locked} />}
+      <label className={styles.field}><strong>{t('client.webhooks.message')}</strong>
+        <Input.TextArea rows={append ? 4 : 6} className={styles.editor} value={message} disabled={busy}
           onChange={event => setMessage(event.target.value)} />
       </label>
-      <Problem issue={available ? error : 'client.webhooks.offline'} />
+      <p className={styles.hint}>{t('client.webhooks.review')}</p>
+      {!sent && <Problem issue={current ? error : 'client.webhooks.failed'} />}
     </div>
   </Modal>;
 }

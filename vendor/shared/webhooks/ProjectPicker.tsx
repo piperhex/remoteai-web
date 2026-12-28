@@ -23,19 +23,22 @@ interface HostProps {
 }
 
 // Keep one slow or disconnected computer from blocking the other project results.
-function useProjects(client: WebhookClient, deviceId: string, search: string) {
+export function useProjects(client: WebhookClient, deviceId: string | undefined, initialSearch = '') {
+  const [search, setSearch] = useState(initialSearch);
+  const query = search.trim();
   const [projects, setProjects] = useState<Project[]>([]);
   const [cursor, setCursor] = useState<string>();
   const [more, setMore] = useState<string>();
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(!!deviceId);
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
+    if (!deviceId) return;
     let current = true;
     setLoading(true);
     setFailed(false);
     const timer = window.setTimeout(() => {
-      void client.projects(deviceId, search, cursor).then(page => {
+      void client.projects(deviceId, query, cursor).then(page => {
         if (!current) return;
         setProjects(previous => {
           if (!cursor) return page.projects;
@@ -45,10 +48,19 @@ function useProjects(client: WebhookClient, deviceId: string, search: string) {
         setMore(page.nextCursor && page.nextCursor !== cursor ? page.nextCursor : undefined);
       }).catch(() => { if (current) setFailed(true); })
         .finally(() => { if (current) setLoading(false); });
-    }, search && !cursor ? 300 : 0);
+    }, query && !cursor ? 300 : 0);
     return () => { current = false; window.clearTimeout(timer); };
-  }, [client, deviceId, search, cursor, attempt]);
-  return { projects, more, loading, failed, load: () => {
+  }, [client, deviceId, query, cursor, attempt]);
+  const filter = (value: string) => {
+    setSearch(value);
+    if (value.trim() === query) return;
+    setProjects([]);
+    setMore(undefined);
+    setCursor(undefined);
+    setLoading(true);
+    setFailed(false);
+  };
+  return { projects, more, loading, failed, search, filter, load: () => {
     if (failed) setAttempt(previous => previous + 1);
     else setCursor(more);
   } };

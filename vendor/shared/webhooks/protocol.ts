@@ -16,6 +16,7 @@ export interface Webhook {
 export interface InboxEntry {
   id: string;
   deviceId: string;
+  forwardDeviceId?: string;
   hookId: string;
   source: string;
   title: string;
@@ -37,6 +38,7 @@ export interface Snapshot {
   hooks: Webhook[];
   messages: InboxEntry[];
   deviceRouting: boolean;
+  forwardTargets: boolean;
 }
 
 export interface Project { name: string; cwd: string }
@@ -45,7 +47,11 @@ export interface NewHook extends Destination { name: string }
 export interface IssuedKey { id: string; key: string; address?: string }
 export interface Conversation { threadId: string; name: string; cwd?: string | null }
 export interface ConversationPage { conversations: Conversation[]; nextCursor?: string | null }
-export interface Draft { id: string; message: string; threadId?: string; cwd?: string }
+export interface ForwardTarget { deviceId: string; cwd: string }
+interface MessageDraft { id: string; message: string; threadId?: string }
+interface LegacyDraft extends MessageDraft { deviceId?: never; cwd?: string }
+export type Draft = LegacyDraft | (MessageDraft & ForwardTarget);
+interface ConversationQuery { id: string; search?: string; cursor?: string }
 export type Edit = 'enable' | 'disable' | 'delete' | 'remove' | 'resolve' | 'reopen';
 export type WebhookRequest =
   | { action: 'create'; name: string; deviceId: string; cwd?: string }
@@ -57,8 +63,10 @@ export type WebhookRequest =
   | { action: 'projects'; deviceId: string; search?: string; cursor?: string }
   | { action: 'setProject'; id: string; cwd: string }
   | { action: Edit | 'open' | 'rotate'; id: string }
-  | { action: 'conversations'; id: string; search?: string; cursor?: string }
-  | ({ action: 'forward' } & Draft);
+  | ({ action: 'conversations' } & ConversationQuery)
+  | ({ action: 'targetConversations' } & ConversationQuery & ForwardTarget)
+  | ({ action: 'forward' } & LegacyDraft)
+  | ({ action: 'forwardTo' } & MessageDraft & ForwardTarget);
 export type Transport = (request?: WebhookRequest) => Promise<{ status: number; data: unknown }>;
 
 const uuid = /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i;
@@ -119,6 +127,7 @@ function hook(value: unknown, unbound: boolean): value is Webhook {
 
 function entry(value: unknown): value is InboxEntry {
   return record(value) && isUuid(value.id) && isUuid(value.deviceId) && isUuid(value.hookId)
+    && (value.forwardDeviceId === undefined || isUuid(value.forwardDeviceId))
     && typeof value.title === 'string'
     && typeof value.source === 'string' && typeof value.message === 'string' && typeof value.handled === 'boolean'
     && typeof value.createdAt === 'string' && (value.threadId === undefined || typeof value.threadId === 'string');
@@ -151,6 +160,12 @@ function validateTarget({ deviceId, cwd }: Destination) {
   if (deviceId === null ? !!cwd : !isUuid(deviceId)) throw new WebhookError('client.webhooks.choose');
 }
 
+function validateForwardTarget({ deviceId, cwd }: ForwardTarget) {
+  if (!isUuid(deviceId) || typeof cwd !== 'string' || (cwd !== '' && !cwd.trim())) {
+    throw new WebhookError('client.webhooks.invalid');
+  }
+}
+
 function readHooks(page: Record<string, unknown>, base: string) {
   const { hooks, unboundHooks = [], publicBaseUrl = base } = page;
   if (!Array.isArray(hooks) || !hooks.every((item): item is Webhook => hook(item, false))
@@ -168,9 +183,11 @@ function readHooks(page: Record<string, unknown>, base: string) {
 export function webhookClient(base: string, transport: Transport) {
   const call = async (request?: WebhookRequest) => {
     if (!secureServer(base)) throw new WebhookError('client.webhooks.secure');
+    const sending = request?.action === 'forward' || request?.action === 'forwardTo';
     const { status, data } = await transport(request).catch(() => {
-      throw new WebhookError(request?.action === 'forward' ? 'client.webhooks.unknown' : 'client.webhooks.failed');
+      throw new WebhookError(sending ? 'client.webhooks.unknown' : 'client.webhooks.failed');
     });
+    if (sending && !record(data)) throw new WebhookError('client.webhooks.unknown');
     if (status < 200 || status >= 300) throw new WebhookError(problem(status, data));
     return record(data) ? data : invalid();
   };
@@ -187,6 +204,7 @@ export function webhookClient(base: string, transport: Transport) {
       const { computers } = page;
       if (!Array.isArray(computers) || !computers.every(computer)) return invalid();
       const deviceRouting = page.unboundHooks !== undefined;
+      const forwardTargets = page.forwardTargets === true;
       const hooks = readHooks(page, base);
       const messages: InboxEntry[] = [];
       const cursors = new Set<string>();
@@ -200,7 +218,7 @@ export function webhookClient(base: string, transport: Transport) {
         page = await call({ action: 'older', id });
       }
       updateCount(messages.filter(item => !item.handled).length);
-      return { computers, messages, hooks, deviceRouting };
+      return { computers, messages, hooks, deviceRouting, forwardTargets };
     },
     async create(input: NewHook) {
       validateTarget(input);
@@ -233,17 +251,30 @@ export function webhookClient(base: string, transport: Transport) {
       const data = await call({ action: 'open', id });
       return entry(data) && data.id === id ? data : invalid();
     },
-    async conversations(id: string, search: string, cursor?: string): Promise<ConversationPage> {
-      const { conversations, nextCursor } = await call({ action: 'conversations', id, search, cursor });
+    async conversations(
+      id: string, search: string, cursor?: string, target?: ForwardTarget,
+    ): Promise<ConversationPage> {
+      if (target) validateForwardTarget(target);
+      const page = await call(target ? { action: 'targetConversations', id, search, cursor, ...target }
+        : { action: 'conversations', id, search, cursor });
+      if (target && (page.deviceId !== target.deviceId || page.cwd !== target.cwd)) return invalid();
+      const { conversations, nextCursor } = page;
       if (!Array.isArray(conversations) || !conversations.every(conversation)
         || (nextCursor != null && typeof nextCursor !== 'string')) return invalid();
       return { conversations, nextCursor };
     },
     async forward(draft: Draft) {
-      if (!draft.message.trim() || (draft.threadId && draft.cwd)) throw new WebhookError('client.webhooks.invalid');
+      if (!draft.message.trim() || (draft.deviceId === undefined && draft.threadId && draft.cwd)
+        || (draft.threadId !== undefined && !/^[\w-]{1,128}$/.test(draft.threadId))) {
+        throw new WebhookError('client.webhooks.invalid');
+      }
       if (new TextEncoder().encode(draft.message).length > 64_000) throw new WebhookError('client.webhooks.tooLong');
-      const { status, threadId } = await call({ action: 'forward', ...draft });
-      if (!['sent', 'steered'].includes(String(status)) || typeof threadId !== 'string') {
+      if (draft.deviceId !== undefined) validateForwardTarget(draft);
+      const { status, threadId, deviceId } = await call(draft.deviceId !== undefined
+        ? { action: 'forwardTo', ...draft } : { action: 'forward', ...draft });
+      if ((status !== 'sent' && status !== 'steered') || typeof threadId !== 'string'
+        || !/^[\w-]{1,128}$/.test(threadId)
+        || (draft.threadId && draft.threadId !== threadId) || (draft.deviceId && draft.deviceId !== deviceId)) {
         throw new WebhookError('client.webhooks.unknown');
       }
       return threadId;
