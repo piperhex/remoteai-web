@@ -29,7 +29,7 @@ test('mobile long presses open file, folder and commit actions without opening d
   const drawer = page.getByRole('dialog', { name: 'Git', exact: true });
   const file = drawer.getByRole('button', { name: '查看 src/app.ts', exact: true });
   await holdRow(page, file);
-  await expect(drawer.locator('.git-diff')).toHaveCount(0);
+  await expect(page.locator('.git-diff-modal')).toHaveCount(0);
   await expect(drawer.getByRole('checkbox', { name: '选择 src/app.ts', exact: true })).not.toBeChecked();
   const menuBox = (await page.getByRole('menu').boundingBox())!;
   expect(menuBox.width).toBeLessThanOrEqual(400);
@@ -42,8 +42,10 @@ test('mobile long presses open file, folder and commit actions without opening d
   await rollback.getByRole('button', { name: '取消', exact: true }).click();
   expect((await state(request)).operations.filter(op => op.operation === 'guiGitFileAction')).toHaveLength(0);
   await file.tap();
-  await expect(drawer.locator('.git-diff')).toBeVisible();
-  await drawer.getByRole('button', { name: 'src/app.ts', exact: true }).click();
+  const diff = page.getByRole('dialog', { name: '文件更改详情', exact: true });
+  await expect(diff.locator('[data-side="unified"]')).toContainText('new code');
+  await diff.locator('.ant-modal-close').tap();
+  await expect(diff).toBeHidden();
   await holdRow(page, drawer.getByRole('button', { name: '展开或收起 src/chat', exact: true }));
   await page.getByRole('menuitem', { name: '提交文件夹内改动', exact: true }).click();
   const commitDialog = page.getByRole('dialog', { name: '提交 2 个文件', exact: true });
@@ -193,6 +195,17 @@ async function commitOnLegacyHost(drawer: Locator, request: APIRequestContext, i
   expect(action).toMatchObject({ action: 'rollback', files: [{ path: 'src/theme.css', version: 'theme-v1' }] });
 }
 
+async function checkDiffSize(diff: Locator, full: boolean) {
+  await expect(diff).toHaveCSS('opacity', '1');
+  await expect(diff).toHaveCSS('transform', 'none');
+  const body = diff.locator('.ant-modal-body');
+  await expect.poll(() => body.evaluate((el, maximized) => {
+    const box = el.getBoundingClientRect();
+    const target = maximized ? innerHeight : Math.min(innerHeight * .9, 1200);
+    return Math.abs(box.height - target);
+  }, full)).toBeLessThanOrEqual(1);
+}
+
 test('tools open Git changes, commit only checked files and draw merge history', async ({ page, request }, info) => {
   await request.post(`${fixtureUrl}/test/reset`);
   await login(page); await connect(page); await openChatList(page);
@@ -226,14 +239,21 @@ test('tools open Git changes, commit only checked files and draw merge history',
   await app.check();
   const desktop = info.project.name === 'desktop';
   const view = drawer.getByRole('button', { name: '查看 src/app.ts', exact: true });
-  if (desktop) await view.dblclick();
-  else await view.click();
-  const diff = desktop ? page.getByRole('dialog', { name: '文件更改详情', exact: true })
-    : drawer.locator('.git-diff');
+  await view.click();
+  const diff = page.getByRole('dialog', { name: '文件更改详情', exact: true });
+  await expect(diff.locator('.git-diff-pane')).toHaveCount(desktop ? 2 : 1);
   await expect(diff).toContainText('new code');
-  await screenshot(page, info, 'git-diff');
-  if (desktop) await diff.getByRole('tab', { name: 'Git', exact: true }).click();
-  else await drawer.getByRole('button', { name: 'src/app.ts', exact: true }).click();
+  await checkDiffSize(diff, !desktop);
+  await screenshot(page, info, 'git-diff', 'initial');
+  if (desktop) {
+    await diff.getByRole('button', { name: '全屏浏览', exact: true }).click();
+    await checkDiffSize(diff, true);
+    await screenshot(page, info, 'git-full-diff', 'initial');
+    await diff.getByRole('button', { name: '退出全屏', exact: true }).click();
+    await checkDiffSize(diff, false);
+  }
+  await diff.locator('.ant-modal-close').click();
+  await expect(diff).toBeHidden();
   await expect(app).toBeChecked();
   const message = drawer.getByRole('textbox', { name: '提交说明' });
   await message.fill('更新应用');
@@ -264,18 +284,18 @@ test('tools open Git changes, commit only checked files and draw merge history',
   await expect(drawer.locator('.git-commit-file')).toHaveCount(4);
   await expect(drawer).toContainText('重命名');
   await expect(drawer).toContainText('docs/旧说明.md');
-  await expect(drawer.locator('.git-diff')).toHaveCount(0);
+  await expect(diff).toHaveCount(0);
   expect((await state(request)).operations.filter(op => op.operation === 'guiGitDiff')).toHaveLength(diffCount);
   await screenshot(page, info, 'git-commit-files');
   await drawer.getByRole('button', { name: '查看 src/chat/tools.ts', exact: true }).click();
   await expect(diff).toContainText('committed change');
-  if (desktop) await expect(diff.getByLabel('src/chat/tools.ts 的代码差异', { exact: true })).toBeVisible();
-  else await expect(diff).toContainText('b/src/chat/tools.ts');
+  await expect(diff.getByLabel('src/chat/tools.ts 的代码差异', { exact: true })).toBeVisible();
   const commitDiff = (await state(request)).operations.filter(op => op.operation === 'guiGitDiff').at(-1);
   expect(commitDiff).toMatchObject({ path: 'src/chat/tools.ts', commit: 'e950cd31'.padEnd(40, '5') });
-  await screenshot(page, info, 'git-commit-file-diff');
-  if (desktop) await diff.getByRole('tab', { name: 'Git', exact: true }).click();
-  else await drawer.getByRole('button', { name: '返回文件列表', exact: true }).click();
+  await checkDiffSize(diff, !desktop);
+  await screenshot(page, info, 'git-commit-file-diff', 'initial');
+  await diff.locator('.ant-modal-close').click();
+  await expect(diff).toBeHidden();
   await expect(drawer.locator('.git-commit-file')).toHaveCount(4);
   await drawer.getByRole('button', { name: '返回提交记录', exact: true }).click();
   await expect(drawer.locator('.git-history-row')).toHaveCount(6);
