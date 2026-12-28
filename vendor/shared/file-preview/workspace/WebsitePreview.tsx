@@ -24,6 +24,7 @@ export function WebsitePreview(props: {
   return <section className="pm-browser website-preview-browser" aria-label={uiText('client.workspaceActions.webPreview')}>
     <BrowserResourcesContext.Provider value={browser.resources}>
     <BrowserContents {...browser} embedded language={guiLanguage()} open={props.active && !props.resizing}
+      suspendMedia={!props.active}
       Surface={ResourceBrowserSurface} fullscreen={props.expanded} toggleFullscreen={props.toggleExpanded}
       onClose={props.onClose} onCloseTab={id => browser.onCloseTab(id,
         browser.tabs.length === 1 ? props.onClose : undefined)}

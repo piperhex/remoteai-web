@@ -1,5 +1,10 @@
 import { expect, test } from '@playwright/test';
 import { longPress } from '../../desktop/e2e/project-browser-touch';
+import { verifyBrowserMedia } from '../../../shared/testing/browserMedia.mts';
+
+test('web browser media pauses on dismissal and releases on close', async ({ page }, info) => {
+  await verifyBrowserMedia(page, info, 'e2e/browser-tabs-harness.html');
+});
 
 for (const dark of [false, true]) {
   test(`web desktop ${dark ? 'dark narrow' : 'light wide'} browser tab actions`, async ({ page }, info) => {

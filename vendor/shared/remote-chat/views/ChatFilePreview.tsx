@@ -25,6 +25,7 @@ import { ChatDownloadFile, isDownloadOnlyFile } from './ChatDownloadFile';
 import { ChatFileContext } from './ChatFileLink';
 import { filePreviewError } from '../fileErrors';
 import { filePreviewKind } from '../../file-preview/kinds';
+import { usePreviewPlayer } from '../../browser/media';
 import { ChatPdfBrowser } from './ChatPdfBrowser';
 import { ChatWorkbookPreview } from './ChatWorkbookPreview';
 import { ChatPresentationPreview } from './ChatPresentationPreview';
@@ -99,8 +100,9 @@ export function TextFile({ path, context, line, source: controlledSource, worksp
     ? <ChatFileContext.Provider value={{ ...context, basePath: result.path }}>{preview}</ChatFileContext.Provider>
     : preview}</>;
 }
-function VideoFile({ path, context }: { path: string; context: FilePreviewContext }) {
+function VideoFile({ path, context, active }: { path: string; context: FilePreviewContext; active: boolean }) {
   useLanguage();
+  const player = usePreviewPlayer(!active);
   const [url, setUrl] = useState('');
   const [progress, setProgress] = useState(0);
   const [error, setError] = useState('');
@@ -122,7 +124,7 @@ function VideoFile({ path, context }: { path: string; context: FilePreviewContex
   }, [context.client, context.threadId, context.ready, path]);
   if (error) return <p role="status" className="chat-error">{displayError(error)}</p>;
   if (!url) return <p role="status" className="chat-muted">{t("client.chat.preparingVideo")} {progress}%</p>;
-  return <video controls playsInline src={url} style={{ width: '100%', maxHeight: '60dvh' }}
+  return <video {...player} controls playsInline src={url} style={{ width: '100%', maxHeight: '60dvh' }}
     onError={() => setError(t("client.chat.yourBrowserCannotPlayThisFormatDownloadTheVideoTo"))} />;
 }
 export function ChatFilePreviewContent({ path, line, context, active = true, showDownload = true, source, mobile }: {
@@ -149,7 +151,7 @@ export function ChatFilePreviewContent({ path, line, context, active = true, sho
       {showDownload && !hasDocumentToolbar && (localImageSource(path) ? <ImageFileDownload path={path} />
         : <FileDownloadButton path={path} context={context} />)}
       {image ? <ChatImage source={path} description={t("client.projectBrowser.filePreview")} />
-      : isVideoPath(path) ? <VideoFile path={path} context={context} />
+      : isVideoPath(path) ? <VideoFile path={path} context={context} active={active} />
         : <TextFile key={path} path={path} context={context} line={line} source={source} mobile={mobile}
             showDownload={showDownload} />}</div>
   </ChatFileContext.Provider>;
