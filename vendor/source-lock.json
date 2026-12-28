@@ -1,9 +1,9 @@
 {
   "repository": "https://github.com/piperhex/remoteai",
-  "revision": "e4a20a6d6ee37fbfd6304327f6f19d4cc67d3e52",
+  "revision": "5a3b6f92a141237feb4fe94e8ff84acf03b07675",
   "sharedSource": {
     "repository": "https://github.com/piperhex/remoteai-shared",
-    "revision": "291670473073c8d51c222b17d2101c3a5f4285df"
+    "revision": "9ccd5e68aac17744da7297ed80144109f52fc5bd"
   },
   "retainedDesktopSources": {
     "repository": "https://github.com/piperhex/remoteai",
@@ -15,7 +15,7 @@
   },
   "nativeSource": {
     "repository": "https://github.com/piperhex/remoteai-native.git",
-    "revision": "a213c39beb47ad36b99d9340b643f0af1f08c93b"
+    "revision": "bc54bb4eb257ccc57d8fc6151848023fd9e5b7b9"
   },
   "i18n": "https://github.com/piperhex/remoteai-i18n/releases/download/i18n-v0.1.185/remoteai-i18n-0.1.185.tgz",
   "workbookEditor": {
@@ -1871,7 +1871,7 @@
     "shared/browser/browserPage.css": "4bf914a8723da1543a1963e58c051daad547f5eb0979110e41d3bae406288cf5",
     "shared/browser/bookmarks/channel.ts": "d86a18bbebc35d1786ed119d05f835a4f109ef867b474069b9fe1622588ce39b",
     "shared/browser/bookmarks/store.ts": "c9501be61d70ff74e07d2f89a79c25fa807cb1bead8a307b208ff6643202403e",
-    "shared/browser/bookmarks/useBrowserBookmarks.tsx": "7d9add68f77b33b186d4453a33e4d5810a5471a8a535a04043706abdb6225fae",
+    "shared/browser/bookmarks/useBrowserBookmarks.tsx": "9e815b6e627b9b9647121629b18fb5c005bcd9920921b2bcc9900ed49127f975",
     "shared/browser/bookmarks/model.ts": "1edefc05a39f73cbddd690ceefc469895e4e9456f2141264a8d8ea97d9dae0d8",
     "shared/browser/bookmarks/BookmarkBar.tsx": "9cc4af307c95ebb84b8758e5a5dbd73fac66924a0aaf1b9c115770489c26af3d",
     "shared/browser/bookmarks/BookmarkEditor.tsx": "32ac60ae4f767561d84b06cdf97b2391055c1ed0ceb16d5bcac3141be895c0d0",
@@ -2237,7 +2237,7 @@
     "shared/accounts/useClaudeAccounts.ts": "af4de52f2253f754a877fc24afa30f893618066ccc1cb71b24ac79378be783c6",
     "apps/desktop/e2e/terminal-host.ts": "fd49b3c05652452fef80838dffd9156c01de4b89389675970844cc6c84c281b0",
     "shared/remote-chat/useTerminalListRefresh.ts": "459c93f89c07749aa2ef5b69089e9b61ac31fa7864eb415dcd5723c70e804885",
-    "shared/browser/LocalFileSurface.tsx": "2e693cd08126d2a113f893a0b5d6010d67c51675e2b60e0b35fc75c583d7e445",
+    "shared/browser/LocalFileSurface.tsx": "79dce585170d6e0f33292dd2109dcf85f5783b7b6028395f22f9af12426ba9fe",
     "shared/downloads/fileIcon.ts": "0b9533a4aa03fbe759bdb7d4ad27b489ba47bd102ec577eafddfc3a059464cc6",
     "shared/browser/extensions/optionsPage.ts": "e078b9844c0c7fa3357e843abfdf57067bdde2c58f8e01612854d18b688442b8",
     "shared/browser/extensions/useExtensionOptions.ts": "cf2aeefb31b1784b501bdd7747868e522635a9892b4176365d129d1eb30816aa",
