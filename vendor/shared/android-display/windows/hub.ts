@@ -1,4 +1,4 @@
-import type { AndroidClient, HostState } from '../protocol';
+import { installingAdb, type AndroidClient, type HostState } from '../protocol';
 import { randomUUID } from '../../crypto/randomUUID';
 import { HostChannel, type Request } from './channel';
 import { Gateway, updateSessions, type Change } from './gateway';
@@ -7,6 +7,7 @@ import { failure, initialSnapshot, MAIN, type Action, type Dock, type Driver, ty
   type Port, type Snapshot, type UserAction } from './types';
 
 const POLL_MS = 5000;
+const INSTALL_POLL_MS = 1000;
 const PREPARE_MS = 14_000;
 const DRAG_MS = 85_000;
 const RECENT_DRAGS = 32;
@@ -209,9 +210,14 @@ export class WorkspaceHub implements Port {
 
   private tick = () => {
     if (this.polling || !this.visibleIds.size) return;
+    window.clearTimeout(this.pollTimer);
     this.polling = this.poll().finally(() => {
       this.polling = undefined;
-      if (this.refreshOnce) { this.refreshOnce = false; this.tick(); }
+      if (this.refreshOnce) { this.refreshOnce = false; this.tick(); return; }
+      if (!this.visibleIds.size) return;
+      const installing = installingAdb(this.state.host.adbInstall)
+        && this.state.error === 'client.androidDisplay.adbMissing';
+      this.pollTimer = window.setTimeout(this.tick, installing ? INSTALL_POLL_MS : POLL_MS);
     });
   };
 
@@ -221,15 +227,15 @@ export class WorkspaceHub implements Port {
   };
 
   private shown(id: string, value: boolean) {
+    const wasVisible = this.visibleIds.size > 0;
     if (value) this.visibleIds.add(id);
     else this.visibleIds.delete(id);
     if (!this.visibleIds.size) {
-      window.clearInterval(this.pollTimer);
+      window.clearTimeout(this.pollTimer);
       this.pollTimer = undefined;
       this.revision++;
       queueMicrotask(() => this.cleanup());
-    } else if (!this.pollTimer) {
-      this.pollTimer = window.setInterval(this.tick, POLL_MS);
+    } else if (!wasVisible) {
       queueMicrotask(() => { if (this.visibleIds.size) this.refresh(); });
     }
   }

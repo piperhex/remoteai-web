@@ -23,7 +23,19 @@ export interface DisplayConfig extends Size {
 export interface Session {
   id: string; serial: string; app: AndroidApp; displayId: number; config: DisplayConfig; connected: boolean;
 }
-export interface HostState { devices: AndroidDevice[]; sessions: Session[]; deviceError?: string | null }
+export type AdbInstall = 'available' | 'downloading' | 'installing'
+  | 'downloadFailed' | 'verificationFailed' | 'installFailed';
+export interface HostState {
+  devices: AndroidDevice[];
+  sessions: Session[];
+  deviceError?: string | null;
+  /** Omitted on older hosts, unsupported platforms and computers with ADB already installed. */
+  adbInstall?: AdbInstall;
+}
+
+export function installingAdb(status?: AdbInstall) {
+  return status === 'downloading' || status === 'installing';
+}
 export interface Binding { id: string; binding: string }
 export interface Reader extends Binding { sequence: number }
 export interface Point extends Size { x: number; y: number }
@@ -41,6 +53,7 @@ export type DeviceAction =
 
 export type DisplayRequest =
   | { action: 'state' }
+  | { action: 'installAdb' }
   | { action: 'apps'; serial: string; offset: number; refresh: boolean }
   | { action: 'beginInstall'; serial: string; user: number; size: number }
   | { action: 'writeInstall'; upload: string; offset: number; data: string }

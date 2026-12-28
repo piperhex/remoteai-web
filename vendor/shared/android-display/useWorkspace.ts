@@ -235,7 +235,7 @@ export function useWorkspace(scope: string, source?: AndroidClient, options?: Wi
   const hostError = state.error ? problem(state.error) : undefined;
   return { visible, client, device, devices: host.devices, serial, tabs, running, active, choose, select, open, close,
     port, layout, detached, preview, incoming, outgoing, window, sessions: host.sessions, closing, failure,
-    scope, target, configFor, resizeToFit, prefs, catalog,
+    scope, target, configFor, resizeToFit, prefs, catalog, adbInstall: host.adbInstall,
     busy: !!busy || !!layout.pending, opening: busy === true ? undefined : busy,
     refresh, loading: !!client && loading, error: error ?? hostError ?? catalog.error };
 }

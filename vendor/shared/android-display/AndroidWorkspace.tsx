@@ -12,6 +12,7 @@ import type { WindowOptions } from './windows/usePort';
 import { useWorkspace, type Target, type Workspace } from './useWorkspace';
 import { AppIcon, Applications } from './Applications';
 import { DeviceManager, Devices } from './Devices';
+import { AdbSetup } from './AdbSetup';
 import { AppInfo, DisplaySettings } from './Dialogs';
 import { Player, useFullscreen } from './Player';
 import { label, recall, save } from './model';
@@ -121,6 +122,7 @@ export default function AndroidWorkspace(props: WorkspaceProps) {
     '--metadata': token.fontSizeSM + 'px', '--selected': token.controlItemBgActive,
     '--hover': token.controlItemBgHover, '--accent': token.colorPrimary, fontSize: token.fontSize } as CSSProperties;
   const manage = () => setDevices(true);
+  const setup = !ws.detached && ws.error === 'adbMissing' && ws.port && ws.adbInstall;
   return <section ref={pane.root} className={styles.page} style={palette} aria-label={label('title')}>
     {!ws.detached && <aside className={styles.sidebar} hidden={pane.collapsed}>
       <header className={styles.head}>
@@ -149,14 +151,17 @@ export default function AndroidWorkspace(props: WorkspaceProps) {
           <X />
         </button>
       </div>}
-      {ws.error && <div className={styles.warning} role="alert">
+      {ws.error && !setup && <div className={styles.warning} role="alert">
         <AlertTriangle size="1.25em" aria-hidden="true" />
         <span>{label(ws.error)}</span>
         <Button size="small" onClick={ws.refresh} aria-label={label('retry')}>{label('retry')}</Button>
       </div>}
+      {setup && ws.port && <AdbSetup key={ws.scope} status={setup} port={ws.port} refresh={ws.refresh}
+        computer={props.hostName || t('client.composer.thisComputer')} compact={!!ws.active} />}
       {ws.active && ws.client ? <Player key={ws.active.id} client={ws.client} workspace={ws} session={ws.active}
         screen={screen} settings={setSettings} preview={preview} />
-        : ws.detached ? <Waiting ws={ws} image={preview} /> : <Empty ws={ws} source={props.source} manage={manage} />}
+        : ws.detached ? <Waiting ws={ws} image={preview} />
+          : !setup && <Empty ws={ws} source={props.source} manage={manage} />}
       {ws.active && ws.opening && <div role="status" className={styles.notice}>
         <Spin size="small" />{label('start', { app: ws.opening.name })}
       </div>}

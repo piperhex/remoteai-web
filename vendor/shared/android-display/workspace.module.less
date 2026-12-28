@@ -138,7 +138,7 @@
 }
 
 // The desktop dark theme sets scrollbar-color on every element. A non-auto value hides Chromium's custom thumb.
-.sidebar .list[role='list'], .strip .tabs[role='tablist'], .stage .area[data-zoom],
+.sidebar .list[role='list'], .strip .tabs[role='tablist'], .stage .area[data-zoom], .page .main .setup,
 :global(:root .ant-modal) .manage {
   .thread-scrollbar(var(--app-muted, var(--muted)));
 }
@@ -412,6 +412,51 @@
   > strong { font-size: var(--title); font-weight: 600; color: var(--app-ink); }
 }
 .empty { flex: 1; min-height: 0; }
+.setup {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  overflow-wrap: anywhere;
+  .empty { margin-block: auto; min-width: 0; align-self: flex-start; text-wrap: balance; }
+  &[data-compact=true] {
+    flex: none;
+    max-height: 45%;
+    border-bottom: 1px solid var(--app-border);
+    .empty { gap: 6px; padding: 10px; }
+  }
+}
+.setupActions {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 4px;
+  max-width: 100%;
+  :global(.ant-btn) {
+    height: auto;
+    min-height: 2.2em;
+    max-width: 100%;
+    white-space: normal;
+    &[aria-busy=true]:disabled {
+      opacity: 1;
+      background: var(--selected);
+      color: var(--app-ink);
+      border-color: transparent;
+      cursor: progress;
+    }
+  }
+}
+.setupError { color: var(--app-danger, var(--app-ink)); }
+.setup a.setupTerms {
+  max-width: min(400px, 100%);
+  font-size: var(--metadata);
+  color: var(--app-muted);
+  text-decoration: underline;
+  text-underline-offset: .2em;
+  &:hover, &:focus-visible { color: var(--accent); }
+}
 .overlay { position: absolute; inset: 0; }
 .illustration {
   display: grid;

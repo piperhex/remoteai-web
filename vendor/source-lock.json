@@ -1,9 +1,9 @@
 {
   "repository": "https://github.com/piperhex/remoteai",
-  "revision": "c61f01e55e015a152214545bdc30ba218b7feddd",
+  "revision": "d7c39ca3f92b5664bda867c26c1471627ce31562",
   "sharedSource": {
     "repository": "https://github.com/piperhex/remoteai-shared",
-    "revision": "676f92a91ad3e3741db28463bc6a274bc39ae162"
+    "revision": "8e79b709f0b19496d3fcad16e2b943fc12f60b1a"
   },
   "retainedTestSources": {
     "repository": "https://github.com/piperhex/remoteai",
@@ -24,7 +24,7 @@
     "repository": "https://github.com/piperhex/remoteai-native.git",
     "revision": "d8c8ad33df4d402566d20d8fa638f01e4414e510"
   },
-  "i18n": "https://github.com/piperhex/remoteai-i18n/releases/download/i18n-v0.1.183/remoteai-i18n-0.1.183.tgz",
+  "i18n": "https://github.com/piperhex/remoteai-i18n/releases/download/i18n-v0.1.185/remoteai-i18n-0.1.185.tgz",
   "workbookEditor": {
     "repository": "https://github.com/ChristopherVR/ooxml",
     "revision": "5c3f4679af5e9db3f513748c191b3885b686f2c5",
@@ -2781,15 +2781,15 @@
     "shared/appearance/SettingsSearch.module.less": "07f538c4633ffee1cf23909a8e2b177c31730cc8ade3884df9e139b7155ea2f2",
     "shared/conversation/ProxyTransportSettings.tsx": "84da1e1281d4898a85d8f4264dedce903c3332a42fb34e8c05797581b8f0c351",
     "shared/conversation/ProxyTransportSettings.module.less": "372241d300efee94323ca2e110ffa67f25b68b734dfb7cb72dcb701edd548325",
-    "shared/android-display/protocol.ts": "4a01c45d6e7883427127bc6c9b7abfdcaef1f56b8efeb355ac53ea60b84b0902",
-    "shared/android-display/AndroidWorkspace.tsx": "57c6b330b4fe17c652cb2c046d64a1e7e8fff6d7bb1c5c895ec9d6bc1c6267b8",
-    "shared/android-display/useWorkspace.ts": "f2ae9728b4cc6f8504d8972b749c0f8ef4de0320065a7c7797664e001b893952",
+    "shared/android-display/protocol.ts": "69519b4431f287b3629c3247a31842a6d87bf97e98ef3d3e83a9227eba46cddc",
+    "shared/android-display/AndroidWorkspace.tsx": "cf28a23a3f4d350f9b6df7b863b543c782bc039e8381473601df37d446574c71",
+    "shared/android-display/useWorkspace.ts": "ff1e23721cb873dc46510b9e9103486a9eb7f2ac5b7bc33085aced713879b283",
     "shared/android-display/Applications.tsx": "2a6e42e236ac546a16ab2421f0cd6815ff7c48833404eeacdd179caafb4b4dee",
     "shared/android-display/Devices.tsx": "d62596f09a28c4953b7980f24a0365a0e52f149f6a4c5ed33e58d6d6d9c7b627",
     "shared/android-display/Dialogs.tsx": "c53c1c4b548bdf86f74eef33f11599a3144e4d88e5d07c18541d5bde7dc5328d",
     "shared/android-display/Player.tsx": "36ecbc81dc86393b4d21ceec31576e6d8d8c8193fdec4f47abe4c9cb446ea72e",
     "shared/android-display/model.ts": "6d3c9069bc82e17ac33c9a90f6afb0c10ab1d136d07d12b2d476992d09f1faaf",
-    "shared/android-display/workspace.module.less": "d329cb5ee4f5bc01a9e82344b52fd8373337ab25c3e52226d817b8173b38100b",
+    "shared/android-display/workspace.module.less": "3b2f9656bf2332061f07610d1111ceea64ef65deb60f7cd5a153c4259f279d2d",
     "shared/android-display/media.ts": "893fc51df80ad09bd73f9fe40c9182efaee2c507296817d7332f7f350a495b96",
     "shared/android-display/Toolbar.tsx": "295a4f6f2c4a9873350000a5951adef308641353174b6ca70cc321a062daeb08",
     "shared/android-display/useVideo.ts": "656c6756f70db192ba73e2a99b5f5a2c1a3bddaaa38c742418f0c39f67d09703",
@@ -2805,7 +2805,7 @@
     "shared/android-display/windows/useTabDrag.ts": "e540a3c08c0ace0135f8839a73894808c6ae8870d519171b73a93a0114c6c504",
     "shared/android-display/windows/tabs.module.less": "89352bc9e6af001b9edbc4a2dbb709370df0b950749e876a9a9c7d3668629b62",
     "shared/android-display/windows/browser.ts": "5f58cc5aa453c9f69361be78e89e95db73d3e335041745a75ea3e04b3ed8c467",
-    "shared/android-display/windows/hub.ts": "cc0a82c55af5fafd7cf5db2264c700fe6c2f8e98f66e2619d98db79c026c78d7",
+    "shared/android-display/windows/hub.ts": "475b2b22c92dcfa3eb42ae6e0a60bc36ee527e7b0c0b678317d02ac2b330005e",
     "shared/android-display/windows/gateway.ts": "e1529f4eb05a2fe3d522884bf7b7f58a6e2c803c4586d540f3d576b13ed439cd",
     "shared/android-display/windows/order.ts": "ee952b460f77fd5a275a44b061251db3856c188e56de1ecbab8522b87490512f",
     "shared/notes/reading.css": "a7d7900e25158c6eaac603ac6201d37ce0c85ccf85000b905e3b5dda61409d08",
@@ -2981,6 +2981,7 @@
     "shared/webhooks/ProjectPicker.tsx": "f95668fd32f4ab45f09f54ee4a8255804a789307ad1b69196d46fab7ecc7b5be",
     "shared/conversation/guiAgentSelection.ts": "33b26faf50631e3b91eee5abfc3664f8d4b860e1591b77fe8a0d18131fc385e0",
     "shared/conversation/remote/AgentProjectRequest.tsx": "49c6fbdb5832a72c45ade84b3a95b894f460a0a51ae7719360d4cf0ad1e1b616",
-    "shared/conversation/GuiComputerOption.tsx": "124f68ff00f0a885ed5b8f92d387a29f8d94a9478069eaeec1cd49428e6290fa"
+    "shared/conversation/GuiComputerOption.tsx": "124f68ff00f0a885ed5b8f92d387a29f8d94a9478069eaeec1cd49428e6290fa",
+    "shared/android-display/AdbSetup.tsx": "9e11dc627a8f372690e2873c41c1cfe5bea31df860f0dd6992205f8b56f17c6f"
   }
 }
