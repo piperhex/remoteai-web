@@ -1,9 +1,9 @@
 {
   "repository": "https://github.com/piperhex/remoteai",
-  "revision": "3162374581c4e3f7733b7a04a708469e714ad21e",
+  "revision": "87d268ee599ddc9c849b207a118153a3b59c80db",
   "sharedSource": {
     "repository": "https://github.com/piperhex/remoteai-shared",
-    "revision": "6eed26a658f3447394aa55dbf36916fd617c3cf4"
+    "revision": "e93261b0161cb04b4e97b3933cfa9470077186a8"
   },
   "retainedDesktopSources": {
     "repository": "https://github.com/piperhex/remoteai",
@@ -287,7 +287,7 @@
     "shared/remote-chat/projectFiles.ts": "0cd63f4bef4a576a0111fd0c62fa098c50d744271e7d4c7d1f8dc8b4c1166157",
     "shared/downloads/downloadFeedback.ts": "da8883d818c088fd1176029d752f6fef412288c2463b17c027f083eeb77df926",
     "shared/remote-chat/downloadConnection.ts": "45b0462d9e4e1de74e957b99de30954eaba8503a0f40f962773a0a1d083038d4",
-    "shared/downloads/DownloadCard.tsx": "3a8f502dbf8fbb1410de0b85a3aadb61e66cfa1aa5b6540650afe8961dfc4a7f",
+    "shared/downloads/DownloadCard.tsx": "bec4de2c80cf8f8dd34693cd4b1bc450e9bf3da7e992bc49365be724e01062b7",
     "shared/downloads/useDownloadTasks.ts": "d6d8c8a2af3fa464cfc0ad57b3c7fd4e1083fafb371d9a4f4e1093a7e2c1a6d0",
     "shared/downloads/useDownloadSelection.ts": "85a34983a2371d5442d4a90b70f7b4ee960e221a5b3a416cdb80d0f4acdb49e4",
     "shared/downloads/DownloadBatchActions.tsx": "30ff92f017fac14e6560d7ebb4737e708caa11343701402d46f157385e030502",
@@ -889,7 +889,7 @@
     "shared/downloads/downloadFeedback.css": "8fca1dd3b0a47b343d0c02737604f3e19c1ec0401372f14adef5dca86fda6798",
     "shared/downloads/completion.ts": "c03036cb7b980d50d699ab4187f27ac3646161cc2ad9d9d1a0550995c04354b3",
     "shared/downloads/removeDownloads.ts": "e93bc8793a58c29c2d9a0e69562fb2d66866a2f03f02fcc04d50d5725439d2cd",
-    "shared/downloads/desktop/DownloadTaskItem.tsx": "682bfde53c64a6634dd3dac466aa378e6078f19b296c1adf1dd000b0eeb6e4d1",
+    "shared/downloads/desktop/DownloadTaskItem.tsx": "2575efdc1228204a19c630f46aa00288013e8693f4a847367ea7dfe3a6870267",
     "shared/downloads/desktop/downloadPresentation.ts": "fb56b4bac1a194422488d96688fde6b36aecf6a0c9340b4510a9bfe4d3965625",
     "shared/downloads/desktop/workspace.css": "54d52c582895eb7c729c26fa8037966746844782dbc52c917012175dae27d495",
     "shared/downloads/desktop/taskItems.css": "f23ff8abfccf0ff959b47e5d8a0b896a1a5f4a62f2903c48bc8e364424e88269",

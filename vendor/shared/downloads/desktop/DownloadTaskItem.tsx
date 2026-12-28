@@ -5,7 +5,7 @@ import { displayError } from '../../localization/browserClient';
 import { DownloadOpenButton } from './DownloadOpenButton';
 import { exportTitleKey } from '../exportSource';
 import type { DownloadOperation, DownloadTask } from '../types';
-import { formatBytes } from '../DownloadCard';
+import { downloadConnectionHint, formatBytes } from '../DownloadCard';
 import { canShareDownload } from '../shareDownload';
 import { downloadCompletionDetails } from '../completion';
 import { downloadManager } from '../manager';
@@ -54,12 +54,11 @@ function TaskSelection({ task, selected, busy, toggle, text }: DownloadItemProps
 }
 
 function TaskNotice({ task, connected, text }: DownloadItemProps) {
+  const hint = !connected && !isDownloadReady(task) && downloadConnectionHint(task);
   return <>
     {task.message && task.status !== 'completed' && <p role="status" className="dw-notice">
       {displayError(task.message)}</p>}
-    {!connected && !isDownloadReady(task) && <p className="dw-notice">
-      {text(task.browser ? 'client.downloads.browser.unavailable' : task.source.attachment ? 'client.lounge.fileUnavailable'
-        : 'client.downloads.reconnectToTheOriginalComputerToResume')}</p>}
+    {hint && <p className="dw-notice">{text(hint)}</p>}
   </>;
 }
 

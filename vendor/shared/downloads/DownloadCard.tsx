@@ -14,6 +14,15 @@ export function formatBytes(value: number) {
   if (value < 1024 * 1024) return `${(value / 1024).toFixed(1)} KB`;
   return `${(value / (1024 * 1024)).toFixed(1)} MB`;
 }
+
+/** A restored browser task may already carry the same guidance as its disconnected state. */
+export function downloadConnectionHint(task: DownloadTask) {
+  const key = task.browser || task.website ? 'client.downloads.browser.unavailable'
+    : task.source.attachment ? 'client.lounge.fileUnavailable'
+    : 'client.downloads.reconnectToTheOriginalComputerToResume';
+  return task.message === key ? undefined : key;
+}
+
 const STATUS = { queued: "client.downloads.queued", preparing: "client.downloads.preparingAndCheckingTheFile", downloading: "client.downloads.downloading.e2fc57", verifying: "client.downloads.verifying",
   ready: "client.downloads.readyToSave", saving: "client.downloads.saving", paused: "client.downloads.paused", completed: "client.chat.completed", failed: "client.downloads.downloadFailed" };
 
@@ -26,6 +35,7 @@ export function DownloadCard({ task, busy, connected, action, open, share, remov
 }) {
   const running = ['downloading', 'queued', 'preparing', 'verifying'].includes(task.status);
   const completed = ['completed', 'ready', 'saving'].includes(task.status);
+  const hint = !connected && !completed && downloadConnectionHint(task);
   const titleKey = completed && exportTitleKey(task.source);
   const completion = completed ? downloadCompletionDetails(task, text) : undefined;
   const label = task.browser?.awaitingConfirmation ? 'client.downloads.keep'
@@ -50,9 +60,7 @@ export function DownloadCard({ task, busy, connected, action, open, share, remov
     {completion?.summary && <p className="download-completion">{completion.summary}</p>}
     {task.message && task.status !== 'completed' && <p role="status" className="download-notice">
       {displayError(task.message)}</p>}
-    {!connected && !completed && <p className="download-notice">{text(task.browser || task.website
-      ? 'client.downloads.browser.unavailable' : task.source.attachment
-      ? 'client.lounge.fileUnavailable' : 'client.downloads.reconnectToTheOriginalComputerToResume')}</p>}
+    {hint && <p className="download-notice">{text(hint)}</p>}
     <div className="download-actions">
       {compact ? deleteButton : openButton}
       {completed && !task.sync && !task.browser && share && canShareDownload(task) &&
