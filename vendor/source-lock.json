@@ -3,7 +3,7 @@
   "revision": "87d268ee599ddc9c849b207a118153a3b59c80db",
   "sharedSource": {
     "repository": "https://github.com/piperhex/remoteai-shared",
-    "revision": "e93261b0161cb04b4e97b3933cfa9470077186a8"
+    "revision": "5836523b8425b2f39c668dad80ab6dde77714d5b"
   },
   "retainedDesktopSources": {
     "repository": "https://github.com/piperhex/remoteai",
@@ -594,7 +594,7 @@
     "shared/file-preview/PdfToolbar.tsx": "4d2837b03f7bb3da16a6cf7d1a3acd1bc98ce118bcd17ac1aeab3f1ce7be991e",
     "shared/file-preview/pdfLayout.ts": "1fbfb74a6e848ef97cd91ee4da41eebc6e46c4141dfd36b26ef910a457939bf5",
     "shared/file-preview/usePdfDocument.ts": "76c8ac947328f96d911a16db3b431d5d0d58b8231e40e1b9e9328ecff989f87c",
-    "shared/file-preview/usePdfViewport.ts": "4eceb937b850b686dd7537d46716b9d74aab7b0456ffe5dc04286d40a01f06f1",
+    "shared/file-preview/usePdfViewport.ts": "b71f51c325ccd157438cb53edac9977410a0911345ff27b47a4109a38253777e",
     "shared/file-preview/usePdfZoom.ts": "f42d05a2e9bf8b2786b8b2513c59fe7433a31354a4ab5ac979fda645f430b5ac",
     "shared/file-preview/usePdfTheme.ts": "c10b6b0b1eddb7d1a02033967bc5094c0559958a06244fd7edda64bcb4210e54",
     "shared/file-preview/pdfPreview.css": "cdce014c56714a31734b84c3c8d03f02046fd10732874e9f48c5b7f549922cc8",
