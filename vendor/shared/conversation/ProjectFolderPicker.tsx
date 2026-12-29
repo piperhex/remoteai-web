@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties, type RefObject } from 'react';
 import { Grid, Input, Popover, theme, type InputRef } from 'antd';
-import { Check, Folder, Plus, Search, X } from 'lucide-react';
+import { Check, Folder, GitBranchPlus, Plus, Search, X } from 'lucide-react';
 import { uiText } from "../localization/uiText";
 import { folderName, type SavedProject } from './projectCatalog';
 import { distinctProjectPaths, projectDisplayPath, projectIdentity } from '../chat/projectPaths';
@@ -11,7 +11,7 @@ interface Props {
   onChange: (cwd: string) => void; onAdd: () => void; addLabel: string;
   onOpen?: () => void; onClear?: () => void; loading?: boolean; error?: string;
   ariaLabel?: string; triggerRef?: RefObject<HTMLButtonElement>;
-  onBrowse?: () => void;
+  onBrowse?: () => void; onGit?: () => void;
 }
 
 export function ProjectFolderPicker(props: Props) {
@@ -72,6 +72,10 @@ export function ProjectFolderPicker(props: Props) {
       onClick={() => { setExpanded(false); if (browseOnAdd) props.onBrowse?.(); else props.onAdd(); }}>
       <Plus size={20} aria-hidden="true" /><span>{props.addLabel}</span>
     </button>
+    {props.onGit && <button type="button" className={styles.option} disabled={disabled}
+      onClick={() => { setExpanded(false); props.onGit?.(); }}>
+      <GitBranchPlus size={18} aria-hidden="true" /><span>{uiText('client.gitProject.new')}</span>
+    </button>}
     {props.onClear && <button type="button" className={`${styles.option} ${styles.clear}`} disabled={disabled}
       onClick={() => { props.onClear?.(); close(); }}>
       <X size={18} aria-hidden="true" /><span>{uiText("client.projectPicker.workWithoutProject")}</span>

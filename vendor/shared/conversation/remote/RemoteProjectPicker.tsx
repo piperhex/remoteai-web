@@ -8,6 +8,7 @@ import { directoryProject } from '../../remote-chat/projectDirectories';
 import { useCliGui } from '../../cli-gui/context';
 import { remoteProjectChoices } from '../../cli-gui/projectChoices';
 import { ProjectFolderPicker } from '../ProjectFolderPicker';
+import { GitProjectDialog } from '../../git/project/GitProjectDialog';
 
 export function RemoteProjectPicker({ state, controller, active, workspace, deviceId }: {
   state: ChatState; controller: ChatController; active: boolean; deviceId?: string;
@@ -15,6 +16,7 @@ export function RemoteProjectPicker({ state, controller, active, workspace, devi
 }) {
   const [projects, setProjects] = useState<ChatProject[]>([]);
   const [picking, setPicking] = useState(false);
+  const [gitProject, setGitProject] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const mounted = useRef(false);
@@ -25,7 +27,8 @@ export function RemoteProjectPicker({ state, controller, active, workspace, devi
   const cwd = workspace?.cwd ?? state.selected?.cwd ?? state.draftProject?.cwd ?? '';
   const disabled = !active || (workspace ? workspace.disabled : !canSelectProject(state));
   useEffect(() => { mounted.current = true; return () => { mounted.current = false; }; }, []);
-  useEffect(() => { if (disabled) setPicking(false); }, [disabled]);
+  useEffect(() => { if (disabled) { setPicking(false); setGitProject(false); } }, [disabled]);
+  useEffect(() => { setGitProject(false); }, [controller, deviceId]);
   const load = async () => {
     if (pending.current) return;
     pending.current = true; setLoading(true); setError('');
@@ -39,7 +42,7 @@ export function RemoteProjectPicker({ state, controller, active, workspace, devi
       if (mounted.current) setLoading(false);
     }
   };
-  const close = () => { setPicking(false); trigger.current?.focus(); };
+  const close = () => { setPicking(false); setGitProject(false); trigger.current?.focus(); };
   const choose = (project: ChatProject) => { close();
     if (workspace) workspace.choose(project.cwd); else void controller.selectProject(project); };
   const cli = useCliGui();
@@ -48,11 +51,14 @@ export function RemoteProjectPicker({ state, controller, active, workspace, devi
     <ProjectFolderPicker value={cwd} disabled={disabled} triggerRef={trigger}
       ariaLabel={uiText("client.workspaceActions.chooseARemoteProject")} projects={known.map(project => ({ path: project.cwd, name: project.label }))}
       loading={loading} error={error} onOpen={() => void load()}
-      onBrowse={() => setPicking(true)}
+      onBrowse={() => setPicking(true)} onGit={() => setGitProject(true)}
       onChange={path => choose(directoryProject(path))} onAdd={() => setPicking(true)}
       addLabel={uiText("client.conversation.newProject")}
       onClear={workspace ? () => workspace.choose('')
         : state.selected ? undefined : () => { void controller.selectProject(null); }} />
+    {gitProject && !disabled && <GitProjectDialog key={deviceId} cwd={cwd} projects={known}
+      load={remote?.directories ?? controller.loadProjectDirectories} mutate={tools.projectBrowser.mutate}
+      sync={tools.git.sync} close={close} choose={choose} />}
     {picking && !disabled && <ChatProjectPicker cwd={cwd}
       load={remote?.directories ?? controller.loadProjectDirectories}
       mutate={tools.projectBrowser.mutate} projects={known}

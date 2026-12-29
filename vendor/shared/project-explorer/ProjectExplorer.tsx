@@ -28,8 +28,8 @@ export function ProjectExplorer(props: ExplorerProps) {
   const chosen = state.selection && (state.selection.directory || props.mode === 'selectPath')
     ? state.selection.path : state.result?.directory;
   const canChoose = !!chosen && !state.loading && !state.error && !actions.busy && !actions.prompt;
-  const acceptsSelection = props.mode !== 'selectPath' || !selectedFile
-    || props.acceptsFile(state.selection!.name);
+  const acceptsSelection = props.mode !== 'selectPath'
+    || (selectedFile ? props.acceptsFile(state.selection!.name) : !props.fileOnly);
   const browsing = props.mode === 'browse';
   const selectionLabel = t(textKey(props.mode === 'selectPath' ? 'location' : 'selection'));
   const choose = () => {

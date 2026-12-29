@@ -1,5 +1,6 @@
 import { displayError } from '../../localization/browserClient';
-import { Check, ChevronDown, Folder, FolderMinus, Plus } from 'lucide-react';
+import { Check, ChevronDown, Folder, FolderMinus } from 'lucide-react';
+import { GitProjectDialog } from '../../git/project/GitProjectDialog';
 import { t, useLanguage } from '../../localization/browserClient';
 import { AdaptiveSheet } from '../../layout/AdaptiveSheet';
 import { useDesktopLayout } from '../../layout/useDesktopLayout';
@@ -31,7 +32,7 @@ export function ChatProjectSwitch(props: ProjectSwitchProps) {
       className="chat-project-trigger chat-project-files-trigger" />
     {picker.branchPicker && <ChatProjectBranch key={picker.cwd} {...picker.branchPicker} />}
     {picker.screen === 'projects' && !picker.disabled && <AdaptiveSheet open title={t("client.chat.chooseProject")}
-      width={400} onClose={picker.close}>
+      width={400} className="chat-project-selection" onClose={picker.close}>
       <div className="chat-project-choices">
         {picker.loading && <p role="status" className="chat-muted">{t("client.projectBrowser.loading")}</p>}
         {!!picker.error && <div><p role="alert" className="chat-error">{displayError(picker.error)}</p>
@@ -53,9 +54,15 @@ export function ChatProjectSwitch(props: ProjectSwitchProps) {
           </button>)}
         </div>
         <button type="button" className="chat-button chat-project-create" onClick={picker.create}>
-          <Plus size={18} aria-hidden="true" />{t("client.conversation.newProject")}</button>
+          {t("client.conversation.newProject")}</button>
+        <button type="button" className="chat-button chat-project-create chat-project-git" onClick={picker.git}>
+          {t('client.gitProject.new')}</button>
       </div>
     </AdaptiveSheet>}
+    {picker.screen === 'git' && !picker.disabled && <GitProjectDialog mobile cwd={picker.cwd}
+      projects={picker.projects} sync={props.controller.guiTools.git.sync}
+      mutate={props.controller.guiTools.projectBrowser.mutate} load={props.controller.loadProjectDirectories}
+      close={picker.close} choose={picker.choose} />}
     {picker.screen === 'create' && !picker.disabled
       && <ChatProjectPicker cwd={picker.cwd} projects={picker.projects}
         title={t('client.conversation.newProject')}
