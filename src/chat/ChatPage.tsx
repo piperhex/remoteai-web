@@ -47,17 +47,18 @@ import { ConversationSync } from './ConversationSync';
 import { useCompanionPetEnabled } from '../../../../shared/companionPet/preferences';
 import { useBrowserPetShortcut } from '../../../../shared/companionPet/browserShortcut';
 import type { PetComputer } from './WebCompanionPet';
+import type { OpenInboxThread, WebhookDraft } from '../../../../shared/webhooks/reference';
 
 const AndroidWorkspace = lazy(() => import('../../../../shared/android-display/AndroidWorkspace'));
 const DesktopSshPage = lazy(() => import('../discovery/DesktopSshPage'));
 const WebCompanionPet = lazy(() => import('./WebCompanionPet'));
 
-interface ThreadRequest { deviceId: string; threadId: string; requestId: string }
+interface ThreadRequest { deviceId: string; threadId: string; requestId: string; draft?: WebhookDraft }
 type ReportPetComputer = (deviceId: string, computer?: PetComputer) => void;
 type WebSshHost = SshHost & MobileSshHost;
 
 interface Props {
-  inboxThread?: Pick<ThreadRequest, 'deviceId' | 'threadId'>;
+  inboxThread?: Omit<ThreadRequest, 'requestId'>;
   phones?: ChatComputer[]; phone?: ChatComputer;
   focusMode: GuiFocusMode;
   reportChatUnread?: ReportChatUnread;
@@ -115,14 +116,14 @@ export function ChatPage({ session, devices, phones: targets = [], active, openA
       return others.length === previous.length ? previous : others;
     });
   }, []);
-  const openThread = useCallback((id: string, threadId: string) => {
+  const openThread = useCallback<OpenInboxThread>((id, threadId, draft) => {
     setAgentRequest(undefined);
     setSelection(undefined);
-    setRequestedThread({ deviceId: id, threadId, requestId: String(++requestId.current) });
+    setRequestedThread({ deviceId: id, threadId, draft, requestId: String(++requestId.current) });
     setDeviceId(id);
   }, []);
   useEffect(() => {
-    if (inboxThread) openThread(inboxThread.deviceId, inboxThread.threadId);
+    if (inboxThread) openThread(inboxThread.deviceId, inboxThread.threadId, inboxThread.draft);
   }, [inboxThread, openThread]);
   const openPetThread = (id: string, threadId: string) => {
     openThread(id, threadId);

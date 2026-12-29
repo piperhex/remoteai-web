@@ -31,6 +31,7 @@ import { TotpSyncSwitch } from '../../../shared/totp/TotpSyncSwitch';
 import { DownloadCountIcon } from '../../../shared/downloads/DownloadCountIcon';
 import { DiscoveryBackButton, DiscoveryPage } from './discovery/DiscoveryPage';
 import { useWebWebhookClient } from './discovery/useWebWebhookClient';
+import type { WebhookDraft } from '../../../shared/webhooks/reference';
 import { WebhookNotice } from './discovery/WebhookNotice';
 import { inboxBadge, useWebhookPending } from '../../../shared/webhooks/pending';
 import { notifyWebhook, WebhookAlerts } from '../../../shared/webhooks/WebhookAlerts';
@@ -348,7 +349,9 @@ function AppShell() {
   const { page, previousPage, profile, accounts, devices, phones, refreshing, error }
     = useAppSelector((state) => state.data);
   const [desktopDeviceId, setDesktopDeviceId] = useState<string>();
-  const [inboxThread, setInboxThread] = useState<{ scope: string; deviceId: string; threadId: string }>();
+  const [inboxThread, setInboxThread] = useState<{
+    scope: string; deviceId: string; threadId: string; draft?: WebhookDraft;
+  }>();
   useEffect(() => { if (page !== 'chat') setInboxThread(undefined); }, [page]);
   const [settingsSearchHost, setSettingsSearchHost] = useState<HTMLDivElement | null>(null);
   useEffect(() => { setDesktopDeviceId(undefined); }, [page, session?.baseUrl, session?.email]);
@@ -631,8 +634,8 @@ function AppShell() {
           <Suspense fallback={null}>
             <Webhooks key={webhooks.scope} client={webhooks.client} active={page === 'webhooks'}
               mobile={!desktopLayout} onBack={() => dispatch(pageChanged('discover'))}
-              onOpenThread={(deviceId, threadId) => {
-                setInboxThread({ scope: downloadOwner(session), deviceId, threadId });
+              onOpenThread={(deviceId, threadId, draft) => {
+                setInboxThread({ scope: downloadOwner(session), deviceId, threadId, draft });
                 dispatch(pageChanged('chat'));
               }} />
           </Suspense>}

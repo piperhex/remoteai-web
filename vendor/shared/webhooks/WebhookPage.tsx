@@ -1,5 +1,6 @@
 import { useWebhookPreview } from './useWebhookPreview';
 import { WebhookView, type WebhookProps } from './WebhookView';
+import { useWebhookComposer } from './useWebhookDraft';
 
 interface Props extends WebhookProps {
   active?: boolean;
@@ -9,5 +10,7 @@ interface Props extends WebhookProps {
 
 export default function WebhookPage({ openWebsite, ...props }: Props) {
   const preview = useWebhookPreview();
-  return <WebhookView {...props} preview={props.mobile && openWebsite ? { open: openWebsite } : preview} />;
+  const compose = useWebhookComposer(props.client, props.onOpenThread, props.active);
+  return <WebhookView {...props} compose={compose}
+    preview={props.mobile && openWebsite ? { open: openWebsite } : preview} />;
 }

@@ -50,6 +50,8 @@ import { TaskReviewProvider } from '../TaskReviewContext';
 import { ChatRetryProvider } from '../ChatRetryProvider';
 import { ChatQuotesProvider } from './ChatQuotes';
 import { ChatFileReferencesProvider } from '../../chat/ChatFileReferences';
+import { draftProject, type WebhookDraft } from '../../webhooks/reference';
+import { WebhookDraftContext } from '../../webhooks/useWebhookDraft';
 import { ImageAnnotationsProvider } from '../../chat/ImageAnnotations';
 import { ChatDetailsWorkspace } from './ChatDetailsWorkspace';
 import { SideChatWorkspace } from '../../conversation/sideChat/SideChatWorkspace';
@@ -102,7 +104,7 @@ export interface ConnectedChatProps {
   openAccounts?: () => void;
   workspacePage?: { title: string; content: ReactNode; onClose: () => void };
   onWorkspaceChange?: (cwd: string) => void;
-  requestedThread?: { requestId: string; threadId: string };
+  requestedThread?: { requestId: string; threadId: string; draft?: WebhookDraft };
   acceptDownload?: boolean;
   acceptBrowserAnnotation?: boolean;
 }
@@ -161,6 +163,7 @@ function ConnectedChatContent({ agent, chat, device, devices, phones, phone, act
   const handledRequest = useRef<string>();
   useEffect(() => {
     if (!active || !ready || !requestedThread || handledRequest.current === requestedThread.requestId) return;
+    if (requestedThread.draft && (phone || state.sending || cli.state.busy)) return;
     handledRequest.current = requestedThread.requestId;
     cli?.controller.showCodex();
     workspacePage?.onClose();
@@ -168,8 +171,12 @@ function ConnectedChatContent({ agent, chat, device, devices, phones, phone, act
     setPickingDevice(false);
     setDrawer(false);
     if (state.archived || state.search) void controller.list({ archived: false, search: '' });
-    void controller.openRecoveryThread(requestedThread.threadId);
-  }, [active, ready, requestedThread, cli, workspacePage, state.archived, state.search, controller]);
+    if (requestedThread.draft && !requestedThread.threadId) {
+      cli.controller.newConversation(requestedThread.draft.cwd);
+      controller.back(draftProject(requestedThread.draft.cwd));
+    } else void controller.openRecoveryThread(requestedThread.threadId);
+  }, [active, ready, requestedThread, cli, workspacePage, state.archived, state.search, controller,
+    phone, state.sending]);
   const hasAccountPicker = !agent && (desktop || Boolean(renderSidebar));
   const accounts = useGuiAccounts(controller.guiAccounts, hasAccountPicker && ready && active && foreground);
   const usageSnapshot = useVisibleChatUsage(controller.readUsage, active && foreground && ready,
@@ -283,6 +290,7 @@ function ConnectedChatContent({ agent, chat, device, devices, phones, phone, act
       selected={hub.id} active={active && !workspacePage} enabled={showDesktopDiffs}>
     {showDesktopDiffs && hub.sideChat && <SideChatWorkspace {...hub.sideChat}
       readClipboardImages={readClipboardImages} nativeFileDrop={nativeFileDrop} />}
+    <WebhookDraftContext.Provider value={phone ? undefined : requestedThread?.draft}>
     <ChatFileReferencesProvider>
     <ChatQuotesProvider scope={hub.draftScope ?? hub.id} sending={hub.composer.sending}
     enabled={(conversationActive || !!acceptBrowserAnnotation) && !hub.archived}>
@@ -395,7 +403,7 @@ function ConnectedChatContent({ agent, chat, device, devices, phones, phone, act
     {pickingDevice && <ChatDevices agentHub phones={phones} phone={phone} localSystem={localSystem}
       chooseLocal={chooseLocal} devices={devices} onClose={() => setPickingDevice(false)}
       refresh={deviceRefresh} choose={(id, target) => { chooseDevice(id, target); setPickingDevice(false); }} />}</>}
-  </ChatQuotesProvider></ChatFileReferencesProvider>
+  </ChatQuotesProvider></ChatFileReferencesProvider></WebhookDraftContext.Provider>
   </ChatDetailsWorkspace></ImageAnnotationsProvider></ChatBrowserProvider>
   </ChatFileContext.Provider></ChatAttachmentMetadata></ChatImageContext.Provider></ImageAiContext.Provider>
   </ChatUsageContext.Provider></ProcessDetailsContext.Provider></ToolDetailsContext.Provider>;

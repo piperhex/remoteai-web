@@ -17,6 +17,7 @@ import { withImageFileType } from '../../chat/draftImages';
 import { useComposerPaste } from './useComposerPaste';
 import { fileDropError, useFileDrop } from '../../chat/useFileDrop';
 import { useComposerFileReferences } from '../../chat/ChatFileReferences';
+import { useReceiveWebhookDraft } from '../../webhooks/useWebhookDraft';
 import { useDownloadedFileReceiver } from '../../chat/DownloadedFileContext';
 import { useComposerImageAnnotations } from '../../chat/ImageAnnotations';
 
@@ -96,6 +97,13 @@ export function useComposerState(props: ComposerProps, external = false) {
     || (goalMode.enabled && running) || (action === 'send' && !hasContent));
   useEffect(() => { if (active && ready && threadId) void goals?.load(threadId); }, [goals, threadId, active, ready]);
   useEffect(() => { setError(''); }, [threadId]);
+  useReceiveWebhookDraft({
+    active: active && !disabled && !busy && !external,
+    threadId, cwd: props.cwd,
+    add: file => attachments.addDownloadedFile(file, props.annotationMode ?? 'relay'),
+    failed: () => setError(t('client.webhooks.draftFailed')),
+    focus: () => { goalMode.exit(); menu.input.current?.focus(); },
+  });
   useLayoutEffect(() => {
     const input = menu.input.current;
     if (!input || !active) return;
