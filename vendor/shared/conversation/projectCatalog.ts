@@ -29,11 +29,19 @@ export function projectName(path: string) {
   return readProjects().find(project => projectIdentity(project.path) === key)?.name ?? folderName(path);
 }
 
-export function saveProject(project: SavedProject) {
+export function saveProject(project: SavedProject, options?: {
+  previousPath: string; storage: Pick<Storage, 'setItem'>;
+}) {
   const key = projectIdentity(project.path);
-  const projects = [{ ...project, path: projectDisplayPath(project.path) },
-    ...readProjects().filter(item => projectIdentity(item.path) !== key)];
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(projects));
+  const previous = options ? projectIdentity(options.previousPath) : key;
+  const saved = readProjects();
+  const position = options ? saved.findIndex(item => projectIdentity(item.path) === previous) : -1;
+  const projects = saved.filter(item => {
+    const id = projectIdentity(item.path);
+    return id !== key && id !== previous;
+  });
+  projects.splice(Math.max(0, position), 0, { ...project, path: projectDisplayPath(project.path) });
+  (options?.storage ?? localStorage).setItem(STORAGE_KEY, JSON.stringify(projects));
   return projects;
 }
 

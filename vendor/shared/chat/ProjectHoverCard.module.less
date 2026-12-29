@@ -1,0 +1,48 @@
+@import (reference) './threadScrollbar.less';
+
+// Keep the chat scrollbar above the desktop dark theme's universal scrollbar color.
+:root body .card, :root body .path { .thread-scrollbar(var(--project-muted)); }
+
+.card {
+  position: fixed;
+  box-sizing: border-box;
+  width: min(336px, calc(100vw - 16px));
+  max-height: calc(100dvh - 16px);
+  padding-block: 5px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 1px solid;
+  border-radius: 14px;
+  svg { width: 1.17em; height: 1.17em; flex: none; color: var(--project-muted); stroke-width: 1.65; }
+  span, strong { min-width: 0; overflow-wrap: anywhere; }
+  button {
+    padding: 0; border: 0; border-radius: 8px; background: transparent;
+    color: inherit; font: inherit; text-align: left; cursor: pointer;
+    &:hover:not(:disabled) { background: var(--project-hover); }
+    &:focus-visible { outline: 2px solid var(--project-focus); outline-offset: -2px; }
+    &:disabled { opacity: .45; cursor: default; }
+  }
+}
+.heading, .count, .path, .edit {
+  display: flex; align-items: center; gap: 7px; padding-inline: 10px;
+}
+.heading {
+  padding-right: 6px;
+  strong { flex: 1; font-size: 1.08em; font-weight: 600; }
+  > svg { color: inherit; }
+  button { display: grid; place-items: center; flex: none; width: 2.35em; height: 2.35em; }
+  button[aria-pressed='false'] svg { transform: rotate(40deg); }
+  button[aria-pressed='true'] svg { color: var(--project-focus); }
+}
+.count { padding-block: 2px 6px; }
+.divider { border-top: 1px solid var(--project-divider); margin-inline: 9px; }
+.path {
+  align-items: flex-start;
+  padding-block: 6px;
+  max-height: min(9em, 28dvh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  svg { margin-top: .17em; }
+  span { user-select: text; white-space: pre-wrap; }
+}
+.card .edit { width: calc(100% - 12px); margin: 4px 6px 0; padding: 6px 4px; }

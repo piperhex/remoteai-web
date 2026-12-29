@@ -1,0 +1,61 @@
+@import (reference) './threadScrollbar.less';
+
+.dialog {
+  :global(.ant-modal-content) {
+    padding: 20px; border-radius: 20px;
+    background: color-mix(in srgb, var(--project-panel) 55%, var(--project-background));
+  }
+  :global(.ant-modal-header) { margin-bottom: 14px; background: transparent; }
+  :global(.ant-modal-footer) { margin-top: 20px; }
+  :global(.ant-modal-close) { top: 16px; right: 16px; }
+}
+.name:global(.ant-input-affix-wrapper) {
+  padding: .7em 1em;
+  border-radius: 11px;
+  &:focus-within { box-shadow: none; }
+  :global(.ant-input-prefix) {
+    margin-right: .8em; padding-right: .85em; border-right: 1px solid var(--project-divider);
+  }
+}
+.label { margin: 14px 0 8px; font-weight: 600; }
+:root body .folder { .thread-scrollbar(var(--project-muted)); }
+.source {
+  border: 1px solid var(--project-divider);
+  border-radius: 12px;
+  background: var(--project-panel);
+  overflow: hidden;
+  svg { flex: none; color: var(--project-muted); stroke-width: 1.65; }
+  .folder, button { display: flex; align-items: center; gap: .8em; padding: .9em 1em; }
+  .folder {
+    align-items: flex-start;
+    max-height: min(28dvh, 14em);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    overflow-wrap: anywhere;
+    svg { margin-top: .15em; }
+    > div { min-width: 0; }
+  }
+  button {
+    width: 100%; background: transparent; font: inherit; color: inherit;
+    border: 0; border-top: 1px solid var(--project-divider); cursor: pointer;
+    &:disabled { opacity: .5; cursor: default; }
+    &:hover:not(:disabled) { background: var(--project-hover); }
+    &:focus-visible { outline: 2px solid var(--project-focus); outline-offset: -2px; }
+  }
+}
+.path { margin-top: 2px; font-size: .92em; color: var(--project-muted); user-select: text; white-space: pre-wrap; }
+.hint { margin: 8px 0 0; max-width: 400px; color: var(--project-muted); overflow-wrap: anywhere; }
+.dialog .footer {
+  display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 8px;
+  .actions { display: flex; align-items: center; gap: 8px; }
+  button { height: auto; padding: .5em 1em; border-radius: 10px; margin: 0; }
+  button + button { margin-inline-start: 0; }
+  .remove { margin-inline-end: auto; padding-inline: min(1.3em, 16px); }
+  .remove:enabled:hover { filter: brightness(.95); }
+  .cancel:not(:hover) { color: var(--project-muted); }
+  .save { min-width: 5em; font-weight: 600; }
+  .save:not(:disabled) {
+    color: var(--project-panel); background: var(--project-ink); box-shadow: none;
+    &:hover { opacity: .85; }
+  }
+}

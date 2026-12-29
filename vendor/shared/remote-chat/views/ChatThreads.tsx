@@ -120,6 +120,7 @@ function ChatThreadsContent({ state, controller, newChat, onClose, openSearch, p
             collapsed={group.collapsed} toggle={() => toggleCollapse(group.id)} /> :
           <div className="chat-project-heading">
             {desktop && group.cwd ? <RemoteProjectMenu cwd={group.cwd} label={group.label} state={state}
+              chatCount={group.chatCount}
               controller={controller} translate={t} buttonClassName="chat-back" showActionButton={false}>
               {renderHeading(group)}</RemoteProjectMenu>
               : renderHeading(group)}

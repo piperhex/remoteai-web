@@ -23,16 +23,18 @@ async function setup(page: Page, mode: string, options: {
   let { failDirectories = false } = options;
   if (mode === 'local') await nativeFolderBridge(page);
   const calls: { operation: string; cwd?: string; pinned?: boolean; threadId?: string; name?: string;
-    directory?: string; includeFiles?: boolean;
+    directory?: string; includeFiles?: boolean; project?: { path: string; name: string; previousName: string };
     target?: { path?: string; threadId?: string | null }; action?: { type: string; application?: string } }[] = [];
   const threads = [{ id: 'one', name: '项目对话', cwd: '/project', preview: '', updatedAt: 1 },
     { id: 'two', name: '其他项目对话', cwd: '/other', preview: '', updatedAt: 2 }];
   let revision = 0;
   let pinnedProjects: string[] = [];
   let pins: string[] = [];
+  const projectNames = new Map<string, string>();
   const sidebar = () => ({ revision: ++revision, pinnedProjects, pins, readState: {},
     threads: Object.fromEntries(threads.map(thread => [thread.id,
-      { cwd: thread.cwd, projectName: thread.cwd.split('/').at(-1), title: thread.name, running: false }])) });
+      { cwd: thread.cwd, projectName: projectNames.get(thread.cwd) ?? thread.cwd.split('/').at(-1),
+        title: thread.name, running: false }])) });
   await page.route('**/thread-action', async route => {
     const input = route.request().postDataJSON() as typeof calls[number]; calls.push(input);
     if (failPin && input.operation === 'guiProjectPin') {
@@ -60,6 +62,11 @@ async function setup(page: Page, mode: string, options: {
         entries, truncated: false } });
     }
     if (input.operation === 'guiProjectPin') pinnedProjects = input.pinned ? [input.cwd!] : [];
+    if (input.operation === 'guiProjectEdit' && input.project) {
+      const { path, name } = input.project;
+      projectNames.set(path, name);
+      threads.forEach(thread => { if (thread.cwd === input.cwd) thread.cwd = path; });
+    }
     if (input.operation === 'guiProjectRemove') {
       pinnedProjects = [];
       threads.forEach(thread => { if (thread.cwd === input.cwd) thread.cwd = ''; });
@@ -71,8 +78,10 @@ async function setup(page: Page, mode: string, options: {
     }
     return route.fulfill({ json: sidebar() });
   });
-  await page.goto(`./e2e/thread-actions-harness.html?sidebar=${mode}`);
-  await expect(page.getByRole('button', { name: '项目对话', exact: true })).toBeVisible();
+  await page.goto(`./e2e/thread-actions-harness.html?sidebar=${mode}`, {
+    waitUntil: 'domcontentloaded', timeout: 90_000,
+  });
+  await expect(page.getByRole('button', { name: '项目对话', exact: true })).toBeVisible({ timeout: 30_000 });
   return calls;
 }
 
@@ -119,6 +128,30 @@ async function expectMenuInsideViewport(page: Page) {
   expect(bounds.width).toBeLessThanOrEqual(400);
   return menu;
 }
+
+test('desktop Web previews the project and saves one replacement folder on the host', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'Desktop sidebar hover');
+  const calls = await setup(page, 'web');
+  const project = page.locator('section[aria-label="project"]');
+  await project.locator('button[aria-expanded]').first().hover();
+  const card = page.getByRole('group', { name: 'project', exact: true });
+  await expect(card.getByText('/project', { exact: true })).toBeVisible();
+  await card.getByRole('button', { name: '编辑项目' }).click();
+  const dialog = page.getByRole('dialog', { name: '编辑项目' });
+  await dialog.getByRole('textbox', { name: '项目名称' }).fill('源码');
+  await dialog.getByRole('button', { name: '替换文件夹' }).click();
+  const explorer = page.getByRole('dialog', { name: '选择源文件夹' });
+  await explorer.getByRole('option', { name: /src/ }).click();
+  await explorer.getByRole('button', { name: '选择文件夹' }).click();
+  await expect(dialog.getByText('/project/src', { exact: true })).toBeVisible();
+  expect(calls.filter(call => call.operation === 'guiProjectEdit')).toHaveLength(0);
+  await dialog.getByRole('button', { name: '保存', exact: true }).click();
+  await expect(page.locator('section[aria-label="源码"]').getByText('项目对话', { exact: true })).toBeVisible();
+  expect(calls.filter(call => call.operation === 'guiProjectEdit')).toEqual([
+    { operation: 'guiProjectEdit', cwd: '/project',
+      project: { previousName: 'project', name: '源码', path: '/project/src' } },
+  ]);
+});
 
 for (const mode of ['local', 'remote', 'web']) {
   for (const appearance of [{ theme: 'light', fontSize: 14 }, { theme: 'dark', fontSize: 20 }]) {
@@ -269,13 +302,14 @@ for (const mode of ['local', 'remote', 'web']) {
     const openInExplorer = testText('client.projectBrowser.openInExplorer', {}, 'zh');
     const pin = testText('client.conversation.pin', {}, 'zh');
     const removeProject = testText('client.conversation.removeProject', {}, 'zh');
-    await expect(page.getByRole('menuitem')).toHaveText([pin, openInExplorer, '移动到分组', removeProject]);
+    const items = [pin, openInExplorer, testText('client.projectActions.edit', {}, 'zh'), '移动到分组', removeProject];
+    await expect(page.getByRole('menuitem')).toHaveText(items);
     await expect(heading).toHaveAttribute('aria-expanded', 'true');
     expect((await page.getByRole('menu').boundingBox())!.width).toBeLessThanOrEqual(400);
     await page.screenshot({ path: `../../.codex-tmp/project-menu-${mode}.png` });
     await openProjectMenuItem(page, calls, openInExplorer, mode);
     await longPressContext(heading);
-    await expect(page.getByRole('menuitem')).toHaveText([pin, openInExplorer, '移动到分组', removeProject]);
+    await expect(page.getByRole('menuitem')).toHaveText(items);
     await page.getByRole('menuitem', { name: pin, exact: true }).click();
     await expect(project.getByLabel('已置顶', { exact: true })).toBeVisible();
     if (mode === 'web') await heading.click({ button: 'right' });
