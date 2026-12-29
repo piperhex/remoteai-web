@@ -131,7 +131,10 @@
 }
 .workItems { display: flex; flex-direction: column; gap: 8px; padding: 6px 0 0;
   .agentMessage { color: var(--ink); } }
-.messageContent { flex: 1 0 auto; width: 100%; max-width: 900px; margin: 0 auto; padding: 20px 26px; }
+.messageContent, .conversationErrors .error {
+  box-sizing: border-box; width: 100%; max-width: 900px; margin: 0 auto; padding-inline: 26px;
+}
+.messageContent { flex: 1 0 auto; padding-block: 20px; }
 .welcome { display: flex; flex-direction: column; justify-content: center; align-items: center;
   min-height: clamp(210px, 35vh, 400px); text-align: center;
   h1 { font-size: clamp(23px, 2.3vw, 34px); font-weight: 650; letter-spacing: -1px; margin: 20px 0 9px; }
@@ -211,6 +214,15 @@
   :global(.ant-tag) { max-width: 240px; white-space: normal; overflow-wrap: anywhere; } }
 .error { margin: 10px 20px 0; flex-shrink: 0; font-size: calc(var(--gui-font-size, 14px) - 2px);
   overflow-wrap: anywhere; }
+.conversationErrors, .workspace:has(.conversationErrors) .messageViewport { scrollbar-gutter: stable; }
+.conversationErrors {
+  flex-shrink: 0; overflow: hidden;
+  .error {
+    padding-block: 6px; background: transparent; border: 0;
+    color: var(--app-danger, var(--ant-color-error, #c74e47)); line-height: 1.8; white-space: normal;
+  }
+  :global(.ant-alert-message) { color: inherit; }
+}
 .pendingBanner { border: 0; padding: 9px; background: #fff3d7; color: #885c20; cursor: pointer; }
 .approvals { flex-shrink: 0; max-height: 45%; overflow: auto; }
 .approval { width: min(100%, 400px); margin: 8px auto; padding: 16px; border: 1px solid #e4c993;
@@ -248,16 +260,21 @@
   .sidebar { width: 200px; }
   .composerWrap, .questionWrap { --gui-composer-gutter: 16px; }
   .composerWrap { --gui-composer-bottom: 10px; }
-  .messageContent { padding: 16px 20px; }
+  .messageContent, .conversationErrors .error { padding-inline: 20px; }
+  .messageContent { padding-block: 16px; }
 }
 
-:global(:root[data-theme='dark']) .page { --bg: #121416; }
+:global(:root[data-theme='dark']) .page {
+  --bg: #121416;
+  .conversationErrors .error, :global(.chat-notice-content > .chat-error) { color: var(--app-danger, #ff9894); }
+}
 
 @container (max-width: 700px) {
   .header { gap: 4px; padding: 0 8px; height: 28px; min-height: 28px; }
   .focusWindowControls { margin: 0 -8px 0 4px;
     :global(.window-control) { width: 36px; height: 28px; } }
-  .messageContent { padding: 14px 12px; }
+  .messageContent, .conversationErrors .error { padding-inline: 12px; }
+  .messageContent { padding-block: 14px; }
   .composerWrap, .questionWrap { --gui-composer-gutter: 10px; }
   .composerWrap { --gui-composer-bottom: 10px; }
   .localLabel { display: none; }

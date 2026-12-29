@@ -1,17 +1,20 @@
-import { displayText } from '../../localization/browserClient';
-import { taskIssue } from '../taskStatus';
-import { t, useLanguage } from '../../localization/browserClient';
+import { displayError, displayText, t, useLanguage } from '../../localization/browserClient';
+import { chatNotices } from '../taskStatus';
 import type { ChatState } from './types';
 
-export function ChatTaskStatus({ state }: { state: ChatState }) {
+export function ChatTaskStatus({ state, error = '' }: { state?: ChatState; error?: string }) {
   useLanguage();
-  const status = taskIssue(state);
-  if (!status && !state.notificationError) return null;
-  return <div role="status" className="chat-task-status" style={{ fontSize: 12 }}>
-    {status && <div style={{ maxWidth: 400, overflowWrap: 'anywhere' }}>
-      <strong>{displayText(status.label)}</strong><div className="chat-muted">{displayText(status.detail)}</div>
+  const { status, error: message } = chatNotices(state, error);
+  const showStatus = status || state?.notificationError;
+  if (!showStatus && !message) return null;
+  return <>
+    {showStatus && <div role="status" className="chat-task-status">
+      {status && <div>
+        <strong>{displayText(status.label)}</strong><div className="chat-muted">{displayText(status.detail)}</div>
+      </div>}
+      {state?.notificationError && <div role="alert">
+        {t('client.chatReliability.someAlertsCouldNotBeSavedCheckFreeSpaceOn')}</div>}
     </div>}
-    {state.notificationError && <div role="alert" style={{ maxWidth: 400 }}>
-      {t("client.chatReliability.someAlertsCouldNotBeSavedCheckFreeSpaceOn")}</div>}
-  </div>;
+    {message && <p role="alert" className="chat-error">{displayError(message)}</p>}
+  </>;
 }

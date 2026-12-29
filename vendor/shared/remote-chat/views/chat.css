@@ -230,6 +230,8 @@ html:has(.app-shell.chat-active), body:has(.app-shell.chat-active) { overscroll-
 }
 .chat-notice-content:empty { display: none; }
 .chat-notice-content > * { max-width: 400px; margin: 0; padding: 0; overflow-wrap: anywhere; }
+.chat-notice-content > .chat-task-status { font-size: 12px; }
+.chat-notice-content > .chat-error { max-width: none; min-width: 0; white-space: normal; }
 
 
 .chat-settings {

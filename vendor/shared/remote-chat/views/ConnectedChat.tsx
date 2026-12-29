@@ -1,7 +1,6 @@
 import { exampleKeys, type AgentView } from '../../chat/discovery/agentContext';
 import { useDiscoveryRequests } from '../../chat/DiscoveryReferences';
 import { displayText } from '../../localization/browserClient';
-import { displayError } from '../../localization/browserClient';
 import { TaskRecoveryPrompt } from '../../conversation/recovery/TaskRecoveryPrompt';
 import { ComputerUseSetupAlert } from '../../conversation/ComputerUseSetupAlert';
 import { GuiAccountMenuRef, GuiAccountNotice, useOpenGuiAccountMenu,
@@ -336,10 +335,9 @@ function ConnectedChatContent({ agent, chat, device, devices, phones, phone, act
       }} /></>}
     <div className="cli-gui-codex-content" data-engine={hub.engine}>
     <div className="chat-scroll chat-notices"><div className="chat-notice-content">
-      {!external && <ChatTaskStatus state={state} />}
       {!!cli.state.error && <p role="alert" className="chat-error">{cliErrorText(cli.state.error)}</p>}
       {!external && accountRequired && !workspacePage && <div><GuiAccountNotice /></div>}
-      {!!error && <p role="alert" className="chat-error">{displayError(error)}</p>}
+      <ChatTaskStatus state={external ? undefined : state} error={error} />
       {state.desktopOnly && <p className="chat-muted">
         {t("client.remoteDesktop.theDesktopIsReadyOpenRemoteDesktopAndSignIn")}</p>}
     </div></div>
