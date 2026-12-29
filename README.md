@@ -1,136 +1,68 @@
 # Remote AI Web
 
-面向手机浏览器的 Remote AI Web 客户端，同时提供宽屏桌面布局。移动交互使用
-Ant Design Mobile，桌面增强使用 Ant Design，应用状态由 Redux Toolkit 管理。
+[打开网页版](https://codex.onepiper.cloud/web/) · [下载桌面端](https://github.com/piperhex/remoteai/releases) · [连接电脑](https://github.com/piperhex/remoteai/blob/master/docs/mobile-chat.md)
 
-## 独立构建与依赖更新
+网页版支持手机和桌面浏览器。需要继续电脑上的任务时，先在桌面端打开 Agent Hub 并完成登录。
+保持电脑在线，在浏览器中登录同一个云端账号，选择要连接的电脑。
 
-```bash
-npm run check
-npm test
-npm run build
-docker build -t codex-switch/web:local .
-```
+## 本地开发
 
-生产文件输出到 `dist/`，版本由本仓库的 `package.json` 管理。CI 在 Linux 和 Windows 上检查，
-并在 Linux 上运行手机、窄屏和桌面浏览器回归。浏览器截图和报告保存在 `test-results/`。
+使用 Node.js 22 和 npm，先启动 [Go 后端](https://github.com/piperhex/remoteai-admin)，再在 Web 仓库根目录运行以下命令。
 
-`vendor/source-lock.json` 记录共享代码和桌面适配代码的来源提交及文件哈希。
-依赖快照由 Remote AI 主仓库的 `npm run export:web` 生成。翻译包 `@remoteai/i18n` 和
-[思维导图编辑器](https://github.com/piperhex/remoteai-mindmap/releases) `@remoteai/mind-elixir`
-由 npm 从 GitHub Releases 安装，版本由本仓库锁定。不要手动编辑 `vendor/`。
-
-桌面端也复用本仓库的部分组件，因此源码保留原有相对路径。独立命令会根据本仓库源码和
-依赖快照生成 `.workspace/`，无需外部源码目录；开发时修改原始 `src/`，更新会自动同步。
-`.workspace/` 是生成目录，不应直接编辑或提交；请勿同时运行多个生成该目录的命令。
-
-## 在线使用
-
-访问 [Codex Web](https://codex.onepiper.cloud/web/)。
-
-使用前，请先安装 [Remote AI PC 端](https://github.com/piperhex/remoteai/releases)，
-再打开 **Codex GUI**，按页面提示完成安装。
-保持 PC 端运行并联网，在网页端登录与 PC 端相同的云端账号，即可连接电脑开始使用。
-
-## 本地运行
-
-先启动后端，再从仓库根目录运行：
-
-```bash
+```sh
 npm ci
 npm run dev
 ```
 
-开发服务器会把认证、同步、设备和 WebSocket 请求代理到 `http://127.0.0.1:8080`。
-需要连接其他本地后端时可设置 `VITE_DEV_API_URL`，聊天信令同样通过 `/device-chat` 代理。
+默认地址为 `http://127.0.0.1:1422/web/`。开发服务器将 API 和 WebSocket 请求转发到
+`http://127.0.0.1:8080`，可通过 `VITE_DEV_API_URL` 修改后端地址。
 
-## Codex 聊天
+编辑 `src/` 下的源文件。独立构建会使用 `vendor/` 中的依赖生成 `.workspace/`，
+请依次运行开发、测试和构建命令，避免同时写入该目录。不要手动修改生成文件。
 
-底部导航和桌面侧栏均提供“聊天”入口。登录与 PC 相同的云端账号后，选择在线电脑，
-即可查看和搜索 Remote AI 内置 GUI 的聊天、发送消息、查看流式回复、补充要求、停止任务，
-以及新建聊天、归档恢复、选择模型、处理审批和补充问题。界面与 Android 客户端保持一致。
+## 构建与测试
 
-Web 和 Android 共用聊天状态、历史同步、加密及重连逻辑。浏览器优先使用 WebRTC 直连 PC，
-直连失败后通过 admin 加密中转。切换导航或浏览器进入后台时断开连接，返回后重新同步当前聊天。
-聊天正文只保留在当前页面内存中。手机软键盘弹出时输入区随可视区域调整；Enter 换行，
-Ctrl/Cmd + Enter 发送，中文输入法选词不会触发发送。
+| 命令 | 用途 |
+| --- | --- |
+| `npm run check` | 检查依赖、翻译和类型，构建生产文件 |
+| `npm test` | 运行工作区和应用测试 |
+| `npm run build` | 将生产文件输出到 `dist/` |
+| `npm run test:chat:e2e` | 检查聊天连接、收发与重连 |
+| `npm run test:management:e2e` | 检查账号和设置页面 |
 
-PC 与 admin 需更新到支持聊天的版本；部署方式与限制见 [手机连接 PC 聊天](https://github.com/piperhex/remoteai/blob/master/docs/mobile-chat.md)。
-生产环境使用 HTTPS，以支持安全的浏览器连接与账号登录。
-
-```bash
-npm run test:chat:e2e
-```
-
-## 账号与设置页面回归
-
-账号卡片、分组详情、2FA 搜索与排序、设置和关于页与移动端保持一致，并提供桌面布局。
-账号详情可查看动态验证码和重置卡；2FA 云端同步开关位于设置页。网页版由服务端更新，
-关于页提供当前版本与历史版本入口，不显示手机安装包更新操作。
-
-每次打开网页都会检查已部署的版本。有新版时可选择“忽略本版本”或“立即更新”；忽略记录保存在当前浏览器，
-仅对该版本生效。“立即更新”会刷新网页加载新版。构建会生成 `version.json`，部署时需与其他静态资源一同发布。
-
-```bash
-npm run test:management:e2e
-```
-
-测试使用本机样例账号和设备，不连接真实云端账号。覆盖 320px、390px 和桌面宽度，
-检查详情返回、重置卡确认、验证码复制与排序、设置保存，以及请求未完成时的页面操作。
-报告与截图保存在 `test-results/web-management-report` 和 `test-results/web-management-playwright`。
-
-## 浏览器与 Android 聊天验证
-
-浏览器回归在手机尺寸和桌面尺寸下操作实际 H5 页面，连接本机 PC/admin 测试端，
-覆盖直连、加密中转、聊天操作及重连；不请求真实模型。默认使用 Playwright 自带的 Chromium，
-首次运行前执行 `npx playwright install chromium`。Windows 上禁止通过环境变量切换到系统 Edge 或 Chrome，
-避免反复创建浏览器配置时触发账户锁定；详见[浏览器测试说明](https://github.com/piperhex/remoteai/blob/master/docs/browser-tests.md)。
-报告与截图保存在 `test-results/h5-chat-report` 和 `test-results/h5-chat-playwright`。
-
-Android Chrome 实测使用可丢弃的 Android 15 模拟器。首次在该模拟器的 Chrome 中完成欢迎页，
-选择不登录账号。测试通过 ADB 连接模拟器内的 Chrome，保留实际手机视口与软键盘。
+浏览器测试使用 Playwright 自带的 Chromium，首次运行前执行 `npx playwright install chromium`。
+在专用 Android 模拟器上测试软键盘时，先完成 Chrome 初始化，再运行以下命令。
 
 ```powershell
 $env:ANDROID_SERIAL = 'emulator-5580'
 $env:ANDROID_CHAT_DISPOSABLE = '1'
-adb -s emulator-5580 reverse tcp:1422 tcp:1422
+adb -s $env:ANDROID_SERIAL reverse tcp:1422 tcp:1422
 npm run test:chat:android
+adb -s $env:ANDROID_SERIAL reverse --remove tcp:1422
 ```
 
-该流程执行完整 H5 聊天回归，并检查实际软键盘、进入后台后的连接清理及返回前台后的恢复。
-完整设备截图和环境记录位于 `test-results/h5-android-playwright`，报告位于 `test-results/h5-android-report`。
+更新共享依赖时，在 [Remote AI 主仓库](https://github.com/piperhex/remoteai)执行 `npm run export:web`，
+检查 `vendor/source-lock.json` 中的提交和摘要，在 Web 仓库验证并推送后再更新主仓库引用。
+`@remoteai/i18n` 和 [思维导图编辑器](https://github.com/piperhex/remoteai-mindmap/releases)使用锁文件指定的发布包。
 
-## 容器与 Kong
+## 部署
 
-生产构建默认使用 `/web/` 作为静态资源前缀。`compose.yml` 将独立 `web` 容器加入
-`ADMIN_GO_KONG_NETWORK` 指定的现有网络，Kong 通过 `codex-switch-web:80` 提供 `/web` 路由。
-云端 API 由 admin-go 提供，构建上传与更新步骤见 [生产部署](https://github.com/piperhex/remoteai-admin/blob/main/DEPLOYMENT.md)。
+在 Web 仓库运行 `docker build -t codex-switch/web:local .`。发布时包含 `dist/version.json`。
+默认资源路径为 `/web/`。使用独立域名根路径时设置 `VITE_WEB_BASE_PATH=/`，同步更新
+`index.html` 中的规范网址、分享图和结构化数据网址。
 
-完成镜像构建、上传和回滚镜像保留后，在部署服务器的仓库根目录运行：
+生产环境使用 HTTPS。保留 `compose.yml` 中的 `web` 服务、镜像变量 `CODEX_WEB_IMAGE` 和网络
+`ADMIN_GO_KONG_NETWORK`。Kong 通过 `codex-switch-web:80` 提供网页，同源 API 由 Go 后端处理。
 
-```bash
-# web 替换为已有 Web 容器的实际 Compose 项目名。
+按[部署指南](https://github.com/piperhex/remoteai-admin/blob/main/DEPLOYMENT.md)上传镜像并保留回滚版本。
+以下命令在部署服务器的 **Remote AI 主仓库根目录** 运行。请将 `web` 替换为现有 Compose 项目名。
+
+```sh
 npm run deploy:web -- check --project-name web
 npm run deploy:web -- up --project-name web
 npm run deploy:web -- verify --project-name web
 ```
 
-命令保留现有 Compose 文件列表，只更新 Web，并等待健康检查、核对镜像和网络。
-使用其他变量文件时传入 `--env-file`；追加覆盖文件使用 `--file`（可重复）。
-回滚时将已验证的旧镜像恢复为配置中的镜像引用，再使用相同项目与配置执行 `up --force-recreate`。
-检查成功后还需确认公网页面、静态资源和 `version.json` 正常。
-
-API 请求保持同源并携带 `Authorization: Bearer <JWT>`；`/sync`、`/devices` 和
-`/admin/api` 由 Kong JWT 插件校验，登录和刷新令牌接口保持公开。
-
-如果 Web 使用独立域名并从根路径发布，可在构建容器时设置
-`VITE_WEB_BASE_PATH=/`，并通过 Kong 的 Host 路由将该域名指向 Web 服务。
-
-## 搜索与分享信息
-
-`index.html` 包含页面标题、简介、规范网址、Open Graph / Twitter 分享信息及 `WebApplication`
-结构化数据。分享图使用 `public/codex-switch.png`，复用项目现有的 512px 应用图标。
-
-这些网址默认指向官方站点 `https://codex.onepiper.cloud/web/`。使用自己的域名或部署路径时，
-请在构建前同步修改 `index.html` 中的规范网址、`og:url`、分享图网址及结构化数据中的网址；
-`VITE_WEB_BASE_PATH` 只控制资源路径，不会改写这些绝对网址。
+保留已有配置文件和覆盖文件。可通过 `--env-file` 指定环境文件，用 `--file` 追加覆盖文件。
+回滚时恢复已验证的镜像引用，在同一项目和配置下执行 `up --force-recreate` 并重新验证。
+检查公网页面、静态资源和 `version.json` 是否正常。
