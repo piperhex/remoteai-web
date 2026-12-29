@@ -5,18 +5,36 @@
   grid-auto-flow: column;
   grid-auto-columns: minmax(0, max-content);
   justify-content: space-between;
-  > .chat-project-trigger { min-width: 0; max-width: 100%; }
+  > .chat-project-trigger { min-width: 0; max-width: 100%; color: var(--app-muted, #6f8177); }
 }
 .mobile-popup.chat-project-branch-sheet {
-  padding-inline: 0;
-  .sheet-header { margin-inline: 20px; }
+  --branch-muted: var(--app-muted, #6f8177);
+  padding: 0;
+  max-height: 82dvh;
+  border-radius: 28px 28px 0 0;
+  .sheet-handle { width: 44px; height: 5px; background: var(--app-elevated, #d5dfd9); }
+  .sheet-header { margin-inline: 20px; padding: 0 0 19px; border: none; }
+  .sheet-header h2 { margin: 0; font-size: 21px; line-height: 1.5; font-weight: 800;
+    letter-spacing: normal; color: var(--app-ink, #10251d); }
+  .sheet-close { border-radius: 50%; color: var(--app-ink, #52645b); background: var(--app-canvas, #eef3f0); }
   .adaptive-sheet-content {
-    padding: 4px 20px;
-    .thread-scrollbar(var(--app-muted));
+    padding: 0 20px;
+    .thread-scrollbar(var(--branch-muted));
   }
-}
-.chat-project-branch-sheet {
-  .chat-project-option strong { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .chat-project-option:disabled:not([aria-pressed="true"]) { opacity: .55; }
-  .chat-project-option[aria-pressed="true"] > svg:last-child { color: var(--app-accent); }
+  .chat-branch-fetch { display: grid; place-items: center; width: 36px; height: 36px; border: 0;
+    flex-shrink: 0; background: transparent; color: var(--branch-muted); cursor: pointer; }
+  .chat-branch-fetch:disabled { opacity: .5; }
+  h3 { margin: 0; padding: 10px 10px 6px; font-size: 13px; line-height: 1.54; font-weight: 600;
+    color: var(--branch-muted); }
+  .chat-error { max-width: 400px; overflow-wrap: anywhere; }
+  .chat-project-option {
+    color: var(--app-ink, #13231c);
+    svg { color: var(--branch-muted); }
+    strong { padding-block: 2px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    small { padding-block: 2px; margin-top: 0; color: var(--branch-muted); font-size: 13px; line-height: 1.54; }
+    &:disabled:not([aria-pressed="true"]) { opacity: .5; }
+    &[aria-pressed="true"] { background: var(--app-canvas, #e6f8f1);
+      > svg:last-child { color: var(--app-accent, #14806f); } }
+    @media (hover: none) { &:hover:not([aria-pressed="true"]) { background: transparent; } }
+  }
 }

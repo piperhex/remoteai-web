@@ -6,3 +6,11 @@
   > span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
   &:focus-visible { outline: 2px solid var(--green); outline-offset: -2px; }
 }
+.branch { display: inline-flex; min-width: 0; max-width: 220px; border-radius: 999px;
+  &:focus-visible { outline: 2px solid var(--green); outline-offset: -2px; }
+  > .item { max-width: 100%; }
+  > button { font: inherit; color: inherit; background: transparent; border: 0; cursor: pointer;
+    &:hover:not(:disabled), &[aria-expanded='true'] { color: var(--ink); background: var(--gui-hover, var(--bg)); }
+    &:disabled { pointer-events: none; }
+  }
+}

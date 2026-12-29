@@ -3,6 +3,25 @@ import { expect, test, type Page } from '@playwright/test';
 const longProject = '仓储管理系统-移动客户端-长项目名称单行显示验证';
 const longBranch = 'feature/warehouse-mobile-client-with-a-very-long-branch-name';
 
+test('fetches and switches remote branches in an existing idle chat without clearing the draft', async ({ page }) => {
+  await page.goto('e2e/mobile-project-picker-harness.html?thread=idle');
+  const trigger = page.getByRole('button', { name: '切换分支 · main' });
+  await trigger.click();
+  const sheet = page.locator('.chat-project-branch-sheet');
+  await expect(sheet.getByRole('heading', { name: '远程分支' })).toBeVisible();
+  await expect(sheet.getByRole('button', { name: /origin\/feature\/search/ })).toBeEnabled();
+  await sheet.getByRole('button', { name: '获取 Fetch' }).click();
+  await sheet.getByRole('button', { name: /origin\/fix\/layout/ }).click();
+  const switched = page.getByRole('button', { name: '切换分支 · fix/layout' });
+  await expect(switched).toBeEnabled();
+  await switched.click();
+  await expect(sheet.getByRole('button', { name: /origin\/fix\/layout/ })).toBeDisabled();
+  await expect(sheet.getByRole('button', { pressed: true })).toHaveCount(1);
+  await sheet.getByRole('button', { name: 'main', exact: true }).click();
+  await expect(trigger).toBeEnabled();
+  await expect(page.getByRole('textbox', { name: '聊天消息' })).toHaveValue('保留这条尚未发送的消息');
+});
+
 test('retains the branch control when rotating a phone to landscape', async ({ page }) => {
   await page.goto('e2e/mobile-project-picker-harness.html?thread=idle');
   const trigger = page.getByRole('button', { name: '切换分支 · main' });

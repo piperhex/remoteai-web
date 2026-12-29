@@ -10,18 +10,29 @@
 .panel { width: min(340px, calc(100vw - 36px)); max-width: 400px; color: var(--ink); }
 .caption, .notice { margin: 0; padding: 10px; font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
 .notice { color: var(--danger, #c24047); }
+.search { display: flex; align-items: center; padding-inline-end: 4px; }
+.fetch { display: grid; place-items: center; background: transparent; color: var(--muted);
+  flex-shrink: 0; padding: 7px; border: 0; border-radius: 8px; cursor: pointer;
+  &:disabled { opacity: .5; cursor: default; }
+  &:hover:not(:disabled) { color: var(--ink); background: var(--bg); }
+  &:focus-visible { outline: 2px solid var(--green); outline-offset: -2px; }
+}
+.section { color: var(--muted); font-size: .92em; font-weight: 600; padding: 10px 16px 4px; }
+.check { color: var(--green); }
 .list, :global(:root[data-theme='dark']) .list {
   max-height: min(260px, 40dvh); overflow-y: auto; overscroll-behavior: contain;
   // Span the Popover body padding so the thumb follows the panel edge.
   margin-inline: -6px;
   > .option { padding-inline: 16px; }
   .thread-scrollbar(var(--muted));
+  &[role='menu'] { max-height: min(360px, 45dvh); }
 }
 .option { display: flex; align-items: center; gap: 10px; width: 100%; border: 0; border-radius: 12px;
   padding: 10px; background: transparent; color: inherit; font: inherit; text-align: left;
   > svg { flex-shrink: 0; } > span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
   small { display: block; color: var(--muted); margin-top: 3px; }
   &:disabled { opacity: .5; cursor: default; }
+  &[aria-checked='true'] { opacity: 1; }
 }
 button.option { cursor: pointer; &:hover:not(:disabled) { background: var(--bg); } }
 .create { border-top: 1px solid var(--line); border-radius: 0 0 12px 12px; margin-top: 8px; }

@@ -7,6 +7,7 @@ import { projectKey, projectLocation, PROJECT_PREFIX } from '../../remote-chat/p
 import { GuiHostPicker } from '../GuiHostPicker';
 import { WorkspacePicker } from '../WorkspacePicker';
 import { ConversationWorkspaceStatus } from '../ConversationWorkspaceStatus';
+import { remoteProjectRunning } from '../projectBranchActivity';
 import { ProjectBar } from '../ProjectBar';
 import { GuiToolbox } from '../GuiToolbox';
 import { ProjectBrowserButton } from '../../project-browser/views/ProjectBrowserButton';
@@ -23,8 +24,11 @@ export function RemoteGuiProject({ state, controller, computers, active }: {
   const location = projectLocation(key);
   const { cwd, tools } = controller.projectClients.forWorkspace(key);
   const valid = !key.startsWith(PROJECT_PREFIX) || !!location;
-  const canChoose = valid && active && state.ready && !selected && !state.sending
+  const projectRunning = remoteProjectRunning(key, state, cli?.state);
+  const canEdit = valid && active && state.ready && !state.sending
     && !state.workspaceBusy && !cli?.state.busy;
+  const canChoose = canEdit && !selected;
+  const archived = cli?.state.origin?.archived ?? state.selectedArchived;
   const agent = computers.localAgents?.current ?? computers.current;
   const request = computers.agentRequest;
   const here = !!location && location.deviceId === computers.localDevice?.deviceId;
@@ -44,8 +48,9 @@ export function RemoteGuiProject({ state, controller, computers, active }: {
         workspace={key.startsWith(PROJECT_PREFIX) || cli?.state.origin || cli?.state.selected
           ? { cwd, disabled: !canChoose, choose } : undefined} />
       {selected && <ConversationWorkspaceStatus key={`${agent?.deviceId}:${key}`} cwd={cwd}
-        enabled={active && state.ready && !state.workspaceBusy} request={tools.workspace} />}
-      {!selected && <WorkspacePicker key={key} cwd={cwd} disabled={!canChoose}
+        enabled={valid && active && state.ready} request={tools.workspace} disabled={!canEdit || archived}
+        onBusyChange={controller.setWorkspaceBusy} projectRunning={projectRunning} />}
+      {!selected && <WorkspacePicker key={key} cwd={cwd} disabled={!canChoose} projectRunning={projectRunning}
         remote={!here} localLabel={uiText(location ? 'client.conversationWorkspace.mainWorktree'
           : 'client.workspaceActions.remoteComputer')} enabled={active && state.ready}
         request={tools.workspace} onBusyChange={controller.setWorkspaceBusy}
