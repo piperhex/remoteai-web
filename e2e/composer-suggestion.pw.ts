@@ -46,7 +46,8 @@ for (const dark of [false, true]) test('fills a wrapped suggestion only after ac
     await expect(accept).toBeVisible();
     await expect(input).toHaveValue('');
     await expect(page.getByRole('button', { name: '发送消息', exact: true })).toBeDisabled();
-    await expect(accept.locator('span')).toHaveCSS('opacity', '0.5');
+    const desktop = page.viewportSize()!.width >= 861;
+    await expect(accept.locator('span')).toHaveCSS('opacity', dark && desktop ? '0.65' : '0.5');
     const box = (await accept.boundingBox())!;
     expect(box.width).toBeLessThanOrEqual(400); expect(box.height).toBeGreaterThanOrEqual(44);
     expect(box.x + box.width).toBeLessThanOrEqual(page.viewportSize()!.width);

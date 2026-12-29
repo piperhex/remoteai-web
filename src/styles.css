@@ -200,6 +200,7 @@ h1, h2, h3, .brand-lockup { font-family: "Manrope", "PingFang SC", "Microsoft Ya
   .main-menu-collapsed .content-shell { margin-left: 72px; }
   .chat-focused > .desktop-sidebar { display: none; }
   .chat-focused > .content-shell { margin-left: 0; }
+  :root[data-theme='dark'] .chat-prompt-suggestion > span { opacity: .65; }
 }
 .desktop-topbar { height: 88px; display: flex; align-items: center; justify-content: space-between; padding: 0 clamp(28px, 4vw, 58px); border-bottom: 1px solid color-mix(in srgb, var(--app-border, #dae5df) 85%, transparent); background: color-mix(in srgb, var(--app-canvas, #f4f7f5) 86%, transparent); backdrop-filter: blur(18px); }
 .desktop-topbar > div:first-child { display: flex; align-items: baseline; gap: 18px; }
