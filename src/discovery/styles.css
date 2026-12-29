@@ -50,10 +50,10 @@
   .mind-map-active .mobile-tabbar { position: static; flex: none; }
 }
 .mailbox-active .main-content { padding: 0; min-width: 0; }
-.app-shell.webhooks-active { height: 100dvh; min-height: 0; overflow: hidden; }
-.webhooks-active .main-content { padding: 0; min-width: 0; }
-.webhooks-active .content-shell, .webhooks-active .main-content,
-.webhooks-active .primary-page-viewport, .webhooks-active .primary-page-track {
+.app-shell:is(.webhooks-active, .tablet-display-active) { height: 100dvh; min-height: 0; overflow: hidden; }
+:is(.webhooks-active, .tablet-display-active) .main-content { padding: 0; min-width: 0; }
+:is(.webhooks-active, .tablet-display-active) .content-shell, :is(.webhooks-active, .tablet-display-active) .main-content,
+:is(.webhooks-active, .tablet-display-active) .primary-page-viewport, :is(.webhooks-active, .tablet-display-active) .primary-page-track {
   display: flex; flex-direction: column; flex: 1; min-height: 0; height: 100%;
 }
 @media (max-width: 860px) {

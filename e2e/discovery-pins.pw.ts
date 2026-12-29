@@ -48,6 +48,21 @@ test('only list activations report one click and navigation works on legacy serv
   expect(clicks).toEqual([event, event]);
 });
 
+test('only a computer can start a tablet display from Discover', async ({ page }, info) => {
+  const gallery = page.locator('.discovery-page:visible');
+  const entry = gallery.getByRole('button', { name: '平板副屏', exact: true });
+  await expect(gallery).toBeVisible();
+  if (info.project.name === 'mobile') {
+    await expect(entry).toHaveCount(0);
+    return;
+  }
+  await entry.click();
+  const controls = page.locator('.tablet-display');
+  await expect(controls.getByRole('heading', { name: '平板副屏', exact: true })).toBeVisible();
+  await controls.getByRole('button', { name: '返回发现', exact: true }).click();
+  await expect(entry).toBeVisible();
+});
+
 test('Discover adapts the number of entries per row to the viewport', async ({ page }, info) => {
   const cards = page.locator('.discovery-list:visible .discovery-row');
   await expect(cards.first()).toBeVisible();
@@ -217,6 +232,7 @@ test('Discover pins control desktop shortcuts and preserve phone navigation', as
 
   await page.setViewportSize({ width: 980, height: 640 });
   const desktopTools = [
+    '平板副屏',
     '邮箱', 'Webhook', '笔记', '表格', 'PPT 演示文稿', '思维导图', '画板', '浏览器',
     '连接手机', '端口管理', '设备', 'SSH', '2FA', '下载管理', 'Token 汇总',
   ];

@@ -37,6 +37,7 @@ import { notifyWebhook, WebhookAlerts } from '../../../shared/webhooks/WebhookAl
 import { PortMappingsPage } from './discovery/PortMappingsPage';
 import { DiscoveryIcon } from './discovery/DiscoveryIcon';
 import { desktopDiscoveryEntries, discoveryPreferences } from './discovery/tools';
+import { canInitiateTablet } from '../../../shared/navigation/tabletInitiator';
 import { useDiscoveryPins } from '../../../shared/navigation/useDiscoveryPins';
 import { isDiscoveryPage, primaryNavigationPage } from '../../../shared/navigation/discovery';
 import { AccountsPage } from "./accounts/AccountsPage";
@@ -90,6 +91,7 @@ import { AgreementConsent } from '../../../shared/legal/AgreementConsent';
 import { useAgreementConsent } from '../../../shared/legal/useAgreementConsent';
 
 const WebRemoteDesktopPage = lazy(() => import('./chat/WebRemoteDesktopPage'));
+const WebTabletDisplayPage = lazy(() => import('./chat/WebTabletDisplayPage'));
 const Webhooks = lazy(() => import('./discovery/Webhooks'));
 const PULL_REFRESH_TEXT = {
   get pulling() { return t("client.accounts.pullToRefresh"); },
@@ -355,6 +357,7 @@ function AppShell() {
   const desktopLayout = useDesktopLayout();
   useEffect(() => {
     if (!desktopLayout && page === 'android-display') dispatch(pageChanged('discover'));
+    if (page === 'tablet-display' && (!desktopLayout || !canInitiateTablet)) dispatch(pageChanged('discover'));
     if (desktopLayout && page === 'port-mappings') dispatch(pageChanged('discover'));
   }, [desktopLayout, dispatch, page]);
   const pins = useDiscoveryPins(discoveryPreferences);
@@ -445,7 +448,7 @@ function AppShell() {
 
   const pageDescriptions: Record<Exclude<AppPage,
     'chat' | 'downloads' | 'lounge' | 'browser' | 'mailbox' | 'token-summary' | 'files' | 'ssh' | 'mind-map' | 'notes'
-    | 'remote-desktop' | 'ports' | 'port-mappings' | 'android-display' | 'webhooks' | 'boards' | 'workbooks'
+    | 'remote-desktop' | 'ports' | 'port-mappings' | 'android-display' | 'tablet-display' | 'webhooks' | 'boards' | 'workbooks'
     | 'presentations' | 'settings'>, string> = {
     accounts: t("client.app.welcomeBackYourAccountsAtAGlance"),
     discover: t('client.discovery.title'),
@@ -459,7 +462,9 @@ function AppShell() {
     mailUnread={mailUnread} webhookPending={webhookPending} pins={pins} onOpen={card => {
       openDiscoveryTool(card);
       // These cards are not registered in the discovery analytics contract.
-      if (card === 'android-display' || card === 'presentations' || card === 'webhooks') return;
+      if (card === 'android-display' || card === 'tablet-display' || card === 'presentations' || card === 'webhooks') {
+        return;
+      }
       // Sidebar shortcuts use openDiscoveryTool too. Only the list reports a card click.
       const platform = desktopLayout ? 'web-desktop' : 'web-mobile';
       void apiJson<void>('/api/v1/discovery/clicks', {
@@ -478,7 +483,7 @@ function AppShell() {
     lounge: null,
     discover: discoveryPage, 'token-summary': discoveryPage, ssh: null, files: null, ports: null,
     'port-mappings': <PortMappingsPage onBack={() => dispatch(pageChanged('discover'))} />,
-    'android-display': null,
+    'android-display': null, 'tablet-display': null,
     webhooks: null,
     downloads: session && <><WebSyncDownloads session={session} devices={devices} />
       <DownloadManagerPage owner={downloadOwner(session)} fromDiscovery={downloadsBack.current === 'discover'}
@@ -499,6 +504,7 @@ function AppShell() {
   const shellClass = ['app-shell', chatPageActive && 'chat-active',
     page === 'remote-desktop' && 'remote-desktop-active', page === 'mind-map' && 'mind-map-active',
     page === 'boards' && 'boards-active', page === 'webhooks' && 'webhooks-active',
+    page === 'tablet-display' && 'tablet-display-active',
     (page === 'notes' || page === 'workbooks' || page === 'presentations') && 'notes-active',
     page === 'lounge' && 'lounge-active', page === 'mailbox' && 'mailbox-active', page === 'browser' && 'browser-active',
     (page === 'discover' || page === 'token-summary') && 'discovery-active',
@@ -509,7 +515,9 @@ function AppShell() {
     aria-expanded={menuVisible} onClick={() => setMenuVisible(value => !value)}>
     <MenuToggleIcon size={20} /></button>;
   const toggleInBrowser = page === 'browser' && desktopLayout;
-  const pinnedTools = desktopDiscoveryEntries.filter(entry => pins.pinned.includes(entry.page) && entry.page !== 'browser')
+  const pinnedTools = desktopDiscoveryEntries
+    .filter(entry => desktopLayout || entry.page !== 'tablet-display')
+    .filter(entry => pins.pinned.includes(entry.page) && entry.page !== 'browser')
     .map(entry => ({ key: entry.page, label: t(entry.label), icon: entry.Icon }));
   const sidebarItems = [
     ...navItems.filter(item => item.key !== 'browser' || pins.pinned.includes('browser')),
@@ -573,7 +581,7 @@ function AppShell() {
       {page !== 'chat' && page !== 'downloads' && page !== 'lounge' && page !== 'browser' && page !== 'mailbox'
         && page !== 'token-summary' && page !== 'files' && page !== 'ssh' && page !== 'remote-desktop' && page !== 'mind-map'
         && page !== 'notes' && page !== 'boards' && page !== 'ports' && page !== 'workbooks'
-        && page !== 'android-display' && page !== 'presentations' && page !== 'port-mappings' && page !== 'webhooks'
+        && page !== 'tablet-display' && page !== 'android-display' && page !== 'presentations' && page !== 'port-mappings' && page !== 'webhooks'
         && <header className="desktop-topbar"><div>
         <span>{pageTitle}</span>{page !== 'settings' && <strong>{pageDescriptions[page]}</strong>}</div>
         {desktopLayout && page === 'settings' && <div className="settings-search-host" ref={setSettingsSearchHost} />}
@@ -607,7 +615,7 @@ function AppShell() {
           accounts: otherPages.accounts, discover: discoveryPage, settings: otherPages.settings,
         }}>
         {isDiscoveryPage(page)
-          && !['files', 'ports', 'port-mappings', 'android-display', 'webhooks', 'downloads', 'token-summary', 'lounge', 'totp',
+          && !['files', 'ports', 'port-mappings', 'android-display', 'tablet-display', 'webhooks', 'downloads', 'token-summary', 'lounge', 'totp',
             'devices', 'ssh', 'browser', 'mailbox', 'mind-map', 'notes', 'boards', 'workbooks', 'presentations']
             .includes(page)
           && <DiscoveryBackButton onBack={() => dispatch(pageChanged('discover'))} />}
@@ -658,6 +666,11 @@ function AppShell() {
               onClose={() => dispatch(pageChanged(browserReturnPage ?? 'discover'))} />
           </WebsiteDownloadsContext.Provider>
         </RetainedView>
+        {session && desktopLayout && canInitiateTablet && page === 'tablet-display' && <Suspense fallback={null}>
+          <WebTabletDisplayPage session={session} devices={devices} phones={phones}
+            refresh={() => void dispatch(refreshAll())}
+            onBack={() => dispatch(pageChanged('discover'))} />
+        </Suspense>}
         {session && <RetainedView active={page === 'remote-desktop'}
           key={JSON.stringify([session.baseUrl, session.email])}>
           <Suspense fallback={null}>
