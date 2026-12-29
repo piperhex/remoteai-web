@@ -114,7 +114,7 @@ function DesktopViewer({ client, active, visible = true, connected = true, close
   const fitted = useInputViewport(measured, keyboard);
   const zoom = useDesktopZoom(fitted, shown && !!session.stream);
   const inputFocus = useDesktopInputFocus({ active: shown && keyboard && !hardware && !!session.stream,
-    read: session.inputFocus, displayId: session.settings.displayId });
+    read: session.inputFocus, watch: session.watchInputFocus, displayId: session.settings.displayId });
   const viewport = useMouseViewport(session.pointer, zoom.viewport,
     panelVisible ? (panel.expanded ? MOUSE_PANEL_SIZE : MOUSE_ICON_SIZE) : undefined,
     { manual: zoom.modified, inputOpen: keyboard && !hardware, inputFocus });

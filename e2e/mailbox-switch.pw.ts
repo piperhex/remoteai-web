@@ -1,18 +1,24 @@
 import { expect, test } from '@playwright/test';
 import { login, navigate, screenshot } from './chat-helpers';
+import { clientUpdatesFixture } from './client-updates-fixture';
 
-test('saves the refresh interval and shows new mail while the inbox stays open', async ({ page }) => {
+test('saves the server interval and reloads mail only on a pushed change', async ({ page }, info) => {
   let seconds = 10;
   let uid = 1;
+  const reads: string[] = [];
+  await page.clock.install();
+  const publish = await clientUpdatesFixture(page, { mailbox: () => ({
+    counts: { team: 1 }, versions: { team: String(uid) }, refreshSeconds: seconds,
+  }) });
   await page.route('**/api/mailbox/**', route => {
     const endpoint = new URL(route.request().url()).pathname.split('/').pop();
+    if (endpoint === 'messages' || endpoint === 'unread') reads.push(endpoint);
     if (endpoint === 'settings') {
       expect(route.request().method()).toBe('POST');
       seconds = route.request().postDataJSON().refreshSeconds;
       return route.fulfill({ json: { refreshSeconds: seconds } });
     }
     const responses: Record<string, unknown> = {
-      unread: { counts: { team: 1 }, versions: { team: String(uid) }, refreshSeconds: seconds },
       providers: { providers: ['gmail'] }, accounts: { accounts: [{ id: 'team', email: 'team@example.test', provider: 'gmail' }] },
       folders: { folders: [{ id: 'INBOX', name: 'INBOX' }] },
       messages: { next: '', messages: [{ id: '1.' + uid, subject: 'Review ' + uid, from: 'Team', date: '', unread: true }] },
@@ -38,8 +44,18 @@ test('saves the refresh interval and shows new mail while the inbox stays open',
   await save.click();
   await expect(field).toBeHidden();
   expect(seconds).toBe(7);
+  const initial = reads.slice();
+  expect(initial).toContain('messages');
+  expect(initial).not.toContain('unread');
+  await page.clock.fastForward(22_000);
+  expect(reads).toEqual(initial);
   uid++;
+  publish('mailbox');
   await expect(mailbox.getByText('Review 2')).toBeVisible({ timeout: 15_000 });
+  publish('mailbox');
+  await page.clock.runFor(500);
+  expect(reads).toEqual([...initial, 'messages']);
+  await screenshot(page, info, 'mailbox-pushed');
   await settings();
   await expect(field).toHaveValue('7');
 });

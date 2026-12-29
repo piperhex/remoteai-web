@@ -12,8 +12,6 @@ import { createWebSshProfiles } from '../sshProfiles';
 import { browserDirectoryStorage } from '../../../../shared/chat/directory/storage';
 import { DESKTOP_QUERY } from '../../../../shared/layout/useDesktopLayout';
 
-const HISTORY_REFRESH_MS = 15_000;
-
 function createController(session: AuthSession, deviceId: string, { phone, drafts, documentChat }: ChatTarget) {
   const controller = new ChatController(events => webChatConnection(session, deviceId, events, documentChat),
     undefined, createBrowserHistoryVersions(), { sshProfiles: createWebSshProfiles(session), drafts });
@@ -40,7 +38,7 @@ export function useChat(session: AuthSession, deviceId: string, active: boolean,
   const state = useSyncExternalStore(controller.subscribe, controller.snapshot);
   useActiveChatPolicy(active, state.mode);
   const [foreground, setForeground] = useState(document.visibilityState === 'visible');
-  // Backgrounding pauses polling below. Only switching devices should evict the displayed messages and previews.
+  // Only a device switch should evict the displayed messages and previews.
   useEffect(() => { controller.setHistoryActive(selected); }, [controller, selected]);
   useEffect(() => {
     const update = () => setForeground(document.visibilityState === 'visible');
@@ -66,8 +64,6 @@ export function useChat(session: AuthSession, deviceId: string, active: boolean,
   useEffect(() => {
     if (!active || !foreground || (state.mode !== 'direct' && state.mode !== 'relay')) return;
     void controller.refreshSelected();
-    const timer = window.setInterval(() => { void controller.refreshSelected(); }, HISTORY_REFRESH_MS);
-    return () => window.clearInterval(timer);
   }, [active, foreground, controller, state.mode]);
   return { controller, state, foreground };
 }

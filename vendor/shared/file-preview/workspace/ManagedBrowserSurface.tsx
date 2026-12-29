@@ -1,4 +1,5 @@
 import { useContext, useEffect, useRef, useState } from 'react';
+import { observeBrowserView } from '../../browser/viewUpdates';
 import { BrowserMediaSuspended } from '../../browser/media';
 import { listen } from '@tauri-apps/api/event';
 import { Globe } from 'lucide-react';
@@ -141,13 +142,9 @@ function ManagedBrowserSurface({ tab, active, onNavigate, onLoadingChange, onPag
   useEffect(() => { refresh.current?.(); }, [active, obscured, pageFullscreen, suspendMedia]);
   useEffect(() => {
     if (client.native || !active || !tab.automationThread) return;
-    let stopped = false;
-    let timer: ReturnType<typeof setTimeout>;
-    const read = async () => {
-      try {
-        const reply = await client.request({ threadId: tab.automationThread!, tabId: tab.id,
-          command: { action: 'screenshot' } });
-        if (stopped) return;
+    const threadId = tab.automationThread;
+    return observeBrowserView(client, { kind: 'page', threadId, tabId: tab.id },
+      () => client.request({ threadId, tabId: tab.id, command: { action: 'screenshot' } }), reply => {
         const image = reply.result?.image;
         if (image) { setImage(`data:${image.mimeType};base64,${image.data}`); setFailure(undefined); }
         if (reply.result?.url) current.current.onNavigate(reply.result.url);
@@ -156,16 +153,11 @@ function ManagedBrowserSurface({ tab, active, onNavigate, onLoadingChange, onPag
           current.current.onPageTitle?.({ url: reply.result.url, title: reply.result.title });
         }
         if (typeof reply.result?.loading === 'boolean') current.current.onLoadingChange?.(reply.result.loading);
-      } catch (error) {
-        if (stopped) return;
+      }, error => {
         const key = browserCommandError(error);
         setFailure(key);
-        if (key === 'market.browserTabUnavailable') { current.current.onLoadingChange?.(false); return; }
-      }
-      if (!stopped) timer = setTimeout(() => { void read(); }, 700);
-    };
-    void read();
-    return () => { stopped = true; clearTimeout(timer); };
+        if (key === 'market.browserTabUnavailable') current.current.onLoadingChange?.(false);
+      });
   }, [client, tab.id, tab.automationThread, active]);
   return <BrowserInspector id={tab.id} kind="conversation" enabled={client.native} active={active && !obscured}
     pageFullscreen={pageFullscreen} t={t}>

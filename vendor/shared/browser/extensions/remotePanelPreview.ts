@@ -1,7 +1,8 @@
+import { observeBrowserView } from '../viewUpdates';
 import type { usePanelTransport } from './usePanelTransport';
 
 type Transport = ReturnType<typeof usePanelTransport>;
-const CAPTURE_INTERVAL_MS = 700;
+const PAUSE_RETRY_MS = 700;
 const MAX_PAUSE_RETRIES = 2;
 
 /** One remote operation at a time, including when visibility changes during a capture. */
@@ -10,6 +11,7 @@ export function remotePanelPreview(element: HTMLElement, transport: Transport,
   let enabled = false, stopped = false, busy = false, changed = false;
   let hostActive = true, shown = false, pauseRetries = 0;
   let width = 0, height = 0, sentWidth = 0, sentHeight = 0;
+  let unsubscribe: (() => void) | undefined;
   let timer: ReturnType<typeof setTimeout> | undefined;
   const read = async () => {
     if (busy || stopped) return;
@@ -28,9 +30,12 @@ export function remotePanelPreview(element: HTMLElement, transport: Transport,
         sentWidth = size.width; sentHeight = size.height;
       }
       if (!shown || changed || stopped) return;
-      const { result } = await transport.request({ action: 'capture' });
-      if (!result?.image) throw new Error('Browser panel preview unavailable');
-      if (!stopped && shown && !changed) publish(`data:${result.image.mimeType};base64,${result.image.data}`);
+      unsubscribe = observeBrowserView(transport, { kind: 'capture', session: transport.session },
+        () => transport.request({ action: 'capture' }), ({ result }) => {
+          if (stopped || !shown || changed) return;
+          if (!result?.image) { failed(); return; }
+          publish(`data:${result.image.mimeType};base64,${result.image.data}`);
+        }, () => { if (!stopped && shown) failed(); });
     } catch {
       if (!stopped && shown) failed();
       if (!stopped && !shown && hostActive && transport.panelActivity) retryPause = ++pauseRetries <= MAX_PAUSE_RETRIES;
@@ -38,7 +43,7 @@ export function remotePanelPreview(element: HTMLElement, transport: Transport,
     finally {
       busy = false;
       if (!stopped && changed) void read();
-      else if (!stopped && (shown || retryPause)) timer = setTimeout(read, CAPTURE_INTERVAL_MS);
+      else if (!stopped && retryPause) timer = setTimeout(read, PAUSE_RETRY_MS);
     }
   };
   const refresh = () => {
@@ -48,6 +53,7 @@ export function remotePanelPreview(element: HTMLElement, transport: Transport,
     if (shown === nextShown && width === nextWidth && height === nextHeight && (!transport.panelActivity || hostActive === shown)) return;
     if (shown !== nextShown) pauseRetries = 0;
     width = nextWidth; height = nextHeight; shown = nextShown;
+    unsubscribe?.(); unsubscribe = undefined;
     clearTimeout(timer); changed = true; void read();
   };
   const resize = new ResizeObserver(refresh);
@@ -57,6 +63,6 @@ export function remotePanelPreview(element: HTMLElement, transport: Transport,
       if (enabled) resize.observe(element); else resize.disconnect();
       refresh();
     },
-    close() { stopped = true; clearTimeout(timer); resize.disconnect(); },
+    close() { stopped = true; unsubscribe?.(); clearTimeout(timer); resize.disconnect(); },
   };
 }

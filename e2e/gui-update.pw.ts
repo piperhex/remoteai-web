@@ -7,12 +7,21 @@ async function openUpdate(page: Page, mode = '') {
   await page.getByRole('button', { name: '更新 Codex GUI', exact: true }).click();
   await expect(page.getByText('我的电脑', { exact: true })).toBeVisible();
 }
+async function operations(page: Page): Promise<{ operation: string; watchId?: string }[]> {
+  return JSON.parse(await page.getByTestId('operations').textContent() ?? '[]');
+}
 async function installs(page: Page) {
-  const operations = JSON.parse(await page.getByTestId('operations').textContent() ?? '[]') as { operation: string }[];
-  return operations.filter(value => value.operation === 'guiCliInstall');
+  return (await operations(page)).filter(value => value.operation === 'guiCliInstall');
+}
+async function finishInstallation(page: Page) {
+  await expect(page.getByRole('progressbar')).toHaveAttribute('value', '50');
+  await page.evaluate(() => window.dispatchEvent(new Event('finish-installation')));
+  await expect(page.getByRole('status')).toHaveText('Codex GUI 已是最新版本。');
+  expect((await operations(page)).filter(value => value.operation === 'guiCliStatus')).toHaveLength(0);
 }
 
 test('avatar update checks, confirms and follows installation on the selected computer', async ({ page }, info) => {
+  await page.clock.install();
   await openUpdate(page);
   await expect(page.getByText('v0.155.0', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: '检查更新', exact: true }).click();
@@ -28,7 +37,11 @@ test('avatar update checks, confirms and follows installation on the selected co
   await page.getByRole('button', { name: '确认安装', exact: true }).click();
   await expect(page.getByRole('progressbar')).toHaveAttribute('value', '50');
   await expect(page.getByRole('button', { name: '检查更新', exact: true })).toBeDisabled();
-  await expect(page.getByRole('status')).toHaveText('Codex GUI 已是最新版本。');
+  const pending = await operations(page);
+  await page.clock.fastForward(120_000);
+  expect(await operations(page)).toEqual(pending);
+  await page.screenshot({ path: info.outputPath('gui-update-progress.png'), animations: 'disabled' });
+  await finishInstallation(page);
   expect(await installs(page)).toHaveLength(1);
   await expect(page.getByRole('button', { name: '安装更新', exact: true })).toBeDisabled();
 });
@@ -77,7 +90,7 @@ for (const mode of ['offline', 'running', 'unsupported']) {
   });
 }
 
-test('keeps the latest-version result after refreshing status and allows another check', async ({ page }, info) => {
+test('keeps the pushed result while idle and only checks again on demand', async ({ page }, info) => {
   await page.clock.install();
   await openUpdate(page, 'latest');
   await expect(page.getByRole('status')).toHaveText('点击“检查更新”查看是否有新版本。');
@@ -85,9 +98,14 @@ test('keeps the latest-version result after refreshing status and allows another
   await expect(page.getByRole('button', { name: '正在检查更新…', exact: true })).toBeDisabled();
   await expect(page.getByRole('status')).toHaveText('Codex GUI 已是最新版本。');
   await expect(page.getByRole('button', { name: '已是最新', exact: true })).toBeEnabled();
-  await page.clock.fastForward(30_000);
-  const requests = JSON.parse(await page.getByTestId('operations').textContent() ?? '[]') as { operation: string }[];
-  expect(requests.filter(value => value.operation === 'guiCliStatus').length).toBeGreaterThanOrEqual(3);
+  const requests = await operations(page);
+  expect(requests.map(value => value.operation)).toEqual([
+    'guiToolWatch', 'guiCliRelease', 'guiToolUnwatch', 'guiToolWatch',
+  ]);
+  expect(requests[2].watchId).toBe(requests[0].watchId);
+  expect(requests[3].watchId).not.toBe(requests[0].watchId);
+  await page.clock.fastForward(120_000);
+  expect(await operations(page)).toEqual(requests);
   await expect(page.getByRole('status')).toHaveText('Codex GUI 已是最新版本。');
   await expect(page.getByText('可用版本', { exact: true })).toHaveCount(0);
   await expect(page.getByRole('button', { name: '安装更新', exact: true })).toBeDisabled();
@@ -97,6 +115,20 @@ test('keeps the latest-version result after refreshing status and allows another
   await page.clock.runFor(500);
   await expect(page.getByRole('button', { name: '已是最新', exact: true })).toBeEnabled();
   expect(await installs(page)).toHaveLength(0);
+  await page.getByRole('button', { name: '返回上一层', exact: true }).click();
+  const closed = await operations(page);
+  expect(closed.filter(value => value.operation === 'guiCliRelease')).toHaveLength(2);
+  expect(closed.filter(value => value.operation === 'guiCliStatus')).toHaveLength(0);
+  expect(closed.filter(value => value.operation === 'guiToolUnwatch').map(value => value.watchId))
+    .toEqual(closed.filter(value => value.operation === 'guiToolWatch').map(value => value.watchId));
+});
+
+test('reads a legacy host once without starting a status timer', async ({ page }) => {
+  await page.clock.install();
+  await openUpdate(page, 'legacy');
+  await expect(page.getByText('v0.155.0', { exact: true })).toBeVisible();
+  await page.clock.fastForward(120_000);
+  expect(await operations(page)).toEqual([{ operation: 'guiCliStatus' }]);
 });
 
 test('shows computer refusal and permits a confirmed retry', async ({ page }) => {
@@ -107,6 +139,6 @@ test('shows computer refusal and permits a confirmed retry', async ({ page }) =>
   await expect(page.getByRole('alert')).toContainText('请等任务完成');
   await page.getByRole('button', { name: '安装更新', exact: true }).click();
   await page.getByRole('button', { name: '确认安装', exact: true }).click();
-  await expect(page.getByRole('status')).toHaveText('Codex GUI 已是最新版本。');
+  await finishInstallation(page);
   expect(await installs(page)).toHaveLength(2);
 });

@@ -5,7 +5,7 @@ import { TaskRecoveryPrompt } from '../../conversation/recovery/TaskRecoveryProm
 import { ComputerUseSetupAlert } from '../../conversation/ComputerUseSetupAlert';
 import { GuiAccountMenuRef, GuiAccountNotice, useOpenGuiAccountMenu,
   visibleAccountError } from '../../conversation/GuiAccountPrompt';
-import { ACCOUNT_REFRESH_MS, RemoteGuiAccountsContext } from '../../conversation/remote/RemoteAccountPicker';
+import { RemoteGuiAccountsContext } from '../../conversation/remote/RemoteAccountPicker';
 import { useGuiAccounts } from '../client/useGuiAccounts';
 import { ImageAiContext } from '../../chat/ImageAiContext';
 import { ChatUsageContext } from '../ChatUsageContext';
@@ -170,8 +170,7 @@ function ConnectedChatContent({ agent, chat, device, devices, phones, phone, act
     void controller.openRecoveryThread(requestedThread.threadId);
   }, [active, ready, requestedThread, cli, workspacePage, state.archived, state.search, controller]);
   const hasAccountPicker = !agent && (desktop || Boolean(renderSidebar));
-  const accounts = useGuiAccounts(controller.guiAccounts, hasAccountPicker && ready && active && foreground,
-    ACCOUNT_REFRESH_MS);
+  const accounts = useGuiAccounts(controller.guiAccounts, hasAccountPicker && ready && active && foreground);
   const usageSnapshot = useVisibleChatUsage(controller.readUsage, active && foreground && ready,
     external ? undefined : hub.codexId);
   const accountRequired = hasAccountPicker && ready && accounts.snapshot?.running === true

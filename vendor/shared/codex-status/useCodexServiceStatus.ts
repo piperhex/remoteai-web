@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useStatusRefreshMinutes } from './preferences';
+import { subscribeClientUpdate } from '../realtime/topicStore';
 import { serviceHealth, type CodexServiceStatus, type ReadCodexServiceStatus } from './status';
 
 export function useCodexServiceStatus(read: ReadCodexServiceStatus | undefined, active: boolean) {
@@ -9,26 +10,47 @@ export function useCodexServiceStatus(read: ReadCodexServiceStatus | undefined, 
   useEffect(() => {
     if (!active || !read) return;
     let stopped = false;
-    let refreshing = false;
-    const refresh = async () => {
-      if (document.hidden || refreshing) return;
-      refreshing = true;
+    let pushed = false;
+    let shown = -Infinity;
+    let scheduled: ReturnType<typeof setTimeout> | undefined;
+    const display = (value: CodexServiceStatus) => {
+      shown = Date.now();
+      setSnapshot({ read, value });
+    };
+    const stopStatus = subscribeClientUpdate('codex-status', data => {
+      const value = data as CodexServiceStatus;
+      if (![value?.api, value?.cli].every(status => ['unknown', 'operational', 'disrupted'].includes(status))) return;
+      pushed = true;
+      clearTimeout(scheduled);
+      // The preference limits presentation frequency. No network read runs when this timeout fires.
+      const delay = shown + minutes * 60_000 - Date.now();
+      if (delay <= 0) display(value);
+      else scheduled = setTimeout(() => display(value), delay);
+    });
+    const fallback = async () => {
+      if (pushed) return;
       const request = pending.current.get(read) ?? Promise.resolve().then(read);
       pending.current.set(read, request);
       try {
         const value = await request;
-        if (!stopped) setSnapshot({ read, value });
+        if (!stopped && !pushed) setSnapshot({ read, value });
       } catch {
-        if (!stopped) setSnapshot({ read });
-      } finally { pending.current.delete(read); refreshing = false; }
+        if (!stopped && !pushed) setSnapshot({ read });
+      } finally { pending.current.delete(read); }
     };
-    const visible = () => { if (!document.hidden) void refresh(); };
-    void refresh();
-    const timer = setInterval(() => void refresh(), minutes * 60_000);
-    document.addEventListener('visibilitychange', visible);
+    const stopFallback = subscribeClientUpdate('unavailable', () => void fallback());
+    const reset = subscribeClientUpdate('reset', () => {
+      clearTimeout(scheduled);
+      pushed = false;
+      shown = -Infinity;
+      setSnapshot(undefined);
+    });
     return () => {
-      stopped = true; clearInterval(timer);
-      document.removeEventListener('visibilitychange', visible);
+      stopped = true;
+      clearTimeout(scheduled);
+      stopStatus();
+      stopFallback();
+      reset();
     };
   }, [read, active, minutes]);
   return serviceHealth(active && snapshot?.read === read ? snapshot?.value : undefined);

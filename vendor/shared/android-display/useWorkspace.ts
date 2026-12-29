@@ -34,8 +34,6 @@ export function useVisiblePage() {
   return shown;
 }
 
-const CATALOG_RETRY_MS = 750;
-
 function useApps(client?: AndroidClient, serial?: string) {
   const [snapshot, setSnapshot] = useState<{ serial: string; apps: AndroidApp[]; user?: number | null }>();
   const [loading, setLoading] = useState(false);
@@ -46,7 +44,6 @@ function useApps(client?: AndroidClient, serial?: string) {
     setError(undefined);
     if (!client || !serial) { setLoading(false); return; }
     let current = true;
-    let timer: number | undefined;
     const refresh = force.current;
     force.current = false;
     setLoading(true);
@@ -64,22 +61,12 @@ function useApps(client?: AndroidClient, serial?: string) {
       apps.sort((a, b) => a.name.localeCompare(b.name));
       setSnapshot({ serial, apps, user });
     };
-    const read = async (retry: boolean) => {
-      try { await load(); }
-      catch (reason) {
-        if (!current) return;
-        const issue = problem(reason);
-        // Some devices briefly stop responding after a package change. Only retry the catalog read.
-        if (retry && ['adbFailed', 'unavailable', 'catalogFailed'].includes(issue)) {
-          timer = window.setTimeout(() => void read(false), CATALOG_RETRY_MS);
-          return;
-        }
-        setError(issue);
-      }
+    void load().catch(reason => {
+      if (current) setError(problem(reason));
+    }).finally(() => {
       if (current) setLoading(false);
-    };
-    void read(refresh);
-    return () => { current = false; window.clearTimeout(timer); };
+    });
+    return () => { current = false; };
   }, [client, serial, reload]);
   const view = snapshot?.serial === serial ? snapshot : undefined;
   const remove = (id: string) => setSnapshot(previous => previous && previous.serial === serial

@@ -62,5 +62,5 @@ export function usePanelTransport(extension: string | undefined, target: PanelTa
     instance.url = url;
     send({ action: 'open', extension, optionsUrl: url });
   }, [target.optionsUrl, state.ready, state.session, extension]);
-  return { ...state, native: client.native, request, send };
+  return { ...state, native: client.native, watch: client.watch, request, send };
 }

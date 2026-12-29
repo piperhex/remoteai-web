@@ -16,7 +16,8 @@ import '../../../shared/remote-chat/views/chat.css';
 import '../../../shared/remote-chat/views/messages.css';
 import { fixtureBulkClient } from './bulk-download-fixture';
 import { resumeFixture } from './download-resume-fixture';
-import { openPreparedDownload, type ArchiveProgress } from '../../../shared/remote-chat/archiveDownload';
+import { openPreparedDownload } from '../../../shared/remote-chat/archiveDownload';
+import { archiveHost } from './download-archive-fixture';
 import { setLanguage } from '../../../shared/localization/browserClient';
 
 Object.defineProperty(window, 'showSaveFilePicker', { value: undefined, configurable: true });
@@ -28,9 +29,7 @@ const fixture = { ...resumeFixture, size: 4 * 1024 * 1024, revision: 'first', co
   website: (url: string) => enqueueWebsiteDownload('owner', new URL(url, location.href), '下载示例.zip'),
   opens: 0, openFailures: 0, mimeType: 'application/octet-stream', textContent: '',
   offsets: [] as number[], closes: 0,
-  archiveReady: false, archivePolls: 0,
-  archiveProgress: { phase: 'scanning', processedBytes: 0, totalBytes: 0,
-    completedFiles: 0, totalFiles: 0 } as ArchiveProgress,
+  archive: archiveHost(),
   bulk: false, recordBytes: 0, wireBytes: 0, cipherFailure: false, directAttempt: () => {},
   downloadLimit: (value: number) => setChatPolicy({ ...DEFAULT_CHAT_POLICY, fileDownloadMaxMb: value }),
   delay: 400, active: 0, peak: 0, windowSize: (value: number) =>
@@ -43,10 +42,11 @@ const bulk = fixtureBulkClient(fixture);
 fixture.directAttempt = bulk.directAttempt;
 const client: DownloadClient = {
   bulk: bulk.client,
-  open: (options, controls) => openPreparedDownload({ open: async ({ path, preparationId }) => {
-    if (path.endsWith('/folder') && !fixture.archiveReady) {
-      fixture.archivePolls++;
-      return { preparationId: preparationId ?? FILE_ID, progress: fixture.archiveProgress };
+  open: (options, controls) => openPreparedDownload({ watch: fixture.archive.watch, open: async request => {
+    const { path } = request;
+    if (path.endsWith('/folder')) {
+      const preparing = fixture.archive.open(request);
+      if (preparing) return preparing;
     }
     fixture.opens++;
     if (fixture.openFailures-- > 0) throw new Error('Temporary download failure');
@@ -68,9 +68,10 @@ const client: DownloadClient = {
   browse: async ({ directory, scope }) => {
     const root = directory || (scope === 'computer' ? '' : 'C:/project');
     if (scope === 'computer' && !directory) return {
-      directory: '', entries: [{ name: 'C:', path: 'C:/', directory: true }], truncated: false,
+      directory: '', parent: null, entries: [{ name: 'C:', path: 'C:/', directory: true }], truncated: false,
     };
-    return { directory: root, entries: [
+    const parent = root.endsWith('/folder') ? root.slice(0, -'/folder'.length) : null;
+    return { directory: root, parent, entries: [
       ...(!root.endsWith('/folder') ? [{ name: 'folder', path: `${root}/folder`, directory: true }] : []),
       { name: 'sample.bin', path: `${root}/sample.bin`, directory: false },
       { name: 'sample.md', path: `${root}/sample.md`, directory: false },

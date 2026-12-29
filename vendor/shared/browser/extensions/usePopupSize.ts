@@ -1,11 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
+import { observeBrowserView } from '../viewUpdates';
 import type { usePanelTransport } from './usePanelTransport';
 
 export const initialPopupSize = { width: 320, height: 100 };
 type Size = typeof initialPopupSize;
-const initialMeasureMs = 50;
-const measureIntervalMs = 500;
-const maxRetryMs = 4000;
 const maxLayoutPasses = 3;
 const initialRetryWindowMs = 1500;
 
@@ -19,39 +17,30 @@ export function usePopupSize(transport: ReturnType<typeof usePanelTransport>) {
   request.current = transport.request;
   useEffect(() => {
     if (!transport.ready) return;
-    let stopped = false, timer: ReturnType<typeof setTimeout>, delay = initialMeasureMs;
-    let allocated: Size | undefined, passes = 0;
-    const retryUntil = performance.now() + initialRetryWindowMs;
-    const measure = async () => {
-      try {
-        const { popupSize } = await request.current({ action: 'measure' });
-        if (stopped) return;
-        if (popupSize === undefined) throw new Error('Popup measurement unavailable');
-        if (popupSize && Number.isFinite(popupSize.width) && Number.isFinite(popupSize.height)
-          && popupSize.width > 0 && popupSize.height > 0) {
-          // Give responsive documents a layout at their measured size while the WebView is still parked.
+    let stopped = false, passes = 0;
+    let allocated: Size | undefined;
+    let pending = Promise.resolve();
+    // A missing initial layout must not leave the panel hidden. This timeout performs no request.
+    const fallback = () => {
+      if (!stopped) setSize(previous => previous ?? allocated ?? initialPopupSize);
+    };
+    const timer = setTimeout(fallback, initialRetryWindowMs);
+    const stop = observeBrowserView(transport, { kind: 'measure', session: transport.session },
+      () => request.current({ action: 'measure' }), ({ popupSize }) => {
+        if (!popupSize || !Number.isFinite(popupSize.width) || !Number.isFinite(popupSize.height)
+          || popupSize.width <= 0 || popupSize.height <= 0) return;
+        pending = pending.then(async () => {
+          if (stopped) return;
           if (passes < maxLayoutPasses && !sameSize(allocated, popupSize)) {
             allocated = popupSize;
             passes++;
             await request.current({ action: 'resize', ...popupSize });
-          } else {
-            passes = maxLayoutPasses;
-            delay = measureIntervalMs;
-            setSize(previous => sameSize(previous, popupSize) ? previous : popupSize);
           }
-        }
-      } catch {
-        // Navigation can retire the initial document during the first measurement.
-        if (!stopped && performance.now() >= retryUntil) {
-          setSize(previous => previous ?? allocated ?? initialPopupSize);
-          passes = maxLayoutPasses;
-          delay = Math.min(maxRetryMs, Math.max(measureIntervalMs, delay * 2));
-        }
-      }
-      if (!stopped) timer = setTimeout(() => void measure(), delay);
-    };
-    void measure();
-    return () => { stopped = true; clearTimeout(timer); };
-  }, [transport.ready, transport.session]);
+          // The host deduplicates identical sizes. Do not wait for a second identical frame.
+          if (!stopped) setSize(previous => sameSize(previous, popupSize) ? previous : popupSize);
+        }).catch(fallback);
+      }, fallback);
+    return () => { stopped = true; clearTimeout(timer); stop(); };
+  }, [transport.ready, transport.session, transport.watch]);
   return size;
 }

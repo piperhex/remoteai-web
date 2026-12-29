@@ -16,7 +16,6 @@ import { remoteAccountSummary } from './remoteAccountSummary';
 import type { GuiComputerNavigation } from './types';
 import styles from '../ProxyAccountPicker.module.less';
 
-export const ACCOUNT_REFRESH_MS = 60_000;
 export const RemoteGuiAccountsContext = createContext<ReturnType<typeof useGuiAccounts> | null>(null);
 
 interface Props {
@@ -30,7 +29,7 @@ export function RemoteAccountPicker(props: Props) {
 }
 
 function StandaloneAccountPicker(props: Props) {
-  const accounts = useGuiAccounts(props.client, props.ready && props.active, ACCOUNT_REFRESH_MS);
+  const accounts = useGuiAccounts(props.client, props.ready && props.active);
   return <AccountPicker {...props} accounts={accounts} />;
 }
 

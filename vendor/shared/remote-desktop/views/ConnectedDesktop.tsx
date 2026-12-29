@@ -3,7 +3,7 @@ import { Alert, Button, Spin } from 'antd';
 import type { ChatConnection, ConnectionEvents } from '../../remote-chat/client/connection';
 import { displayError, t } from '../../localization/browserClient';
 import type { LocalDesktopClipboard } from '../clipboard';
-import { desktopClient } from '../protocol';
+import { createDesktopViewer } from '../viewerConnection';
 import { RemoteDesktop } from './RemoteDesktop';
 
 export type DesktopConnectionFactory = (deviceId: string, events: ConnectionEvents) => ChatConnection;
@@ -15,13 +15,11 @@ export function ConnectedDesktop({ deviceId, connect, localClipboard, close, vis
   const [ready, setReady] = useState(false);
   const [opened, setOpened] = useState(false);
   const [error, setError] = useState('');
-  const connection = useMemo(() => connect(deviceId, {
-    mode: mode => { if (mode === 'offline' || mode === 'connecting') setReady(false); },
+  const connection = useMemo(() => createDesktopViewer(events => connect(deviceId, events), {
+    mode: mode => { if (mode === 'offline') setReady(false); },
     ready: () => { setReady(true); setOpened(true); setError(''); },
-    error: setError, event: () => {},
+    error: setError,
   }), [connect, deviceId]);
-  const client = useMemo(() => desktopClient(body => connection.request('request', body),
-    connection.reportDiagnostic, connection.openNativeMedia), [connection]);
   useEffect(() => {
     connection.start();
     return () => connection.stop();
@@ -29,7 +27,7 @@ export function ConnectedDesktop({ deviceId, connect, localClipboard, close, vis
   return <>
     {error && <Alert type="warning" showIcon message={displayError(error)} />}
     <div className="rd-page-viewer">
-      {opened ? <RemoteDesktop embedded keepAlive visible={visible} client={client} active connected={ready}
+      {opened ? <RemoteDesktop embedded keepAlive visible={visible} client={connection.client} active connected={ready}
         close={close} allowDisplayWindows={allowDisplayWindows} computerName={computerName} localClipboard={localClipboard} />
         : <div className="rd-page-connecting">
           {!error && <><Spin /><p role="status">{t('client.remoteDesktop.connectingToTheDesktop')}</p></>}

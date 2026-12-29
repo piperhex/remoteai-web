@@ -275,12 +275,12 @@ export async function fetchDashboardData() {
     apiJson<{ providers: RemoteProviderSummary[] }>("/devices/providers?includeAggregates=true"),
     apiJson<UserProfile>("/auth/me"),
   ]);
-  const normalizedProviders = providers.map((provider) => ({
-    ...provider,
-    group: typeof provider.group === "string" ? provider.group : "",
-  }));
   return { accounts, devices: devices.filter(device => !isAndroidDevice(device)),
-    phones: devices.filter(isAndroidDevice), providers: normalizedProviders, profile };
+    phones: devices.filter(isAndroidDevice), providers: normalizeWebProviders(providers), profile };
+}
+
+export function normalizeWebProviders(providers: RemoteProviderSummary[]) {
+  return providers.map(provider => ({ ...provider, group: typeof provider.group === 'string' ? provider.group : '' }));
 }
 
 export function deviceStatusWebSocketUrl(baseUrl: string) {

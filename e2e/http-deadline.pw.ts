@@ -14,7 +14,8 @@ const state = (page: Page) => page.evaluate(async () => {
 
 test('initial login timeout retains the session and the real refresh entry recovers', async ({ page }, info) => {
   let stalled = true;
-  let dashboardRequests = 0;
+  const dashboardRequests: string[] = [];
+  const dashboard = ['/auth/me', '/devices', '/devices/providers', '/sync/accounts/web-summary'];
   await page.clock.install();
   await page.route('**/*', async route => {
     const url = new URL(route.request().url());
@@ -28,7 +29,7 @@ test('initial login timeout retains the session and the real refresh entry recov
       '/devices': { devices: [device] }, '/devices/providers': { providers: [] },
     };
     if (path in responses) {
-      dashboardRequests++;
+      dashboardRequests.push(path);
       // An intercepted request left unanswered models a connection with no response.
       if (stalled) return;
       return route.fulfill({ json: responses[path] });
@@ -36,17 +37,20 @@ test('initial login timeout retains the session and the real refresh entry recov
     if (!path.startsWith('/web/') && !path.startsWith('/@')) return route.fulfill({ json: {} });
     return route.continue();
   });
-  await page.routeWebSocket(/device-switch|device-chat|lounge/, socket => socket.close());
+  await page.routeWebSocket(/device-switch|device-chat|lounge|client-updates/, socket => socket.close());
   await page.goto('./');
   await page.getByRole('textbox', { name: '邮箱', exact: true }).fill(profile.email);
   await page.getByRole('textbox', { name: '密码', exact: true }).fill('local-fixture');
   await page.getByRole('button', { name: '登录并查看' }).click();
   await page.getByRole('button', { name: '同意并登录' }).click();
-  await expect.poll(() => dashboardRequests).toBeGreaterThanOrEqual(4);
+  await expect.poll(() => dashboardRequests.slice().sort()).toEqual(dashboard);
   await expect.poll(() => state(page)).toMatchObject({ loading: true, session: true });
   await page.clock.fastForward(30_001);
   await expect.poll(() => state(page)).toMatchObject({ loading: false, session: true });
   await expect(page.locator('.app-shell')).toBeVisible();
+  // Reconnecting to a legacy server must not restart the timed-out initialization requests.
+  await page.clock.fastForward(120_000);
+  expect(dashboardRequests.slice().sort()).toEqual(dashboard);
   await page.clock.runFor(500);
   await page.screenshot({ path: info.outputPath(`${info.project.name}-timeout-session-retained.png`),
     animations: 'disabled' });
@@ -62,5 +66,6 @@ test('initial login timeout retains the session and the real refresh entry recov
   await expect.poll(() => state(page)).toMatchObject({ loading: false, refreshing: false, session: true, devices: 1 });
   await page.clock.runFor(5_000);
   await expect(page.getByText('本地测试电脑', { exact: true })).toBeVisible();
+  expect(dashboardRequests.slice().sort()).toEqual([...dashboard, ...dashboard].sort());
   await page.screenshot({ path: info.outputPath(`${info.project.name}-refresh-recovered.png`), animations: 'disabled' });
 });

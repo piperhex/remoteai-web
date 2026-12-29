@@ -200,6 +200,46 @@ async function expectBindingDecision(page: Page, bound: boolean) {
   await expect(page.getByText(testText('client.totpBinding.title'), { exact: true })).toHaveCount(0);
 }
 
+for (const fallback of ['unknown_topic', 'unreachable']) {
+  test(`manual OAuth status on ${fallback} servers only checks on request`, async ({ page, request }, info) => {
+    await navigate(page, '账号');
+    const setup = 'http://127.0.0.1:1491/test/oauth';
+    await request.post(setup, { data: { fallback } });
+    const status = async () => (await request.get(setup)).json();
+    await page.clock.install();
+    await page.locator('.official-account-add').click();
+    await page.getByRole('menuitem', { name: 'Codex', exact: true }).click();
+    await page.getByText(testText('client.app.chatgptAuthorization'), { exact: true }).click();
+    const check = page.getByRole('button', { name: testText('client.accounts.refreshStatus'), exact: true });
+    await expect(page.locator('.oauth-code-value')).toHaveText('TEST-ONLY');
+    if (fallback === 'unreachable') {
+      await expect.poll(status).toMatchObject({ subscriptions: 1 });
+      await page.clock.fastForward(16_000);
+    }
+    await expect(check).toBeVisible();
+    await expect(page.locator('.oauth-import-panel p')).toHaveText(testText('client.app.waitingForAuthorization'));
+    if (fallback === 'unreachable') await page.evaluate(() => {
+      localStorage.setItem('codex-switch:global-font-size', '20');
+      window.dispatchEvent(new Event('codex-switch:gui-appearance-changed'));
+    });
+    await noOverflow(page);
+    for (let i = 0; i < 6; i++) await page.clock.fastForward(25_000);
+    expect(await status()).toEqual({ fallback, subscriptions: 1, checks: 0 });
+    await check.scrollIntoViewIfNeeded();
+    await page.screenshot({ path: info.outputPath('oauth-manual.png'), animations: 'disabled' });
+    const pending = page.waitForResponse('**/sync/accounts/oauth/test/poll');
+    await check.click();
+    expect(await (await pending).json()).toEqual({ status: 'pending' });
+    await expect(check).toBeEnabled();
+    await page.clock.fastForward(15_000);
+    expect(await status()).toMatchObject({ checks: 1 });
+    await check.click();
+    await expect(page.locator('.oauth-code-value')).toHaveCount(0);
+    await expect(page.locator('.account-row-meter')).toHaveCount(5);
+    expect(await status()).toEqual({ fallback, subscriptions: 1, checks: 2 });
+  });
+}
+
 for (const bind of [true, false]) {
   const decision = bind ? 'bind' : 'keep separate';
   test(`2FA after ChatGPT authorization remembers “${decision}” across reloads`, async ({ page, request }, info) => {
@@ -232,13 +272,13 @@ for (const bind of [true, false]) {
     expect(await page.evaluate(() => performance.timeOrigin)).toBe(initial);
 
     const previousReads = reads;
-    const refreshed = page.waitForResponse('**/sync/accounts/web-summary');
+    const refreshed = page.waitForEvent('websocket', socket => socket.url().endsWith('/api/v1/client-updates'));
     await page.reload();
     await refreshed;
     await navigate(page, '2FA');
     await expectBindingDecision(page, bind);
     if (!bind) expect(reads).toBe(previousReads);
-    expect(polls).toBe(2);
+    expect(polls).toBe(0);
     expect(writes).toBe(bind ? 1 : 0);
     const details = await request.get('http://127.0.0.1:1491/sync/accounts/new-codex/details');
     expect(await details.json()).toMatchObject({

@@ -27,7 +27,7 @@ export function AddAccountSheet({ open, onClose, onAdded }: AddAccountSheetProps
   useLanguage();
   const fileRef = useRef<HTMLInputElement>(null);
   const currentOpen = useRef(open);
-  const { oauth, busy, beginOAuth } = useAccountAuthorization({ open, onAdded, onClose });
+  const { oauth, busy, beginOAuth, manual } = useAccountAuthorization({ open, onAdded, onClose });
   const [importing, setImporting] = useState(false);
 
   useEffect(() => {
@@ -74,12 +74,14 @@ export function AddAccountSheet({ open, onClose, onAdded }: AddAccountSheetProps
     {oauth ? <div className="oauth-import-panel">
       <div className="oauth-import-icon"><KeyRound size={22} /></div>
       <h3>{t("client.app.authorizeWithChatgpt")}</h3>
-      <p>{t("client.app.openTheAuthorizationPageAndEnterTheOneTimeCode")}</p>
+      <p>{manual ? t("client.app.waitingForAuthorization") : t("client.app.openTheAuthorizationPageAndEnterTheOneTimeCode")}</p>
       <a className="oauth-link" href={oauth.verificationUrl} target="_blank" rel="noreferrer"><Link2 size={15} />{t("client.app.openAuthorizationPage")}</a>
       <div className="oauth-code-value">{oauth.userCode}</div>
       <Button block onClick={() => void copyText(t('client.accounts.verificationCode'), oauth.userCode)}>
         {t("client.app.copyCode")}</Button>
-      <div className="sheet-loading"><SpinLoading color="primary" /><span>{t("client.app.waitingForAuthorization")}</span></div>
+      {manual ? <Button block color="primary" loading={manual.busy} onClick={() => void manual.run()}>
+        {t("client.accounts.refreshStatus")}
+      </Button> : <div className="sheet-loading"><SpinLoading color="primary" /><span>{t("client.app.waitingForAuthorization")}</span></div>}
     </div> : <>
       <div className="add-account-options">
         <button type="button" disabled={busy || importing} onClick={() => void beginOAuth()}><KeyRound size={20} /><span><strong>{t("client.app.chatgptAuthorization")}</strong><small>{t("client.app.signInSecurelyWithYourBrowser")}</small></span></button>

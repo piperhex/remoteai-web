@@ -1,4 +1,4 @@
-import { installingAdb, type AndroidClient, type HostState } from '../protocol';
+import { ANDROID_DISPLAY, type AndroidClient, type HostState } from '../protocol';
 import { randomUUID } from '../../crypto/randomUUID';
 import { HostChannel, type Request } from './channel';
 import { Gateway, updateSessions, type Change } from './gateway';
@@ -6,8 +6,6 @@ import { catalog, remember } from './order';
 import { failure, initialSnapshot, MAIN, type Action, type Dock, type Driver, type Failure, type Layout,
   type Port, type Snapshot, type UserAction } from './types';
 
-const POLL_MS = 5000;
-const INSTALL_POLL_MS = 1000;
 const PREPARE_MS = 14_000;
 const DRAG_MS = 85_000;
 const RECENT_DRAGS = 32;
@@ -33,9 +31,9 @@ export class WorkspaceHub implements Port {
   private mutation: Promise<unknown> = Promise.resolve();
   private operations = 0;
   private revision = 0;
-  private polling?: Promise<void>;
+  private reading?: Promise<void>;
   private refreshOnce = false;
-  private pollTimer?: number;
+  private stopWatching?: () => void;
   private expiry?: number;
   private retiredDrags: string[] = [];
   private gateway = new Gateway({
@@ -49,6 +47,15 @@ export class WorkspaceHub implements Port {
   get native() { return this.driver.native; }
 
   constructor(public scope: string, public source: AndroidClient, public driver: Driver) {}
+
+  setSource(source: AndroidClient) {
+    if (this.source === source) return;
+    this.revision++;
+    this.stopWatching?.();
+    this.stopWatching = undefined;
+    this.source = source;
+    this.observe();
+  }
 
   snapshot = () => this.state;
   subscribe = (notify: () => void) => {
@@ -195,7 +202,7 @@ export class WorkspaceHub implements Port {
     });
   }
 
-  private async poll() {
+  private async read() {
     const revision = this.revision;
     try {
       const host = await this.source.call({ action: 'state' });
@@ -208,35 +215,41 @@ export class WorkspaceHub implements Port {
     }
   }
 
-  private tick = () => {
-    if (this.polling || !this.visibleIds.size) return;
-    window.clearTimeout(this.pollTimer);
-    this.polling = this.poll().finally(() => {
-      this.polling = undefined;
-      if (this.refreshOnce) { this.refreshOnce = false; this.tick(); return; }
-      if (!this.visibleIds.size) return;
-      const installing = installingAdb(this.state.host.adbInstall)
-        && this.state.error === 'client.androidDisplay.adbMissing';
-      this.pollTimer = window.setTimeout(this.tick, installing ? INSTALL_POLL_MS : POLL_MS);
+  refresh = () => {
+    if (!this.visibleIds.size) return;
+    if (this.reading) { this.refreshOnce = true; return; }
+    this.reading = this.read().finally(() => {
+      this.reading = undefined;
+      if (this.refreshOnce) { this.refreshOnce = false; this.refresh(); }
     });
   };
 
-  refresh = () => {
-    if (this.polling) this.refreshOnce = true;
-    else this.tick();
-  };
+  private observe() {
+    if (!this.visibleIds.size || this.stopWatching) return;
+    if (!this.source.watch) { this.refresh(); return; }
+    let active = true;
+    const stop = this.source.watch<HostState>({ operation: ANDROID_DISPLAY, request: { action: 'state' } },
+      host => {
+        if (!active) return;
+        const revision = ++this.revision;
+        void this.serialize(async () => {
+          if (active && this.revision === revision && this.visibleIds.size) await this.sync(host);
+        }).catch(this.failed);
+      }, () => { if (active) this.refresh(); });
+    this.stopWatching = () => { active = false; stop(); };
+  }
 
   private shown(id: string, value: boolean) {
     const wasVisible = this.visibleIds.size > 0;
     if (value) this.visibleIds.add(id);
     else this.visibleIds.delete(id);
     if (!this.visibleIds.size) {
-      window.clearTimeout(this.pollTimer);
-      this.pollTimer = undefined;
+      this.stopWatching?.();
+      this.stopWatching = undefined;
       this.revision++;
       queueMicrotask(() => this.cleanup());
     } else if (!wasVisible) {
-      queueMicrotask(() => { if (this.visibleIds.size) this.refresh(); });
+      queueMicrotask(() => this.observe());
     }
   }
 

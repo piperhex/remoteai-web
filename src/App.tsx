@@ -11,7 +11,7 @@ import { ChevronRight, CircleGauge, Compass, LogOut, Menu, MessageCircle, Messag
   PanelLeftClose, PanelLeftOpen, RefreshCw, Server, Settings, ShieldCheck, Sparkles, SquareTerminal, UserRound,
   type LucideIcon } from "lucide-react";
 import {
-  apiJson, defaultApiBaseUrl, deviceStatusWebSocketUrl, getActiveSession, parseDeviceStatusMessage, webMailboxScope,
+  apiJson, defaultApiBaseUrl, deviceStatusWebSocketUrl, getActiveSession, parseDeviceStatusMessage, refreshSession, webMailboxScope,
 } from "./api";
 import { useAppDispatch, useAppSelector } from "./hooks";
 import { bootstrapApp, clearAuthError, clearDataError, deviceSocketMessage, pageChanged, refreshAll,
@@ -72,7 +72,7 @@ import { isDocumentModule } from '../../../shared/conversation/discoveryDocument
 import { DiscoveryReferenceProvider, isReferencePage } from '../../../shared/chat/DiscoveryReferences';
 import { useSyncDownloadAccount } from '../../../shared/conversation/sync/useSyncDownloadAccount';
 import { WebSyncDownloads } from './chat/useWebSyncHosts';
-import { loadRefreshMinutes, REFRESH_INTERVAL_EVENT } from "./settings/refreshInterval";
+import { useClientUpdates } from './useClientUpdates';
 import { useTotpVault } from "./useTotpVault";
 import { useWebAccountBinding } from "./totp/useWebAccountBinding";
 import { WebAccountBindingDialog } from "./totp/WebAccountBindingDialog";
@@ -366,6 +366,7 @@ function AppShell() {
   }, [dispatch]);
   const mailNotificationAction = useMailPush(webMailboxScope(session), mailbox?.client.inboxUnread, openMail);
   const mailUnread = useInboxUnread(mailbox?.client.inboxUnread);
+  useClientUpdates(session, mailbox?.client.inboxUnread);
   const webhooks = useWebWebhookClient(session);
   const webhookPending = useWebhookPending(webhooks.client?.pending);
   const unreadBadge = useUnreadBadge(session ? JSON.stringify([session.baseUrl, session.email]) : '', lounge.state, mailUnread);
@@ -384,7 +385,6 @@ function AppShell() {
   const websiteDownloads = useWebsiteDownloads(!desktopLayout && session ? downloadOwner(session) : undefined,
     openBrowserDownloads);
   useChatViewport(page === 'lounge' && !desktopLayout);
-  const lastRefreshRef = useRef(Date.now());
   const totpManager = useTotpVault(session);
   const totpBinding = useWebAccountBinding(session, accounts, totpManager);
   const desktopShortcut = page === 'lounge' || page === 'remote-desktop'
@@ -413,6 +413,9 @@ function AppShell() {
         return JSON.stringify({ type: 'subscribe-devices', accessToken: latest.accessToken,
           capabilities: ['webhooks-account-v1'] });
       },
+      recoverAuthentication: async () => {
+        if (getActiveSession() === session) await refreshSession();
+      },
       message: data => {
         const message = parseDeviceStatusMessage(data, true);
         if (message?.type === 'webhook-message' || message?.type === 'webhook-changed') {
@@ -432,23 +435,6 @@ function AppShell() {
     };
   }, [dispatch, session]);
 
-  useEffect(() => {
-    if (!session) return;
-    let intervalId: number;
-    const schedule = () => {
-      window.clearInterval(intervalId);
-      intervalId = window.setInterval(() => {
-        const minutes = loadRefreshMinutes();
-        if (Date.now() - lastRefreshRef.current >= minutes * 60_000) {
-          lastRefreshRef.current = Date.now();
-          void dispatch(refreshAll());
-        }
-      }, 60_000);
-    };
-    schedule();
-    window.addEventListener(REFRESH_INTERVAL_EVENT, schedule);
-    return () => { window.clearInterval(intervalId); window.removeEventListener(REFRESH_INTERVAL_EVENT, schedule); };
-  }, [dispatch, session]);
 
   const userMenu: MenuProps["items"] = [
     { key: "settings", label: t("client.app.accountSettings"), icon: <Settings size={16} />, onClick: () => dispatch(pageChanged("settings")) },

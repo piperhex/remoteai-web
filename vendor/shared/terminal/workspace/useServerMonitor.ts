@@ -1,9 +1,7 @@
 import { useEffect, useState } from 'react';
+import { getGuiToolWatch } from '../../remote-chat/toolUpdates';
 import type { SshApi } from '../ssh';
 import { serverRates, type TimedSample } from './serverMetrics';
-
-const SAMPLE_INTERVAL_MS = 1000;
-const RETRY_INTERVAL_MS = 20000;
 
 interface Reading extends ReturnType<typeof serverRates> { values: TimedSample['values'] }
 
@@ -33,39 +31,36 @@ export function useServerMonitor(api: SshApi, id: string, enabled: boolean) {
     setFailed(false);
     if (!enabled || !api.monitor) return;
     const monitor = api.monitor;
-    let disposed = false;
-    let pending = false;
-    let previous: TimedSample | undefined;
-    let timer: ReturnType<typeof setTimeout>;
-    const refresh = async () => {
-      if (disposed || pending || document.hidden) return;
-      pending = true;
-      let delay = SAMPLE_INTERVAL_MS;
-      try {
-        const current = await sample(monitor, id);
-        if (disposed || document.hidden) return;
-        setReading({ values: current.values, ...serverRates(current, previous) });
-        setFailed(false);
-        previous = current;
-      } catch {
-        if (!disposed) { setReading(undefined); setFailed(true); }
-        previous = undefined;
-        delay = RETRY_INTERVAL_MS;
-      } finally {
-        pending = false;
-        if (!disposed && !document.hidden) timer = setTimeout(refresh, delay);
-      }
-    };
+    const watch = getGuiToolWatch(monitor);
+    let generation = 0;
+    let stop: (() => void) | undefined;
     const visibility = () => {
-      clearTimeout(timer);
-      previous = undefined;
-      if (!document.hidden) void refresh();
+      const current = ++generation;
+      stop?.();
+      stop = undefined;
+      if (document.hidden) return;
+      let previous: TimedSample | undefined;
+      const receive = (next: TimedSample) => {
+        if (generation !== current || document.hidden || !next.values || !('cpu' in next.values)) return;
+        setReading({ values: next.values, ...serverRates(next, previous) });
+        setFailed(false);
+        previous = next;
+      };
+      const legacy = () => {
+        if (generation !== current) return;
+        void sample(monitor, id).then(receive).catch(() => {
+          if (generation === current) { setReading(undefined); setFailed(true); }
+        });
+      };
+      if (watch) stop = watch<TimedSample['values']>({ operation: 'guiTerminalSshMonitor', id },
+        values => receive({ values, time: performance.now() }), legacy, () => { previous = undefined; });
+      else legacy();
     };
     document.addEventListener('visibilitychange', visibility);
-    void refresh();
+    visibility();
     return () => {
-      disposed = true;
-      clearTimeout(timer);
+      generation++;
+      stop?.();
       document.removeEventListener('visibilitychange', visibility);
     };
   }, [api, id, enabled]);

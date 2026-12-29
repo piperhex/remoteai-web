@@ -35,13 +35,7 @@ test('loads cached usage on login and session restore without refreshing the PC'
 });
 
 test('restores a session without cached usage without refreshing the PC', async ({ page, request }) => {
-  await page.route('**/sync/accounts/web-summary', async route => {
-    const response = await route.fetch();
-    const data = await response.json() as { accounts: Array<{ usage: object }> };
-    await route.fulfill({ response, json: { ...data, accounts: data.accounts.map(account => ({
-      ...account, usage: { primary: null, secondary: null, fetchedAt: null },
-    })) } });
-  });
+  await request.post(`${fixture}/test/push-usage`, { data: { remainingPercent: null } });
   await page.reload();
   await navigate(page, '账号');
   await expect(page.locator('.account-row-meter b')).toHaveText(['--', '--', '--', '--']);
@@ -50,18 +44,36 @@ test('restores a session without cached usage without refreshing the PC', async 
   expect(await operations(request)).toHaveLength(0);
 });
 
-test('waits for the configured interval before refreshing usage', async ({ page, request }) => {
+test('sends the configured interval once and renders pushed usage without periodic requests', async ({ page, request }, info) => {
+  const reads: string[] = [];
+  const pendingReads: string[] = [];
+  await page.route('**/api/v1/account/webhooks', async route => {
+    if (route.request().postDataJSON()?.action !== 'pending') return route.fallback();
+    pendingReads.push(route.request().url());
+    await route.fulfill({ json: { pending: 0 } });
+  });
+  page.on('request', req => {
+    const path = new URL(req.url()).pathname;
+    if (['/sync/accounts/web-summary', '/auth/me', '/devices', '/devices/providers', '/api/mailbox/unread']
+      .includes(path)) reads.push(path);
+  });
   await page.clock.install();
   await page.evaluate(() => localStorage.setItem('codex-switch.web.refresh-minutes.v1', '2'));
   await page.reload();
   await navigate(page, '账号');
   await expect(page.locator('.account-row-meter b').first()).toHaveText('57%');
-  await page.clock.fastForward(60_000);
+  await expect.poll(async () => (await request.get(`${fixture}/test/subscription`)).json())
+    .toMatchObject({ usageRefreshSeconds: 120 });
+  await expect.poll(() => pendingReads.length).toBeGreaterThan(0);
+  const initialPending = pendingReads.length;
+  for (let index = 0; index < 6; index++) await page.clock.fastForward(25_000);
   expect(await operations(request)).toHaveLength(0);
-  await page.clock.fastForward(60_000);
-  await expect.poll(async () => (await operations(request)).length).toBe(4);
+  await request.post(`${fixture}/test/push-usage`, { data: { remainingPercent: 64 } });
   await expect(page.locator('.account-row-meter b').first()).toHaveText('64%');
-  expect((await operations(request)).every(item => item.action === 'refresh')).toBe(true);
+  expect(await operations(request)).toHaveLength(0);
+  expect(reads).toEqual([]);
+  expect(pendingReads).toHaveLength(initialPending);
+  await page.screenshot({ path: info.outputPath('pushed-account-usage.png') });
 });
 
 test('refreshes all and individual usage on the PC without calling server usage APIs', async ({ page, request }, info) => {
@@ -151,4 +163,29 @@ test('reports unavailable computers without issuing quota commands', async ({ pa
   await page.getByRole('button', { name: '批量刷新用量' }).click();
   await expect(page.getByText('请先更新电脑上的 Remote AI，再操作账号用量。', { exact: true })).toBeVisible();
   expect(await operations(request)).toHaveLength(0);
+});
+
+test('keeps both manual usage actions inside their buttons as text grows', async ({ page }, info) => {
+  const actions = page.locator('.accounts-overview-actions').getByRole('button');
+  await expect(actions).toHaveCount(2);
+  const mobile = (page.viewportSize()?.width ?? 0) <= 600;
+  for (const size of mobile ? [14, 19, 24] : [14]) {
+    await page.evaluate(value => {
+      localStorage.setItem('codex-switch:global-font-size', String(value));
+      window.dispatchEvent(new Event('storage'));
+    }, size);
+    await expect.poll(() => page.evaluate(() =>
+      Number(getComputedStyle(document.documentElement).getPropertyValue('--app-font-scale')))).toBeCloseTo(size / 14);
+    const fits = await actions.evaluateAll(buttons => buttons.map(button => {
+      const box = button.getBoundingClientRect();
+      return [button.querySelector('svg'), button.querySelector('span > span')].every(item => {
+        if (!item) return false;
+        const rect = item.getBoundingClientRect();
+        return rect.width > 0 && rect.left >= box.left && rect.right <= box.right &&
+          rect.top >= box.top && rect.bottom <= box.bottom && item.scrollWidth <= item.clientWidth + 1;
+      });
+    }));
+    expect(fits).toEqual([true, true]);
+    await page.screenshot({ path: info.outputPath(`account-actions-${size}.png`), animations: 'disabled' });
+  }
 });

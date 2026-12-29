@@ -6,7 +6,7 @@ import { configureStore, createAsyncThunk, createSlice, type PayloadAction } fro
 import {
   apiJson,
   fetchDashboardData,
-  getActiveSession,
+  getSessionEpoch,
   loadStoredSession,
   login,
   logout,
@@ -63,26 +63,12 @@ const messageOf = (error: unknown) => {
   return t("client.app.anUnexpectedErrorOccurred");
 };
 
-export const bootstrapApp = createAsyncThunk("auth/bootstrap", async () => {
-  const session = loadStoredSession();
-  if (!session) return { session: null, data: null };
-  try {
-    const data = await fetchDashboardData();
-    return { session: getActiveSession(), data };
-  } catch (error) {
-    if (!getActiveSession()) return { session: null, data: null };
-    return { session: getActiveSession(), data: null, error: messageOf(error) };
-  }
-});
+export const bootstrapApp = createAsyncThunk("auth/bootstrap", async () => loadStoredSession());
 
 export const signIn = createAsyncThunk(
   "auth/signIn",
-  async (payload: { baseUrl: string; email: string; password: string }) => {
-    await login(payload.baseUrl, payload.email, payload.password);
-    // API authorization alone expires a session; loading failures remain retryable.
-    const data = await fetchDashboardData();
-    return { session: getActiveSession(), data };
-  },
+  async (payload: { baseUrl: string; email: string; password: string }) =>
+    login(payload.baseUrl, payload.email, payload.password),
 );
 
 export const signOut = createAsyncThunk("auth/signOut", async () => {
@@ -94,19 +80,35 @@ const usageBusy = (state: { data: DataState }) =>
 
 export const refreshAll = createAsyncThunk("data/refreshAll", async (_, { getState }) => {
   const owner = usageOwner();
+  const epoch = getSessionEpoch();
+  const before = (getState() as { data: DataState }).data;
   const data = await fetchDashboardData();
   assertUsageOwner(owner);
   const current = (getState() as { data: DataState }).data;
   const accounts = preserveLatestUsage(data.accounts, current.accounts);
+  const complete = (updated: AccountSummary[], error: string | null) => {
+    assertUsageOwner(owner);
+    if (epoch !== getSessionEpoch()) throw new Error(t('client.app.pleaseSignInFirst'));
+    const latest = (getState() as { data: DataState }).data;
+    // A manual PC lookup can outlive several pushes. Keep the latest directory and account metadata.
+    return {
+      accounts: before.accounts === latest.accounts ? updated : preserveLatestUsage(latest.accounts, updated),
+      devices: before.devices === latest.devices ? data.devices : latest.devices,
+      phones: before.phones === latest.phones ? data.phones : latest.phones,
+      providers: before.providers === latest.providers ? data.providers : latest.providers,
+      profile: before.profile === latest.profile ? data.profile : latest.profile,
+      error,
+    };
+  };
   try {
     const result = await runRemoteUsage({ accounts, devices: data.devices,
       selectedDeviceId: current.accountDeviceId, action: 'refresh' });
-    return { ...data, accounts: result.accounts, error: result.failed
-      ? t("client.accountUsage.usageCouldNotBeRefreshedForAccountsTryAgainLater", { count: result.failed }) : null };
+    return complete(result.accounts, result.failed
+      ? t("client.accountUsage.usageCouldNotBeRefreshedForAccountsTryAgainLater", { count: result.failed }) : null);
   } catch (error) {
     assertUsageOwner(owner);
     // Metadata still updates when the selected PC is unavailable.
-    return { ...data, accounts, error: messageOf(error) };
+    return complete(accounts, messageOf(error));
   }
 }, {
   condition: (_, { getState }) => !usageBusy(getState() as { data: DataState }),
@@ -205,13 +207,13 @@ const authSlice = createSlice({
   },
   extraReducers: (builder) => builder
     .addCase(bootstrapApp.fulfilled, (state, action) => {
-      state.session = action.payload.session;
+      state.session = action.payload;
       state.initialized = true;
     })
     .addCase(bootstrapApp.rejected, (state) => { state.initialized = true; })
     .addCase(signIn.pending, (state) => { state.submitting = true; state.error = null; })
     .addCase(signIn.fulfilled, (state, action) => {
-      state.session = action.payload.session;
+      state.session = action.payload;
       state.submitting = false;
     })
     .addCase(signIn.rejected, (state, action) => {
@@ -256,16 +258,29 @@ const dataSlice = createSlice({
           : item);
       }
     },
+    dashboardPushed(state, action: PayloadAction<Partial<Pick<DataState,
+      'accounts' | 'providers' | 'profile' | 'devices' | 'phones'>>>) {
+      const { accounts, ...metadata } = action.payload;
+      Object.assign(state, metadata);
+      if (accounts) {
+        state.accounts = preserveLatestUsage(accounts, state.accounts);
+        state.loading = false;
+        state.lastRefreshAt = usageUpdatedAt(state.accounts);
+      }
+    },
+    dashboardUnavailable(state, action: PayloadAction<string>) {
+      if (!state.loading) return;
+      state.loading = false;
+      state.error = action.payload;
+    },
     resetData() { return initialDataState; },
     clearError(state) { state.error = null; },
   },
   extraReducers: (builder) => builder
     .addCase(bootstrapApp.pending, (state) => { state.loading = true; })
     .addCase(bootstrapApp.fulfilled, (state, action) => {
-      state.loading = false;
-      if (action.payload.data) Object.assign(state, action.payload.data);
-      state.lastRefreshAt = usageUpdatedAt(state.accounts);
-      if ("error" in action.payload && action.payload.error) state.error = action.payload.error;
+      state.loading = Boolean(action.payload);
+      state.profile = action.payload?.profile ?? null;
     })
     .addCase(bootstrapApp.rejected, (state, action) => {
       state.loading = false;
@@ -273,10 +288,10 @@ const dataSlice = createSlice({
     })
     .addCase(signIn.pending, (state) => { state.loading = true; })
     .addCase(signIn.fulfilled, (state, action) => {
-      state.loading = false;
-      Object.assign(state, action.payload.data);
-      state.lastRefreshAt = usageUpdatedAt(state.accounts);
+      state.profile = action.payload.profile ?? null;
     })
+    .addCase(authSlice.actions.sessionUpdated, (_, action) =>
+      action.payload ? undefined : initialDataState)
     .addCase(signIn.rejected, (state, action) => {
       state.loading = false;
       state.error = messageOf(action.error);
@@ -386,9 +401,14 @@ const dataSlice = createSlice({
 });
 
 export const store = configureStore({ reducer: { auth: authSlice.reducer, data: dataSlice.reducer } });
-subscribeSession((session) => store.dispatch(authSlice.actions.sessionUpdated(session)));
+subscribeSession(session => {
+  const previous = store.getState().auth.session;
+  if (previous && session && (session.baseUrl !== previous.baseUrl || session.email !== previous.email ||
+    session.profile?.id !== previous.profile?.id)) store.dispatch(dataSlice.actions.resetData());
+  store.dispatch(authSlice.actions.sessionUpdated(session));
+});
 
-export const { pageChanged, accountDeviceSelected, deviceSocketMessage, resetData,
+export const { pageChanged, accountDeviceSelected, deviceSocketMessage, dashboardPushed, dashboardUnavailable, resetData,
   clearError: clearDataError } = dataSlice.actions;
 export const { clearError: clearAuthError } = authSlice.actions;
 export type RootState = ReturnType<typeof store.getState>;

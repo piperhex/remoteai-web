@@ -12,7 +12,6 @@ import { ChatGuiUpdateSheet } from './ChatGuiUpdateSheet';
 import { ChatSettingsConnection } from './ChatSettingsConnection';
 import { MobileEngineSelector } from '../../cli-gui/MobileEngineSelector';
 
-const ACCOUNT_REFRESH_MS = 60_000;
 export interface ChatConnectionProps {
   client: GuiAccountsClient; deviceName: string; chooseDevice: () => void;
   images?: GuiToolsClient['settings']['images'];
@@ -30,7 +29,7 @@ export function ChatProfileMenu(props: Props) {
   const [panel, setPanel] = useState<'profile' | 'accounts' | 'update' | null>(null);
   const [query, setQuery] = useState('');
   useEffect(() => { if (!active) setPanel(null); }, [active]);
-  const accounts = useGuiAccounts(client, active && ready, panel === 'accounts' ? ACCOUNT_REFRESH_MS : 0);
+  const accounts = useGuiAccounts(client, active && ready);
   const { current, initials, choices: pool, concurrent, pending, refreshUsage } =
     useChatAccount(accounts.snapshot, t('client.chat.me'), cli?.state.engine);
   const disabled = pending || !!concurrent || accounts.loading || Boolean(accounts.saving) || !ready || !accounts.snapshot?.running;

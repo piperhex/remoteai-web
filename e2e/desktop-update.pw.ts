@@ -106,13 +106,19 @@ test('shows no update and keeps installation unavailable', async ({ page, reques
   await expect(page.getByRole('button', { name: '安装更新', exact: true })).toBeDisabled();
 });
 
-test('shows download failure and restores retry controls', async ({ page, request }) => {
+test('receives download progress and failure without polling and restores retry controls', async ({ page, request }) => {
   await request.get('http://127.0.0.1:1459/reset?scenario=failure');
   await page.goto(harness);
   await page.getByRole('button', { name: '检查更新', exact: true }).click();
   await page.getByRole('button', { name: '安装更新', exact: true }).click();
   await page.getByRole('button', { name: '安装并重启', exact: true }).click();
+  await expect(page.getByRole('progressbar')).toHaveAttribute('value', '67');
+  await page.screenshot({ path: `../../.codex-tmp/desktop-update-progress-${test.info().project.name}.png` });
   await expect(page.getByText('安装更新失败，请稍后重试。')).toBeVisible();
   await expect(page.getByRole('button', { name: '检查更新', exact: true })).toBeEnabled();
   await expect(page.getByRole('button', { name: '安装更新', exact: true })).toBeEnabled();
+  await page.screenshot({ path: `../../.codex-tmp/desktop-update-retry-${test.info().project.name}.png` });
+  const { requests } = await (await request.get('http://127.0.0.1:1459')).json();
+  expect(requests.map(({ action }: { action: string }) => action)).toEqual(['status', 'check', 'install']);
+  expect(requests.every(({ watch }: { watch: boolean }) => watch === true)).toBe(true);
 });

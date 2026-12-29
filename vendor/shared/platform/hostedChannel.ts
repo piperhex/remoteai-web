@@ -1,4 +1,4 @@
-import { pollHostedChannel } from './hostedChannelPoll';
+import { nextHostedEvents } from './hostedStreamEvents';
 import {
   STREAM_CLOSED as CLOSED, StreamFailure, streamExchange as exchange,
   type StreamIdentity as Identity, type StreamFrame as Frame,
@@ -56,7 +56,7 @@ class ChannelSession<Result, Event> implements HostedChannel<Result> {
     window.addEventListener('pagehide', this.unload);
     this.options.signal?.addEventListener('abort', this.unload, { once: true });
     this.options.onState?.('open');
-    void this.poll();
+    void this.receive();
   }
 
   async request<T = void>(command: string, args: Record<string, unknown> = {}): Promise<T> {
@@ -86,11 +86,11 @@ class ChannelSession<Result, Event> implements HostedChannel<Result> {
     this.options.onState?.('closed', reason);
   }
 
-  private async poll() {
+  private async receive() {
     let failures = 0;
     while (!this.stopped) {
       try {
-        const reply = await pollHostedChannel({ ...this.credentials(), cursor: this.cursor },
+        const reply = await nextHostedEvents({ ...this.credentials(), cursor: this.cursor },
           this.abort.signal);
         if (this.stopped) return;
         if (reply.retry) {

@@ -5,7 +5,6 @@ import type { BrowserSurfaceProps } from '../provider-market/ProviderBrowser';
 import { BrowserClientContext } from '../file-preview/workspace/browserClient';
 import { remoteStatusPage } from './remoteStatusPage';
 
-const PREVIEW_REFRESH_MS = 2_000;
 export function RemoteStatusSurface({ tab, active, command, onNavigate, onLoadingChange, onPageTitle, t }:
   BrowserSurfaceProps) {
   const client = useContext(BrowserClientContext);
@@ -31,26 +30,17 @@ export function RemoteStatusSurface({ tab, active, command, onNavigate, onLoadin
   }, [client, tab.id, Boolean(tab.url), attempt]);
   useEffect(() => {
     if (!active || !session.current) return;
-    let stopped = false;
-    let timer: ReturnType<typeof setTimeout>;
-    const page = session.current;
-    const read = async () => {
-      try {
-        const result = await page.read();
-        if (stopped) return;
-        if (result.image) { setFrame(result); setFailed(false); }
-        if (typeof result.loading === 'boolean') current.current.onLoadingChange?.(result.loading);
-        if (result.url && typeof result.title === 'string') {
-          current.current.onPageTitle?.({ url: result.url, title: result.title });
-        }
-        if (result.url && result.url !== 'about:blank' && result.url !== current.current.url) {
-          current.current.url = result.url; current.current.onNavigate(result.url);
-        }
-      } catch { if (!stopped) { setFailed(true); current.current.onLoadingChange?.(false); } }
-      finally { if (!stopped) timer = setTimeout(() => void read(), PREVIEW_REFRESH_MS); }
-    };
-    void read();
-    return () => { stopped = true; clearTimeout(timer); };
+    return session.current.observe(result => {
+      if (result.image) { setFrame(result); setFailed(false); }
+      if (typeof result.loading === 'boolean') current.current.onLoadingChange?.(result.loading);
+      if (result.url && typeof result.title === 'string') {
+        current.current.onPageTitle?.({ url: result.url, title: result.title });
+      }
+      if (result.url && result.url !== 'about:blank' && result.url !== current.current.url) {
+        current.current.url = result.url;
+        current.current.onNavigate(result.url);
+      }
+    }, () => { setFailed(true); current.current.onLoadingChange?.(false); });
   }, [active, client, tab.id, Boolean(tab.url), attempt]);
   useEffect(() => {
     if (!tab.url || tab.url === current.current.url) return;

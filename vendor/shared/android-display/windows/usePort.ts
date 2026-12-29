@@ -30,7 +30,7 @@ export function usePort(scope: string, client: AndroidClient | undefined, visibl
   const state = useSyncExternalStore(port?.subscribe ?? subscribe, port?.snapshot ?? idle);
   useEffect(() => {
     if (!hub || !client) return;
-    hub.source = client;
+    hub.setSource(client);
     if (openMain) hub.driver.openMain = openMain;
     hosts.set(group, hub);
     hub.start(() => { if (hosts.get(group) === hub) hosts.delete(group); }, scope);

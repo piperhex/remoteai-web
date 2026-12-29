@@ -1,7 +1,7 @@
 import { displayError, t } from '../../../../shared/localization/browserClient';
 import { useMemo, useState } from 'react';
 import { Button } from 'antd-mobile';
-import { apiJson, getActiveSession } from '../api';
+import { getActiveSession, getSessionEpoch } from '../api';
 import { AdaptiveSheet } from '../../../../shared/layout/AdaptiveSheet';
 import { useDesktopLayout } from '../../../../shared/layout/useDesktopLayout';
 import { useDesktopUpdate } from '../../../../shared/desktop-update/useDesktopUpdate';
@@ -40,12 +40,12 @@ function ComputerPicker({ update, desktop }: { update: DesktopUpdate; desktop: b
 export function DesktopVersionSheet({ onClose, connectionOptions }: {
   onClose: () => void; connectionOptions?: UpdateConnectionOptions;
 }) {
+  const epoch = getSessionEpoch();
   const options = useMemo(() => connectionOptions ?? { authorize: async () => {
-    await apiJson('/auth/me');
     const session = getActiveSession();
-    if (!session) throw new Error('请重新登录。');
+    if (!session || epoch !== getSessionEpoch()) throw new Error('请重新登录。');
     return session;
-  } }, [connectionOptions]);
+  } }, [connectionOptions, epoch]);
   const update = useDesktopUpdate(options);
   const desktop = useDesktopLayout();
   const [confirmation, setConfirmation] = useState<{ deviceId: string; version: string } | null>(null);

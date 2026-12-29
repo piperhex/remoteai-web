@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test';
 import { testText } from '../../../scripts/i18n-fixture.mjs';
 import { swipeUpList } from './chat-device-fixture';
 import { login, navigate, screenshot } from './chat-helpers';
+import { clientUpdatesFixture } from './client-updates-fixture';
 
 test.beforeEach(async ({ page }) => {
   // The first navigation can include a cold Vite transform of the standalone Web workspace.
@@ -160,7 +161,7 @@ test('desktop Webhook icon and unread count stay above the card label', async ({
 
 test('large unread counts stay clear of the phone card label', async ({ page, isMobile }, info) => {
   test.skip(!isMobile, 'Phone layout only.');
-  await page.route('**/api/mailbox/unread**', route => route.fulfill({ json: { counts: { team: 123 } } }));
+  await clientUpdatesFixture(page, { mailbox: () => ({ counts: { team: 123 } }) });
   await page.setViewportSize({ width: 320, height: 600 });
   await page.evaluate(() => localStorage.setItem('codex-switch:global-font-size', '18'));
   await page.reload();

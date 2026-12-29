@@ -122,20 +122,27 @@ button.account-info-row { cursor: pointer; }
   .accounts-grid { grid-template-columns: 1fr; }
 }
 @media (max-width: 600px) {
-  .accounts-overview { padding: 17px 12px 12px; border-radius: 15px; }
+  .accounts-overview { container: account-overview / inline-size; font-size: 14px;
+    padding: 17px 12px 12px; border-radius: 15px; }
   .accounts-overview h1 { font-size: 19px; }
   .accounts-overview header { margin-bottom: 12px; padding: 0 4px; }
   .accounts-overview .icon-button { width: 32px; height: 32px; }
-  .accounts-overview-stats { gap: 7px; grid-template-columns: 1fr 1fr 1.1fr; }
-  .accounts-overview-stats > .accounts-stat { gap: 8px; padding: 12px 10px; min-width: 0; }
+  .accounts-overview-stats { gap: 6px; grid-template-columns: 1fr 1fr minmax(104px, 1.1fr); }
+  .accounts-overview-stats > .accounts-stat { justify-content: center; gap: 8px; padding: 10px; min-width: 0; }
+  .accounts-stat > span { min-width: 0; overflow-wrap: anywhere; }
   .accounts-stat svg { flex-shrink: 0; width: 23px; }
   .accounts-overview-stats b { font-size: 27px; }
-  .accounts-overview-stats small { font-size: 12px; white-space: nowrap; }
-  .accounts-overview-actions .adm-button { padding: 7px 3px; font-size: 11px; }
-  .accounts-page .accounts-overview-actions .adm-button-content { gap: 3px; }
-  .accounts-overview-actions .adm-button svg { flex-shrink: 0; width: 17px; }
+  .accounts-overview-stats small { font-size: 12px; }
+  .accounts-overview-actions { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+  .accounts-overview-actions .adm-button { min-width: 0; min-height: 36px; padding: 8px 5px; font-size: 11px; }
+  .accounts-page .accounts-overview-actions .adm-button > span { gap: 5px; white-space: normal; }
+  .accounts-overview-actions .adm-button > span > span { min-width: 0; overflow-wrap: anywhere; text-wrap: balance; }
+  .accounts-overview-actions .adm-button svg { flex-shrink: 0; }
   .accounts-overview-actions .accounts-consume { font-size: 12px; }
-  .accounts-overview-actions .accounts-consume svg { width: 23px; }
+  @container account-overview (max-width: 322px) or (max-width: 23em) {
+    .accounts-overview-stats, .accounts-overview-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .accounts-overview-actions { grid-column: 1 / -1; }
+  }
   .accounts-toolbar { margin: 12px 0; }
   .accounts-toolbar > span { font-size: 11px; }
   .accounts-toolbar .adm-button { padding: 8px; font-size: 13px; }
@@ -160,10 +167,6 @@ button.account-info-row { cursor: pointer; }
 @media (max-width: 360px) {
   .accounts-overview-stats > .accounts-stat { gap: 4px; padding: 10px 6px; }
   .accounts-stat svg { width: 18px; }
-  .accounts-overview-stats small { font-size: 10px; }
-  .accounts-overview-actions .adm-button { font-size: 10px; }
-  .accounts-page .accounts-overview-actions .adm-button-content { gap: 2px; }
-  .accounts-overview-actions .adm-button svg { width: 14px; }
   .accounts-toolbar > span { font-size: 10px; gap: 3px; }
   .accounts-toolbar .adm-button { font-size: 12px; }
 }

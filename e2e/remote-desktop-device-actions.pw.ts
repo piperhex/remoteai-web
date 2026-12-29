@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { checkDirectoryActions, directoryComputers } from './remote-desktop-device-checks';
+import { clientUpdatesFixture } from './client-updates-fixture';
 
 test('manage computers from the web desktop directory', async ({ page }, info) => {
   test.skip(info.project.name !== 'desktop');
@@ -13,16 +14,20 @@ test('manage computers from the web desktop directory', async ({ page }, info) =
   await page.route('**/devices', route => route.fulfill({ json: { devices } }));
   await page.route('**/devices/providers?*', route => route.fulfill({ json: { providers: [] } }));
   await page.route('**/sync/accounts/web-summary', route => route.fulfill({ json: { accounts: [] } }));
-  await page.route('**/api/mailbox/unread', route => route.fulfill({ json: { count: 0 } }));
+  const publish = await clientUpdatesFixture(page, {
+    mailbox: () => ({ counts: {} }),
+    'screen-power': id => ({ state: id === 'office' ? office : 'off' }),
+  });
   await page.route('**/api/mailbox/notifications', route => route.fulfill({ json: { enabled: false } }));
   await page.routeWebSocket('**/device-switch', socket => socket.onMessage(() =>
     socket.send(JSON.stringify({ type: 'devices-snapshot', devices }))));
   await page.route('**/devices/*/screen-power', route => {
     const id = new URL(route.request().url()).pathname.split('/').at(-2);
     expect(['office', 'studio']).toContain(id);
-    if (route.request().method() === 'GET') return route.fulfill({ json: { state: id === 'office' ? office : 'off' } });
+    expect(route.request().method()).toBe('POST');
     office = route.request().postDataJSON().action;
     commands.push(`${id}/${office}`);
+    publish('screen-power');
     return route.fulfill({ status: 204 });
   });
   await page.route('**/devices/office/service-credential', route => {

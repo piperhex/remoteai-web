@@ -28,7 +28,10 @@ export function useIdleWebUpdate(version: string | undefined) {
     const events = ['pointerdown', 'keydown', 'scroll', 'visibilitychange'] as const;
     events.forEach(event => window.addEventListener(event, scheduler.touch, { passive: true }));
     const connection = (navigator as Navigator & { connection?: ConnectionHint }).connection;
-    const networkChanged = () => { if (!wifiAvailable()) controller?.abort(); };
+    const networkChanged = () => {
+      if (!wifiAvailable()) controller?.abort();
+      else scheduler.touch();
+    };
     connection?.addEventListener?.('change', networkChanged);
     return () => {
       scheduler.dispose(); controller?.abort();

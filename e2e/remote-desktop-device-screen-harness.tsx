@@ -1,5 +1,6 @@
 import { Provider } from 'react-redux';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { registerCloudScreenPower } from '../../../shared/remote-desktop/screenPowerUpdates';
 import { ChatTools } from '../src/chat/ChatTools';
 import { client } from './remote-desktop-fixture';
 import { DeviceManagementList } from '../src/devices/DeviceManagementList';
@@ -35,6 +36,11 @@ function Devices() {
 }
 
 export function DeviceScreenHarness() {
+  useEffect(() => {
+    if (!new URLSearchParams(location.search).has('push')) return;
+    return registerCloudScreenPower({ baseUrl: location.origin,
+      accessToken: () => 'fixture', recoverAuthentication: async () => {} });
+  }, []);
   setActiveSession({ baseUrl: location.origin, email: 'screen@example.test',
     accessToken: 'fixture', refreshToken: 'fixture' });
   return <Provider store={store}><main><Devices /></main></Provider>;

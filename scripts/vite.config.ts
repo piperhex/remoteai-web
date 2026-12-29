@@ -33,6 +33,7 @@ export default defineConfig(({ mode }) => {
       proxy: {
         "/auth": { target: apiTarget, ws: true },
         "/api/mailbox": apiTarget,
+        "/api/v1/client-updates": { target: apiTarget, ws: true },
         "/api/v1/mind-maps": apiTarget,
         "/api/v1/notes": apiTarget,
         "/api/v1/boards": apiTarget,

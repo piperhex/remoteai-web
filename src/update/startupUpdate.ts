@@ -6,6 +6,7 @@ const IGNORED_VERSION_KEY = 'codex-switch.web.ignored-update-version.v1';
 const CHECK_TIMEOUT_MS = 10_000;
 
 export const startupUpdateOptions: StartupUpdateOptions<StartupRelease> = {
+  releaseTopic: 'desktop',
   async check() {
     const response = await fetch(`${import.meta.env.BASE_URL}version.json?t=${Date.now()}`, {
       cache: 'no-store', signal: AbortSignal.timeout(CHECK_TIMEOUT_MS),

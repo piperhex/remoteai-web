@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { clientUpdatesFixture } from './client-updates-fixture';
 
 const openMenu = (page: Page, name = '工作电脑') => page.getByRole('button', { name: `${name} 的更多操作` }).click();
 const deviceAction = (page: Page, name: string) => page.getByRole('menuitem', { name, exact: true })
@@ -35,7 +36,8 @@ test('opens the online computer desktop from its mobile menu and returns to devi
   await deviceAction(page, '远程桌面').click();
   const desktop = page.getByRole('dialog', { name: '远程桌面', exact: true });
   await expect(desktop).toBeVisible();
-  await expect.poll(() => desktop.locator('video').evaluate(video => video.videoWidth)).toBeGreaterThan(0);
+  await expect.poll(() => desktop.locator('video').evaluate(video =>
+    video instanceof HTMLVideoElement ? video.videoWidth : 0)).toBeGreaterThan(0);
   await page.screenshot({ path: info.outputPath('device-desktop-stream.png'), animations: 'disabled' });
   await desktop.getByRole('button', { name: '关闭', exact: true }).click();
   await expect(desktop).toHaveCount(0);
@@ -142,14 +144,27 @@ test('failures remain on the device page and allow retry', async ({ page }) => {
 
 test('open menu follows external changes and disables the action when Windows cannot report its state', async ({ page }, info) => {
   let state = 'on';
-  await page.route('**/devices/*/screen-power', route => route.fulfill({ json: { state } }));
-  await page.goto('e2e/remote-desktop-harness.html?device-screen');
+  const reads: string[] = [];
+  await page.clock.install();
+  const publish = await clientUpdatesFixture(page, { 'screen-power': id => {
+    expect(id).toBe('computer');
+    return { state };
+  } });
+  await page.route('**/devices/*/screen-power', route => {
+    reads.push(route.request().method());
+    return route.abort();
+  });
+  await page.goto('e2e/remote-desktop-harness.html?device-screen&push');
   await openMenu(page);
   await expect(deviceAction(page, '关闭电脑屏幕')).toBeEnabled();
+  await page.clock.fastForward(20_000);
   state = 'off';
+  publish('screen-power');
   await expect(deviceAction(page, '恢复电脑屏幕')).toBeEnabled({ timeout: 8_000 });
   state = 'unknown';
+  publish('screen-power');
   await expect(displayRow(page)).toContainText('操作未完成', { timeout: 8_000 });
   await expect(displayRow(page)).toBeDisabled();
+  expect(reads).toEqual([]);
   await page.screenshot({ path: info.outputPath('display-unavailable.png'), animations: 'disabled' });
 });

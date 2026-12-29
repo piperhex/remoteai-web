@@ -39,10 +39,10 @@ import { CONVERSATION_METRICS_OPERATION, type ConversationMetrics }
   from '../../../../shared/remote-chat/conversationMetrics';
 import { TOKEN_SUMMARY_OPERATION } from '../../../../shared/remote-chat/tokenSummary';
 import { encodeTokenSummary, QUOTA_HISTORY_FORMAT } from '../../../../shared/remote-chat/tokenSummaryCodec';
-import { readTokenSummary } from './tokenSummary';
+import { readTokenSummary, type OfficialUsageCache } from './tokenSummary';
 import { CONTEXT_READ_OPERATION, CONTEXT_WRITE_OPERATION } from '../../../../shared/remote-chat/contextSettings';
 import { contextSettingsRequest } from './contextSettings';
-import { gitWorkflowRead } from '../../../../shared/remote-chat/gitExtras/protocol';
+import { GIT_WORKFLOW, gitWorkflowRead } from '../../../../shared/remote-chat/gitExtras/protocol';
 import { GUI_TOOL_OPERATIONS } from '../../../../shared/remote-chat/guiTools';
 import { LIST_PORTS } from '../../../../shared/port-manager/protocol';
 import { ANDROID_DISPLAY, transientAndroidRequest } from '../../../../shared/android-display/protocol';
@@ -194,10 +194,10 @@ export class ChatOperations {
     const operation = routed ? String(payload.operation) : outer.operation;
     const { attachments } = outer;
     const serialized = JSON.stringify([request.method, request.body]);
-    // Retry matching must not retain SSH credentials or uploaded file contents in the response cache.
+    // Retry matching must not retain Git or SSH credentials or uploaded file contents in the response cache.
     const fingerprint = routed || operation === 'agentProjectTool'
-      || operation === GUI_CONVERSATION_TOOL_OPERATION || operation === AGENT_STAGE
-      || operation === 'discoveryDocument' || Array.isArray(attachments)
+      || operation === GUI_CONVERSATION_TOOL_OPERATION || operation === AGENT_STAGE || operation === GIT_WORKFLOW
+      || operation === 'discoveryDocument' || Array.isArray(attachments) || operation === 'cliGui'
       || operation === DICTATION_OPERATION || operation === SYNC_OPERATION || operation === ANDROID_DISPLAY
       || (typeof operation === 'string' && operation.startsWith('guiTerminalSsh'))
       ? bytesToHex(sha256(new TextEncoder().encode(serialized))) : serialized;
@@ -279,6 +279,23 @@ export class ChatOperations {
     }
   }
 
+  watchProjectArchive(owner: string, ...args: Parameters<import('./archiveProgress').ProjectObserver>) {
+    if (!this.projectRelay) throw new Error(PROJECT_UNAVAILABLE);
+    return this.projectRelay.watchArchive(owner, ...args);
+  }
+
+  watchProjectTool(owner: string, ...args: Parameters<import('./projectToolUpdates').ProjectToolObserver>) {
+    if (!this.projectRelay) throw new Error(PROJECT_UNAVAILABLE);
+    return this.projectRelay.watchTool(owner, ...args);
+  }
+
+  /** Subscription reads are freshly evaluated and never populate the retry-response cache. */
+  readSubscription(body: Record<string, unknown>, mode: ConnectionMode, owner: string, terminalOwner: string,
+    official?: OfficialUsageCache) {
+    if (body.operation === TOKEN_SUMMARY_OPERATION) return readTokenSummary(body.weeks, official).then(encodeTokenSummary);
+    return this.dispatch({ kind: 'request', id: 'tool-update', method: 'request', body }, { mode, owner, terminalOwner });
+  }
+
   private async dispatch(request: RpcRequest,
     options: { mode: ConnectionMode; owner: string; terminalOwner: string }): Promise<unknown> {
     if (request.method === 'request') {
@@ -320,7 +337,8 @@ export class ChatOperations {
       if (body.operation === 'cliGui') {
         const cli = object(body.request);
         // Use the authenticated transport for the same upload policy as a native Codex send.
-        const request = cli.action === 'send' && cli.attachments !== undefined ? {
+        const sending = cli.action === 'send' || cli.action === 'editMessage';
+        const request = sending && cli.attachments !== undefined ? {
           ...cli, transferMode: options.mode === 'direct' ? 'direct' : 'relay',
           attachments: remoteAttachments(cli.attachments, options.mode,
             cli.engine === 'claude' || cli.engine === 'gemini'),
@@ -396,7 +414,7 @@ export class ChatOperations {
     if (request.method === 'request' && body.operation === 'forkLatest') return forkRemoteConversation(body.threadId);
     if (request.method === 'request' && GUI_TOOL_OPERATIONS.has(String(body.operation))) {
       return String(body.operation).startsWith('guiTerminal')
-        ? this.terminals.request(body, terminalOwner) : guiToolRequest(body);
+        ? this.terminals.request(body, terminalOwner) : guiToolRequest(body, owner);
     }
     if (request.method === 'request'
       && [CONTEXT_READ_OPERATION, CONTEXT_WRITE_OPERATION].includes(String(body.operation))) {
@@ -561,13 +579,14 @@ export class ChatOperations {
   private async connect(body: unknown) {
     validateChatHandshake(body);
     if (isConversationToolsHandshake(body)) {
-      return { protocolVersion: chatHandshake.protocolVersion, conversationToolsV1: true, agentProjectsV1: true };
+      return { protocolVersion: chatHandshake.protocolVersion, conversationToolsV1: true,
+        conversationAccessV1: true, agentProjectsV1: true, guiToolWatchV1: true };
     }
     try {
       const approvals = await guiApi.connect({ reuseExisting: true });
       this.titles.refreshSettings();
       return { ...chatHandshake, approvals, fileBulkV1: true, filePreviewsV1: true, htmlFileStreamsV1: true,
-        portStreamsV1: true, portManagerV1: true, androidDisplayV1: true,
+        portStreamsV1: true, portManagerV1: true, androidDisplayV1: true, guiToolWatchV1: true,
         conversationViewsV1: true, taskRecoveryV1: true, sideChatV1: true,
         runningAgentsV1: true, conversationToolsV1: true, phoneChatsV1: true, agentCommandsV1: true,
         agentProjectsV1: true, codexProjectsV1: true, geminiProjectsV1: true };

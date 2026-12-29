@@ -7,7 +7,6 @@ import { SideChatMessages } from './SideChatMessages';
 import styles from './SideChat.module.less';
 
 type Props = SideChatOptions & { session: SideChatSession; activation: number; visible: boolean; hide?: () => void };
-const RECOVERY_MS = 5000;
 
 export function SideChatPanel(props: Props) {
   const { session, parentId, visible, connected, activation } = props;
@@ -25,12 +24,6 @@ export function SideChatPanel(props: Props) {
   useEffect(() => {
     if (visible && connected) return session.activate();
   }, [session, visible, connected]);
-  useEffect(() => {
-    // Recover if a streamed completion was lost during a reconnect. Reads are single-flight.
-    if (!visible || !connected || !running || history) return;
-    const timer = window.setInterval(() => void session.read(undefined, true), RECOVERY_MS);
-    return () => window.clearInterval(timer);
-  }, [session, visible, connected, running, history]);
   useEffect(() => {
     if (!visible || !enabled || history) return;
     const frame = requestAnimationFrame(() => input.current?.focus({ preventScroll: true }));

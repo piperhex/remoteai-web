@@ -41,10 +41,15 @@ sockets.on('connection', (socket) => {
       notes: scenario === 'latest' ? null : '改善连接稳定性。\n优化电脑端使用体验。', error: null };
     if (message.action === 'install') {
       status = { ...status, phase: 'downloading', progress: 25 };
-      if (scenario === 'failure') later(() => {
-        status = { ...status, phase: 'error', error: '安装更新失败，请稍后重试。' };
-      }, 300);
-      else later(() => {
+      if (scenario === 'failure') {
+        const publish = (changes) => {
+          status = { ...status, ...changes };
+          if (message.watch === true) send({ type: 'app-update-progress', deviceId: message.deviceId, data: status });
+        };
+        later(() => publish({ progress: 67 }), 100);
+        // Cross the former two-second status timer while the update remains in progress.
+        later(() => publish({ phase: 'error', progress: null, error: '安装更新失败，请稍后重试。' }), 3000);
+      } else later(() => {
         send({ type: 'device-offline', deviceId: 'pc' });
         later(() => {
           status = { ...initial(), currentVersion: '1.6.0' };

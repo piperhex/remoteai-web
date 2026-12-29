@@ -1,4 +1,5 @@
-import type { BrowserClient, BrowserCommand } from '../browser/automation';
+import { observeBrowserView } from '../browser/viewUpdates';
+import type { BrowserClient, BrowserCommand, BrowserReply } from '../browser/automation';
 
 /** A temporary host-side browser tab avoids third-party iframe restrictions in web clients. */
 export function remoteStatusPage(client: BrowserClient, id: string, url: string) {
@@ -17,14 +18,28 @@ export function remoteStatusPage(client: BrowserClient, id: string, url: string)
     tail = next.catch(() => {});
     return next;
   };
+  const read = async () => {
+    const snapshot = await command({ action: 'snapshot' });
+    const screenshot = await command({ action: 'screenshot' });
+    return { ...snapshot?.result, ...screenshot?.result };
+  };
+  let stop: (() => void) | undefined;
   return {
-    command,
-    async read() {
-      const snapshot = await command({ action: 'snapshot' });
-      const screenshot = await command({ action: 'screenshot' });
-      return { ...snapshot?.result, ...screenshot?.result };
+    command, read,
+    observe(receive: (result: NonNullable<BrowserReply['result']>) => void, failed: () => void) {
+      stop?.();
+      let disposed = false;
+      let detach: (() => void) | undefined;
+      void opened.then(({ tab }) => {
+        if (closed || disposed) return;
+        if (!tab) { failed(); return; }
+        detach = observeBrowserView(client, { kind: 'status', threadId, tabId: tab.id },
+          async () => ({ result: await read() }), reply => receive(reply.result ?? {}), failed);
+      }).catch(() => { if (!closed && !disposed) failed(); });
+      return stop = () => { disposed = true; detach?.(); };
     },
     close() {
+      stop?.();
       closed = true;
       return tail.then(() => request({ action: 'close' }));
     },

@@ -1,7 +1,8 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import { Toast } from 'antd-mobile';
 import { t } from '../../../../shared/localization/browserClient';
-import { pollAccountOAuth, startAccountOAuth } from '../api';
+import { getActiveSession, getSessionEpoch, pollAccountOAuth, refreshSession, startAccountOAuth } from '../api';
+import { watchAccountAuthorization, type AuthorizationCheck } from '../../../../shared/realtime/accountAuthorization';
 
 interface AuthorizationOptions {
   open: boolean;
@@ -10,40 +11,16 @@ interface AuthorizationOptions {
 }
 
 type Authorization = Awaited<ReturnType<typeof startAccountOAuth>>;
-type Result = Awaited<ReturnType<typeof pollAccountOAuth>>;
-const MIN_POLL_SECONDS = 2;
 
 function checkError(error: unknown) {
   const content = error instanceof Error ? error.message : t('client.app.couldNotCheckAuthorization');
   Toast.show({ icon: 'fail', content });
 }
 
-// Schedule only after the previous response. A terminal result must stop polling before refreshing accounts.
-function watchAuthorization(auth: Authorization, finish: (result: Result) => void) {
-  const delay = Math.max(auth.interval, MIN_POLL_SECONDS) * 1000;
-  let stopped = false;
-  let timer: number | undefined;
-  const poll = async () => {
-    let result: Result | undefined;
-    try {
-      result = await pollAccountOAuth(auth.sessionId);
-    } catch (error) {
-      if (!stopped) checkError(error);
-    }
-    if (stopped) return;
-    if (!result || result.status === 'pending') timer = window.setTimeout(poll, delay);
-    else finish(result);
-  };
-  void poll();
-  return () => {
-    stopped = true;
-    window.clearTimeout(timer);
-  };
-}
-
 export function useAccountAuthorization({ open, onAdded, onClose }: AuthorizationOptions) {
   const [oauth, setOauth] = useState<Authorization | null>(null);
   const [busy, setBusy] = useState(false);
+  const [manual, setManual] = useState<AuthorizationCheck | null>(null);
   const starting = useRef<Promise<Authorization>>();
   const callbacks = useRef({ onAdded, onClose });
   useLayoutEffect(() => { callbacks.current = { onAdded, onClose }; }, [onAdded, onClose]);
@@ -56,8 +33,21 @@ export function useAccountAuthorization({ open, onAdded, onClose }: Authorizatio
   }, [open]);
 
   useLayoutEffect(() => {
+    setManual(null);
     if (!open || !oauth) return;
-    return watchAuthorization(oauth, result => {
+    const session = getActiveSession();
+    if (!session) return;
+    const epoch = getSessionEpoch();
+    const accessToken = () => getSessionEpoch() === epoch ? getActiveSession()?.accessToken : undefined;
+    return watchAccountAuthorization({
+      baseUrl: session.baseUrl, sessionId: oauth.sessionId, embedded: false, expiresIn: oauth.expiresIn,
+      accessToken, recoverAuthentication: async token => {
+        if (token && accessToken() === token) await refreshSession();
+      },
+      checkStatus: () => pollAccountOAuth(oauth.sessionId),
+      manual: setManual,
+      checkError,
+    }, result => {
       setOauth(null);
       if (result.status === 'complete') {
         Toast.show({ icon: 'success', content: t('client.app.accountAdded') });
@@ -89,5 +79,5 @@ export function useAccountAuthorization({ open, onAdded, onClose }: Authorizatio
       }
     }
   };
-  return { oauth, busy, beginOAuth };
+  return { oauth, busy, beginOAuth, manual };
 }

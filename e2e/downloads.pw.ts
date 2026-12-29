@@ -39,15 +39,19 @@ test('download speed expires after two seconds without newly stored data', async
 });
 
 test('shows compression progress, cancels preparation, then saves all archive bytes', async ({ page }, info) => {
+  await page.clock.install();
   await open(page);
   await page.getByRole('button', { name: '压缩下载文件夹', exact: true }).click();
   const folder = card(page, 'folder');
   await expect(folder).toContainText('正在统计文件…');
   await expect(folder.getByRole('progressbar')).not.toHaveAttribute('value');
-  await page.evaluate(() => {
-    window.downloadFixture.archiveProgress = { phase: 'compressing', processedBytes: 50, totalBytes: 100,
-      completedFiles: 1, totalFiles: 4 };
-  });
+  const stats = () => page.evaluate(() => window.downloadFixture.archive.stats);
+  await expect.poll(stats).toEqual({ opens: 1, claims: 0, watching: 1 });
+  await page.clock.fastForward(30_000);
+  expect(await stats()).toEqual({ opens: 1, claims: 0, watching: 1 });
+  await page.evaluate(() => window.downloadFixture.archive.update({
+    phase: 'compressing', processedBytes: 50, totalBytes: 100, completedFiles: 1, totalFiles: 4,
+  }));
   await expect(folder).toContainText('正在压缩 · 50%');
   await expect(folder).toContainText('已压缩 1 / 4 个文件');
   await expect(folder.getByRole('progressbar')).toHaveAttribute('value', '50');
@@ -56,14 +60,15 @@ test('shows compression progress, cancels preparation, then saves all archive by
   await clickDownloadAction(page, folder, '暂停');
   await expect(folder).toContainText('已暂停');
   await expect.poll(() => page.evaluate(() => window.downloadFixture.closes)).toBe(1);
-  const polls = await page.evaluate(() => window.downloadFixture.archivePolls);
-  await page.waitForTimeout(600);
-  expect(await page.evaluate(() => window.downloadFixture.archivePolls)).toBe(polls);
+  await page.clock.fastForward(30_000);
+  expect(await stats()).toEqual({ opens: 1, claims: 0, watching: 0 });
   await folder.getByRole('button', { name: /^(继续下载|重试)$/, exact: true }).click();
   await expect(folder).toContainText('正在压缩 · 50%');
-  await page.evaluate(() => { window.downloadFixture.archiveReady = true; });
+  await expect.poll(stats).toEqual({ opens: 2, claims: 0, watching: 1 });
+  await page.evaluate(() => window.downloadFixture.archive.finish());
   await expect(card(page, 'folder.zip')).toContainText('文件已就绪');
   expect(await save(page, 'folder.zip')).toEqual(Buffer.alloc(4 * 1024 * 1024, 'A'));
+  expect(await stats()).toEqual({ opens: 3, claims: 1, watching: 0 });
 });
 
 test('pauses and resumes after reload, preserves complete bytes and deletes the cached download', async ({ page }) => {

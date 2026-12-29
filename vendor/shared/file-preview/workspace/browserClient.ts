@@ -1,11 +1,12 @@
 import { createContext } from 'react';
 import { isTauri } from '@tauri-apps/api/core';
 import { invoke } from '../../platform/localBackend';
+import { watchLocalGuiTool } from '../../conversation/guiToolUpdates';
 import { guiApi } from '../../conversation/api';
 import { browserEvent, type BrowserClient } from '../../browser/automation';
 
 export const localBrowserClient: BrowserClient = {
-  native: isTauri(),
+  native: isTauri(), watch: watchLocalGuiTool,
   browseFiles: (directory, includeFiles = true) => guiApi.request({
     operation: 'projectDirectories', directory, includeFiles,
   }),

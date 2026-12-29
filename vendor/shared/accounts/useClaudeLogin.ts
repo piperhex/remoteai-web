@@ -12,6 +12,7 @@ export function useClaudeLogin({ transport, accountId, onSaved }: {
   const [error, setError] = useState('');
   const generation = useRef(0);
   const currentId = useRef<string>();
+  const refreshLegacy = useRef<() => void>();
   const saved = useRef(onSaved);
   saved.current = onSaved;
   const cancel = useCallback(() => {
@@ -23,32 +24,57 @@ export function useClaudeLogin({ transport, accountId, onSaved }: {
   }, [transport]);
   useEffect(() => cancel, [cancel]);
 
+  const loginId = status?.loginId;
+  const pending = status && !['complete', 'failed', 'cancelled'].includes(status.status);
   useEffect(() => {
-    if (!status?.loginId || ['complete', 'failed', 'cancelled'].includes(status.status)) return;
-    const loginId = status.loginId;
+    if (!pending || !loginId) return;
     const expected = generation.current;
-    let timer: ReturnType<typeof setTimeout>;
     let stopped = false;
-    const poll = async () => {
-      try {
-        const result = await transport.request<ClaudeLoginStatus>({ action: 'poll', loginId });
-        if (stopped || generation.current !== expected) return;
-        setStatus(result);
-        if (result.status === 'complete') { currentId.current = undefined; saved.current(); return; }
-        if (result.status === 'failed' || result.status === 'cancelled') {
-          setError(claudeAccountError(result.error)); return;
-        }
-        timer = setTimeout(() => void poll(), 1000);
-      } catch (error) {
-        if (!stopped && generation.current === expected) {
-          setError(claudeAccountError(error));
-          timer = setTimeout(() => void poll(), 1500);
-        }
+    let revision = 0;
+    const active = () => !stopped && generation.current === expected && currentId.current === loginId;
+    const receive = (result: ClaudeLoginStatus) => {
+      if (!active() || result.loginId !== loginId) return;
+      revision++;
+      setStatus(result);
+      setError('');
+      if (result.status === 'complete') {
+        currentId.current = undefined;
+        saved.current();
+      } else if (result.status === 'failed' || result.status === 'cancelled') {
+        currentId.current = undefined;
+        setError(claudeAccountError(result.error));
       }
     };
-    timer = setTimeout(() => void poll(), 300);
-    return () => { stopped = true; clearTimeout(timer); };
-  }, [status?.loginId, transport]);
+    // Legacy hosts get one snapshot and another only after explicit user interaction.
+    const read = () => {
+      if (!active()) return;
+      const request = ++revision;
+      void transport.request<ClaudeLoginStatus>({ action: 'poll', loginId }).then(result => {
+        if (request === revision) receive(result);
+      }).catch(error => {
+        if (active() && request === revision) setError(claudeAccountError(error));
+      });
+    };
+    const fallback = () => {
+      if (!active() || refreshLegacy.current) return;
+      refreshLegacy.current = read;
+      window.addEventListener('focus', read);
+      read();
+    };
+    const stop = transport.watch?.<ClaudeLoginStatus>({ operation: 'claudeLogin', loginId }, result => {
+      if (!active() || result.loginId !== loginId) return;
+      refreshLegacy.current = undefined;
+      window.removeEventListener('focus', read);
+      receive(result);
+    }, fallback);
+    if (!transport.watch) fallback();
+    return () => {
+      stopped = true;
+      stop?.();
+      refreshLegacy.current = undefined;
+      window.removeEventListener('focus', read);
+    };
+  }, [pending, loginId, transport]);
 
   const start = async (method: ClaudeLoginMethod) => {
     cancel();
@@ -59,7 +85,10 @@ export function useClaudeLogin({ transport, accountId, onSaved }: {
       if (generation.current !== expected) {
         void transport.request({ action: 'cancel', loginId: result.loginId }).catch(() => undefined); return;
       }
-      currentId.current = result.loginId; setStatus(result);
+      setStatus(result);
+      if (result.status === 'complete') saved.current();
+      else if (result.status === 'failed' || result.status === 'cancelled') setError(claudeAccountError(result.error));
+      else currentId.current = result.loginId;
     } catch (error) { if (generation.current === expected) setError(claudeAccountError(error)); }
     finally { if (generation.current === expected) setBusy(false); }
   };
@@ -68,7 +97,10 @@ export function useClaudeLogin({ transport, accountId, onSaved }: {
     if (!status || busy) return;
     const expected = generation.current;
     setBusy(true); setError('');
-    try { await transport.request({ action: 'submit', loginId: status.loginId, code }); }
+    try {
+      await transport.request({ action: 'submit', loginId: status.loginId, code });
+      if (generation.current === expected) refreshLegacy.current?.();
+    }
     catch (error) { if (generation.current === expected) setError(claudeAccountError(error)); }
     finally { if (generation.current === expected) setBusy(false); }
   };

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { GitStatus, GitWorkspaceClient } from '../remote-chat/gitWorkspace';
 
-const REFRESH_INTERVAL_MS = 10_000;
+import { getGuiToolWatch } from '../remote-chat/toolUpdates';
 
 interface WorkspaceSnapshot {
   cwd: string;
@@ -23,20 +23,25 @@ export function useConversationWorkspace({ cwd, request, enabled }: {
       pending = true;
       try {
         const status = await request({ operation: 'status', cwd });
-        if (!cancelled) setSnapshot({ cwd, request, status });
+        if (!cancelled && fallback) setSnapshot({ cwd, request, status });
       } catch {
         // Git may be unavailable or this directory may not be a repository. Never show an old branch.
-        if (!cancelled) setSnapshot({ cwd, request });
+        if (!cancelled && fallback) setSnapshot({ cwd, request });
       } finally { pending = false; }
     };
-    void refresh();
-    const timer = window.setInterval(() => { void refresh(); }, REFRESH_INTERVAL_MS);
-    const resume = () => { void refresh(); };
+    const watch = getGuiToolWatch(request);
+    let fallback = !watch;
+    const resume = () => { if (fallback) void refresh(); };
+    const stop = watch?.<GitStatus>({ operation: 'guiGitWorkspace', request: { operation: 'status', cwd } },
+      status => {
+        if (!cancelled) { fallback = false; setSnapshot({ cwd, request, status }); }
+      }, () => { fallback = true; resume(); });
+    if (!watch) resume();
     window.addEventListener('focus', resume);
     document.addEventListener('visibilitychange', resume);
     return () => {
       cancelled = true;
-      window.clearInterval(timer);
+      stop?.();
       window.removeEventListener('focus', resume);
       document.removeEventListener('visibilitychange', resume);
     };

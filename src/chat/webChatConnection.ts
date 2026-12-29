@@ -1,4 +1,4 @@
-import { apiJson, getActiveSession, getSessionEpoch, refreshSession } from '../api';
+import { getActiveSession, getSessionEpoch, refreshSession } from '../api';
 import { ChatConnection, type ConnectionEvents } from '../../../../shared/remote-chat/client/connection';
 import { createBrowserPacketCompression } from '../../../../shared/remote-chat/browserPacketCompression';
 import { RtcPeer } from '../../../../shared/remote-chat/rtcPeer';
@@ -29,11 +29,7 @@ export function webChatConnection(session: Pick<AuthSession, 'baseUrl' | 'email'
       currentSession();
       await refreshSession();
     },
-    authorize: async () => {
-      currentSession();
-      await apiJson('/auth/me');
-      return currentSession();
-    },
+    authorize: async () => currentSession(),
     createPeer: (options) => new RtcPeer(options, () => new RTCPeerConnection({ iceServers: options.iceServers })),
   });
 }
