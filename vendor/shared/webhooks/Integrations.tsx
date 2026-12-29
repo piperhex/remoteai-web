@@ -3,21 +3,22 @@ import { Button } from 'antd';
 import { Braces, KeyRound, Monitor, Plus, Power, Trash2, Webhook as HookIcon } from 'lucide-react';
 import { t } from '../localization/browserClient';
 import { AddressField, Back, Center, CopyButton, formatTime } from './Common';
-import { allExamples, availableOperations, requestExample, type Operation, type Routing } from './examples';
+import { allExamples, availableOperations, requestExample, type ExampleTarget, type Operation } from './examples';
 import type { Webhook } from './protocol';
 import type { Manager } from './useWebhooks';
 import styles from './webhooks.module.less';
 
-function Example({ address, connected, routing }: { address: string; connected: boolean; routing: Routing }) {
+function Example({ address, connected, target }: { address: string; connected: boolean; target: ExampleTarget }) {
+  const { routing } = target;
   const [selected, setSelected] = useState<Operation>('message');
   const operations = availableOperations(routing);
   const current = operations.find(item => item.action === selected) ?? operations[0];
-  const code = requestExample(address, current.action, routing);
+  const code = requestExample(address, current.action, target);
   const listing = current.action === 'device.list';
   return <section className={styles.example}>
     <div className={styles.exampleHeader}>
       <h3><Braces size="1.2em" />{t('client.webhooks.example')}</h3>
-      <CopyButton label={t('client.webhooks.copyAll')} value={allExamples(address, routing)} />
+      <CopyButton label={t('client.webhooks.copyAll')} value={allExamples(address, target)} />
     </div>
     <div className={styles.options}>
       {operations.map(({ action, label }) => <Button type={current.action === action ? 'primary' : 'default'}
@@ -48,7 +49,13 @@ function Details({ hook, manager }: { hook: Webhook; manager: Manager }) {
   const { enabled, lastUsedAt, id, address } = hook;
   const host = manager.host(hook.deviceId);
   const editable = manager.snapshot?.deviceRouting;
-  const routing = hook.deviceId === null ? 'request' : editable ? 'fixed' : 'legacy';
+  const target: ExampleTarget = hook.deviceId === null ? { routing: 'request' } : {
+    routing: editable ? 'fixed' : 'legacy',
+    deviceId: hook.deviceId,
+    deviceName: host?.name,
+    cwd: hook.defaultCwd,
+    requestTargets: !!manager.snapshot?.requestTargets,
+  };
   return <article className={styles.detail} aria-label={hook.name}>
     <Back onBack={() => manager.select(undefined)} />
     <div className={styles.titleRow}>
@@ -82,7 +89,7 @@ function Details({ hook, manager }: { hook: Webhook; manager: Manager }) {
       <Button danger icon={<Trash2 size="1.12em" />} disabled={manager.busy}
         onClick={() => manager.open({ kind: 'delete', hook })}>{t('client.webhooks.delete')}</Button>
     </div>
-    {address && <Example address={address} routing={routing} connected={!!host?.connected} />}
+    {address && <Example address={address} target={target} connected={!!host?.connected} />}
   </article>;
 }
 

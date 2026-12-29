@@ -11,18 +11,23 @@ export function formatTime(value: string) {
 }
 
 export function CopyButton({ value, label, compact }: { value: string; label: string; compact?: boolean }) {
-  const [status, setStatus] = useState<'done' | 'failed'>();
+  const [feedback, setFeedback] = useState<{ value: string; status: 'done' | 'failed' }>();
+  // The operation or destination can change while a clipboard write is still pending.
+  const status = feedback?.value === value ? feedback.status : undefined;
   useEffect(() => {
-    if (!status) return;
-    const timer = window.setTimeout(() => setStatus(undefined), 2000);
+    if (!feedback) return;
+    const timer = window.setTimeout(() => setFeedback(undefined), 2000);
     return () => window.clearTimeout(timer);
-  }, [status]);
+  }, [feedback]);
   const Icon = status === 'done' ? Check : Copy;
   const name = status === 'done' ? t('client.webhooks.copied') : label;
   return <>
     <Button type={compact ? 'text' : 'default'} title={name} aria-label={name}
       icon={<Icon size="1.15em" />} onClick={() => {
-        void copyText(value).then(() => setStatus('done'), () => setStatus('failed'));
+        void copyText(value).then(
+          () => setFeedback({ value, status: 'done' }),
+          () => setFeedback({ value, status: 'failed' }),
+        );
       }}>{!compact && name}</Button>
     {status === 'failed' && <Problem issue="client.webhooks.copyFailed" />}
   </>;

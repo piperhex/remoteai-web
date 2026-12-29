@@ -16,6 +16,7 @@ export interface Webhook {
 export interface InboxEntry {
   id: string;
   deviceId: string;
+  cwd?: string;
   forwardDeviceId?: string;
   hookId: string;
   source: string;
@@ -38,6 +39,7 @@ export interface Snapshot {
   hooks: Webhook[];
   messages: InboxEntry[];
   deviceRouting: boolean;
+  requestTargets: boolean;
   forwardTargets: boolean;
 }
 
@@ -127,6 +129,7 @@ function hook(value: unknown, unbound: boolean): value is Webhook {
 
 function entry(value: unknown): value is InboxEntry {
   return record(value) && isUuid(value.id) && isUuid(value.deviceId) && isUuid(value.hookId)
+    && (value.cwd === undefined || typeof value.cwd === 'string')
     && (value.forwardDeviceId === undefined || isUuid(value.forwardDeviceId))
     && typeof value.title === 'string'
     && typeof value.source === 'string' && typeof value.message === 'string' && typeof value.handled === 'boolean'
@@ -204,6 +207,7 @@ export function webhookClient(base: string, transport: Transport) {
       const { computers } = page;
       if (!Array.isArray(computers) || !computers.every(computer)) return invalid();
       const deviceRouting = page.unboundHooks !== undefined;
+      const requestTargets = page.requestTargets === true;
       const forwardTargets = page.forwardTargets === true;
       const hooks = readHooks(page, base);
       const messages: InboxEntry[] = [];
@@ -218,7 +222,7 @@ export function webhookClient(base: string, transport: Transport) {
         page = await call({ action: 'older', id });
       }
       updateCount(messages.filter(item => !item.handled).length);
-      return { computers, messages, hooks, deviceRouting, forwardTargets };
+      return { computers, messages, hooks, deviceRouting, requestTargets, forwardTargets };
     },
     async create(input: NewHook) {
       validateTarget(input);

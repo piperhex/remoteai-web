@@ -1,9 +1,9 @@
 {
   "repository": "https://github.com/piperhex/remoteai",
-  "revision": "0c23e1fd4727ac16d15d8997e1cb35880aefdc87",
+  "revision": "9bdf7c9d6a85b0f7a43ec0ac113c8b1ab7228223",
   "sharedSource": {
     "repository": "https://github.com/piperhex/remoteai-shared",
-    "revision": "ad634ff9c3f1a7982cb48c9f71988a9c5768dfa7"
+    "revision": "142182e22bd18f9f601e9bf54e6c4f99d3a5eab8"
   },
   "retainedDesktopSources": {
     "repository": "https://github.com/piperhex/remoteai",
@@ -2871,16 +2871,16 @@
     "apps/desktop/src/remoteChat/projectRelay.ts": "7b7fdf16d1a3a313f9ab23f35539b56dec8d7fe77320b6eb7d11535431153674",
     "apps/desktop/src/remoteChat/conversationToolClient.ts": "4c69fac7717fb07e0c8275ef5069d3f7dd9ac558380ba4ad87e51f60a9989553",
     "shared/webhooks/WebhookPage.tsx": "b1fd33f16481dffd43b93ffd473e09b23228820e1a9a25b939cc9587f4417a29",
-    "shared/webhooks/protocol.ts": "723e3ae87ab73012ba7a50e5409fd56598957eb58c21e93cf583a2d02d972d7b",
-    "shared/webhooks/Common.tsx": "a4b926e0afad21828166a2555f403914d62ad595218fb0aaa3d89aff2a8f7567",
+    "shared/webhooks/protocol.ts": "d7e3d9832eb6a2faad1c5028f7731e072f8d0811dcafb2fa9ab22603f12e63a1",
+    "shared/webhooks/Common.tsx": "e89316b92901ee756a3bf1450860feab239bd4739cf1a21c528dc3d9ef769c86",
     "shared/webhooks/Dialogs.tsx": "bce23327aa107c8185482824c8c4c8642d2f97122ac1c9010644f18cb5b0f53c",
     "shared/webhooks/Inbox.tsx": "fa3eb7eeb19b12f4f268f81bfcb263b71ba1ab88506845b7741fbba826d1ac97",
-    "shared/webhooks/Integrations.tsx": "d81893099a0aea6c2e4273768ffec4894acd9a5b28118327dc8f9fc178f6b8f5",
-    "shared/webhooks/useWebhooks.ts": "bb2f405503dd81661164af59d1d86034856aca1f5ec1cab08c77fca44652ec7f",
+    "shared/webhooks/Integrations.tsx": "ee4c0f1848e1bd2cf25897a8d109294368e4437a27fb13c4ae238560e5c984cf",
+    "shared/webhooks/useWebhooks.ts": "efe97c7ddedca9fdf380aefe1f94cd05a60f9597046b9f0290d589a11ac833e9",
     "shared/webhooks/webhooks.module.less": "52f106d1613370dc034749d017c7cf3c764cece1a056b3cc0a06af4b63165ed0",
     "shared/cli-gui/ProjectPermission.tsx": "c53c7e897a4b7b38b953d115f009ce54901d4288f690ab91d3e6a4b67b2dbc07",
     "shared/webhooks/ForwardDialog.tsx": "15b957428e7855c292c62f42a1e157828c983a162408b6560f20987d0e565b10",
-    "shared/webhooks/examples.ts": "10e57f325544dac6e5f2b00345991dfaf24936a484239dc5bbbc824905ef978d",
+    "shared/webhooks/examples.ts": "8f880b2b22f1085fa390ffceb001497f755a3699338608fbe4954791c94c0842",
     "shared/cli-gui/projectDescription.ts": "28a3d6ade5bafc51199b3942753dcd7edd45a13a9b3effafc6d6b9a2797cb145",
     "shared/terminal/useSshHostRegistry.ts": "97de40dd4f6be811fd09c534e3079936281a9defa77be5c06bf63b6d164e2cae",
     "shared/remote-chat/gitExtras/protocol.ts": "c89b8accba8e2324e9ff78e3cafa610d298adfb45c21b5331e4389d14f0af72c",

@@ -119,7 +119,7 @@ export function useWebhooks(client: WebhookClient, openThread: (deviceId: string
   const saveTarget = (hook: Webhook, target: Destination) => submit(() => hook.deviceId === target.deviceId
     ? client.setProject(hook.id, target.cwd ?? '') : client.setTarget(hook.id, target));
   const host = (deviceId: string | null) => dashboard.snapshot?.computers.find(item => item.deviceId === deviceId);
-  const project = (entry: InboxEntry) => dashboard.snapshot?.hooks.find(item =>
+  const project = (entry: InboxEntry) => entry.cwd || dashboard.snapshot?.hooks.find(item =>
     item.id === entry.hookId && item.deviceId === entry.deviceId)?.defaultCwd;
   const available = (entry: InboxEntry) => {
     if (dashboard.snapshot?.forwardTargets && !entry.threadId) {

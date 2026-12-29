@@ -12,32 +12,56 @@ export const operations = [
 ] as const;
 
 export type Operation = typeof operations[number]['action'];
-export type Routing = 'legacy' | 'fixed' | 'request';
+export type ExampleTarget =
+  | { routing: 'request' }
+  | { routing: 'fixed' | 'legacy'; deviceId: string; deviceName?: string; cwd?: string; requestTargets: boolean };
 
-export function availableOperations(routing: Routing) {
+export function availableOperations(routing: ExampleTarget['routing']) {
   return operations.filter(item => routing !== 'legacy' || item.action !== 'device.list');
 }
 
-function example(action: Operation) {
+function parameters(action: Operation) {
   const message = t('client.webhooks.sampleText');
   const title = t('client.webhooks.sampleTitle');
   const threadId = 'THREAD_ID';
   switch (action) {
-    case 'message': return { action, title, message, requestId: 'review-42' };
+    case 'message': return { title, message, requestId: 'review-42' };
     case 'conversation.create':
-      return { action, title: t('client.webhooks.sampleChatTitle'), message, requestId: 'start-42' };
-    case 'device.list': case 'project.list': case 'conversation.list': return { action };
-    case 'conversation.read': return { action, threadId };
-    case 'conversation.append': return { action, threadId, message, requestId: 'followup-42' };
-    case 'conversation.stop': return { action, threadId, turnId: 'TURN_ID' };
+      return { title: t('client.webhooks.sampleChatTitle'), message, requestId: 'start-42' };
+    case 'device.list': case 'project.list': case 'conversation.list': return {};
+    case 'conversation.read': return { threadId };
+    case 'conversation.append': return { threadId, message, requestId: 'followup-42' };
+    case 'conversation.stop': return { threadId, turnId: 'TURN_ID' };
   }
 }
 
-/** Examples can be shared freely. The one-time secret never enters this code path. */
-export function requestExample(address: string, action: Operation, routing: Routing = 'fixed') {
+function requestTarget(action: Operation, target: ExampleTarget) {
+  if (target.routing === 'request') return action === 'device.list' ? {} : { deviceId: 'DEVICE_ID' };
+  // Previous servers only accept cwd on conversation requests and reject deviceId on device.list.
+  const explicit = target.routing === 'fixed' && target.requestTargets;
+  const sendDevice = target.routing === 'fixed' && (explicit || action !== 'device.list');
+  const sendProject = explicit || action.startsWith('conversation.');
+  return {
+    deviceId: sendDevice ? target.deviceId : undefined,
+    cwd: sendProject && target.cwd ? target.cwd : undefined,
+  };
+}
+
+function targetComment(target: ExampleTarget, includesId: boolean) {
+  if (target.routing === 'request') return [];
+  const { deviceName, deviceId, cwd } = target;
+  const computer = deviceName && !includesId ? `${deviceName} (${deviceId})` : deviceName || deviceId;
+  const parts = [`${t('client.webhooks.target')}  ${computer}`];
+  if (cwd) parts.push(`${t('client.webhooks.defaultProject')}  ${cwd}`);
+  // User-supplied names and paths must never start another line of shell input.
+  return ['# ' + parts.join('  ·  ').replace(/[\p{Cc}\u2028\u2029]/gu, ' ')];
+}
+
+/** Include only the selected target and public endpoint. Never accept the one-time key. */
+export function requestExample(address: string, action: Operation, target: ExampleTarget) {
   const quote = (s: string) => "'" + s.replaceAll("'", "'\\''") + "'";
-  const body = example(action);
-  const deviceId = routing === 'request' && action !== 'device.list' ? 'DEVICE_ID' : undefined;
+  const destination = requestTarget(action, target);
+  const body = { action, ...destination, ...parameters(action) };
   // Windows curl can transcode command-line arguments. A quoted heredoc keeps the JSON in UTF-8.
   const command = [
     `curl --fail-with-body -X POST ${quote(address)}`,
@@ -45,11 +69,11 @@ export function requestExample(address: string, action: Operation, routing: Rout
     "  -H 'Content-Type: application/json'",
     "  --data-binary @- <<'JSON'",
   ].join(' \\\n');
-  return [command, JSON.stringify({ ...body, deviceId }, null, 2), 'JSON'].join('\n');
+  return [...targetComment(target, !!destination.deviceId), command, JSON.stringify(body, null, 2), 'JSON'].join('\n');
 }
 
-/** Share only the public endpoint and the language-specific templates. No key, project or user text. */
-export function allExamples(address: string, routing: Routing) {
+export function allExamples(address: string, target: ExampleTarget) {
+  const { routing } = target;
   const guide = [
     `# ${t('client.webhooks.title')} · ${t('client.webhooks.example')}`,
     t('client.webhooks.guideIntro'),
@@ -65,7 +89,7 @@ export function allExamples(address: string, routing: Routing) {
     ...entries.filter(item => item.action !== 'device.list')];
   for (const { action, label, hint } of ordered) {
     guide.push(`## ${t(label)} · ${action}`, t(hint),
-      ['```bash', requestExample(address, action, routing), '```'].join('\n'));
+      ['```bash', requestExample(address, action, target), '```'].join('\n'));
   }
   return guide.join('\n\n');
 }
