@@ -4,20 +4,21 @@ import Markdown, { type Components } from 'react-markdown';
 import remarkBreaks from 'remark-breaks';
 import remarkGfm from 'remark-gfm';
 import { ExternalWebsiteLink } from '../browser/ExternalWebsiteLink';
-import { browserUrl } from '../browser/data/model';
 import { remarkWebLinks } from '../conversation/remarkWebLinks';
 import { t, useLanguage } from '../localization/browserClient';
-import { isDesktopApp } from '../platform/localBackend';
-import { openExternalUrl } from '../platform/openExternalUrl';
+import { pageUrl } from '../provider-market/pageLink';
 import styles from './webhooks.module.less';
+
+export const PreviewLink = createContext<((url: string) => void) | undefined>(undefined);
 
 // An image can itself be the label of a link. Only the outer destination is interactive.
 const InsideLink = createContext(false);
 
 function Website({ href, children }: { href?: string; children?: ReactNode }) {
   const linked = useContext(InsideLink);
+  const preview = useContext(PreviewLink);
   if (!href || linked) return <>{children}</>;
-  return <ExternalWebsiteLink href={href} title={href} onOpen={isDesktopApp ? openExternalUrl : undefined}>
+  return <ExternalWebsiteLink href={href} title={href} onOpen={preview}>
     <InsideLink.Provider value>{children}</InsideLink.Provider>
   </ExternalWebsiteLink>;
 }
@@ -37,7 +38,7 @@ export const MessageBody = memo(function MessageBody({ text }: { text: string })
   useLanguage();
   return <div className={styles.message} tabIndex={0}>
     <Markdown remarkPlugins={[remarkGfm, remarkWebLinks, remarkBreaks]} components={components}
-      urlTransform={url => /^https?:\/\//i.test(url) ? browserUrl(url)?.href : undefined}>
+      urlTransform={url => /^https?:\/\//i.test(url) ? pageUrl(url)?.href : undefined}>
       {text}
     </Markdown>
   </div>;

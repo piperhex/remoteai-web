@@ -25,7 +25,7 @@
 .pm-browser-window-drag-region { align-self: stretch; flex: 1 0 56px; }
 .pm-browser .pm-browser-tabs-bar { display: flex; flex: 0 1 auto; min-width: 0;
   position: relative; align-items: center; -webkit-user-select: none; user-select: none; caret-color: transparent; }
-.pm-browser-titlebar > .pm-browser-close { margin-inline-start: auto; }
+.pm-browser-tab-controls + :is(.pm-browser-minimize, .pm-browser-close) { margin-inline-start: auto; }
 .pm-browser-menu-shortcut { display: flex; align-items: center; justify-content: space-between; gap: 2em; }
 .pm-browser-menu-shortcut kbd { font: inherit; opacity: .65; }
 .pm-browser-tab-menu { max-width: min(400px, calc(100vw - 16px)); z-index: 1700; }

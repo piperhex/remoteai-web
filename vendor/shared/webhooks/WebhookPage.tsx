@@ -8,7 +8,9 @@ import { Center, Problem } from './Common';
 import { Dialogs } from './Dialogs';
 import { Inbox } from './Inbox';
 import { Integrations } from './Integrations';
+import { PreviewLink } from './MessageBody';
 import { type WebhookClient } from './protocol';
+import { useWebhookPreview } from './useWebhookPreview';
 import { useWebhooks, type Manager } from './useWebhooks';
 import styles from './webhooks.module.less';
 
@@ -79,6 +81,7 @@ function Content({ manager }: { manager: Manager }) {
 
 function Connected({ client, ...shell }: Shell & { client: WebhookClient }) {
   const manager = useWebhooks(client, shell.openThread);
+  const preview = useWebhookPreview();
   const { dialog, selected, select, changeTab } = manager;
   useEffect(() => {
     if (dialog) return;
@@ -87,7 +90,7 @@ function Connected({ client, ...shell }: Shell & { client: WebhookClient }) {
     return () => window.removeEventListener(OPEN_INBOX, showInbox);
   }, [dialog, changeTab]);
   useEffect(() => {
-    if (dialog) return;
+    if (dialog || preview.visible) return;
     const back = (event: KeyboardEvent) => {
       if (event.key !== 'Escape' || event.defaultPrevented || (event.target as Element)?.closest?.('input')) return;
       if (selected) select(undefined);
@@ -95,11 +98,12 @@ function Connected({ client, ...shell }: Shell & { client: WebhookClient }) {
     };
     document.addEventListener('keydown', back);
     return () => document.removeEventListener('keydown', back);
-  }, [dialog, selected, select, shell.onBack]);
+  }, [dialog, preview.visible, selected, select, shell.onBack]);
 
   return <>
     <Header manager={manager} />
-    <Content manager={manager} />
+    <PreviewLink.Provider value={preview.open}><Content manager={manager} /></PreviewLink.Provider>
+    {preview.window}
     <Dialogs preferredHost={shell.preferredHost} palette={shell.palette} manager={manager} />
   </>;
 }

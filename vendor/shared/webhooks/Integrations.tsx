@@ -6,6 +6,7 @@ import { AddressField, Back, Center, CopyButton, formatTime } from './Common';
 import { allExamples, availableOperations, requestExample, type ExampleTarget, type Operation } from './examples';
 import type { Webhook } from './protocol';
 import type { Manager } from './useWebhooks';
+import { WebhookSidebar } from './WebhookSidebar';
 import styles from './webhooks.module.less';
 
 function Example({ address, connected, target }: { address: string; connected: boolean; target: ExampleTarget }) {
@@ -102,7 +103,7 @@ export function Integrations({ hooks, manager }: { hooks: Webhook[]; manager: Ma
     </Button>
   </Center>;
   return <div className={styles.split} data-detail={manager.selected === hook.id}>
-    <aside className={styles.sidebar}>
+    <WebhookSidebar>
       <div className={styles.rows} aria-label={t('client.webhooks.manage')}>
         {hooks.map(item => <button className={styles.row} key={item.id} aria-current={hook.id === item.id}
           onClick={() => manager.select(item.id)} type="button">
@@ -113,7 +114,7 @@ export function Integrations({ hooks, manager }: { hooks: Webhook[]; manager: Ma
           </span>
         </button>)}
       </div>
-    </aside>
+    </WebhookSidebar>
     <Details key={hook.id} hook={hook} manager={manager} />
   </div>;
 }

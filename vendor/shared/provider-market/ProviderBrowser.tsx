@@ -1,7 +1,7 @@
 import type { BrowserReferenceActions } from '../browser/references/menuSelection';
 import { useCallback, useContext, useEffect, useRef, useState, type ComponentType, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import { Download, ExternalLink, History, KeyRound, Maximize2, Mouse, Plus, X } from 'lucide-react';
+import { Download, ExternalLink, History, KeyRound, Maximize2, Minus, Mouse, Plus, X } from 'lucide-react';
 import { Checkbox } from 'antd';
 import { browserFileAddress, type BrowserFileAddress } from '../file-preview/resourceAddress';
 import { browserInput } from '../browser/addressInput';
@@ -81,6 +81,7 @@ export interface BrowserSurfaceProps {
 }
 export interface BrowserWindowProps {
   title?: string;
+  onMinimize?: () => void;
   /** A resize can hide the native surface without closing its browser. */
   suspendMedia?: boolean;
   open: boolean; tabs: BrowserTab[]; activeId: string; language: Language;
@@ -292,6 +293,10 @@ function BrowserContentsView(props: Parameters<typeof BrowserContents>[0]) {
       {tab?.incognito ? incognitoMenu('new') : <button aria-label={t('market.browserNewTab')}
         title={t('market.browserNewTab')} onClick={() => add()}><Plus size={17} /></button>}
     </div>
+    {!props.embedded && props.onMinimize && <button type="button" className="pm-browser-minimize"
+      aria-label={uiText('client.remoteDesktop.minimize', {}, props.language)}
+      title={uiText('client.remoteDesktop.minimize', {}, props.language)}
+      onClick={props.onMinimize}><Minus size={18} /></button>}
     {!props.embedded && <button className="pm-browser-close" aria-label={t('market.close')} title={t('market.close')}
       onClick={props.onClose}><X size={19} /></button>}
     {props.windowControls && <><div className="pm-browser-window-drag-region" data-tauri-drag-region />

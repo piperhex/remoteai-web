@@ -1,9 +1,9 @@
 {
   "repository": "https://github.com/piperhex/remoteai",
-  "revision": "9bdf7c9d6a85b0f7a43ec0ac113c8b1ab7228223",
+  "revision": "4467420c889ab058c7c2f35d40ed24f149fe7c1d",
   "sharedSource": {
     "repository": "https://github.com/piperhex/remoteai-shared",
-    "revision": "142182e22bd18f9f601e9bf54e6c4f99d3a5eab8"
+    "revision": "2655485b935c83775970b96d8c19453572d7fd04"
   },
   "retainedDesktopSources": {
     "repository": "https://github.com/piperhex/remoteai",
@@ -961,7 +961,7 @@
     "shared/provider-market/i18n.ts": "99dda5e97e45baf4e6a78c6db8ecf6df1dae0d66356af9647cfe4264dd9413b2",
     "shared/file-preview/workspace/preview.module.less": "cb6540884f0b71ddc91bc2bb2bea29d45e0c2a4d243c9670391c8959c74bc9b9",
     "shared/remote-chat/views/remoteFilePreview.css": "fabb7a21c444c886f938711c288702b314d08dcc3e4ca38bbb198229cf700080",
-    "shared/provider-market/ProviderBrowser.tsx": "153f2f5e865c31fa2b04b60e7f65e2dc850d3f15454fb0f8798b9083851c6a77",
+    "shared/provider-market/ProviderBrowser.tsx": "5a6ef589215bf7e97ed38d72d39150d0c070cb618d2e2074501404a2dddd4a0a",
     "shared/file-preview/workspace/ManagedBrowserSurface.tsx": "a292c1c3cff3f5b607d643b9c87a4fdcab5e536f37a37ab49872b48834725706",
     "shared/remote-chat/views/ChatBinaryFilePreview.tsx": "63382060e456bb4d523f289e1df1eb760bc7af1cae8945f6e0c14421966f9fc5",
     "shared/remote-chat/filePreview.ts": "64019cc3003ee4a96c095ed9e2c5a99394b32c9d88d2a874fb5d2c9c6da0dedb",
@@ -1462,7 +1462,7 @@
     "shared/provider-market/browserState.ts": "9fc59fb894dce87d7c0424ad1fe9121436a94919f095874e6875d1589baa012a",
     "shared/provider-market/BrowserTabs.tsx": "cbb48dca66b5bdaff0301c82fee98c09c91917ed00d3ef652ce1bac93e093b53",
     "shared/provider-market/ProviderWebsiteIcon.tsx": "e03aee8c1159720a22becc8c296d5b255257c349d2c838112b9f6322693314d7",
-    "shared/provider-market/providerBrowser.css": "3e8af1c0040b2bb42c59c705e4dca4798fd2599d57e73d0f91f14bc5e60d6595",
+    "shared/provider-market/providerBrowser.css": "fa518a92a72a78146a2fa47c6cd9630880c4948fbef26c4d8dc8f7d16ad63c34",
     "shared/browser/managed/ProviderBrowserSurface.tsx": "0ec5df07ca5a31d045f3158f2017bcd972e7d3d3dfcc486e36a4913fe3da62dc",
     "shared/browser/managed/browserOverlays.ts": "a1b38473036711a3c4cf1ed6410a5b204bec0f9a4d7fc4706b2b23269e5c3f7c",
     "shared/file-preview/workspace/nativeBrowserPlacement.ts": "893d35b32c54de6c67a5c56e2bbf3571fb1c39e0f027ef02dcf48da76f5c3794",
@@ -2870,14 +2870,14 @@
     "apps/desktop/e2e/cli-gui-fixture.ts": "c3172298264454d7d49617c462dfa5da1bafa79ba1f9458c4d1b5f9e32ae34b9",
     "apps/desktop/src/remoteChat/projectRelay.ts": "7b7fdf16d1a3a313f9ab23f35539b56dec8d7fe77320b6eb7d11535431153674",
     "apps/desktop/src/remoteChat/conversationToolClient.ts": "4c69fac7717fb07e0c8275ef5069d3f7dd9ac558380ba4ad87e51f60a9989553",
-    "shared/webhooks/WebhookPage.tsx": "b1fd33f16481dffd43b93ffd473e09b23228820e1a9a25b939cc9587f4417a29",
+    "shared/webhooks/WebhookPage.tsx": "83c1bc5bf5e0c9fcb4de4897494f203818062b0ecbe46eba03ed8a56df54ea1f",
     "shared/webhooks/protocol.ts": "d7e3d9832eb6a2faad1c5028f7731e072f8d0811dcafb2fa9ab22603f12e63a1",
     "shared/webhooks/Common.tsx": "e89316b92901ee756a3bf1450860feab239bd4739cf1a21c528dc3d9ef769c86",
     "shared/webhooks/Dialogs.tsx": "bce23327aa107c8185482824c8c4c8642d2f97122ac1c9010644f18cb5b0f53c",
-    "shared/webhooks/Inbox.tsx": "fa3eb7eeb19b12f4f268f81bfcb263b71ba1ab88506845b7741fbba826d1ac97",
-    "shared/webhooks/Integrations.tsx": "ee4c0f1848e1bd2cf25897a8d109294368e4437a27fb13c4ae238560e5c984cf",
+    "shared/webhooks/Inbox.tsx": "2cefa40739834e3a6dfc036ec2cab19490d8c0de9af97e369f9004bf0265fb20",
+    "shared/webhooks/Integrations.tsx": "f7ebc75ff8094c1e95f4bc6a5ab6a12f9b0808da46c4d4f83ee4506332704f68",
     "shared/webhooks/useWebhooks.ts": "efe97c7ddedca9fdf380aefe1f94cd05a60f9597046b9f0290d589a11ac833e9",
-    "shared/webhooks/webhooks.module.less": "52f106d1613370dc034749d017c7cf3c764cece1a056b3cc0a06af4b63165ed0",
+    "shared/webhooks/webhooks.module.less": "306e58b48fce6b84a5e3617ba51d1798036e98ea9a5fd39c1f8dcabbf0e030d8",
     "shared/cli-gui/ProjectPermission.tsx": "c53c7e897a4b7b38b953d115f009ce54901d4288f690ab91d3e6a4b67b2dbc07",
     "shared/webhooks/ForwardDialog.tsx": "15b957428e7855c292c62f42a1e157828c983a162408b6560f20987d0e565b10",
     "shared/webhooks/examples.ts": "8f880b2b22f1085fa390ffceb001497f755a3699338608fbe4954791c94c0842",
@@ -2983,7 +2983,7 @@
     "shared/browser/BrowserAddressError.tsx": "f05fe6940a89fe3443fcb98b98d197e14752bd8e8ff73d9d2eab52014b187585",
     "shared/webhooks/TargetPicker.tsx": "1bd3a3a795bb24755c4177fc2537b4065558a8c13ada4c73fd99781086e13280",
     "apps/desktop/e2e/git-delete-checks.ts": "3299e6b0f92a9032b8b6710bd5450d82b00c46a78d095df4bb17eaf4a90233bb",
-    "shared/webhooks/MessageBody.tsx": "d99e6828672ea6dc4433fa3a4f282f85b832d87def0989b2c3da6a07afa49985",
+    "shared/webhooks/MessageBody.tsx": "10e24fb0c18b7e3bbd37c78ca15219ffa00612e0cd696faff791527af7c73081",
     "shared/webhooks/ForwardProject.tsx": "d968c83303c8292f7acc2d8dfffd471cb1653204c539cfa79739ef281ae90804",
     "shared/webhooks/forward.module.less": "8cdc9168fe904123efd4361729df12b8e0d609d795df6b3a8551ecb87e079554",
     "shared/testing/browserMedia.mts": "af86b978ed6ceaacd250fab862e63a40a7cd920cc1dc4f2039e07e061b464796",
@@ -3011,6 +3011,8 @@
     "shared/git/diff/DiffBridge.tsx": "c052f1de08429d3669b0d1bc4ff4e82747b9ecb56a3c1aa1016a23988806cfde",
     "shared/git/diff/DiffLines.tsx": "d9964f3781c9b696722c9ca3c97b4beab324d6489d18cf6f12e87054305cb611",
     "shared/git/diff/model.ts": "d9dfbb9225bf76932ec66b0312ab901f59868eb7ff1089625e708753d4af364b",
-    "shared/git/diff/viewer.less": "1a107f5683a1faa45c2c285ee45916972ee79ad2750a1ada74d938effb9e3d5d"
+    "shared/git/diff/viewer.less": "1a107f5683a1faa45c2c285ee45916972ee79ad2750a1ada74d938effb9e3d5d",
+    "shared/webhooks/useWebhookPreview.tsx": "0db03c63a73125fb9dd48e4f64abf2071f8ea5f29a8e8ab0d7a8082f865f80a9",
+    "shared/webhooks/WebhookSidebar.tsx": "59fd404ef29d0bdf7816b376c791d392c0e00db93e83e4c5531f58bd3cc72c17"
   }
 }

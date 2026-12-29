@@ -5,6 +5,7 @@ import { t } from '../localization/browserClient';
 import type { MessageKey } from '../localization/messages';
 import { Back, Center, CopyButton, formatTime, Problem } from './Common';
 import { MessageBody } from './MessageBody';
+import { WebhookSidebar } from './WebhookSidebar';
 import { failure, type InboxEntry } from './protocol';
 import type { Manager } from './useWebhooks';
 import styles from './webhooks.module.less';
@@ -98,7 +99,7 @@ export function Inbox({ messages, manager }: { messages: InboxEntry[]; manager: 
     <Button onClick={() => manager.changeTab('hooks', manager.snapshot?.hooks[0]?.id)}>{t('client.webhooks.view')}</Button>
   </Center>;
   return <div className={styles.split} data-detail={!!selected && manager.selected === selected.id}>
-    <aside className={styles.sidebar}>
+    <WebhookSidebar>
       <div className={styles.filters}>
         <Input allowClear prefix={<Search size="1.15em" />} placeholder={search} aria-label={search}
           value={query} onChange={event => setQuery(event.target.value)} />
@@ -112,7 +113,7 @@ export function Inbox({ messages, manager }: { messages: InboxEntry[]; manager: 
           select={() => manager.select(item.id)} />)}
         {!visible.length && <p className={styles.noResults}>{t('client.webhooks.noResults')}</p>}
       </div>
-    </aside>
+    </WebhookSidebar>
     {selected && <Message key={selected.id} item={selected} manager={manager} />}
   </div>;
 }
