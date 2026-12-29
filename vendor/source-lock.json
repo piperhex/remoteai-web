@@ -3,7 +3,7 @@
   "revision": "851e81acc238903117e227c18e89a2fbc15c1b1f",
   "sharedSource": {
     "repository": "https://github.com/piperhex/remoteai-shared",
-    "revision": "6762e052610cbd1e496555604aeaeaf7a3b698d8"
+    "revision": "69238279aae602c6472831b2780e7d692b2e02cb"
   },
   "retainedDesktopSources": {
     "repository": "https://github.com/piperhex/remoteai",
@@ -227,7 +227,7 @@
     "shared/totp/TotpSyncSwitch.tsx": "6fa39ad826906051fa6aca4095f3822be55f7e95d9530f0dd23246e9fd5f2e4a",
     "shared/downloads/DownloadCountIcon.tsx": "4d81eecdb5fc97c698c938ec276edd6864e5e910d0dd1b62f83c9c3018964b84",
     "shared/navigation/discovery.ts": "73fbd25385bbba07cbc91489f95c4d434fa21d90380c1de05c7d0a18f7f30df3",
-    "shared/lounge/LoungePage.tsx": "9a9d5a10a7e4680e5f69a6734a2b980b1e8214e5529a1b77c4109e5d6e25afd4",
+    "shared/lounge/LoungePage.tsx": "18df56bb6f8ab97061840f80cf10519d012680cbf6ba9441f971d80f526f8cb1",
     "shared/lounge/LoungeIcon.tsx": "79132d775b5be9e122e30d6ecc0930bb04b8a939c58645071a1738c0a3162e74",
     "shared/lounge/LoungeAvatar.tsx": "9fd1efd47cd846360f73f27977a971d245e34071e53977d1157f0944d36c6c26",
     "shared/lounge/accountLabel.ts": "1a7df4efab4db98672a83c9760a49dc6331979ef723ded48f9f599feac3ad6b8",
@@ -3042,6 +3042,7 @@
     "shared/android-display/keymap.module.less": "5bab1109f30632abe42955b399e6c31f98a95c24819794d42820fad7b32c0c81",
     "shared/android-display/mappedInput.ts": "c09d9558cac85fd8e63b8c8f76deede17dd896d6134a8552503bd6ac636da2f6",
     "shared/lounge/imageGallery.ts": "472f37be85ced86db03c60e74b48b6d1c67f286d2b1068e274116d7f0bd21737",
-    "shared/lounge/useLoungeImageGallery.ts": "1570a019e81a626a16b23687807e06645cb83af268bfd021555876676e28f73f"
+    "shared/lounge/useLoungeImageGallery.ts": "1570a019e81a626a16b23687807e06645cb83af268bfd021555876676e28f73f",
+    "shared/lounge/messageTime.ts": "1a34ac3b61016f404ca3d21f3d57ac3da732acabecd68633ca648d6cfce5144f"
   }
 }
