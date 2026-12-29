@@ -1,9 +1,9 @@
 {
   "repository": "https://github.com/piperhex/remoteai",
-  "revision": "f5fc4a82957b5364b20852c1bd4f9675fc0f6b9e",
+  "revision": "14b6d6ca0def311c4358d9583842095635b8b2ca",
   "sharedSource": {
     "repository": "https://github.com/piperhex/remoteai-shared",
-    "revision": "cd351aefc18f951fd542e1fcd2ba6b80f839d0e2"
+    "revision": "c9a643acf9f5fd397dd1546aca0ade8b7d9d6963"
   },
   "retainedDesktopSources": {
     "repository": "https://github.com/piperhex/remoteai",
@@ -15,9 +15,9 @@
   },
   "nativeSource": {
     "repository": "https://github.com/piperhex/remoteai-native.git",
-    "revision": "2954927cb2b825f82705dfdaa604c7db2b50b8a8"
+    "revision": "5f414f79a7e7e1fb2f08a1e4e707f4248f131054"
   },
-  "i18n": "https://github.com/piperhex/remoteai-i18n/releases/download/i18n-v0.1.191/remoteai-i18n-0.1.191.tgz",
+  "i18n": "https://github.com/piperhex/remoteai-i18n/releases/download/i18n-v0.1.193/remoteai-i18n-0.1.193.tgz",
   "workbookEditor": {
     "repository": "https://github.com/ChristopherVR/ooxml",
     "revision": "5c3f4679af5e9db3f513748c191b3885b686f2c5",
@@ -2778,14 +2778,14 @@
     "shared/android-display/Applications.tsx": "2a6e42e236ac546a16ab2421f0cd6815ff7c48833404eeacdd179caafb4b4dee",
     "shared/android-display/Devices.tsx": "d62596f09a28c4953b7980f24a0365a0e52f149f6a4c5ed33e58d6d6d9c7b627",
     "shared/android-display/Dialogs.tsx": "c53c1c4b548bdf86f74eef33f11599a3144e4d88e5d07c18541d5bde7dc5328d",
-    "shared/android-display/Player.tsx": "36ecbc81dc86393b4d21ceec31576e6d8d8c8193fdec4f47abe4c9cb446ea72e",
+    "shared/android-display/Player.tsx": "cd126a02830b41220801b1aba21b3f539640dc85dede770c6c3cab47d698b810",
     "shared/android-display/model.ts": "6d3c9069bc82e17ac33c9a90f6afb0c10ab1d136d07d12b2d476992d09f1faaf",
-    "shared/android-display/workspace.module.less": "3b2f9656bf2332061f07610d1111ceea64ef65deb60f7cd5a153c4259f279d2d",
+    "shared/android-display/workspace.module.less": "38e604855d8217b477d396f3ebd40c770394078e9d53d1f112cf625e57aa7a12",
     "shared/android-display/media.ts": "893fc51df80ad09bd73f9fe40c9182efaee2c507296817d7332f7f350a495b96",
-    "shared/android-display/Toolbar.tsx": "295a4f6f2c4a9873350000a5951adef308641353174b6ca70cc321a062daeb08",
-    "shared/android-display/useVideo.ts": "4238ccd2d70ce044944770dbec7d97b04d1daf2e368d06d1902555aff81c52f4",
+    "shared/android-display/Toolbar.tsx": "4f25c71e2039df6cd50364d2aafabe292b3232c4445ecbab221b513c4bd29ce7",
+    "shared/android-display/useVideo.ts": "24f1fe9b81d3d66d06df6fe177568952aa138fb313c1ac062d1d6f25339b93f7",
     "shared/android-display/playback.ts": "26777328b0b6db1f46340eb44e75940ac450f20007b9add8ec8052eefda0f432",
-    "shared/android-display/input.ts": "10a2758544d1c7d0ee0059a6561c10ce1c7d776d68f2a58fc22eef252f89d742",
+    "shared/android-display/input.ts": "d7efb07a429cfc22e6145f430ed41194027e2b34fd5d2dba316deba6db43c947",
     "shared/android-display/windows/route.ts": "246349abda6fadc1d07807d3cbff6e87f3206670e7391e60002c59b19bc76e7d",
     "shared/android-display/windows/Detached.tsx": "44b2a49b9c7cf22409c89455fcafab1ab73dcc02951b7aecd2e0a184d536d8ea",
     "shared/android-display/windows/TabStrip.tsx": "78d280945773174fa0531370015994f6ba5aa41eb253a686a9dd38ff4edb9792",
@@ -3035,6 +3035,11 @@
     "shared/git/project/RepositoryLogin.tsx": "e84795eabd48b5efc0497a6612990b5b53cf98915a362e471b96e755b3586b5d",
     "shared/webhooks/useWebhookNotice.ts": "fbfe8d0de3ae18d856bd02401eb6b2190ca79a8af075daebcfc504604105cf0c",
     "shared/webhooks/WebhookView.tsx": "85989341a48fd60f914e35f0d02233842ecc2f6efd5e4bda459b4abccce9c2d8",
-    "shared/webhooks/phone.less": "706ab0ca6bd737a6c51abb724753b327c20e513000291ea8982a685938744fcf"
+    "shared/webhooks/phone.less": "706ab0ca6bd737a6c51abb724753b327c20e513000291ea8982a685938744fcf",
+    "shared/android-display/KeymapDialog.tsx": "6c3b0e1481a48920477d72eb9e8277acba1866b706cfbb44809211a0706c0493",
+    "shared/android-display/keymap.ts": "8db02991cb4c7850a55775dce1d5a91bda2a235131df751d11760a281e388877",
+    "shared/android-display/KeymapPreview.tsx": "acd00b18408e7cf20d7229bfc613420d4bae3a725ab47fb0ee5d313283ca0df2",
+    "shared/android-display/keymap.module.less": "5bab1109f30632abe42955b399e6c31f98a95c24819794d42820fad7b32c0c81",
+    "shared/android-display/mappedInput.ts": "c09d9558cac85fd8e63b8c8f76deede17dd896d6134a8552503bd6ac636da2f6"
   }
 }

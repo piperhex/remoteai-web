@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { bindCanvas, InputQueue } from './input';
+import { DEFAULT_KEYMAP, loadKeymap, saveKeymap, type Keymap } from './keymap';
 import type { InputNotice } from './ime';
 import { adaptiveSize, problem, recall, save } from './model';
 import { VideoView, type Metrics } from './media';
@@ -25,6 +26,7 @@ interface VideoOptions {
   visible: boolean;
   resizeToFit: (id: string, size: Size) => Promise<void>;
   volumeKey: string;
+  keymapKey: string;
   frozen: boolean;
   multiple: boolean;
   ticket?: string;
@@ -92,8 +94,21 @@ export function usePlaybackVolume(level: number, multiple: boolean) {
   return multiple && !focused ? 0 : level;
 }
 
+function useKeymap(key: string) {
+  const current = useRef(DEFAULT_KEYMAP);
+  useLayoutEffect(() => { current.current = loadKeymap(key); }, [key]);
+  // Editing mappings must not rebind the canvas or reset the host's input sequence.
+  const apply = (value: Keymap) => {
+    if (!saveKeymap(key, value)) return false;
+    current.current = value;
+    return true;
+  };
+  return { read: () => current.current, apply };
+}
+
 export function useVideo(client: AndroidClient, session: Session, options: VideoOptions) {
   const { area, space } = useSpace();
+  const keymap = useKeymap(options.keymapKey);
   const canvas = useRef<HTMLCanvasElement>(null);
   const player = useRef<VideoView>();
   const controls = useRef<InputQueue>();
@@ -191,6 +206,7 @@ export function useVideo(client: AndroidClient, session: Session, options: Video
     }, setInputNotice);
     controls.current = queue;
     const unbind = bindCanvas(node, queue, ime.current, {
+      keymap: keymap.read,
       computer: session.config.computerInput, pinch: !!session.supportsPinch, dpi: session.config.dpi,
     });
     if (waiting.current) {
@@ -203,7 +219,7 @@ export function useVideo(client: AndroidClient, session: Session, options: Video
   useLayoutEffect(() => { player.current?.setVolume(audible); }, [audible]);
 
   return { area, canvas, ime, space, size: active ? size : undefined, metrics, volume, setVolume, toggleMute, noAudio,
-    inputNotice: canControl ? inputNotice : undefined,
+    inputNotice: canControl ? inputNotice : undefined, keymap,
     back: () => controls.current?.back(), retry: () => setGeneration(value => value + 1),
     error: session.connected ? error ?? resizeError : 'disconnected' as const };
 }

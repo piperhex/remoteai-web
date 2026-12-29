@@ -3,6 +3,7 @@ import { Button, ConfigProvider, Spin } from 'antd';
 import { Maximize2, RefreshCw } from 'lucide-react';
 import { saveLoungeImage } from '../lounge/saveImage';
 import { imeKey } from './ime';
+import { KeymapDialog } from './KeymapDialog';
 import { adaptiveSize, label, scaledSize } from './model';
 import type { AndroidClient, DisplayConfig, Session } from './protocol';
 import { Toolbar, type Action } from './Toolbar';
@@ -74,11 +75,13 @@ export function Player({ client, session, workspace: ws, settings, screen, previ
   const [zoom, setZoom] = useState(0);
   const [stats, setStats] = useState(false);
   const [captureError, setCaptureError] = useState(false);
+  const [mappingScope, setMappingScope] = useState<string>();
   const frozen = !!ws.outgoing?.ids.includes(session.id);
   const incoming = ws.incoming?.active === session.id ? ws.incoming.token : undefined;
   const multiple = ws.layout.windows.some(view => view.id !== ws.window?.id && !!view.selected);
   const video = useVideo(client, session, { visible: ws.visible, port: ws.port, frozen, ticket: incoming,
     multiple, resizeToFit: ws.resizeToFit,
+    keymapKey: [ws.scope, session.serial, 'keymap', session.app.package].join('/'),
     volumeKey: [ws.scope, session.serial, 'volume', session.app.package].join('/') });
   const target = { app: session.app, serial: session.serial, session };
   const size = scaledSize(video.size ?? session.config, video.space, zoom);
@@ -92,6 +95,7 @@ export function Player({ client, session, workspace: ws, settings, screen, previ
     if (action === 'stats') return setStats(!stats);
     if (action === 'fullscreen') return screen.toggle();
     if (action === 'restart') return restart();
+    if (action === 'keymap') { screen.leave(); return setMappingScope(ws.scope); }
     if (action === 'settings') { screen.leave(); return settings(target); }
     if (action === 'capture' && video.canvas.current) {
       setCaptureError(false);
@@ -136,5 +140,7 @@ export function Player({ client, session, workspace: ws, settings, screen, previ
           onClick={() => setCaptureError(false)}>{label('captureFailed')}</button>}
       </div>
     </ConfigProvider>
+    {mappingScope === ws.scope && video.canvas.current && <KeymapDialog app={session.app} canvas={video.canvas.current}
+      keymap={video.keymap} close={() => setMappingScope(undefined)} />}
   </div>;
 }

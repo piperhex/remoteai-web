@@ -1,13 +1,13 @@
 import { Dropdown, Popover, Slider, Tooltip, type MenuProps } from 'antd';
-import { Activity, ArrowLeft, Camera, Check, Ellipsis, Fullscreen, House, Keyboard, Minimize, PanelsTopLeft, RefreshCw,
-  Settings2, SquareStack, Volume2, VolumeX, ZoomIn, type LucideIcon } from 'lucide-react';
+import { Activity, ArrowLeft, Camera, Check, Ellipsis, Fullscreen, Gamepad2, House, Keyboard, Minimize, PanelsTopLeft,
+  RefreshCw, Settings2, SquareStack, Volume2, VolumeX, ZoomIn, type LucideIcon } from 'lucide-react';
 import { label } from './model';
 import { OrientationButton } from './OrientationButton';
 import type { DisplayConfig } from './protocol';
 import type { Video } from './useVideo';
 import styles from './workspace.module.less';
 
-export type Action = 'capture' | 'settings' | 'fullscreen' | 'restart' | 'stats';
+export type Action = 'capture' | 'settings' | 'fullscreen' | 'restart' | 'stats' | 'keymap';
 interface Props {
   video: Video;
   config: DisplayConfig;
@@ -82,6 +82,7 @@ export function Toolbar(props: Props) {
     <Volume video={video} />
     <Tool title={label(props.config.computerInput ? 'usingComputerInput' : 'usingPhoneInput')} icon={Keyboard}
       active={!!props.config.computerInput} onClick={() => act('settings')} disabled={props.busy} />
+    <Tool title={label('keymap')} icon={Gamepad2} onClick={() => act('keymap')} disabled={!video.size || props.busy} />
     <Zoom zoom={props.zoom} setZoom={props.setZoom} />
     <span className={styles.toolbarSpace} />
     {video.size && <span className={styles.resolution}>{video.size.width} × {video.size.height}</span>}

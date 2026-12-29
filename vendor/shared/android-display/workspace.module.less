@@ -222,6 +222,8 @@
 }
 .page .tab {
   flex: 0 0 auto;
+  // A lone tab in a narrow player should not scroll its menu anchor out of view on focus.
+  &:only-child { max-width: 100%; }
   border-radius: 8px;
   padding: 3px 4px 3px 10px;
   gap: 6px;
@@ -287,10 +289,10 @@
   .page .toolbar button.orientation { width: 2.15em; padding: 0; }
   .orientationTitle { display: none; }
 }
-@container display-panel (max-width: 320px) or (max-width: 21em) {
+@container display-panel (max-width: 350px) or (max-width: 24em) {
   .page .toolbar .global { display: none; }
 }
-@container display-panel (max-width: 17em) {
+@container display-panel (max-width: 19em) {
   .page .toolbar {
     flex-wrap: wrap;
     button.action { width: 1.65em; }

@@ -1,12 +1,9 @@
 import type { AndroidClient, Binding, Control, Point } from './protocol';
 import { bindIme, fitsCommit, imeKey, localTextKey, placeIme, type InputNotice } from './ime';
 import { DEFAULT_CONFIG, problem } from './model';
+import { androidKey, BACK, DEFAULT_KEYMAP, type Keymap } from './keymap';
+import { MappedInput } from './mappedInput';
 import { WheelPinch } from './wheel';
-
-const KEYS: Record<string, number> = {
-  ArrowUp: 19, ArrowDown: 20, ArrowLeft: 21, ArrowRight: 22, Enter: 66, Backspace: 67,
-  Delete: 112, Escape: 4, Home: 122, End: 123, PageUp: 92, PageDown: 93, Insert: 124, ' ': 62,
-};
 
 // Android can post the click resulting from ACTION_UP after a key injected in the same dispatch.
 // Separate the first key after a tap by up to two 60 Hz refreshes. Drags and typing stay unthrottled.
@@ -24,9 +21,7 @@ export function position(canvas: HTMLCanvasElement, event: Pick<PointerEvent, 'c
 
 export function keyInput(event: KeyboardEvent, down: boolean): Control | undefined {
   if (event.isComposing || event.metaKey || event.key === 'Tab') return;
-  let code = KEYS[event.key];
-  if (/^[0-9]$/.test(event.key)) code = 7 + Number(event.key);
-  if (/^[a-z]$/i.test(event.key)) code = 29 + event.key.toLowerCase().charCodeAt(0) - 97;
+  const code = androidKey(event.key);
   if (!code) {
     if (down && event.key.length === 1 && !event.ctrlKey && !event.altKey) return { kind: 'text', text: event.key };
     return;
@@ -118,8 +113,8 @@ export class InputQueue {
   }
 
   back = () => {
-    this.send({ kind: 'key', code: 4, down: true, meta: 0 });
-    this.send({ kind: 'key', code: 4, down: false, meta: 0 });
+    this.send({ kind: 'key', code: BACK, down: true, meta: 0 });
+    this.send({ kind: 'key', code: BACK, down: false, meta: 0 });
   };
 
   stop() {
@@ -129,22 +124,25 @@ export class InputQueue {
 }
 
 interface KeyboardOptions {
+  mapped: MappedInput;
   ime?: HTMLTextAreaElement | null;
   computer: boolean;
   signal: AbortSignal;
 }
 
-function bindKeyboard(canvas: HTMLCanvasElement, queue: InputQueue, { ime, computer, signal }: KeyboardOptions) {
+function bindKeyboard(canvas: HTMLCanvasElement, queue: InputQueue, config: KeyboardOptions) {
+  const { ime, computer, signal, mapped } = config;
   const options = { signal };
-  const keys = new Set<number>();
-  const release = () => {
-    keys.forEach(code => queue.send({ kind: 'key', code, down: false, meta: 0 }));
-    keys.clear();
-  };
   const onKey = (event: KeyboardEvent) => {
     const down = event.type === 'keydown';
+    const composing = imeKey(event);
+    if ((!down || !composing) && mapped.key(event)) {
+      event.preventDefault();
+      event.stopPropagation();
+      return;
+    }
     // Still release a forwarded shortcut when its modifier was lifted before the printable key.
-    if (imeKey(event) || (down && computer && event.target === ime && localTextKey(event))) {
+    if (composing || (down && computer && event.target === ime && localTextKey(event))) {
       event.stopPropagation();
       return;
     }
@@ -153,39 +151,47 @@ function bindKeyboard(canvas: HTMLCanvasElement, queue: InputQueue, { ime, compu
     if (!input) return;
     event.preventDefault();
     event.stopPropagation();
-    if (input.kind === 'key') {
-      if (input.down) keys.add(input.code);
-      else if (!keys.delete(input.code)) return;
-    }
+    if (input.kind === 'key') return mapped.forward(input);
     queue.send(input);
   };
   const targets: HTMLElement[] = ime ? [canvas, ime] : [canvas];
   for (const target of targets) {
     target.addEventListener('keydown', onKey, options);
     target.addEventListener('keyup', onKey, options);
-    target.addEventListener('blur', release, options);
+    target.addEventListener('blur', mapped.clear, options);
   }
   if (ime && computer) canvas.addEventListener('focus', () => ime.focus({ preventScroll: true }), options);
-  window.addEventListener('blur', release, options);
+  window.addEventListener('blur', mapped.clear, options);
   if (ime) return bindIme(ime, { signal, computer, send: queue.send, notice: queue.notice });
 }
 
+interface CanvasOptions { computer?: boolean; pinch?: boolean; dpi?: number; keymap?: () => Keymap }
+
 export function bindCanvas(canvas: HTMLCanvasElement, queue: InputQueue,
-  ime?: HTMLTextAreaElement | null, { computer = false, pinch = true, dpi = DEFAULT_CONFIG.dpi } = {}) {
+  ime?: HTMLTextAreaElement | null, config: CanvasOptions = {}) {
+  const { computer = false, pinch = true, dpi = DEFAULT_CONFIG.dpi, keymap = () => DEFAULT_KEYMAP } = config;
   const controller = new AbortController();
   const options = { signal: controller.signal };
-  const cancelComposition = bindKeyboard(canvas, queue, { ...options, ime, computer });
   const zoom = new WheelPinch(queue.send, dpi);
   let pointer: number | undefined;
   let last: Point | undefined;
+  const mapped = new MappedInput(canvas, queue, { read: keymap, dragging: () => !!last, endZoom: zoom.end });
+  const cancelComposition = bindKeyboard(canvas, queue, { ...options, ime, computer, mapped });
   const releaseTouch = () => {
     zoom.end();
     if (last) queue.send({ kind: 'touch', action: 1, ...last });
     last = pointer = undefined;
   };
   canvas.addEventListener('pointerdown', event => {
-    if (event.button !== 0 || pointer !== undefined) return;
+    if (event.button !== 0) {
+      // A mapped mouse button can give the app keyboard focus without tapping its screen.
+      if (mapped.pointerDown(event) && document.activeElement !== ime && document.activeElement !== canvas) {
+        (ime ?? canvas).focus({ preventScroll: true });
+      }
+      return;
+    }
     event.preventDefault();
+    if (pointer !== undefined || mapped.touching) return;
     zoom.end();
     if (computer && ime) {
       cancelComposition?.();
@@ -199,24 +205,28 @@ export function bindCanvas(canvas: HTMLCanvasElement, queue: InputQueue,
     queue.send({ kind: 'touch', action: 0, ...last });
   }, options);
   canvas.addEventListener('pointermove', event => {
-    if (pointer !== event.pointerId) return;
+    if (!last || pointer !== event.pointerId) return;
     last = position(canvas, event);
     queue.send({ kind: 'touch', action: 2, ...last });
   }, options);
   canvas.addEventListener('pointerup', event => {
-    if (pointer !== event.pointerId) return;
+    mapped.pointerUp(event);
+    if (!last || pointer !== event.pointerId) return;
     queue.send({ kind: 'touch', action: 1, ...position(canvas, event) });
     last = pointer = undefined;
   }, options);
-  canvas.addEventListener('lostpointercapture', releaseTouch, options);
-  canvas.addEventListener('pointercancel', event => {
+  const cancelPointer = (event: PointerEvent) => {
+    mapped.pointerUp(event);
     if (event.pointerId === pointer) releaseTouch();
-  }, options);
-  canvas.addEventListener('contextmenu', event => { event.preventDefault(); zoom.end(); queue.back(); }, options);
+  };
+  canvas.addEventListener('lostpointercapture', cancelPointer, options);
+  canvas.addEventListener('pointercancel', cancelPointer, options);
+  canvas.addEventListener('contextmenu', event => event.preventDefault(), options);
+  canvas.addEventListener('auxclick', event => event.preventDefault(), options);
   canvas.addEventListener('wheel', event => {
     event.preventDefault();
     event.stopPropagation();
-    if (pointer !== undefined || (!event.deltaX && !event.deltaY)) return;
+    if (pointer !== undefined || mapped.touching || (!event.deltaX && !event.deltaY)) return;
     if (pinch && event.ctrlKey && event.deltaY) return zoom.wheel(position(canvas, event), event);
     // Lift both contacts before scrolling, even if Ctrl was just released.
     zoom.end();
@@ -228,6 +238,7 @@ export function bindCanvas(canvas: HTMLCanvasElement, queue: InputQueue,
   ime?.addEventListener('blur', releaseTouch, options);
   window.addEventListener('blur', releaseTouch, options);
   return () => {
+    mapped.clear();
     controller.abort();
     zoom.dispose();
     queue.stop();
