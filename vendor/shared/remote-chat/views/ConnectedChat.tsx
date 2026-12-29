@@ -53,6 +53,7 @@ import { ChatFileReferencesProvider } from '../../chat/ChatFileReferences';
 import { ImageAnnotationsProvider } from '../../chat/ImageAnnotations';
 import { ChatDetailsWorkspace } from './ChatDetailsWorkspace';
 import { SideChatWorkspace } from '../../conversation/sideChat/SideChatWorkspace';
+import { MobileSideChatContext } from '../../conversation/sideChat/MobileSideChat';
 import { ChatBrowserProvider } from './ChatBrowserProvider';
 import { ChatTerminalLayout } from './ChatTerminalLayout';
 import { ConversationChangesButton } from '../../conversation/ConversationChangesButton';
@@ -280,9 +281,8 @@ function ConnectedChatContent({ agent, chat, device, devices, phones, phone, act
     <ImageAnnotationsProvider shareWithParent={acceptBrowserAnnotation}>
     <ChatDetailsWorkspace standalone={!!agent} readSavedReview={controller.guiTools.git.savedReview}
       selected={hub.id} active={active && !workspacePage} enabled={showDesktopDiffs}>
-    {showDesktopDiffs && state.sideChatSupported && !external && !hub.state.origin && !hub.archived &&
-      <SideChatWorkspace client={controller.sideChat} parentId={hub.codexId} connected={ready}
-        settings={state.settings} />}
+    {showDesktopDiffs && hub.sideChat && <SideChatWorkspace {...hub.sideChat}
+      readClipboardImages={readClipboardImages} nativeFileDrop={nativeFileDrop} />}
     <ChatFileReferencesProvider>
     <ChatQuotesProvider scope={hub.draftScope ?? hub.id} sending={hub.composer.sending}
     enabled={(conversationActive || !!acceptBrowserAnnotation) && !hub.archived}>
@@ -308,7 +308,9 @@ function ConnectedChatContent({ agent, chat, device, devices, phones, phone, act
         disabled={!ready || running}
         onClick={() => { void controller.archive().then(drawerMotion.openDrawer); }}>
         {t("client.chat.restore")}</button>}
-      {headerActions}
+      <MobileSideChatContext.Provider value={desktop ? undefined : hub.sideChat}>
+        {headerActions}
+      </MobileSideChatContext.Provider>
       {!workspacePage && showDesktopDiffs && <ConversationChangesButton git={project.tools.git}
         cwd={project.cwd} threadId={thread?.id} value={thread?.turns ? { turns: thread.turns } : undefined} />}
       {headerEnd}

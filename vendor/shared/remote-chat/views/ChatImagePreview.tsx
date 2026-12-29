@@ -11,6 +11,7 @@ import { downloadChatImage } from './downloadImage';
 interface Props {
   source: string; description: string; thumbnail?: string; close: () => void;
   options: ImagePreviewOptions | null; inlineViewControls: boolean;
+  mobileTapToClose?: boolean;
 }
 
 export function ChatImagePreview(props: Props) {
@@ -20,12 +21,13 @@ export function ChatImagePreview(props: Props) {
     thumbnail={current.source === props.source ? props.thumbnail : undefined} />;
 }
 
-function SelectedImage({ source, description, thumbnail, options, close, inlineViewControls, navigation }:
-  Props & { navigation: ImageNavigation }) {
+function SelectedImage({ source, description, thumbnail, options, close, inlineViewControls, navigation,
+  mobileTapToClose }: Props & { navigation: ImageNavigation }) {
   const environment = useContext(FileEnvironmentContext);
   const image = useChatImage(source, options, thumbnail);
   const props = { thumbnail: image.url ?? thumbnail ?? EMPTY_IMAGE, description, load: image.original,
     download: image.save ?? downloadChatImage, close, navigation };
   return environment ? <ImagePreview {...props} prepare={remoteImageBytes} />
-    : <ImageViewer {...props} imageMenu inlineViewControls={inlineViewControls} translate={displayText} />;
+    : <ImageViewer {...props} imageMenu inlineViewControls={inlineViewControls} translate={displayText}
+      mobileTapToClose={!inlineViewControls && mobileTapToClose} />;
 }

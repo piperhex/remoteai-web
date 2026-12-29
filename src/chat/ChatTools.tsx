@@ -3,7 +3,8 @@ import { useContext, useEffect, useState, type ReactNode } from 'react';
 import { WorkspaceDrawerContext, workspaceTabId } from '../../../../shared/chat/workspaceDrawer';
 import { useWorkspaceLauncher } from '../../../../shared/chat/workspaceLaunchers';
 import { Popover } from 'antd';
-import { FolderSearch, GitBranch, SquareTerminal, Wrench } from 'lucide-react';
+import { FolderSearch, GitBranch, MessageCircleMore, SquareTerminal, Wrench } from 'lucide-react';
+import { MobileSideChat, MobileSideChatContext } from '../../../../shared/conversation/sideChat/MobileSideChat';
 import { RemoteDesktopMenuIcon } from '../../../../shared/navigation/RemoteDesktopMenuIcon';
 import type { GuiToolsClient } from '../../../../shared/remote-chat/guiTools';
 import { useDesktopLauncher } from '../../../../shared/remote-desktop/useDesktopLauncher';
@@ -46,8 +47,13 @@ export function ChatTools(props: Props) {
   const wide = desktopLayout && Boolean(props.desktopActions);
   const workspace = useContext(WorkspaceDrawerContext);
   const [menu, setMenu] = useState(false);
+  const sideChat = useContext(MobileSideChatContext);
+  const [sideOpen, setSideOpen] = useState(false);
   useEffect(() => { if (!props.active) setMenu(false); }, [props.active]);
-  const hideTools = () => { browsers.close(); git.hide(); desktop.hide(); terminal.hide(); workspace?.tabs.hide(); };
+  useEffect(() => { setSideOpen(false); }, [props.active, sideChat?.parentId, sideChat?.client]);
+  const hideTools = () => {
+    browsers.close(); git.hide(); desktop.hide(); terminal.hide(); workspace?.tabs.hide(); setSideOpen(false);
+  };
   const openFiles = () => {
     hideTools();
     const id = workspaceTabId.files(props.cwd);
@@ -60,10 +66,12 @@ export function ChatTools(props: Props) {
   useWorkspaceLauncher({ id: 'git', tabId: workspaceTabId.git(props.cwd),
     enabled: props.active && props.connected && Boolean(props.cwd), open: openGit });
   const isOpen = (id: string) => !workspace?.tabs.closed.has(id);
-  const opened = { desktop: desktop.opened, terminal: terminal.anyOpened,
+  const opened = { sideChat: sideOpen, desktop: desktop.opened, terminal: terminal.anyOpened,
     git: git.projects.some(cwd => isOpen(workspaceTabId.git(cwd))),
     files: browsers.projects.some(cwd => isOpen(workspaceTabId.files(cwd))) };
   const items = [
+    ...(sideChat ? [{ id: 'sideChat' as const, icon: MessageCircleMore, label: t('client.sideChat.title'),
+      disabled: !props.connected, open: () => { hideTools(); setSideOpen(true); } }] : []),
     { id: 'desktop' as const, icon: RemoteDesktopMenuIcon, label: t('client.remoteDesktop.remoteDesktop'),
       disabled: !props.connected && !opened.desktop, open: () => { hideTools(); desktop.open(); } },
     { id: 'terminal' as const, icon: SquareTerminal, label: t('client.projectBrowser.terminal'),
@@ -77,7 +85,8 @@ export function ChatTools(props: Props) {
       connected={props.connected} launcher={launcher} hideTrigger={!wide} keepAlive />
     {wide && props.desktopActions}
     {!wide && <Popover trigger="click" placement="bottomRight" arrow={false}
-      open={menu && props.active} onOpenChange={setMenu} styles={{ root: { maxWidth: 400 } }}
+      open={menu && props.active} onOpenChange={setMenu}
+      styles={{ root: { maxWidth: 400 }, body: { padding: 0, overflow: 'hidden', borderRadius: 12 } }}
       content={<div className="chat-tools-menu">
         {items.map(item => <button key={item.id} type="button" disabled={item.disabled}
           aria-pressed={opened[item.id]} data-opened={opened[item.id]}
@@ -87,6 +96,7 @@ export function ChatTools(props: Props) {
       <button type="button" className="chat-terminal-toggle" aria-label={t('client.git.openTools')}
         aria-expanded={menu && props.active}><Wrench size={22} /></button>
     </Popover>}
+    {sideChat && <MobileSideChat options={sideChat} open={props.active && sideOpen} close={() => setSideOpen(false)} />}
     <ChatTerminal {...props} client={props.client.terminal} panel={terminal} hideTrigger={!wide} />
     {git.projects.map(cwd => <ChatGit key={cwd} {...props} cwd={cwd} client={props.client.git}
       active={props.active && (wide || git.visible === cwd)} onHide={git.hide} onClose={() => git.close(cwd)} />)}

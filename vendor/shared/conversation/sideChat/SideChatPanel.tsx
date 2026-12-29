@@ -1,110 +1,103 @@
-import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { ArrowLeft, ArrowUp, History, LoaderCircle, MessageCircle, Plus, RotateCw, Square } from 'lucide-react';
+import { ArrowLeft, Check, ChevronLeft, Clock3, History, MessageCircle, Plus, RotateCw, X } from 'lucide-react';
+import { ImageAiContext } from '../../chat/ImageAiContext';
 import { useDiffText } from '../../chat/diffText';
-import type { SideChatSession } from './session';
-import type { SideChatOptions } from './protocol';
+import { ChatImageContext } from '../../remote-chat/views/ChatImage';
+import type { NativeFileDrop } from '../../remote-chat/views/composerProps';
 import { SideChatMessages } from './SideChatMessages';
+import { SideChatComposer } from './SideChatComposer';
+import { useSideChat, type SideChatControls, type SideChatView } from './useSideChat';
 import styles from './SideChat.module.less';
 
-type Props = SideChatOptions & { session: SideChatSession; activation: number; visible: boolean; hide?: () => void };
+export interface SideChatBrowserOptions {
+  readClipboardImages?: () => Promise<File[]>;
+  nativeFileDrop?: NativeFileDrop;
+}
 
-export function SideChatPanel(props: Props) {
-  const { session, parentId, visible, connected, activation } = props;
+type Props = SideChatView & SideChatBrowserOptions & { mobile?: boolean; hide?: () => void };
+
+function HistoryList({ chat }: { chat: SideChatControls }) {
   const t = useDiffText();
-  const input = useRef<HTMLTextAreaElement>(null);
-  const [history, setHistory] = useState(false);
-  useEffect(() => setHistory(false), [activation]);
-  useEffect(() => session.release, [session]);
-  const state = useSyncExternalStore(session.subscribe, session.snapshot);
-  const { messages, loading, sending, stopping, issue, draft, entries, more, unavailable } = state;
-  const sideId = messages?.thread.id;
-  const running = Boolean(messages?.activeTurn);
-  const busy = loading || sending || stopping;
-  const enabled = Boolean(connected && parentId && !unavailable);
-  useEffect(() => {
-    if (visible && connected) return session.activate();
-  }, [session, visible, connected]);
-  useEffect(() => {
-    if (!visible || !enabled || history) return;
-    const frame = requestAnimationFrame(() => input.current?.focus({ preventScroll: true }));
-    return () => cancelAnimationFrame(frame);
-  }, [visible, enabled, history, sideId, activation]);
-  useLayoutEffect(() => {
-    const field = input.current;
-    if (!visible || !field) return;
-    field.style.height = 'auto';
-    field.style.height = field.scrollHeight + 'px';
-  }, [visible, history, draft]);
-  const select = (id?: string) => {
-    if (busy) return;
-    setHistory(false);
-    void session.select(id);
-  };
-  const send = () => {
-    if (enabled && !busy && !running) void session.send(props);
-  };
-  const showHistory = () => {
-    setHistory(true);
-    void session.list();
-  };
-  const title = entries.find(entry => entry.id === sideId)?.name || messages?.thread.preview;
-  const hint = !parentId ? t('client.sideChat.needsParent')
-    : unavailable ? t('client.sideChat.unsupported') : t('client.sideChat.hint');
-  const offline = !connected && t('client.desktopGuiExtras.codexDisconnectedReconnectToContinueTheConversation');
-  const canStart = Boolean(sideId && !busy && enabled);
+  const { entries, more, loading, issue } = chat.state;
+  return <nav aria-label={t('client.sideChat.history')} className={styles.history}>
+    {entries.map(entry => <button key={entry.id} type="button" disabled={chat.busy || !chat.enabled}
+      aria-current={entry.id === chat.sideId || undefined} onClick={() => chat.select(entry.id)}>
+      <MessageCircle size={16} /><span>{entry.name || t('client.sideChat.title')}</span>
+      <time>{new Date(entry.updatedAt * 1000).toLocaleDateString()}</time>
+    </button>)}
+    {!loading && !entries.length && !issue && <p>{t('client.sideChat.empty')}</p>}
+    {more && <button type="button" disabled={chat.busy || !chat.enabled}
+      onClick={() => void chat.session.list(more)}>{t('client.chat.loadMore')}</button>}
+  </nav>;
+}
+
+function ModelList({ chat, mobile }: { chat: SideChatControls; mobile?: boolean }) {
+  const t = useDiffText();
+  return <>
+    {chat.searchable && <input type="search" className={styles.search} placeholder={t('client.chat.searchModels')}
+      aria-label={t('client.chat.searchModels')} value={chat.search} autoFocus={!mobile}
+      onChange={event => chat.setSearch(event.target.value)} />}
+    <nav aria-label={t('client.shared.chooseModel')} className={styles.history}>
+      {chat.matches.map(entry => <button key={entry.model} type="button" disabled={chat.busy || !chat.enabled}
+        aria-pressed={entry.model === chat.selection.model} onClick={() => chat.chooseModel(entry)}
+        autoFocus={!mobile && !chat.searchable && entry.model === chat.selection.model}>
+        <span title={entry.model}>{entry.displayName || entry.model}</span>
+        {entry.model === chat.selection.model && <Check size={17} />}
+      </button>)}
+      {!chat.matches.length && <p>{t('client.chat.noModelsFound')}</p>}
+    </nav>
+  </>;
+}
+
+function Header({ chat, close }: { chat: SideChatControls; close?: () => void }) {
+  const t = useDiffText();
   const historyLabel = t('client.sideChat.history');
   const newLabel = t('client.sideChat.new');
+  const section = chat.page === 'models' ? t('client.shared.chooseModel') : historyLabel;
+  const title = chat.page === 'chat' ? chat.title || (close ? t('client.sideChat.title') : '') : section;
+  return <header className={styles.bar}>
+    {chat.page !== 'chat' && <button type="button" className={styles.back}
+      aria-label={t('client.app.goBackOneLevel')} onClick={chat.back}>
+      {close ? <ChevronLeft size={19} /> : <ArrowLeft size={18} />}</button>}
+    <strong>{title}</strong>
+    {chat.page === 'chat' && <button type="button" title={historyLabel} aria-label={historyLabel}
+      disabled={!chat.enabled || chat.busy} onClick={chat.openHistory}>
+      {close ? <Clock3 size={19} /> : <History size={17} />}</button>}
+    {chat.page !== 'models' && <button type="button" title={newLabel} aria-label={newLabel}
+      disabled={!chat.canStart} onClick={() => chat.select()}><Plus size={close ? 21 : 18} /></button>}
+    {close && <button type="button" className={styles.close}
+      aria-label={t('client.mobile.close', { value1: title })} onClick={close}><X size={20} /></button>}
+  </header>;
+}
+
+export function SideChatPanel(props: Props) {
+  const { session, visible, connected, hide, loadImage, mobile } = props;
+  const chat = useSideChat(props);
+  const t = useDiffText();
+  const { messages, loading, older } = chat.state;
+  const preview = loadImage ? { threadId: chat.sideId ?? null, ready: connected, load: loadImage } : null;
   return <section aria-label={t('client.sideChat.title')} className={styles.panel} hidden={!visible}
-    onKeyDown={event => {
-      if (event.key !== 'Escape') return;
+    data-mobile={mobile || undefined} onKeyDown={event => {
+      if (event.key !== 'Escape' || (event.target as Element).closest('dialog[open]')) return;
       event.stopPropagation();
       if (event.nativeEvent.isComposing) return;
-      if (history) setHistory(false);
-      else props.hide?.();
+      if (chat.page !== 'chat') chat.back();
+      else hide?.();
     }}>
-    <header className={styles.bar}>
-      {history && <button type="button" aria-label={t('client.sideChat.title')} onClick={() => setHistory(false)}>
-        <ArrowLeft size={17} /></button>}
-      <strong>{history ? historyLabel : title}</strong>
-      {!history && <button type="button" title={historyLabel} aria-label={historyLabel}
-        disabled={!enabled || busy} onClick={showHistory}><History size={17} /></button>}
-      <button type="button" title={newLabel} aria-label={newLabel} disabled={!canStart} onClick={() => select()}>
-        <Plus size={18} /></button>
-    </header>
-    {history ? <nav aria-label={historyLabel} className={styles.history}>
-      {entries.map(entry => <button key={entry.id} type="button" disabled={busy || !enabled}
-        aria-current={entry.id === sideId || undefined} onClick={() => select(entry.id)}>
-        <MessageCircle size={16} /><span>{entry.name || t('client.sideChat.title')}</span>
-        <time>{new Date(entry.updatedAt * 1000).toLocaleDateString()}</time>
-      </button>)}
-      {!loading && !entries.length && !issue && <p>{t('client.sideChat.empty')}</p>}
-      {more && <button type="button" disabled={busy || !enabled} onClick={() => void session.list(more)}>
-        {t('client.chat.loadMore')}</button>}
-    </nav> : <SideChatMessages key={sideId} messages={messages} hint={hint} visible={visible}
-      older={state.older} loading={busy || !enabled} onLoad={session.read} />}
+    <Header chat={chat} close={mobile ? hide : undefined} />
+    {chat.page === 'history' && <HistoryList chat={chat} />}
+    {chat.page === 'models' && <ModelList chat={chat} mobile={mobile} />}
+    {chat.page === 'chat' && <ImageAiContext.Provider value={null}>
+      <ChatImageContext.Provider value={preview}>
+        <SideChatMessages key={chat.sideId} messages={messages} hint={t(chat.hint)} visible={visible} mobile={mobile}
+          older={older} loading={chat.busy || !chat.enabled} onLoad={session.read} />
+      </ChatImageContext.Provider>
+    </ImageAiContext.Provider>}
     {loading && <div className={styles.status} role="status">{t('client.conversationWorkspace.loading')}</div>}
-    {(offline || issue) && <div className={styles.issue} role="alert">
-      {offline || (issue && t(issue))}
-      {connected && issue === 'client.sideChat.openFailed' && <button type="button"
-        aria-label={t('client.notes.retry')} onClick={() => void (history ? session.list() : session.refresh())}>
+    {chat.problem && <div className={styles.issue} role="alert">
+      {t(chat.problem)}
+      {chat.retry && <button type="button" aria-label={t('client.notes.retry')} onClick={chat.retry}>
         <RotateCw size={15} /></button>}
     </div>}
-    {!history && <div className={styles.composer}>
-      <textarea ref={input} rows={1} disabled={!enabled} readOnly={sending} value={draft}
-        aria-label={t('client.sideChat.placeholder')} placeholder={t('client.sideChat.placeholder')}
-        onChange={event => session.draft(event.target.value)}
-        onKeyDown={event => {
-          if (event.key === 'Escape') return;
-          event.stopPropagation();
-          if (event.key !== 'Enter' || event.shiftKey || event.nativeEvent.isComposing
-            || event.nativeEvent.keyCode === 229) return;
-          event.preventDefault();
-          send();
-        }} />
-      {running ? <button type="button" aria-label={t('client.sideChat.stop')} disabled={stopping || !connected}
-        onClick={() => void session.stop()}><Square fill="currentColor" size={13} /></button>
-        : <button type="button" aria-label={t('client.sideChat.send')} disabled={!enabled || busy || !draft.trim()}
-          onClick={send}>{sending ? <LoaderCircle size={17} /> : <ArrowUp size={18} />}</button>}
-    </div>}
+    {chat.page === 'chat' && <SideChatComposer {...props} chat={chat} />}
   </section>;
 }

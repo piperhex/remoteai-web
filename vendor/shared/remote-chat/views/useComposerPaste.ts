@@ -7,6 +7,7 @@ interface Options {
   scope: string | null;
   active: boolean;
   busy: boolean;
+  keepTextInline?: boolean;
   readClipboardImages?: () => Promise<File[]>;
   addFiles: (files: File[]) => Promise<void>;
   insertText?: (text: string, input: HTMLTextAreaElement) => void;
@@ -61,7 +62,7 @@ export function useComposerPaste(options: Options) {
   };
   const paste = (event: ClipboardEvent<HTMLTextAreaElement>) => {
     const { files, text, hasImages, missingImages } = readPastedContent(event.clipboardData);
-    const textFile = pastedTextFile(text);
+    const textFile = options.keepTextInline ? null : pastedTextFile(text);
     if (textFile) files.push(textFile);
     if (!files.length && text && !hasImages) {
       if (pending.current && !pending.current.files.length && !pending.current.missingImages) {

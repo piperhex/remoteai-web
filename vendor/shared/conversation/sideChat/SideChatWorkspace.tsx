@@ -5,14 +5,14 @@ import { useDiffText } from '../../chat/diffText';
 import { useWorkspaceLauncher } from '../../chat/workspaceLaunchers';
 import { useWorkspaceDrawerTab, WorkspaceDrawerContext } from '../../chat/workspaceDrawer';
 import type { SideChatOptions } from './protocol';
-import { SideChatPanel } from './SideChatPanel';
+import { SideChatPanel, type SideChatBrowserOptions } from './SideChatPanel';
 import { SideChatSessions } from './session';
 
 const icon = <MessageCirclePlus size={16} />;
 const tabId = 'sideChat';
 
 /** The workspace owns the draft cache. A different computer or main chat never reuses the current session. */
-export function SideChatWorkspace(props: SideChatOptions) {
+export function SideChatWorkspace(props: SideChatOptions & SideChatBrowserOptions) {
   const t = useDiffText();
   const [activation, setActivation] = useState(0);
   const present = activation > 0;

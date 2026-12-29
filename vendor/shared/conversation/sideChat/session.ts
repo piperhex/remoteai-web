@@ -1,4 +1,7 @@
 import { conversation, reduceConversation } from '../events';
+import { modelSelectionError, resolveModelSelection, type ModelSelection } from '../modelSelection';
+import { validateChatImages, type DraftImage } from '../../remote-chat/attachments';
+import type { ConnectionMode } from '../../remote-chat/protocol';
 import type { Conversation, GuiEvent, Turn } from '../types';
 import { SIDE_CHAT_EVENT, type CreatedSideChat, type SideChatAction, type SideChatClient,
   type SideChatEntry, type SideChatList, type SideChatOptions, type SideChatPage } from './protocol';
@@ -20,9 +23,25 @@ export class SideChatSessions {
 
 type Issue = 'client.sideChat.openFailed' | 'client.sideChat.sendFailed' | 'client.sideChat.stopFailed';
 
-interface Snapshot {
-  messages?: Conversation;
+interface Draft {
   draft: string;
+  images: DraftImage[];
+  selection?: ModelSelection;
+}
+
+const emptyDraft = (): Draft => ({ draft: '', images: [], selection: undefined });
+
+type SideChatSettings = Pick<SideChatOptions, 'settings' | 'models' | 'enhanced'>;
+
+/** A reconnect to a text-only host must still allow sending with the parent's settings. */
+export function sideChatModel({ settings, models = [], enhanced = true }: SideChatSettings, choice?: ModelSelection) {
+  const selection = resolveModelSelection(models, enhanced && choice ? choice : settings);
+  const modelIssue = models.length ? modelSelectionError(models, selection) : null;
+  return { selection, modelIssue };
+}
+
+interface Snapshot extends Draft {
+  messages?: Conversation;
   loading: boolean;
   sending: boolean;
   stopping: boolean;
@@ -35,7 +54,9 @@ interface Snapshot {
 
 function messagesFor(id: string, turns: Turn[] = [], title?: string) {
   const question = turns[0]?.items.find(item => item.type === 'userMessage');
-  const preview = title || question?.content?.map(part => typeof part === 'string' ? part : part.text).join('') || '';
+  const text = title || question?.content?.map(part => typeof part === 'string' ? part : part.text).join('') || '';
+  // Mirror the host title limit before the first history refresh, including for the close button label.
+  const preview = text.trim().replace(/\s+/gu, ' ').match(/^.{1,48}/u)?.[0] ?? '';
   return conversation({ id, turns, preview, updatedAt: 0, cwd: '' });
 }
 
@@ -47,7 +68,7 @@ function prepend<T extends { id: string }>(before: T[], after: T[]) {
 /** A session is bound to one parent for its lifetime. It never invokes the main conversation controller. */
 export class SideChatSession {
   private readonly listeners = new Set<() => void>();
-  private readonly drafts = new Map<string, string>();
+  private readonly drafts = new Map<string, Draft>();
   private state: Snapshot;
   private revision = 0;
   private generation = 0;
@@ -55,7 +76,7 @@ export class SideChatSession {
   private visible = false;
 
   constructor(private readonly client: SideChatClient, private readonly parent: string) {
-    this.state = { entries: [], loading: Boolean(parent), sending: false, stopping: false, draft: '' };
+    this.state = { entries: [], loading: Boolean(parent), sending: false, stopping: false, ...emptyDraft() };
   }
 
   // Keep only the active selection and drafts in memory when the parent changes.
@@ -129,18 +150,30 @@ export class SideChatSession {
     }
   };
 
-  draft = (text: string) => {
-    const id = this.state.messages?.thread.id ?? '';
-    if (text) this.drafts.set(id, text);
+  private edit(change: Partial<Draft>) {
+    if (this.state.sending) return;
+    const { draft, images, selection, messages } = this.state;
+    const id = messages?.thread.id ?? '';
+    const updated = { draft, images, selection, ...change };
+    if (updated.draft || updated.images.length || updated.selection) this.drafts.set(id, updated);
     else this.drafts.delete(id);
-    this.update({ draft: text });
+    this.update(updated);
+  }
+
+  draft = (draft: string) => this.edit({ draft });
+  chooseModel = (selection: ModelSelection) => this.edit({ selection });
+  removeImage = (id: string) => this.edit({ images: this.state.images.filter(image => image.id !== id) });
+  addImages = (additions: DraftImage[], mode?: ConnectionMode) => {
+    const images = [...this.state.images, ...additions];
+    validateChatImages(images.map(image => image.url), mode);
+    this.edit({ images });
   };
 
   select = async (id?: string) => {
     if (this.state.sending || this.state.stopping || this.state.loading) return;
     if (id === this.parent) return;
     this.reading = undefined;
-    this.update({ draft: this.drafts.get(id ?? '') ?? '', issue: undefined, older: null,
+    this.update({ ...(this.drafts.get(id ?? '') ?? emptyDraft()), issue: undefined, older: null,
       messages: id ? messagesFor(id) : undefined });
     if (id) await this.read();
   };
@@ -172,30 +205,46 @@ export class SideChatSession {
     }
   };
 
-  send = async ({ settings, cwd }: Pick<SideChatOptions, 'settings' | 'cwd'>) => {
+  send = async (options: SideChatSettings & Pick<SideChatOptions, 'cwd' | 'mode'>) => {
+    const { cwd, enhanced = true, mode } = options;
     const text = this.state.draft.trim();
-    if (!text || !this.parent || !this.visible || this.state.sending || this.state.unavailable
+    const images = this.state.images.map(image => image.url);
+    if ((!text && !images.length) || !this.parent || !this.visible || this.state.sending || this.state.unavailable
       || this.state.loading || this.state.messages?.activeTurn) return;
+    const { selection, modelIssue } = sideChatModel(options, this.state.selection);
+    if ((!enhanced && images.length) || modelIssue) return;
     this.update({ sending: true, issue: undefined });
-    const model = settings.model || undefined;
+    const model = selection.model || undefined;
+    const tools = enhanced ? { localTools: true } : {};
     try {
+      validateChatImages(images, mode);
       let sideId = this.state.messages?.thread.id;
       if (!sideId) {
-        const created = await this.request<CreatedSideChat>({ action: 'create', model, cwd });
+        const created = await this.request<CreatedSideChat>({ action: 'create', model, cwd, ...tools });
         if (!created.supported) { this.update({ unavailable: true }); return; }
         if (!created.id || created.id === this.parent) throw new Error('Invalid side chat');
         sideId = created.id;
+        const draft = this.drafts.get('');
+        if (draft) this.drafts.set(sideId, draft);
         this.drafts.delete('');
-        this.drafts.set(sideId, this.state.draft);
         this.update({ messages: messagesFor(sideId, [], text) });
       }
-      const { turn } = await this.request<{ turn: Turn }>({ action: 'send', sideId, text, model,
-        effort: settings.effort || undefined });
-      this.draft('');
+      const generation = this.generation;
+      const { turn } = await this.request<{ turn: Turn }>({ action: 'send', sideId, text, model, ...tools,
+        ...(images.length ? { images } : {}), effort: selection.effort || undefined });
+      if (!turn?.id) throw new Error('Invalid side turn');
+      const sent = { ...emptyDraft(), selection: this.state.selection };
+      if (sent.selection) this.drafts.set(sideId, sent);
+      else this.drafts.delete(sideId);
+      this.update(sent);
       const current = this.state.messages!;
       if (!current.turns.some(row => row.id === turn.id)) {
         this.update({ messages: reduceConversation(current, { method: 'turn/started',
           params: { threadId: sideId, turn } }) });
+      }
+      // A reopened drawer skipped its initial read while sending. Recover missed events without resending.
+      if (generation !== this.generation && this.state.messages?.activeTurn === turn.id) {
+        void this.read(undefined, true);
       }
     } catch {
       this.update({ issue: 'client.sideChat.sendFailed' });

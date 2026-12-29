@@ -17,7 +17,13 @@ import { useFileMenu } from '../../conversation/useFileMenu';
 
 export const ChatImageContext = createContext<ImagePreviewOptions | null>(null);
 
-type ChatImageProps = { source?: string; description?: string; compact?: boolean; thumbnail?: boolean };
+interface ChatImageProps {
+  source?: string;
+  description?: string;
+  compact?: boolean;
+  thumbnail?: boolean;
+  mobileTapToClose?: boolean;
+}
 
 export function ChatImage(props: ChatImageProps) {
   const desktop = useDesktopLayout();
@@ -29,9 +35,8 @@ export function ChatImage(props: ChatImageProps) {
   </ViewportContent>;
 }
 
-function VisibleChatImage({ source, description = t("client.chat.image"), compact, fixedImage, inlineViewControls }: {
-  source?: string; description?: string; compact?: boolean; fixedImage: boolean; inlineViewControls: boolean;
-}) {
+function VisibleChatImage({ source, description = t("client.chat.image"), compact, fixedImage, inlineViewControls,
+  mobileTapToClose }: ChatImageProps & { fixedImage: boolean; inlineViewControls: boolean }) {
   useLanguage();
   const environment = useContext(FileEnvironmentContext);
   const options = useContext(ChatImageContext);
@@ -67,6 +72,6 @@ function VisibleChatImage({ source, description = t("client.chat.image"), compac
     </button></ImageOpenMenu>}
     {preview && image.url && source && <ChatImagePreview key={`preview:${image.key}`} source={source}
       thumbnail={image.url} description={description} options={options} inlineViewControls={inlineViewControls}
-      close={() => setPreview(false)} />}
+      mobileTapToClose={mobileTapToClose} close={() => setPreview(false)} />}
   </>;
 }

@@ -1,5 +1,17 @@
 @import (reference) '../../../../shared/chat/threadScrollbar.less';
 
+@media (max-width: 860px) {
+  .chat-tools-menu {
+    box-sizing: border-box;
+    width: 184px;
+    padding: 8px;
+    max-height: calc(100dvh - 82px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    .thread-scrollbar(var(--app-muted, #6f8177));
+  }
+}
+
 @media (min-width: 861px) {
   .chat-notices,
   .chat-messages,
