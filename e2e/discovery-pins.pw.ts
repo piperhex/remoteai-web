@@ -59,6 +59,18 @@ test('only a computer can start a tablet display from Discover', async ({ page }
   await entry.click();
   const controls = page.locator('.tablet-display');
   await expect(controls.getByRole('heading', { name: '平板副屏', exact: true })).toBeVisible();
+  // Keep the same gutters on a wide screen and in a short window with a vertical scrollbar.
+  for (const [width, height] of [[2048, 1104], [940, 360]]) {
+    await page.setViewportSize({ width, height });
+    const edges = await controls.evaluate(root => {
+      const page = root.getBoundingClientRect();
+      return Array.from(root.querySelectorAll('.td-content > *'), block => {
+        const rect = block.getBoundingClientRect();
+        return [rect.left - page.left, page.right - rect.right];
+      });
+    });
+    expect(edges, `viewport ${width}px`).toEqual([[16, 16], [16, 16]]);
+  }
   await controls.getByRole('button', { name: '返回发现', exact: true }).click();
   await expect(entry).toBeVisible();
 });

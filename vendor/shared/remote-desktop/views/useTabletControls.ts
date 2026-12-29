@@ -88,7 +88,12 @@ export function useTabletControls(client: TabletOperations) {
         update({ state: 'ended' });
       }
     } catch (cause) { fail(tabletErrorKey(cause)); }
-    finally { wait(false); }
+    finally {
+      wait(false);
+      // A fast local command can batch both pending updates. Reset the idle poll
+      // even then so the connected panel starts tracking live measurements.
+      retry(n => n + 1);
+    }
   };
   return { status, issue, pending, run, retry: () => { fail(undefined); retry(n => n + 1); } };
 }

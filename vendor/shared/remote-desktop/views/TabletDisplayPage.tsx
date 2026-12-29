@@ -1,5 +1,8 @@
 import { Button, Spin, theme } from 'antd';
-import { ChevronLeft, Monitor, RefreshCw, Tablet, Usb, Wifi } from 'lucide-react';
+import {
+  ArrowUpRight, Cable, ChevronLeft, CircleCheck, Gauge, Monitor, MonitorUp, Radio, RefreshCw,
+  ScreenShare, ScreenShareOff, Tablet, Usb, Wifi,
+} from 'lucide-react';
 import { useState, type CSSProperties, type ReactNode } from 'react';
 import type { ChatComputer } from '../../remote-chat/devices';
 import { t, useLanguage } from '../../localization/browserClient';
@@ -7,6 +10,7 @@ import { tabletHosts, tabletPolicies, tabletTargets, type TabletOperations,
   type TabletPolicy, type TabletStatus } from '../tablet';
 import { useTabletControls, useTabletDevice, useTabletHost, useTabletModes,
   type TabletConnection, type TabletError } from './useTabletControls';
+import { TabletIllustration } from './TabletIllustration';
 import './tabletDisplay.less';
 
 interface Props {
@@ -27,17 +31,21 @@ function Issue({ issue, retry }: { issue: TabletError; retry: () => void }) {
   </div>;
 }
 
-function DevicePicker({ label, items, selected, choose, icon, disabled }: {
+function DevicePicker({ label, items, selected, choose, icon, disabled, localId, settings }: {
   label: string; items: ChatComputer[]; selected?: string; choose: (id: string) => void;
-  icon: ReactNode; disabled?: boolean;
+  icon: ReactNode; disabled?: boolean; localId?: string; settings?: ReactNode;
 }) {
-  return <div className="td-group">
-    <h3>{label}</h3>
-    <div className="td-card td-devices" role="radiogroup" aria-label={label}>
+  return <div className="td-card td-group">
+    <div className="td-row td-section-title"><h3>{label}</h3>{settings}</div>
+    <div className="td-devices" role="radiogroup" aria-label={label}>
       {items.map(device => <label key={device.deviceId} className="td-choice">
-        {icon}<span>{device.name}</span>
+        <span className="td-device-icon">{icon}</span>
+        <span className="td-name">{device.name}</span>
+        {device.deviceId === localId && device.name !== t('client.tabletDisplay.local') &&
+          <span className="td-tag">{t('client.tabletDisplay.local')}</span>}
         <input type="radio" name={label} checked={device.deviceId === selected} disabled={disabled}
           onChange={() => choose(device.deviceId)} />
+        <CircleCheck className="td-check" aria-hidden="true" />
       </label>)}
     </div>
   </div>;
@@ -55,6 +63,9 @@ export function TabletDisplayPage({ devices, phones, connect, onBack, login, ref
     '--td-surface': token.colorBgContainer, '--td-border': token.colorBorderSecondary,
     '--td-accent': token.colorPrimary, '--td-soft': token.colorPrimaryBg, '--td-danger': token.colorError,
     '--td-canvas': token.colorBgLayout, '--td-title': token.fontSizeHeading5 + 'px',
+    '--td-heading': token.fontSizeHeading3 + 'px', '--td-secondary': token.fontSizeSM + 'px',
+    '--td-hover': token.colorFillQuaternary, '--td-mark': token.colorTextLightSolid,
+    '--td-outline': token.colorBorder, '--td-primary-text': token.colorPrimaryText,
     fontSize: token.fontSize,
   } as CSSProperties;
   return <section style={variables} className="tablet-display">
@@ -69,19 +80,19 @@ export function TabletDisplayPage({ devices, phones, connect, onBack, login, ref
     </header>
     <div className="td-scroll"><div className="td-content">
       <div className="td-intro">
-        <div className="td-icon"><Tablet size={26} style={{ transform: 'rotate(90deg)' }} /></div>
         <div><h2>{t('client.tabletDisplay.host')}</h2><p>{t('client.tabletDisplay.hostReady')}</p></div>
+        <TabletIllustration />
       </div>
       {login ? <div className="td-card td-login">
         <p>{t('client.app.pleaseSignInFirst')}</p>
         <Button type="primary" onClick={login}>{t('client.lounge.login')}</Button>
-      </div> : !hosts.length ? <p className="td-card">{t('client.tabletDisplay.noPc')}</p> : <>
+      </div> : !hosts.length ? <p className="td-card">{t('client.tabletDisplay.noPc')}</p> :
+      <div className="td-workspace">
         <DevicePicker label={t('client.tabletDisplay.hostSelect')} items={hosts} selected={selected?.deviceId}
-          choose={choose} icon={<Monitor size={17} />} />
+          choose={choose} icon={<Monitor />} localId={local?.computer.deviceId} settings={self?.settings} />
         {selected ? <Host key={selected.deviceId} id={selected.deviceId} local={self?.operations}
-          connect={connect} phones={phones} /> : <p role="status">{t('client.settings.chooseAComputer')}</p>}
-        {self?.settings}
-      </>}
+          connect={connect} phones={phones} /> : <Notice>{t('client.settings.chooseAComputer')}</Notice>}
+      </div>}
     </div></div>
   </section>;
 }
@@ -90,9 +101,13 @@ function Host({ id, local, connect, phones }: Pick<Props, 'phones' | 'connect'> 
   id: string; local?: TabletOperations;
 }) {
   const { client, issue, retry } = useTabletHost(id, connect, local);
-  if (issue) return <Issue issue={issue} retry={retry} />;
-  if (!client) return <Loading>{t('client.tabletDisplay.inactive')}</Loading>;
+  if (issue) return <Notice><Issue issue={issue} retry={retry} /></Notice>;
+  if (!client) return <Notice><Loading>{t('client.tabletDisplay.inactive')}</Loading></Notice>;
   return <Controls client={client} phones={phones} />;
+}
+
+function Notice({ children }: { children: ReactNode }) {
+  return <div className="td-card td-panel td-notice" role="status">{children}</div>;
 }
 
 function Loading({ children }: { children: ReactNode }) {
@@ -110,21 +125,42 @@ function Controls({ client, phones }: { client: TabletOperations; phones: readon
     return { ...item, name: probe.info.displayName };
   });
   const failure = issue && <Issue issue={issue} retry={retry} />;
-  if (!status) return failure || <Loading>{t('client.tabletDisplay.inactive')}</Loading>;
-  if (status.state !== 'ended') return <>
+  if (!status) return <Notice>{failure || <Loading>{t('client.tabletDisplay.inactive')}</Loading>}</Notice>;
+  if (status.state !== 'ended') return <div className="td-card td-panel">
     <Active status={status} client={client} />
     {failure}
-    <Button className="td-start" danger loading={pending} onClick={() => void run()}>
+    <Button className="td-start" danger icon={<ScreenShareOff />} loading={pending} onClick={() => void run()}>
       {t('client.tabletDisplay.stop')}
     </Button>
-  </>;
-  if (!items.length) return <p className="td-card" role="status">{t('client.tabletDisplay.noTablet')}</p>;
+  </div>;
+  if (!items.length) return <Notice><Tablet />{t('client.tabletDisplay.noTablet')}</Notice>;
   return <>
-    <DevicePicker items={items} label={t('client.tabletDisplay.tablet')} icon={<Tablet size={17} />}
+    <DevicePicker items={items} label={t('client.tabletDisplay.tablet')} icon={<Tablet />}
       selected={selected?.deviceId} choose={choose} disabled={pending} />
     {selected ? <Setup key={selected.deviceId} deviceId={selected.deviceId} probe={probe}
-      pending={pending} run={run} failure={failure} /> : <p role="status">{t('client.tabletDisplay.select')}</p>}
+      pending={pending} run={run} failure={failure} /> : <Notice>{t('client.tabletDisplay.select')}</Notice>}
   </>;
+}
+
+const transportIcons = { auto: Cable, usb: Usb, lan: Wifi };
+
+function Transport({ policy, change, pending }: {
+  policy: TabletPolicy; change: (value: TabletPolicy) => void; pending: boolean;
+}) {
+  return <div className="td-group">
+    <h3 id="td-route">{t('client.tabletDisplay.transport')}</h3>
+    <div className="td-policies" role="radiogroup" aria-labelledby="td-route" aria-describedby="td-route-hint">
+      {tabletPolicies.map(option => {
+        const Icon = transportIcons[option.key];
+        return <label key={option.key}>
+          <input type="radio" name="tablet-policy" disabled={pending}
+            checked={option.key === policy} onChange={() => change(option.key)} />
+          <span><Icon aria-hidden="true" />{t(option.label)}</span>
+        </label>;
+      })}
+    </div>
+    <p id="td-route-hint">{t(tabletPolicies.find(entry => entry.key === policy)!.hint)}</p>
+  </div>;
 }
 
 function Setup({ deviceId, probe, pending, run, failure }: {
@@ -135,42 +171,30 @@ function Setup({ deviceId, probe, pending, run, failure }: {
   const [index, select] = useState(0);
   const [policy, change] = useState<TabletPolicy>('auto');
   const mode = info?.modes[index] ?? info?.modes[0];
-  return <>
-    <div className="td-group">
-      <h3 id="td-route">{t('client.tabletDisplay.transport')}</h3>
-      <div className="td-card">
-        <div className="td-policies" role="radiogroup" aria-labelledby="td-route">
-          {tabletPolicies.map(option => <label key={option.key}>
-            <input type="radio" name="tablet-policy" disabled={pending}
-              checked={option.key === policy} onChange={() => change(option.key)} />
-            <span>{t(option.label)}</span>
-          </label>)}
-        </div>
-        <p>{t(tabletPolicies.find(entry => entry.key === policy)!.hint)}</p>
-      </div>
-    </div>
+  return <div className="td-card td-panel">
+    <Transport policy={policy} change={change} pending={pending} />
     <div className="td-group">
       <h3 id="td-modes">{t('client.tabletDisplay.displayMode')}</h3>
-      <div className="td-card" role="radiogroup" aria-labelledby="td-modes">
-        {issue ? <Issue issue={issue} retry={retry} /> : !info ?
-          <Loading>{t('client.tabletDisplay.checking')}</Loading> : <>
+      {issue ? <Issue issue={issue} retry={retry} /> : !info ?
+        <Loading>{t('client.tabletDisplay.checking')}</Loading> : <>
+          <div className="td-modes" role="radiogroup" aria-labelledby="td-modes" aria-describedby="td-mode-hint">
             {info.modes.map((item, i) => <label key={i} className="td-choice">
-              <span>{t('client.tabletDisplay.mode', { ...item })}
-                {i === 0 && <strong>{t('client.tabletDisplay.maximum')}</strong>}
-              </span>
+              <span className="td-name">{t('client.tabletDisplay.mode', { ...item })}</span>
+              {i === 0 && <strong className="td-tag">{t('client.tabletDisplay.maximum')}</strong>}
               <input type="radio" name="tablet-mode" disabled={pending}
                 checked={item === mode} onChange={() => select(i)} />
+              <CircleCheck className="td-check" aria-hidden="true" />
             </label>)}
-            <p>{t('client.tabletDisplay.screenHint')}</p>
-          </>}
-      </div>
+          </div>
+          <p id="td-mode-hint">{t('client.tabletDisplay.screenHint')}</p>
+        </>}
     </div>
     {failure}
-    <Button type="primary" className="td-start" loading={pending} disabled={!mode}
+    <Button type="primary" icon={<ScreenShare />} className="td-start" loading={pending} disabled={!mode}
       onClick={() => { if (mode) void run({ deviceId, policy, mode }); }}>
       {t(pending ? 'client.tabletDisplay.connecting' : 'client.tabletDisplay.connect')}
     </Button>
-  </>;
+  </div>;
 }
 
 function RefreshRate({ status, client }: { status: TabletStatus; client: TabletOperations }) {
@@ -190,27 +214,29 @@ function RefreshRate({ status, client }: { status: TabletStatus; client: TabletO
   };
   return <div className="td-row td-refresh">
     <p role="alert">{t(failed ? 'client.tabletDisplay.refreshFailed' : 'client.tabletDisplay.refreshHint')}</p>
-    <Button loading={pending} onClick={() => void refresh()}>{t('client.tabletDisplay.refresh', { hz: mode.fps })}</Button>
+    <Button loading={pending} onClick={() => void refresh()}>
+      {t('client.tabletDisplay.refresh', { hz: mode.fps })}
+    </Button>
   </div>;
 }
 
 function Active({ status, client }: { status: TabletStatus; client: TabletOperations }) {
   const { route, mode, hz, decoded, fps, bitrate } = status;
-  return <div className="td-card td-host">
-    <div className="td-row">
-      <Tablet size={20} /><h2>{status.name}</h2>
-      <strong role="status">{t(`client.tabletDisplay.${status.state}` as const)}</strong>
+  return <div className="td-host">
+    <div className="td-row td-live">
+      <span className="td-device-icon"><Tablet /></span><h2>{status.name}</h2>
+      <strong className="td-tag" role="status">{t(`client.tabletDisplay.${status.state}` as const)}</strong>
     </div>
-    {mode && <div className="td-host-stats">
+    {mode && <div className="td-host-mode">
       <span>{t('client.tabletDisplay.mode', { ...mode })}</span>
       {route && <span aria-label={t('client.tabletDisplay.link')}>{route === 'usb' ?
         <><Usb size={15} /> USB</> : <><Wifi size={15} /> {t('client.tabletDisplay.lan')}</>}</span>}
     </div>}
     {route && <div className="td-host-stats">
-      {!!hz && <span>{t('client.tabletDisplay.actual', { hz: hz.toFixed(1) })}</span>}
-      <span>{t('client.tabletDisplay.sent', { fps: fps ?? 0 })}</span>
-      {decoded != null && <span>{t('client.tabletDisplay.decoded', { fps: decoded.toFixed(1) })}</span>}
-      <span>{t('client.tabletDisplay.bitrate', { mbps: ((bitrate ?? 0) / 1e6).toFixed(1) })}</span>
+      {!!hz && <span><Gauge />{t('client.tabletDisplay.actual', { hz: hz.toFixed(1) })}</span>}
+      <span><MonitorUp />{t('client.tabletDisplay.sent', { fps: fps ?? 0 })}</span>
+      {decoded != null && <span><Radio />{t('client.tabletDisplay.decoded', { fps: decoded.toFixed(1) })}</span>}
+      <span><ArrowUpRight />{t('client.tabletDisplay.bitrate', { mbps: ((bitrate ?? 0) / 1e6).toFixed(1) })}</span>
     </div>}
     <RefreshRate key={status.deviceId} status={status} client={client} />
     <p>{t('client.tabletDisplay.hostHint')}</p>

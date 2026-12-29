@@ -1,13 +1,13 @@
 {
   "repository": "https://github.com/piperhex/remoteai",
-  "revision": "e39c8dc74b7273599cf470f430414297d26bd507",
+  "revision": "4b41c3e05faad34baa4e79ab1e2dc9997dc59944",
   "sharedSource": {
     "repository": "https://github.com/piperhex/remoteai-shared",
-    "revision": "002fff3255db3aeaa57e04f35d299bb9c8b0bdb4"
+    "revision": "b98f19920bc7aa8f9dd1643352b7e8b95d789ca7"
   },
   "nativeSource": {
     "repository": "https://github.com/piperhex/remoteai-native.git",
-    "revision": "0330d83e09a34a090e98bb05f909a2cbabd22008"
+    "revision": "1541095c9e81e2b68c897cc51b14a9c576eed7ab"
   },
   "i18n": "https://github.com/piperhex/remoteai-i18n/releases/download/i18n-v0.1.201/remoteai-i18n-0.1.201.tgz",
   "workbookEditor": {
@@ -3073,10 +3073,11 @@
     "shared/conversation/sideChat/MobileSideChat.tsx": "a8135c8339a6785ce68926359721898806e469719da10710cf19b89d009e3d34",
     "shared/conversation/sideChat/SideChatComposer.tsx": "113efe623bcf8216e6511ab082189b30b370e511e6ae6e3ab43e10a2a54aa76e",
     "shared/conversation/sideChat/useSideChat.ts": "f3ea32a64aed9f929bdefa639cef07fe64ddc4c12e0f79350e2df3558e51b302",
-    "shared/remote-desktop/views/TabletDisplayPage.tsx": "b85badb46fe28d4c64dd9ef828c00c157dd69e74216e03530c0726b6115529ed",
-    "shared/remote-desktop/tablet.ts": "7e852c5692f642eb32f2f6dc39cec3baae4b165761d68d74eb61b54b4cd8d6ea",
-    "shared/remote-desktop/views/tabletDisplay.less": "ffe5246a761e0224ac24656cfeda03f10c565d32c7b149140e6869ce41501b59",
-    "shared/remote-desktop/views/useTabletControls.ts": "fae90cc33e6abe9fe86896288d30e988a982cb9f0ff74a11023c6f72739aa2fb",
-    "shared/navigation/tabletInitiator.ts": "f71fbcd1e97d21458389e768dddabf2bd574be323b846e2cafff1769588c9d3f"
+    "shared/remote-desktop/views/TabletDisplayPage.tsx": "84eef2d49a262239af28b4b92c54bf7dad3fadcc3bb2a54523103ceff89242bb",
+    "shared/remote-desktop/tablet.ts": "2b3e22a639713f119eb76a1a56f151326e57893663f8d39ef7da01b878c3aec3",
+    "shared/remote-desktop/views/tabletDisplay.less": "b3afacb5a53644037c85779c29b43aae5436b9c000bfdb13a73fd64cf4f47b16",
+    "shared/remote-desktop/views/useTabletControls.ts": "6b5e3a045d860b29bbc7668a9165feb93a770948be83508836b737bed0a3a98c",
+    "shared/navigation/tabletInitiator.ts": "f71fbcd1e97d21458389e768dddabf2bd574be323b846e2cafff1769588c9d3f",
+    "shared/remote-desktop/views/TabletIllustration.tsx": "be4f1f72a3ee4b9d4fc50d380e9ffde77b1e85ff41444917048e6e74ae4ba97d"
   }
 }
