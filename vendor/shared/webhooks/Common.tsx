@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import { Button } from 'antd';
 import { Check, Copy, ChevronLeft, TriangleAlert } from 'lucide-react';
 import { copyText } from '../clipboard';
@@ -6,11 +6,14 @@ import { getLocale, t } from '../localization/browserClient';
 import type { MessageKey } from '../localization/messages';
 import styles from './webhooks.module.less';
 
+export const WebhookClipboard = createContext<(text: string) => Promise<void>>(copyText);
+
 export function formatTime(value: string) {
   return new Date(value).toLocaleString(getLocale(), { dateStyle: 'medium', timeStyle: 'short' });
 }
 
 export function CopyButton({ value, label, compact }: { value: string; label: string; compact?: boolean }) {
+  const copy = useContext(WebhookClipboard);
   const [feedback, setFeedback] = useState<{ value: string; status: 'done' | 'failed' }>();
   // The operation or destination can change while a clipboard write is still pending.
   const status = feedback?.value === value ? feedback.status : undefined;
@@ -24,7 +27,7 @@ export function CopyButton({ value, label, compact }: { value: string; label: st
   return <>
     <Button type={compact ? 'text' : 'default'} title={name} aria-label={name}
       icon={<Icon size="1.15em" />} onClick={() => {
-        void copyText(value).then(
+        void copy(value).then(
           () => setFeedback({ value, status: 'done' }),
           () => setFeedback({ value, status: 'failed' }),
         );

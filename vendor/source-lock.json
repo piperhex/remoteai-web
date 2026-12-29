@@ -1,9 +1,9 @@
 {
   "repository": "https://github.com/piperhex/remoteai",
-  "revision": "9851f0a80a85cd2aee6a89a8b56efde8f767fbf7",
+  "revision": "f5fc4a82957b5364b20852c1bd4f9675fc0f6b9e",
   "sharedSource": {
     "repository": "https://github.com/piperhex/remoteai-shared",
-    "revision": "37ccc54f476089f4e414c4fd3e4308b3367c60ee"
+    "revision": "cd351aefc18f951fd542e1fcd2ba6b80f839d0e2"
   },
   "retainedDesktopSources": {
     "repository": "https://github.com/piperhex/remoteai",
@@ -1864,7 +1864,7 @@
     "shared/chat/ImageAttachments.module.less": "51badab09b1171a9d49dfca213ca521bff1f8f7519eb67f3288254fee0b99062",
     "shared/remote-chat/views/ChatRequestError.tsx": "6e48077e1d37c84341f0879a305bad059d745d07ce09cff0fc1ea9c3977751e7",
     "shared/conversation/turnMessageGroups.ts": "1e592c4fefe1dc137d76b3fc33feb669a338b0a1295c6aa23293fbefddd6ba58",
-    "shared/browser/BrowserPage.tsx": "1e0bb465f0d90f589448c98408910322b5313ab37f6639b2af8278c3505df1e3",
+    "shared/browser/BrowserPage.tsx": "770d66f5f64d7ecf12766448053ce45a2d57b731a3aea42062825070610c0f42",
     "shared/browser/bookmarks/context.tsx": "b59a30211164574668cef6363ca9b11a2c21f859a015cbf57cd99da099849418",
     "shared/browser/browserPage.css": "4bf914a8723da1543a1963e58c051daad547f5eb0979110e41d3bae406288cf5",
     "shared/browser/bookmarks/channel.ts": "d86a18bbebc35d1786ed119d05f835a4f109ef867b474069b9fe1622588ce39b",
@@ -2870,16 +2870,16 @@
     "apps/desktop/e2e/cli-gui-fixture.ts": "c3172298264454d7d49617c462dfa5da1bafa79ba1f9458c4d1b5f9e32ae34b9",
     "apps/desktop/src/remoteChat/projectRelay.ts": "7b7fdf16d1a3a313f9ab23f35539b56dec8d7fe77320b6eb7d11535431153674",
     "apps/desktop/src/remoteChat/conversationToolClient.ts": "4c69fac7717fb07e0c8275ef5069d3f7dd9ac558380ba4ad87e51f60a9989553",
-    "shared/webhooks/WebhookPage.tsx": "83c1bc5bf5e0c9fcb4de4897494f203818062b0ecbe46eba03ed8a56df54ea1f",
-    "shared/webhooks/protocol.ts": "d7e3d9832eb6a2faad1c5028f7731e072f8d0811dcafb2fa9ab22603f12e63a1",
-    "shared/webhooks/Common.tsx": "e89316b92901ee756a3bf1450860feab239bd4739cf1a21c528dc3d9ef769c86",
+    "shared/webhooks/WebhookPage.tsx": "48e7d04128e23ad243238eb9c3fc601b1950ed52bdcba228f3bc32949b8d4bcb",
+    "shared/webhooks/protocol.ts": "23daff2db07d53731283024a7ce416ac9195da4ee393f8fdca7db46e57514c39",
+    "shared/webhooks/Common.tsx": "a4db19580f5e11816e0ff842560bd17a6df0a07a8f4496817f7ab9f1a5ad5101",
     "shared/webhooks/Dialogs.tsx": "bce23327aa107c8185482824c8c4c8642d2f97122ac1c9010644f18cb5b0f53c",
-    "shared/webhooks/Inbox.tsx": "2cefa40739834e3a6dfc036ec2cab19490d8c0de9af97e369f9004bf0265fb20",
-    "shared/webhooks/Integrations.tsx": "f7ebc75ff8094c1e95f4bc6a5ab6a12f9b0808da46c4d4f83ee4506332704f68",
-    "shared/webhooks/useWebhooks.ts": "efe97c7ddedca9fdf380aefe1f94cd05a60f9597046b9f0290d589a11ac833e9",
-    "shared/webhooks/webhooks.module.less": "306e58b48fce6b84a5e3617ba51d1798036e98ea9a5fd39c1f8dcabbf0e030d8",
+    "shared/webhooks/Inbox.tsx": "aafbf939b31d8c02ba0d8a970c00a75a25b6d0a29c1470ffc1e758103ed6fbe7",
+    "shared/webhooks/Integrations.tsx": "362432095b4a09997094103b1b1efc881704e2615e22cf910d0f528c84a4bf43",
+    "shared/webhooks/useWebhooks.ts": "7a9dc16aa184c0a5c21b2e7d6014c7ff75355c4153e4a6147b6ea81a0e290bdc",
+    "shared/webhooks/webhooks.module.less": "385ff1dac79230c07937ce9b0c8100e8c31770697069d7ec9676f8f16c64b0fe",
     "shared/cli-gui/ProjectPermission.tsx": "c53c7e897a4b7b38b953d115f009ce54901d4288f690ab91d3e6a4b67b2dbc07",
-    "shared/webhooks/ForwardDialog.tsx": "15b957428e7855c292c62f42a1e157828c983a162408b6560f20987d0e565b10",
+    "shared/webhooks/ForwardDialog.tsx": "4a6405957dc7d8e1412766b6731e6e94421be6e3981cc0427d9d82553eb92b3a",
     "shared/webhooks/examples.ts": "8f880b2b22f1085fa390ffceb001497f755a3699338608fbe4954791c94c0842",
     "shared/cli-gui/projectDescription.ts": "28a3d6ade5bafc51199b3942753dcd7edd45a13a9b3effafc6d6b9a2797cb145",
     "shared/terminal/useSshHostRegistry.ts": "97de40dd4f6be811fd09c534e3079936281a9defa77be5c06bf63b6d164e2cae",
@@ -2968,7 +2968,7 @@
     "shared/android-display/frameRate.ts": "7755decafe8bec501334d1cce8d0e820c67dd8d4feca258c0822f310693f0085",
     "shared/webhooks/pending.ts": "ee21e15715a05833a540f7ad58a6835c592f608d6236aeeb1a95d0c9ceba1087",
     "shared/webhooks/WebhookAlerts.tsx": "22bc21e976ab45cdb5e2629958d9fdf2c7216a1ebea63d310977b6dac27f4e8e",
-    "shared/webhooks/ProjectPicker.tsx": "4a881585a9eb3b02d413d7f7be4ad8597b944c9a03464a86ecf4fb94de7e893d",
+    "shared/webhooks/ProjectPicker.tsx": "9765ee5567fa4ad2239f785f81ec1e52733a26dd5941dee0c34a47fa77a7b35a",
     "shared/conversation/guiAgentSelection.ts": "33b26faf50631e3b91eee5abfc3664f8d4b860e1591b77fe8a0d18131fc385e0",
     "shared/conversation/remote/AgentProjectRequest.tsx": "49c6fbdb5832a72c45ade84b3a95b894f460a0a51ae7719360d4cf0ad1e1b616",
     "shared/conversation/GuiComputerOption.tsx": "124f68ff00f0a885ed5b8f92d387a29f8d94a9478069eaeec1cd49428e6290fa",
@@ -2984,7 +2984,7 @@
     "shared/webhooks/TargetPicker.tsx": "1bd3a3a795bb24755c4177fc2537b4065558a8c13ada4c73fd99781086e13280",
     "apps/desktop/e2e/git-delete-checks.ts": "3299e6b0f92a9032b8b6710bd5450d82b00c46a78d095df4bb17eaf4a90233bb",
     "shared/webhooks/MessageBody.tsx": "10e24fb0c18b7e3bbd37c78ca15219ffa00612e0cd696faff791527af7c73081",
-    "shared/webhooks/ForwardProject.tsx": "d968c83303c8292f7acc2d8dfffd471cb1653204c539cfa79739ef281ae90804",
+    "shared/webhooks/ForwardProject.tsx": "8d9858385fe726535714df17cc54e9602b3c086ecf4c778c0836e14f1ad7627d",
     "shared/webhooks/forward.module.less": "8cdc9168fe904123efd4361729df12b8e0d609d795df6b3a8551ecb87e079554",
     "shared/testing/browserMedia.mts": "af86b978ed6ceaacd250fab862e63a40a7cd920cc1dc4f2039e07e061b464796",
     "shared/browser/media.ts": "e92238bd2b961f113eb07468d4843ab9e35339d147c99cae1c10bb2a6fb279a4",
@@ -3013,7 +3013,7 @@
     "shared/git/diff/model.ts": "3a480231224883280bae08922bdb5233c9b434555ca59eb46526510101ef25bd",
     "shared/git/diff/viewer.less": "ffe3d8719908cab9086b97b262fd817d7918b7c0830d2301161b514e31cb1d56",
     "shared/webhooks/useWebhookPreview.tsx": "0db03c63a73125fb9dd48e4f64abf2071f8ea5f29a8e8ab0d7a8082f865f80a9",
-    "shared/webhooks/WebhookSidebar.tsx": "59fd404ef29d0bdf7816b376c791d392c0e00db93e83e4c5531f58bd3cc72c17",
+    "shared/webhooks/WebhookSidebar.tsx": "8be5304d1d020c1abf007f83fb9c612f8f54549b20048e830a8664872383ec89",
     "apps/desktop/e2e/git-folding-checks.ts": "9fecfa18ffae27e5badfd60722e4a0de41df8297768d3044a74d992deecde6f2",
     "apps/desktop/e2e/git-folding-fixture.ts": "40fbafa81c4a4aabf6f56ff45b3873b8ec20db24dfffe5c484e0566234d61ae5",
     "shared/git/diff/context.ts": "955c94c03c44e4e3564e0974b0bcee48f4d00dd58dcfd1029bc4cd94b16658f7",
@@ -3032,6 +3032,9 @@
     "shared/git/project/GitHosting.tsx": "ad968fb00503480364865138cf6d007ea441deb4511fe4c016b9fbc258709dd3",
     "shared/git/project/GitProject.module.less": "f025170ac2086c87b969d72343ae270d8b24c481d94d421b6ce256cfb5b6a6ac",
     "shared/remote-chat/gitExtras/useGitProjectJob.ts": "11b01908d310b4608e57051f1780e3bfd8224de7d318bfb93db7ddc176c20f65",
-    "shared/git/project/RepositoryLogin.tsx": "e84795eabd48b5efc0497a6612990b5b53cf98915a362e471b96e755b3586b5d"
+    "shared/git/project/RepositoryLogin.tsx": "e84795eabd48b5efc0497a6612990b5b53cf98915a362e471b96e755b3586b5d",
+    "shared/webhooks/useWebhookNotice.ts": "fbfe8d0de3ae18d856bd02401eb6b2190ca79a8af075daebcfc504604105cf0c",
+    "shared/webhooks/WebhookView.tsx": "85989341a48fd60f914e35f0d02233842ecc2f6efd5e4bda459b4abccce9c2d8",
+    "shared/webhooks/phone.less": "706ab0ca6bd737a6c51abb724753b327c20e513000291ea8982a685938744fcf"
   }
 }

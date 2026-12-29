@@ -58,7 +58,7 @@ function Details({ hook, manager }: { hook: Webhook; manager: Manager }) {
     requestTargets: !!manager.snapshot?.requestTargets,
   };
   return <article className={styles.detail} aria-label={hook.name}>
-    <Back onBack={() => manager.select(undefined)} />
+    {!manager.mobile && <Back onBack={() => manager.select(undefined)} />}
     <div className={styles.titleRow}>
       <h2>{hook.name}</h2>
       <Status enabled={enabled} />
@@ -95,17 +95,17 @@ function Details({ hook, manager }: { hook: Webhook; manager: Manager }) {
 }
 
 export function Integrations({ hooks, manager }: { hooks: Webhook[]; manager: Manager }) {
-  const hook = hooks.find(item => item.id === manager.selected) ?? hooks[0];
-  if (!hook) return <Center icon={<HookIcon />} title={t('client.webhooks.noHooks')}>
+  const hook = hooks.find(item => item.id === manager.selected) ?? (manager.mobile ? undefined : hooks[0]);
+  if (!hooks.length) return <Center icon={<HookIcon />} title={t('client.webhooks.noHooks')}>
     <p>{t('client.webhooks.introBody')}</p>
     <Button type="primary" icon={<Plus size="1.18em" />} onClick={() => manager.open({ kind: 'create' })}>
       {t('client.webhooks.create')}
     </Button>
   </Center>;
-  return <div className={styles.split} data-detail={manager.selected === hook.id}>
-    <WebhookSidebar>
+  return <div className={styles.split} data-detail={!!hook && manager.selected === hook.id}>
+    <WebhookSidebar mobile={manager.mobile}>
       <div className={styles.rows} aria-label={t('client.webhooks.manage')}>
-        {hooks.map(item => <button className={styles.row} key={item.id} aria-current={hook.id === item.id}
+        {hooks.map(item => <button className={styles.row} key={item.id} aria-current={hook?.id === item.id}
           onClick={() => manager.select(item.id)} type="button">
           <span className={styles.rowTitle}><HookIcon size="1.1em" /><strong>{item.name}</strong></span>
           <span className={styles.meta}>
@@ -115,6 +115,6 @@ export function Integrations({ hooks, manager }: { hooks: Webhook[]; manager: Ma
         </button>)}
       </div>
     </WebhookSidebar>
-    <Details key={hook.id} hook={hook} manager={manager} />
+    {hook && <Details key={hook.id} hook={hook} manager={manager} />}
   </div>;
 }

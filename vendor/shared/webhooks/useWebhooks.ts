@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { MessageKey } from '../localization/messages';
 import { failure, type Destination, type Draft, type Edit, type InboxEntry, type IssuedKey, type NewHook, type Snapshot,
-  type Webhook, type WebhookClient } from './protocol';
+  type Webhook, type WebhookApi } from './protocol';
 import { INBOX_CHANGED } from './pending';
 
 const REFRESH_MS = 15_000;
@@ -14,7 +14,7 @@ export type Dialog =
   | { kind: 'forward'; entry: InboxEntry; append: boolean }
   | { kind: 'issued'; credentials: IssuedKey; rotated: boolean };
 
-function useDashboard(client: WebhookClient) {
+function useDashboard(client: WebhookApi, active: boolean) {
   const [snapshot, setSnapshot] = useState<Snapshot>();
   const [problem, setProblem] = useState<MessageKey>();
   const [loading, setLoading] = useState(false);
@@ -47,6 +47,7 @@ function useDashboard(client: WebhookClient) {
   }, [client]);
 
   useEffect(() => {
+    if (!active) return;
     void refresh();
     const changed = () => { void refresh(); };
     const check = () => { if (!document.hidden) void refresh(false); };
@@ -60,12 +61,13 @@ function useDashboard(client: WebhookClient) {
       window.removeEventListener(INBOX_CHANGED, changed);
       document.removeEventListener('visibilitychange', check);
     };
-  }, [refresh]);
+  }, [active, refresh]);
   return { snapshot, problem, loading, refresh };
 }
 
-export function useWebhooks(client: WebhookClient, openThread: (deviceId: string, id: string) => void) {
-  const dashboard = useDashboard(client);
+export function useWebhooks(client: WebhookApi, openThread: (deviceId: string, id: string) => void,
+  mobile = false, active = true) {
+  const dashboard = useDashboard(client, active);
   const [tab, setTab] = useState<'inbox' | 'hooks'>('inbox');
   const [selected, setSelected] = useState<string>();
   const [dialog, setDialog] = useState<Dialog>();
@@ -129,7 +131,10 @@ export function useWebhooks(client: WebhookClient, openThread: (deviceId: string
     const computer = host(entry.deviceId);
     return !!computer?.connected && (!!entry.threadId || !project(entry) || computer.projects);
   };
-  return { ...dashboard, client, tab, changeTab, selected, select: setSelected, dialog, open, busy, error,
-    clearError: () => setError(undefined), issue, edit, forward, openThread, saveTarget, host, project, available };
+  const items = tab === 'inbox' ? dashboard.snapshot?.messages : dashboard.snapshot?.hooks;
+  const selection = mobile && !items?.some(item => item.id === selected) ? undefined : selected;
+  return { ...dashboard, client, mobile, tab, changeTab, selected: selection, select: setSelected, dialog, open,
+    busy, error, clearError: () => setError(undefined), issue, edit, forward, openThread, saveTarget, host, project,
+    available };
 }
 export type Manager = ReturnType<typeof useWebhooks>;

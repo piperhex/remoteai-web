@@ -21,7 +21,7 @@ import type { BrowserPopup } from './tabWindows/popup';
 const backLabels = {
   lounge: 'client.lounge.backToChat', mailbox: 'client.mail.back', notes: 'client.mobile.back',
   boards: 'client.mobile.back', 'mind-map': 'client.mobile.back', workbooks: 'client.mobile.back',
-  presentations: 'client.mobile.back',
+  presentations: 'client.mobile.back', webhooks: 'client.mobile.back',
 } as const;
 
 function DetachedWindow({ popup, children }: {

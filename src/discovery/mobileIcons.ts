@@ -1,4 +1,4 @@
-import { createLucideIcon } from 'lucide-react';
+import { createLucideIcon, Webhook } from 'lucide-react';
 import { SshIcon } from '../../../../shared/terminal/SshIcon';
 
 // Match the native outline glyphs on Lucide's 24-unit grid without loading another icon font.
@@ -7,6 +7,7 @@ function outline(name: string, d: string) {
 }
 
 export const mobileDiscoveryIcons = {
+  webhooks: Webhook,
   lounge: outline('Cafe', 'M4.5 4.5H17v9a4 4 0 0 1-4 4H9a4.5 4.5 0 0 1-4.5-4.5Z'
     + ' M17 4.5h2a2.25 2.25 0 0 1 0 4.5h-2 M3 20h16'),
   downloads: outline('TrayDownload', 'M12 2.25V16m-4-4 4 4 4-4 M7.5 8.25H6a2 2 0 0 0-2 2v9.5a2 2 0 0 0 2 2h12'

@@ -3,12 +3,12 @@ import { Button, Select, Spin, theme } from 'antd';
 import { t } from '../localization/browserClient';
 import { useProjects } from './ProjectPicker';
 import { usePickerWidth } from './TargetPicker';
-import type { WebhookClient } from './protocol';
+import type { WebhookApi } from './protocol';
 import styles from './webhooks.module.less';
 import form from './forward.module.less';
 
 interface Props {
-  client: WebhookClient;
+  client: WebhookApi;
   deviceId?: string;
   cwd: string;
   append: boolean;

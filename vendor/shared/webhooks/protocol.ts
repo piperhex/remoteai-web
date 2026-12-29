@@ -286,3 +286,5 @@ export function webhookClient(base: string, transport: Transport) {
   };
 }
 export type WebhookClient = ReturnType<typeof webhookClient>;
+/** Only the signed-in host owns the account badge and credentials. */
+export type WebhookApi = Omit<WebhookClient, 'pending'>;

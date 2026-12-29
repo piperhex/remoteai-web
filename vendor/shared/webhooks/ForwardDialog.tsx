@@ -6,13 +6,13 @@ import type { MessageKey } from '../localization/messages';
 import { Problem } from './Common';
 import { ForwardProject } from './ForwardProject';
 import { TargetPicker } from './TargetPicker';
-import { failure, type Conversation, type Destination, type InboxEntry, type WebhookClient } from './protocol';
+import { failure, type Conversation, type Destination, type InboxEntry, type WebhookApi } from './protocol';
 import type { Manager } from './useWebhooks';
 import styles from './webhooks.module.less';
 import form from './forward.module.less';
 
 interface PickerProps {
-  client: WebhookClient;
+  client: WebhookApi;
   entryId: string;
   deviceId?: string;
   cwd: string;

@@ -31,6 +31,7 @@ import { TotpSyncSwitch } from '../../../shared/totp/TotpSyncSwitch';
 import { DownloadCountIcon } from '../../../shared/downloads/DownloadCountIcon';
 import { DiscoveryBackButton, DiscoveryPage } from './discovery/DiscoveryPage';
 import { useWebWebhookClient } from './discovery/useWebWebhookClient';
+import { WebhookNotice } from './discovery/WebhookNotice';
 import { inboxBadge, useWebhookPending } from '../../../shared/webhooks/pending';
 import { notifyWebhook, WebhookAlerts } from '../../../shared/webhooks/WebhookAlerts';
 import { PortMappingsPage } from './discovery/PortMappingsPage';
@@ -89,7 +90,7 @@ import { AgreementConsent } from '../../../shared/legal/AgreementConsent';
 import { useAgreementConsent } from '../../../shared/legal/useAgreementConsent';
 
 const WebRemoteDesktopPage = lazy(() => import('./chat/WebRemoteDesktopPage'));
-const Webhooks = lazy(() => import('../../../shared/webhooks/WebhookPage'));
+const Webhooks = lazy(() => import('./discovery/Webhooks'));
 const PULL_REFRESH_TEXT = {
   get pulling() { return t("client.accounts.pullToRefresh"); },
   get canRelease() { return t("client.accounts.releaseToRefresh"); },
@@ -353,7 +354,7 @@ function AppShell() {
   useMailDownloads(session);
   const desktopLayout = useDesktopLayout();
   useEffect(() => {
-    if (!desktopLayout && (page === 'android-display' || page === 'webhooks')) dispatch(pageChanged('discover'));
+    if (!desktopLayout && page === 'android-display') dispatch(pageChanged('discover'));
     if (desktopLayout && page === 'port-mappings') dispatch(pageChanged('discover'));
   }, [desktopLayout, dispatch, page]);
   const pins = useDiscoveryPins(discoveryPreferences);
@@ -365,14 +366,15 @@ function AppShell() {
   }, [dispatch]);
   const mailNotificationAction = useMailPush(webMailboxScope(session), mailbox?.client.inboxUnread, openMail);
   const mailUnread = useInboxUnread(mailbox?.client.inboxUnread);
-  const webhooks = useWebWebhookClient(desktopLayout ? session : null);
+  const webhooks = useWebWebhookClient(session);
   const webhookPending = useWebhookPending(webhooks.client?.pending);
   const unreadBadge = useUnreadBadge(session ? JSON.stringify([session.baseUrl, session.email]) : '', lounge.state, mailUnread);
-  const discoveryUnread = lounge.state.unread + mailUnread;
-  useAppBadge(unreadBadge.count, !desktopLayout);
+  const discoveryUnread = lounge.state.unread + mailUnread + webhookPending;
+  useAppBadge(unreadBadge.count + webhookPending, !desktopLayout);
   const [browserTabBarHost, setBrowserTabBarHost] = useState<HTMLDivElement | null>(null);
   const browserReturnPage = page === 'browser' &&
-    (previousPage === 'mailbox' || previousPage === 'lounge' || (previousPage && isDocumentModule(previousPage)))
+    (previousPage === 'mailbox' || previousPage === 'lounge' || previousPage === 'webhooks'
+      || (previousPage && isDocumentModule(previousPage)))
     ? previousPage : undefined;
   const downloadsBack = useRef<'discover' | 'browser' | 'notes'>('discover');
   const openBrowserDownloads = useCallback(() => {
@@ -409,16 +411,16 @@ function AppShell() {
           throw new Error('Subscription session changed');
         }
         return JSON.stringify({ type: 'subscribe-devices', accessToken: latest.accessToken,
-          capabilities: desktopLayout ? ['webhooks-account-v1'] : undefined });
+          capabilities: ['webhooks-account-v1'] });
       },
       message: data => {
         const message = parseDeviceStatusMessage(data, true);
         if (message?.type === 'webhook-message' || message?.type === 'webhook-changed') {
-          if (desktopLayout) notifyWebhook(message.type);
+          notifyWebhook(message.type);
           return false;
         }
         if (message) dispatch(deviceSocketMessage(message));
-        if (desktopLayout && message?.type === 'devices-snapshot') notifyWebhook('webhook-changed');
+        if (message?.type === 'devices-snapshot') notifyWebhook('webhook-changed');
         return message?.type === 'devices-snapshot';
       },
     });
@@ -428,7 +430,7 @@ function AppShell() {
       window.removeEventListener('online', connection.retryNow);
       connection.stop();
     };
-  }, [dispatch, session, desktopLayout]);
+  }, [dispatch, session]);
 
   useEffect(() => {
     if (!session) return;
@@ -491,13 +493,7 @@ function AppShell() {
     discover: discoveryPage, 'token-summary': discoveryPage, ssh: null, files: null, ports: null,
     'port-mappings': <PortMappingsPage onBack={() => dispatch(pageChanged('discover'))} />,
     'android-display': null,
-    webhooks: session && desktopLayout && <Suspense fallback={null}>
-      <Webhooks key={webhooks.scope} client={webhooks.client} onBack={() => dispatch(pageChanged('discover'))}
-        onOpenThread={(deviceId, threadId) => {
-          setInboxThread({ scope: downloadOwner(session), deviceId, threadId });
-          dispatch(pageChanged('chat'));
-        }} />
-    </Suspense>,
+    webhooks: null,
     downloads: session && <><WebSyncDownloads session={session} devices={devices} />
       <DownloadManagerPage owner={downloadOwner(session)} fromDiscovery={downloadsBack.current === 'discover'}
         onOpenMap={read => { mindMap.openDownload(read); dispatch(pageChanged('mind-map')); }}
@@ -543,8 +539,11 @@ function AppShell() {
     <DiscoveryReferenceProvider owner={downloadScope ?? ''} page={page}
       openChat={() => dispatch(pageChanged('chat'))} report={content => Toast.show({ icon: 'fail', content })}>
     <div className={shellClass}>
-    {webhooks.client && <WebhookAlerts key={webhooks.scope} active={page === 'webhooks'}
+    {webhooks.client && desktopLayout && <WebhookAlerts key={webhooks.scope} active={page === 'webhooks'}
       openInbox={() => dispatch(pageChanged('webhooks'))} />}
+    {webhooks.client && !desktopLayout && page !== 'webhooks' && suspended !== 'webhooks'
+      && browserReturnPage !== 'webhooks' &&
+      <WebhookNotice key={webhooks.scope} open={() => dispatch(pageChanged('webhooks'))} />}
     {downloadScope && <InstallerReadyPrompt owner={downloadScope} />}
     {totpManager.initialized && !totpManager.syncing && totpBinding.prompt
       && <WebAccountBindingDialog prompt={totpBinding.prompt} desktop={desktopLayout} />}
@@ -634,6 +633,15 @@ function AppShell() {
             mobile={!desktopLayout}
             downloadOwner={downloadScope} html={browserDocument(mapScriptUrl)}
             onBack={() => dispatch(pageChanged('discover'))} />}
+        {session && (page === 'webhooks' || suspended === 'webhooks' || browserReturnPage === 'webhooks') &&
+          <Suspense fallback={null}>
+            <Webhooks key={webhooks.scope} client={webhooks.client} active={page === 'webhooks'}
+              mobile={!desktopLayout} onBack={() => dispatch(pageChanged('discover'))}
+              onOpenThread={(deviceId, threadId) => {
+                setInboxThread({ scope: downloadOwner(session), deviceId, threadId });
+                dispatch(pageChanged('chat'));
+              }} />
+          </Suspense>}
         {session && mailbox && (page === 'mailbox' || suspended === 'mailbox' || browserReturnPage === 'mailbox') &&
           <div style={{ display: page === 'mailbox' ? 'contents' : 'none' }}>
             <WebMailbox key={JSON.stringify([session.baseUrl, session.email, mailOpenCount])} session={session} client={mailbox} notificationAction={mailNotificationAction}

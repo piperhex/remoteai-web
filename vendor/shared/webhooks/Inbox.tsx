@@ -29,7 +29,7 @@ function Message({ item, manager }: { item: InboxEntry; manager: Manager }) {
   const action = item.handled ? 'reopen' : 'resolve';
   const forward = (append: boolean) => { if (canSend) open({ kind: 'forward', entry: loaded, append }); };
   return <article className={styles.detail} aria-label={item.title || item.source}>
-    <Back onBack={() => manager.select(undefined)} />
+    {!manager.mobile && <Back onBack={() => manager.select(undefined)} />}
     <div className={styles.meta}>
       <strong>{item.source}</strong>
       {computer && <span>{computer.name}</span>}
@@ -91,7 +91,9 @@ export function Inbox({ messages, manager }: { messages: InboxEntry[]; manager: 
       return [item.source, item.title, item.message].some(text => text.toLowerCase().includes(term));
     });
   }, [filter, messages, query]);
-  const selected = visible.find(item => item.id === (manager.selected ?? preview)) ?? visible[0];
+  // Phones only open an explicit selection. Keep its detail visible after marking a filtered item handled.
+  const selected = manager.mobile ? messages.find(item => item.id === manager.selected)
+    : visible.find(item => item.id === (manager.selected ?? preview)) ?? visible[0];
   useEffect(() => { if (selected) setPreview(selected.id); }, [selected?.id]);
   const search = t('client.webhooks.search');
   if (!messages.length) return <Center icon={<InboxIcon />} title={t('client.webhooks.empty')}>
@@ -99,7 +101,7 @@ export function Inbox({ messages, manager }: { messages: InboxEntry[]; manager: 
     <Button onClick={() => manager.changeTab('hooks', manager.snapshot?.hooks[0]?.id)}>{t('client.webhooks.view')}</Button>
   </Center>;
   return <div className={styles.split} data-detail={!!selected && manager.selected === selected.id}>
-    <WebhookSidebar>
+    <WebhookSidebar mobile={manager.mobile}>
       <div className={styles.filters}>
         <Input allowClear prefix={<Search size="1.15em" />} placeholder={search} aria-label={search}
           value={query} onChange={event => setQuery(event.target.value)} />

@@ -56,6 +56,14 @@
 .webhooks-active .primary-page-viewport, .webhooks-active .primary-page-track {
   display: flex; flex-direction: column; flex: 1; min-height: 0; height: 100%;
 }
+@media (max-width: 860px) {
+  .app-shell.webhooks-active {
+    display: flex; flex-direction: column; position: fixed; inset: var(--chat-top, 0) 0 auto;
+    height: var(--chat-height, 100dvh); padding-top: env(safe-area-inset-top);
+  }
+  .webhooks-active .content-shell { padding-bottom: 0; height: auto; }
+  .webhooks-active .mobile-tabbar { position: static; flex: none; }
+}
 .app-shell:is(.notes-active, .boards-active) {
   height: var(--chat-height, 100dvh); min-height: 0; overflow: hidden;
 }

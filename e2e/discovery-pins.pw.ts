@@ -76,7 +76,7 @@ for (const theme of ['light', 'dark']) for (const fontSize of [14, 18]) {
     await expect(list.locator('.discovery-chevron')).toHaveCount(0);
     await expect(list.locator('.discovery-label')).toHaveText([
       '在线交流', '下载管理', '2FA', '邮箱', '笔记', '表格', '思维导图', '画板', '端口映射', '端口管理',
-      '设备&远程桌面', '文件浏览', 'PPT', 'SSH', 'Token 汇总',
+      '设备&远程桌面', '文件浏览', 'Webhook', 'PPT', 'SSH', 'Token 汇总',
     ]);
     await expect(cards.last()).toBeInViewport({ ratio: 1 });
     expect(await list.evaluate(el => el.scrollHeight === el.clientHeight)).toBe(true);
@@ -131,13 +131,13 @@ test('phone cards localize Devices & Remote Desktop and keep PPT offline', async
       const text = button.querySelector('.discovery-label')!.getBoundingClientRect();
       return text.top >= bounds.top && text.bottom <= bounds.bottom && text.right <= bounds.right;
     })).toBe(true);
-    await expect(list.getByRole('button')).toHaveCount(15);
+    await expect(list.getByRole('button')).toHaveCount(16);
     expect(await list.evaluate(el => el.scrollWidth === el.clientWidth)).toBe(true);
   }
 });
 
 test('desktop Webhook icon and unread count stay above the card label', async ({ page, isMobile }, info) => {
-  test.skip(isMobile, 'Webhook is only available in the desktop layout.');
+  test.skip(isMobile, 'Desktop card layout only.');
   const card = page.locator('.discovery-list .discovery-webhooks');
   const badge = card.locator('.lounge-nav-badge');
   await expect(card).toBeVisible();
@@ -179,7 +179,7 @@ test('Discover pins control desktop shortcuts and preserve phone navigation', as
   const gallery = page.locator('.discovery-page:visible');
   if (info.project.name === 'mobile') {
     await expect(gallery.locator('button[aria-pressed]')).toHaveCount(0);
-    await expect(gallery.getByRole('button')).toHaveCount(15);
+    await expect(gallery.getByRole('button')).toHaveCount(16);
     await gallery.getByRole('button', { name: '端口映射', exact: true }).tap();
     await expect(page.getByRole('heading', { name: '端口映射' })).toBeVisible();
     await expect(page.locator('.discovery-mappings')).toContainText('网页仅预览目标地址');

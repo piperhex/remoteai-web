@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Button, Input, Spin } from 'antd';
 import { Check, FolderOpen, Search } from 'lucide-react';
 import { t } from '../localization/browserClient';
-import type { Computer, Destination, Project, WebhookClient } from './protocol';
+import type { Computer, Destination, Project, WebhookApi } from './protocol';
 import type { Manager } from './useWebhooks';
 import styles from './webhooks.module.less';
 
@@ -14,7 +14,7 @@ interface Props {
 }
 
 interface HostProps {
-  client: WebhookClient;
+  client: WebhookApi;
   computer: Computer;
   selected?: string;
   search: string;
@@ -23,7 +23,7 @@ interface HostProps {
 }
 
 // Keep one slow or disconnected computer from blocking the other project results.
-export function useProjects(client: WebhookClient, deviceId: string | undefined, initialSearch = '') {
+export function useProjects(client: WebhookApi, deviceId: string | undefined, initialSearch = '') {
   const [search, setSearch] = useState(initialSearch);
   const query = search.trim();
   const [projects, setProjects] = useState<Project[]>([]);
