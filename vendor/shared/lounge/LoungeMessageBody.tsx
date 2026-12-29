@@ -1,6 +1,7 @@
 import { LoungeAttachment } from './LoungeAttachment';
 import { displayText as t } from '../localization/messages';
 import type { LoungeMessage } from './types';
+import type { PreviewLoungeImage } from './imageGallery';
 import { LoungeReplyPreview } from './LoungeReplyPreview';
 import { LoungeMessageMenu, type LoungeMessageMenuActions } from './LoungeMessageMenu';
 import { LoungeDeliveryStatus } from './LoungeDeliveryStatus';
@@ -11,7 +12,7 @@ import { LoungeMessageText } from './LoungeMessageText';
 
 export function LoungeMessageBody({ message, preview, onImageLoad, actions, controller, locate, mobile,
   showDelivery = true, history = false }: {
-  message: LoungeMessage; preview: (source: string) => void; onImageLoad?: () => void;
+  message: LoungeMessage; preview: PreviewLoungeImage; onImageLoad?: () => void;
   actions?: LoungeMessageMenuActions;
   mobile?: boolean;
   showDelivery?: boolean;
@@ -28,9 +29,11 @@ export function LoungeMessageBody({ message, preview, onImageLoad, actions, cont
     {message.reply && <LoungeReplyPreview reply={message.reply} controller={controller} locate={locate} />}
     {message.text && <LoungeMessageText text={message.text} />}
     {controller && message.attachments?.map(file => <LoungeAttachment key={file.id} file={file} message={message}
-      controller={controller} preview={preview} onLoad={onImageLoad} mobile={mobile} />)}
+      controller={controller} preview={uri => preview({ message, slot: file.id, uri })}
+      onLoad={onImageLoad} mobile={mobile} />)}
     {message.images.map((source, index) => <button type="button" key={index}
-      className="lounge-image" aria-label={t('client.lounge.previewImage')} onClick={() => preview(source)}>
+      className="lounge-image" aria-label={t('client.lounge.previewImage')}
+      onClick={() => preview({ message, slot: index, uri: source })}>
       <img src={source} alt={t('client.lounge.image')} onLoad={onImageLoad} />
     </button>)}
   </div>;

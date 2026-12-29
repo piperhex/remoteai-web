@@ -9,7 +9,7 @@ import { contactStatus } from './contacts';
 import { LoungeComposer } from './LoungeComposer';
 import type { LoungeComposerHandle } from './mention';
 import { LoungeHistory, LoungeHistoryWarning } from './LoungeHistory';
-import { LoungePreview } from './LoungePreview';
+import { LoungeGallery } from './LoungePreview';
 import { LoungeAvatarSettings } from './LoungeAvatarSettings';
 import { LoungeAvatar } from './LoungeAvatar';
 import { LoungeClientVersion } from './LoungeClientVersion';
@@ -78,7 +78,7 @@ export function MobileLoungePage({ controller, onBack, active = true }: {
       close={() => model.setModerating(undefined)} />}
     {model.blocking && <LoungeBlockDialog user={model.blocking} blocked={state.blocked.includes(model.blocking.id)}
       controller={controller} close={() => model.setBlocking(undefined)} />}
-    {model.preview && <LoungePreview key={model.preview} uri={model.preview}
+    {model.preview && <LoungeGallery controller={controller} initial={model.preview}
       close={() => model.setPreview(undefined)} />}
     <MobileLoungeProfile model={model} controller={controller} />
     <LoungeDeleteDialog model={model} />

@@ -1,13 +1,23 @@
 import { useRef, useState } from 'react';
 import { Copy, Download, LoaderCircle } from 'lucide-react';
 import { ImageViewerFrame } from '../chat/ImageViewerFrame';
+import type { ImageNavigation } from '../chat/ImageGallery';
 import { ThreadContextMenu } from '../chat/ThreadContextMenu';
 import { displayText as t } from '../localization/messages';
 import { saveLoungeImage } from './saveImage';
 import { copyLoungeImage } from './clipboard';
+import { useLoungeImageGallery, type LoungeGalleryProps } from './useLoungeImageGallery';
 import './contextMenu.css';
 
-export function LoungePreview({ uri, close }: { uri: string; close: () => void }) {
+export function LoungeGallery(props: LoungeGalleryProps) {
+  const image = useLoungeImageGallery(props);
+  if (!image) return null;
+  return <LoungePreview key={image.key} uri={image.uri} navigation={image.navigation} close={props.close} />;
+}
+
+export function LoungePreview({ uri, close, navigation }: {
+  uri: string; close: () => void; navigation?: ImageNavigation;
+}) {
   const busy = useRef(false);
   const [saving, setSaving] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -35,7 +45,7 @@ export function LoungePreview({ uri, close }: { uri: string; close: () => void }
     finally { busy.current = false; setSaving(false); }
   };
   const label = t(saving ? 'client.projectBrowser.saving' : 'client.shared.downloadImage');
-  return <ImageViewerFrame src={uri} description={t('client.lounge.previewImage')}
+  return <ImageViewerFrame src={uri} description={t('client.lounge.previewImage')} navigation={navigation}
     onEscape={menuOpen ? () => setMenuOpen(false) : undefined}
     close={close} translate={t} naturalSize renderStage={stage => <ThreadContextMenu
       open={menuOpen} onOpenChange={setMenuOpen} overlayClassName="lounge-context-menu"

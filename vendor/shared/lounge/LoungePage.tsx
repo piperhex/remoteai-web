@@ -14,7 +14,8 @@ import { LoungeSender } from './LoungeSender';
 import { LoungeAvatarSettings } from './LoungeAvatarSettings';
 import { LoungeMessageBody } from './LoungeMessageBody';
 import { LoungeHistory, LoungeHistoryWarning } from './LoungeHistory';
-import { LoungePreview } from './LoungePreview';
+import { LoungeGallery } from './LoungePreview';
+import type { LoungeImageSelection } from './imageGallery';
 import { quoteMessage, type LoungeReply } from './reply';
 import { LoungePeople } from './LoungePeople';
 import { LoungeNewChat } from './LoungeNewChat';
@@ -54,7 +55,7 @@ function DesktopLoungePage({ controller, onLogin, mobile = false, messageTarget,
   const [atBottom, setAtBottom] = useState(true);
   const [handledMessageTarget, setHandledMessageTarget] = useState<LoungeReply>();
   const locatingMessageTarget = !!messageTarget && messageTarget !== handledMessageTarget;
-  const [preview, setPreview] = useState<string>();
+  const [preview, setPreview] = useState<LoungeImageSelection>();
   const [moderating, setModerating] = useState<LoungeAccount>();
   const [avatarOpen, setAvatarOpen] = useState(false);
   const [historyOpen, setHistoryOpen] = useState(false);
@@ -217,7 +218,7 @@ function DesktopLoungePage({ controller, onLogin, mobile = false, messageTarget,
       close={() => setAvatarOpen(false)} />}
     {moderating && state.policy.moderator && <LoungeModeration user={moderating} controller={controller}
       close={() => setModerating(undefined)} />}
-    {preview && <LoungePreview key={preview} uri={preview} close={() => setPreview(undefined)} />}
+    {preview && <LoungeGallery controller={controller} initial={preview} close={() => setPreview(undefined)} />}
     {blocking && <LoungeBlockDialog user={blocking} blocked={state.blocked.includes(blocking.id)}
       controller={controller} close={() => setBlocking(undefined)} />}
     <LoungeDeleteDialog open={!!deletion.user} busy={deletion.busy} error={deletion.error}

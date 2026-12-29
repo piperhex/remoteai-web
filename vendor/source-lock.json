@@ -1,9 +1,9 @@
 {
   "repository": "https://github.com/piperhex/remoteai",
-  "revision": "14b6d6ca0def311c4358d9583842095635b8b2ca",
+  "revision": "851e81acc238903117e227c18e89a2fbc15c1b1f",
   "sharedSource": {
     "repository": "https://github.com/piperhex/remoteai-shared",
-    "revision": "99cc3abbc338fc0d41aed15adaba4faa03476444"
+    "revision": "6762e052610cbd1e496555604aeaeaf7a3b698d8"
   },
   "retainedDesktopSources": {
     "repository": "https://github.com/piperhex/remoteai",
@@ -227,7 +227,7 @@
     "shared/totp/TotpSyncSwitch.tsx": "6fa39ad826906051fa6aca4095f3822be55f7e95d9530f0dd23246e9fd5f2e4a",
     "shared/downloads/DownloadCountIcon.tsx": "4d81eecdb5fc97c698c938ec276edd6864e5e910d0dd1b62f83c9c3018964b84",
     "shared/navigation/discovery.ts": "73fbd25385bbba07cbc91489f95c4d434fa21d90380c1de05c7d0a18f7f30df3",
-    "shared/lounge/LoungePage.tsx": "3f105bc5871f3b23f0969906bcfcbc6b4306cda2a123a5bb783df47f742ec58d",
+    "shared/lounge/LoungePage.tsx": "9a9d5a10a7e4680e5f69a6734a2b980b1e8214e5529a1b77c4109e5d6e25afd4",
     "shared/lounge/LoungeIcon.tsx": "79132d775b5be9e122e30d6ecc0930bb04b8a939c58645071a1738c0a3162e74",
     "shared/lounge/LoungeAvatar.tsx": "9fd1efd47cd846360f73f27977a971d245e34071e53977d1157f0944d36c6c26",
     "shared/lounge/accountLabel.ts": "1a7df4efab4db98672a83c9760a49dc6331979ef723ded48f9f599feac3ad6b8",
@@ -727,9 +727,9 @@
     "shared/lounge/LoungeModeration.tsx": "203cf136f8de41f32bbe9dc66f52216ff9836cbad1f3b80dc11021ce211eca54",
     "shared/lounge/LoungeSender.tsx": "1eac0fc848075a0130f35bd66442e45cedd2c03b3a6c1ec7ad7c6d9c8619f937",
     "shared/lounge/LoungeAvatarSettings.tsx": "413f5c50cd646388c738170b23fd17aa6090631af118a086c0b8551f9aabb836",
-    "shared/lounge/LoungeMessageBody.tsx": "3798a11aa6726a82029ec8dcfb61a467e28ae609d2fac4e8461c076c6f993f4d",
-    "shared/lounge/LoungeHistory.tsx": "7365430efbc77cf379e6dfc08ccb8be8660eea89032c4401d493cd49215f8af4",
-    "shared/lounge/LoungePreview.tsx": "fb86963ff3a83e4239e17172c6c91aa902a098d54afdb7106078e041b11f9f66",
+    "shared/lounge/LoungeMessageBody.tsx": "f19b0e271cb0b637ae0e12058e73552412559585fc2701a8f4050c25feee09b8",
+    "shared/lounge/LoungeHistory.tsx": "b95ac4a6a1c57b32289e2bf932d4e524c7cbef7ce06584f032ae248776d2b7c3",
+    "shared/lounge/LoungePreview.tsx": "8045162230b54596c407eee1e5335f6686c9ff09421efe9ab016558f473220fc",
     "shared/lounge/reply.ts": "ac5d367eb0d062ec8334e804b351ae31a0ffd4a073aef8ddc6241c66a6856663",
     "shared/lounge/LoungePeople.tsx": "9ca3f6f802ce96b491a879b4984d70b238205d4ad4f60ec8d73cb67a7b9d688e",
     "shared/lounge/LoungeNewChat.tsx": "30b01ac7802976144fcf968172662c27108a0a07e8dfb9d0c479ef8fd2401732",
@@ -737,7 +737,7 @@
     "shared/lounge/contacts.ts": "0e714ae8250c1a2fe0869e445515e39985b55209e7a21ba71d13dfa4f918f61b",
     "shared/lounge/lounge.css": "d49c21b03e103cdc785fb495138e177b7c5a3e7375e9f5f84c19d9cc8fb6a750",
     "shared/lounge/people.css": "a9ed447b6eee847456c80b381beae7aab9cbd151e49482ea4ce8cb44448a54dd",
-    "shared/lounge/MobileLoungePage.tsx": "fb23df3a0aeb4d460dead861f2c58c28ec391ccff538b55545537efd9d9f3099",
+    "shared/lounge/MobileLoungePage.tsx": "bcb8c417e7d6a4f0576e76ece93d7a14c9e16c32df83683f1b2e8be13858e71a",
     "shared/lounge/archive.ts": "bef1a5a1cdfcc725d011aacb66b3cac33b2e9222fd7e051433daa3e178b05b34",
     "shared/lounge/useLoungeNavigation.ts": "9378ac004636c42c2f795d41fb2cffb3f30e645057da5a2c25e0ab3abc58c881",
     "shared/lounge/scrollToMessage.ts": "76e41636190800e6b4356865b92f9acb3d2de905582b5ab6256fd5ed3e45b10d",
@@ -912,7 +912,7 @@
     "shared/lounge/deviceSync.ts": "1c72cb8eac465b2b41a258512f40eb7b78a3fe69d57ae9db76f0d2d585c09bed",
     "shared/lounge/syncSnapshot.ts": "97fb66702a47d1964dc25117dbc9e1f28e7fad262407a068ea5049ee19e938d0",
     "shared/lounge/notificationSettings.ts": "56796d9f7ecc787a2e2829f85b407355259b0b01b2c80592368407c764312b01",
-    "shared/lounge/attachmentManager.ts": "312c5487eb05781a2e8e1069844ee3214035d7c8618bf8294257877c03c9ceb4",
+    "shared/lounge/attachmentManager.ts": "60d83c1319d2a6516f4a243b2b044eaa2c0bffea692338343b90efea1ef01fd2",
     "shared/lounge/groupReadViewport.ts": "f7f764a873f93e62019749f4b7cec1242b7d118604e82c1049b2594536e9824b",
     "shared/lounge/deletions.ts": "b1d67b1a4938bac349be5ed63256017089b6f42063cd0f9de936780fca748b4d",
     "shared/lounge/syncConnection.ts": "7145fd1577a4773433cb8f71e81b755606c0a730e77554b545cc2a24af31765f",
@@ -1284,7 +1284,7 @@
     "shared/lounge/LoungeUnreadBadge.tsx": "7dc93804b032ac162bf36bf258f035704099c8b2a1e2729fdae81b68d58d8172",
     "shared/lounge/useNewLoungeChat.ts": "c847e97a7a7659497da426aa391e1773463d32b25cd5989aed084d896f04836e",
     "shared/lounge/DesktopLoungeNewChat.tsx": "37aa7e24d68ecd6068610591b53acbfae5b1e4813b6010b7f16fdfe41605776a",
-    "shared/lounge/useMobileLounge.ts": "f550590c9719c9a4331f0a56974c00e74a257ccacee5bcf84fac9d20a1badde2",
+    "shared/lounge/useMobileLounge.ts": "17fa00edf2d1345a061d0010824342ba792bd8984d80712c517e25edbd4208f7",
     "shared/lounge/clientPresence.ts": "7357d40173fefb7041ceb13495db98ba1373373b87118ecb7f0668da763e8c69",
     "shared/lounge/MobileLoungeChats.tsx": "bf205d52092bc3674fc373cfd11d7b8cab15ca188b2ae4f008bca8a790688f23",
     "shared/lounge/MobileLoungeThread.tsx": "9d11f5fec6a70d1dab632f1ce940e5fa89f5bbb1901340bfdc1ae85f158d46b4",
@@ -3040,6 +3040,8 @@
     "shared/android-display/keymap.ts": "8db02991cb4c7850a55775dce1d5a91bda2a235131df751d11760a281e388877",
     "shared/android-display/KeymapPreview.tsx": "acd00b18408e7cf20d7229bfc613420d4bae3a725ab47fb0ee5d313283ca0df2",
     "shared/android-display/keymap.module.less": "5bab1109f30632abe42955b399e6c31f98a95c24819794d42820fad7b32c0c81",
-    "shared/android-display/mappedInput.ts": "c09d9558cac85fd8e63b8c8f76deede17dd896d6134a8552503bd6ac636da2f6"
+    "shared/android-display/mappedInput.ts": "c09d9558cac85fd8e63b8c8f76deede17dd896d6134a8552503bd6ac636da2f6",
+    "shared/lounge/imageGallery.ts": "472f37be85ced86db03c60e74b48b6d1c67f286d2b1068e274116d7f0bd21737",
+    "shared/lounge/useLoungeImageGallery.ts": "1570a019e81a626a16b23687807e06645cb83af268bfd021555876676e28f73f"
   }
 }
