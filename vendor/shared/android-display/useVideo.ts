@@ -24,6 +24,7 @@ function useSpace() {
 
 interface VideoOptions {
   visible: boolean;
+  resizing: boolean;
   resizeToFit: (id: string, size: Size) => Promise<void>;
   volumeKey: string;
   keymapKey: string;
@@ -127,7 +128,8 @@ export function useVideo(client: AndroidClient, session: Session, options: Video
   const waiting = useRef(!!ticket);
   const paused = useRef(false);
   const canControl = active && !ticket && !frozen && !error && !!size;
-  const resizeError = useAdaptiveSize(options.resizeToFit, session, space, { active: canControl, generation });
+  const resizeError = useAdaptiveSize(options.resizeToFit, session, space,
+    { active: canControl && !options.resizing, generation });
 
   useEffect(() => {
     if (!inputNotice) return;

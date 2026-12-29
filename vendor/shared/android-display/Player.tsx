@@ -5,7 +5,9 @@ import { saveLoungeImage } from '../lounge/saveImage';
 import { imeKey } from './ime';
 import { KeymapDialog } from './KeymapDialog';
 import { adaptiveSize, label, scaledSize } from './model';
-import type { AndroidClient, DisplayConfig, Session } from './protocol';
+import type { AndroidClient, DisplayConfig, Session, Size } from './protocol';
+import { ResizeHandles } from './ResizeHandles';
+import { previewBox } from './resolution';
 import { Toolbar, type Action } from './Toolbar';
 import { useVideo } from './useVideo';
 import { DragPreview, usePreviewSource } from './windows/DragPreview';
@@ -73,6 +75,7 @@ export function useFullscreen(ws: Workspace) {
 
 export function Player({ client, session, workspace: ws, settings, screen, preview }: Props) {
   const [zoom, setZoom] = useState(0);
+  const [draft, setDraft] = useState<Size>();
   const [stats, setStats] = useState(false);
   const [captureError, setCaptureError] = useState(false);
   const [mappingScope, setMappingScope] = useState<string>();
@@ -80,11 +83,12 @@ export function Player({ client, session, workspace: ws, settings, screen, previ
   const incoming = ws.incoming?.active === session.id ? ws.incoming.token : undefined;
   const multiple = ws.layout.windows.some(view => view.id !== ws.window?.id && !!view.selected);
   const video = useVideo(client, session, { visible: ws.visible, port: ws.port, frozen, ticket: incoming,
-    multiple, resizeToFit: ws.resizeToFit,
+    multiple, resizeToFit: ws.resizeToFit, resizing: !!draft || ws.busy,
     keymapKey: [ws.scope, session.serial, 'keymap', session.app.package].join('/'),
     volumeKey: [ws.scope, session.serial, 'volume', session.app.package].join('/') });
   const target = { app: session.app, serial: session.serial, session };
   const size = scaledSize(video.size ?? session.config, video.space, zoom);
+  const bounds = draft ? previewBox(session.config, draft, size, zoom ? undefined : video.space) : undefined;
   const restart = () => ws.open(target, undefined, true);
   const rotate = (config: DisplayConfig) => {
     if (!config.fit) return ws.open(target, config);
@@ -116,9 +120,19 @@ export function Player({ client, session, workspace: ws, settings, screen, previ
       </div>
       <div className={styles.stage}>
         <div className={styles.area} ref={video.area} data-zoom={!!zoom}>
-          <canvas ref={video.canvas} tabIndex={ready && !frozen && !incoming ? 0 : -1} aria-label={session.app.name}
-            data-ready={ready} style={{ ...size, visibility: ready ? 'visible' : 'hidden' }} />
+          <div className={styles.frame} style={size}>
+            <div className={styles.viewport} data-resizing={!!draft} style={bounds}>
+              <canvas ref={video.canvas} tabIndex={ready && !frozen && !incoming ? 0 : -1} aria-label={session.app.name}
+                data-ready={ready} style={{ visibility: ready ? 'visible' : 'hidden' }} />
+              {ready && <ResizeHandles resolution={session.config} disabled={ws.busy || frozen || !!incoming}
+                preview={draft} setPreview={setDraft}
+                apply={next => ws.open(target, { ...session.config, ...next, fit: false })} />}
+            </div>
+          </div>
         </div>
+        {draft && <output className={styles.dimensions} aria-label={label('resolution')}>
+          {draft.width} × {draft.height}
+        </output>}
         <textarea className={styles.ime} ref={video.ime} tabIndex={-1} spellCheck={false} autoComplete="off"
           data-computer={!!session.config.computerInput} aria-label={label('tabInput', { app: session.app.name })} />
         {video.inputNotice && <div className={styles.notice} role="status">{label(video.inputNotice)}</div>}

@@ -5,6 +5,7 @@ import { AppIcon } from './Applications';
 import { label, needsRestart } from './model';
 import { OrientationButton } from './OrientationButton';
 import type { DisplayConfig } from './protocol';
+import { DIMENSION, MAX_PIXELS } from './resolution';
 import type { Target } from './useWorkspace';
 import styles from './workspace.module.less';
 
@@ -30,8 +31,8 @@ interface SettingsProps {
 }
 
 const fields = {
-  width: { min: 240, max: 4096, step: 8, title: 'width' },
-  height: { min: 240, max: 4096, step: 8, title: 'height' },
+  width: { ...DIMENSION, title: 'width' },
+  height: { ...DIMENSION, title: 'height' },
   dpi: { min: 96, max: 640, step: 10, title: 'density' },
   fps: { min: 1, max: 120, step: 5, title: 'fps' },
   bitrate: { min: 0.25, max: 40, step: 0.5, title: 'bitrate' },
@@ -58,7 +59,7 @@ export function DisplaySettings({ target, initial, close, apply }: SettingsProps
   const restart = interrupted || !!target.session && needsRestart(target.session.config, config);
   const inputChanged = !!target.session?.config.computerInput !== !!config.computerInput;
   const restartHint = inputChanged ? 'inputRestartHint' : 'restartHint';
-  const valid = config.width * config.height <= 4096 * 2160;
+  const valid = config.width * config.height <= MAX_PIXELS;
   const keys = Object.keys(fields) as Array<keyof typeof fields>;
   return <Modal open centered title={label('settings')} width={424} onCancel={close}
     okText={label(restart ? 'applyRestart' : 'apply')} cancelText={label('cancel')}
