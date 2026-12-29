@@ -37,7 +37,7 @@ test('Android display keeps its own computer alongside a remote project and agen
   await draft.fill('检查项目配置');
   const navigate = (name: string) => page.locator('.desktop-sidebar').getByRole('button', { name, exact: true }).click();
   await navigate('发现');
-  await page.getByRole('button', { name: 'Android 副屏', exact: true }).click();
+  await page.getByRole('button', { name: '连接手机', exact: true }).click();
   const display = page.getByRole('region', { name: 'Android 副屏' }).getByRole('button', { name: '选择电脑' });
   await display.click();
   await page.getByRole('menuitemradio', { name: '另一台电脑 在线' }).click();
@@ -47,7 +47,7 @@ test('Android display keeps its own computer alongside a remote project and agen
   await expect(project).toContainText('storefront');
   await expect(draft).toHaveValue('检查项目配置');
   await navigate('发现');
-  await page.getByRole('button', { name: 'Android 副屏', exact: true }).click();
+  await page.getByRole('button', { name: '连接手机', exact: true }).click();
   await expect(display).toContainText('另一台电脑');
 });
 

@@ -9,7 +9,7 @@ const catalog = [
   { page: 'boards', label: 'client.boards.title' },
   { page: 'browser', label: 'client.configLabels.browser' },
   { page: 'port-mappings', label: 'client.portForwarding.portMapping' },
-  { page: 'android-display', label: 'client.androidDisplay.title' },
+  { page: 'android-display', label: 'client.discovery.connectPhone' },
   { page: 'ports', label: 'client.portManager.title' },
   { page: 'devices', label: 'client.app.devices' },
   { page: 'files', label: 'client.projectBrowser.browseFiles' },

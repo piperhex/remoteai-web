@@ -218,7 +218,7 @@ test('Discover pins control desktop shortcuts and preserve phone navigation', as
   await page.setViewportSize({ width: 980, height: 640 });
   const desktopTools = [
     '邮箱', 'Webhook', '笔记', '表格', 'PPT 演示文稿', '思维导图', '画板', '浏览器',
-    'Android 副屏', '端口管理', '设备', 'SSH', '2FA', '下载管理', 'Token 汇总',
+    '连接手机', '端口管理', '设备', 'SSH', '2FA', '下载管理', 'Token 汇总',
   ];
   const groups = gallery.getByRole('group');
   await expect(groups).toHaveCount(desktopTools.length);
