@@ -3,7 +3,7 @@ import { useContext, useEffect, useState, type ReactNode } from 'react';
 import { WorkspaceDrawerContext, workspaceTabId } from '../../../../shared/chat/workspaceDrawer';
 import { useWorkspaceLauncher } from '../../../../shared/chat/workspaceLaunchers';
 import { Popover } from 'antd';
-import { FolderSearch, GitBranch, MessageCircleMore, SquareTerminal, Wrench } from 'lucide-react';
+import { FolderSearch, GitBranch, MessageCircleMore, SquareTerminal } from 'lucide-react';
 import { MobileSideChat, MobileSideChatContext } from '../../../../shared/conversation/sideChat/MobileSideChat';
 import { RemoteDesktopMenuIcon } from '../../../../shared/navigation/RemoteDesktopMenuIcon';
 import type { GuiToolsClient } from '../../../../shared/remote-chat/guiTools';
@@ -18,6 +18,16 @@ import { ProjectBrowserDrawer } from '../../../../shared/project-browser/views/P
 import { useDesktopLayout } from '../../../../shared/layout/useDesktopLayout';
 import { useProjectBrowsers } from '../../../../shared/project-browser/useProjectBrowsers';
 import './desktopTools.css';
+
+function ChatToolsIcon() {
+  return <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24"
+    fill="none" stroke="currentColor" strokeWidth="2">
+    <rect x="2" y="2" width="8" height="8" rx="2.5" />
+    <rect x="14" y="2" width="8" height="8" rx="2.5" transform="rotate(45 18 6)" />
+    <rect x="2" y="14" width="8" height="8" rx="2.5" />
+    <rect x="14" y="14" width="8" height="8" rx="2.5" />
+  </svg>;
+}
 
 interface Props {
   client: GuiToolsClient; cwd: string; active: boolean; connected: boolean; deviceName?: string;
@@ -94,7 +104,7 @@ export function ChatTools(props: Props) {
           <item.icon size={20} />{item.label}</button>)}
       </div>}>
       <button type="button" className="chat-terminal-toggle" aria-label={t('client.git.openTools')}
-        aria-expanded={menu && props.active}><Wrench size={22} /></button>
+        aria-expanded={menu && props.active}><ChatToolsIcon /></button>
     </Popover>}
     {sideChat && <MobileSideChat options={sideChat} open={props.active && sideOpen} close={() => setSideOpen(false)} />}
     <ChatTerminal {...props} client={props.client.terminal} panel={terminal} hideTrigger={!wide} />
