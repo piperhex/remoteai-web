@@ -3,7 +3,7 @@
   "revision": "14b6d6ca0def311c4358d9583842095635b8b2ca",
   "sharedSource": {
     "repository": "https://github.com/piperhex/remoteai-shared",
-    "revision": "c9a643acf9f5fd397dd1546aca0ade8b7d9d6963"
+    "revision": "99cc3abbc338fc0d41aed15adaba4faa03476444"
   },
   "retainedDesktopSources": {
     "repository": "https://github.com/piperhex/remoteai",
@@ -154,7 +154,7 @@
     "shared/remote-chat/archiveDownload.ts": "914943659ffedf572fa92244a21c2e1e5158c6e0e6c60dd37b97e4035f4b7948",
     "shared/remote-chat/views/ChatFileLink.tsx": "48e377ce54dcf08ffa4381f6e36f6e24a730951a68e2ef6cf7658c2317386011",
     "shared/file-preview/htmlPreviewFixture.ts": "835af175e68e630b2a7a2da042cdbcbf032656f8a797c7b4586c706d047cf795",
-    "shared/remote-chat/views/desktopMessages.css": "36ffbd1b2d01eef61b0d90a04f50df0ebb8b82456abe258f816404d87467e2d6",
+    "shared/remote-chat/views/desktopMessages.css": "c3e68d28cee3c2a9d2aeb13bb33a58f0fa1f0ce07a42cc423aef1a06b526e66b",
     "apps/desktop/e2e/font-size-harness.tsx": "f513b82848c8791cb587517c4968a4161a7558f1f91060ad710c8f7bc9b24c30",
     "apps/desktop/e2e/git-virtualization-checks.ts": "992d8747b81cc5f122f41e1ff673387d246338263e15bc4c63129c4c965967c8",
     "shared/remote-chat/views/ChatImageEditor.tsx": "3aeb07a53c81d527596516fb97a34f7bc1563dbd340af1ba4a21db406090fae0",
@@ -202,7 +202,7 @@
     "apps/desktop/src/pages/codexGui/ThreadSidebar.tsx": "4f7e3e26e7edfcf5a5a56a48b655cb5eb544fec3d8f3b4ea7c10d07f0bd2fc74",
     "apps/desktop/src/pages/codexGui/controller.ts": "864fcbdda223d7352b8ea1b1ed76ac6ac0baffedb2c8360f68e72ff98dba2745",
     "shared/conversation/api.ts": "affdb4451bde2a8df39d99f4b8806b441b0a3e5d24fed516818a32c089089a18",
-    "shared/conversation/styles.module.less": "6026317578761f1e10a8130fe33f3bdba9b0dba814cd819025e4677725bb1790",
+    "shared/conversation/styles.module.less": "e2f72ef87bf7a156c11077205791cffa7a14dc40982786530018e1a5d622cbfc",
     "shared/testing/threadActivityFixture.ts": "ff5b7a65a00bfcf1779527d80f71ada0e0108c275ee0295a2f35a40781ca5e8a",
     "shared/remote-chat/tokenSummary.ts": "46d28c51c9ceec13812a174885ac4bbd6deb9b1230c52077a22e8b8718e99b4b",
     "apps/desktop/e2e/official-usage-fixture.ts": "763e5211262a337fd915d423f919b70c767e3348f49189dd217e2ae41241684f",
