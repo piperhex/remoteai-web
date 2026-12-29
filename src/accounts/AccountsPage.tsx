@@ -4,6 +4,7 @@ import { Alert, Button } from 'antd';
 import { ClaudeAccountDialogs } from '../../../../shared/accounts/ClaudeAccountDialogs';
 import { AntigravityAccountDialogs } from '../../../../shared/accounts/AntigravityAccountActions';
 import { AntigravityAccountCard } from './AntigravityAccounts';
+import { AntigravityPhoneDialogs } from './AntigravityPhoneDialogs';
 import { useDeviceAccounts } from './useDeviceAccounts';
 import { t, useLanguage } from '../../../../shared/localization/browserClient';
 import { useCallback, useState } from 'react';
@@ -105,7 +106,9 @@ export function AccountsPage({ session }: { session: AuthSession }) {
                 account={account} privateMode={privateMode} manager={antigravity} />)}
             </div>}
         <ClaudeAccountDialogs manager={claude} />
-        <AntigravityAccountDialogs manager={antigravity} />
+        {!desktopLayout && antigravity.dialog?.id
+          ? <AntigravityPhoneDialogs manager={antigravity} privateMode={privateMode} />
+          : <AntigravityAccountDialogs manager={antigravity} />}
       </div>
     </PullToRefresh>
     {detail && <AccountDetails key={detail.id} account={detail} devices={devices} privateMode={privateMode}

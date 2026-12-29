@@ -30,9 +30,9 @@ export function ChatProfileMenu(props: Props) {
   const [query, setQuery] = useState('');
   useEffect(() => { if (!active) setPanel(null); }, [active]);
   const accounts = useGuiAccounts(client, active && ready);
-  const { current, initials, choices: pool, concurrent, pending, refreshUsage } =
+  const { current, initials, choices: pool, concurrent, pending, isSelected, refreshUsage } =
     useChatAccount(accounts.snapshot, t('client.chat.me'), cli?.state.engine);
-  const disabled = pending || !!concurrent || accounts.loading || Boolean(accounts.saving) || !ready || !accounts.snapshot?.running;
+  const disabled = accounts.loading || Boolean(accounts.saving) || !ready || !accounts.snapshot?.running;
   const choices = pool.filter(choice =>
     `${choice.name} ${choice.detail} ${choice.searchDetail ?? ''}`.toLowerCase().includes(query.trim().toLowerCase()));
   const openAccounts = () => {
@@ -48,7 +48,7 @@ export function ChatProfileMenu(props: Props) {
     </span>}
   </span>;
   const select = async (choice: GuiAccountChoice) => {
-    if (!disabled && choice.available && choice !== current
+    if (!disabled && choice.available && !isSelected(choice)
       && await accounts.select({ kind: choice.kind, id: choice.id,
         ...(cli ? { engine: cli.state.engine } : {}) })) {
       refreshUsage?.(); setPanel(settings ? null : 'profile');
@@ -102,12 +102,13 @@ export function ChatProfileMenu(props: Props) {
             onClick={accounts.refresh}>{t("client.chat.reloadAccounts")}</button></>}
         <div className="chat-account-choices chat-scroll">{choices.map(choice => <button type="button"
           key={`${choice.kind}:${choice.id}`} className="chat-profile-option" aria-label={choice.name}
-          aria-pressed={!!concurrent || choice === current}
-          disabled={disabled || choice === current || !choice.available}
+          aria-pressed={isSelected(choice)}
+          disabled={disabled || isSelected(choice) || !choice.available}
           onClick={() => { void select(choice); }}><span className="chat-grow"><strong>{choice.name}</strong>
             <small>{choice.detail}</small>{!choice.available && <small>{t("client.chat.thisAccountIsUnavailable")}</small>}</span>
           {accounts.saving === `${choice.kind}:${choice.id}` ? t("client.chat.switching")
-            : concurrent ? <Check size={20} aria-hidden="true" /> : choice === current && t("client.accounts.current")}</button>)}
+            : isSelected(choice) && (concurrent ? <Check size={20} aria-hidden="true" />
+              : t("client.accounts.current"))}</button>)}
           {!choices.length && accounts.snapshot?.running && !accounts.loading && !pending && <p className="chat-muted">
             {pool.length ? t("client.chat.noMatchingAccounts") : t("client.chat.noAccountsAvailableAddAnAccountOnYourComputerFirst")}</p>}
         </div>

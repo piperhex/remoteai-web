@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { WebLocaleProvider } from '../src/i18n/WebLocaleProvider';
 import { ApplicationTypography } from '../../../shared/appearance/ApplicationTypography';
@@ -11,7 +11,8 @@ import { ChatSettings } from '../../../shared/remote-chat/views/ChatSettings';
 import { ChatListButton } from '../../../shared/remote-chat/views/ChatListButton';
 import { ChatUsageContext } from '../../../shared/remote-chat/ChatUsageContext';
 import { useVisibleChatUsage } from '../../../shared/remote-chat/views/useVisibleChatUsage';
-import { accountThreads, concurrentAccounts, readAccountUsage } from '../../../shared/remote-chat/testing/concurrentAccounts';
+import { accountThreads, concurrentAccounts, managedAccountFixture,
+  readAccountUsage } from '../../../shared/remote-chat/testing/concurrentAccounts';
 import { initialSettings, settingsCardFixture } from '../../../shared/remote-chat/testing/settingsFixture';
 import { setInterfaceLanguage } from '../../../shared/localization/interfaceLanguage';
 import { t } from '../../../shared/localization/browserClient';
@@ -40,8 +41,12 @@ function Harness() {
   const [selection, setSelection] = useState(initialSettings);
   const [open, setOpen] = useState(!params.has('desktop') && !params.has('failure'));
   const [threadId, setThreadId] = useState(params.get('thread') ?? '');
-  const settings = threadId ? { ...fixture, threadId, readUsage: readAccountUsage,
-    connection: { ...fixture.connection, client: concurrentAccounts } } : fixture;
+  const managed = useMemo(() => threadId === 'antigravity' ? managedAccountFixture(model =>
+    setSelection(model ? { ...initialSettings, model: model.model, effort: model.defaultReasoningEffort }
+      : initialSettings)) : null, [threadId]);
+  const settings = threadId ? { ...fixture, threadId, readUsage: managed?.readUsage ?? readAccountUsage,
+    models: managed?.models ?? fixture.models,
+    connection: { ...fixture.connection, client: managed?.client ?? concurrentAccounts } } : fixture;
   const usage = useVisibleChatUsage(settings.readUsage, true, settings.threadId);
   return <ChatUsageContext.Provider value={usage}>
     <main style={{ minHeight: '100dvh', padding: 20, background: '#f4f4f4' }}>

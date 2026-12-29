@@ -1,25 +1,32 @@
-import { Select } from 'antd';
 import { Toast } from 'antd-mobile';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
+import { useAccountConnection } from '../../../../shared/accounts/useAccountConnection';
+import type { ConnectionEvents } from '../../../../shared/remote-chat/client/connection';
 import { useAntigravityAccounts } from '../../../../shared/accounts/useAntigravityAccounts';
+import { accountRouteRevision } from '../../../../shared/accounts/antigravityAccounts';
 import { useClaudeAccounts } from '../../../../shared/accounts/useClaudeAccounts';
 import type { OfficialAccountSource } from '../../../../shared/accounts/source';
 import { uiText } from '../../../../shared/localization/uiText';
 import { useAppDispatch } from '../hooks';
 import { accountDeviceSelected } from '../store';
-import { useChat } from '../chat/useChat';
+import { webChatConnection } from '../chat/webChatConnection';
 import type { AuthSession, RemoteDevice } from '../types';
 import { selectUsageDevice } from './remoteUsage';
+import { AccountComputer } from './AccountComputer';
 
 type DeviceSource = Exclude<OfficialAccountSource, 'codex'>;
 
 export function useDeviceAccounts(session: AuthSession, devices: RemoteDevice[], preferred: string | null) {
   const dispatch = useAppDispatch();
-  const deviceId = selectUsageDevice(devices, preferred)?.deviceId ?? '';
-  const { controller, state } = useChat(session, deviceId, false);
-  const ready = state.ready && Boolean(deviceId);
+  const device = selectUsageDevice(devices, preferred);
+  const deviceId = device?.deviceId ?? '';
+  const { baseUrl, email } = session;
+  const create = useCallback((events: ConnectionEvents) => webChatConnection({ baseUrl, email }, deviceId, events),
+    [baseUrl, email, deviceId]);
+  const { controller, ready, revision } = useAccountConnection(create, Boolean(deviceId));
   const claude = useClaudeAccounts(controller.claudeAccounts, ready);
-  const antigravity = useAntigravityAccounts(controller.antigravityAccounts, ready);
+  const route = accountRouteRevision(device, revision);
+  const antigravity = useAntigravityAccounts(controller.antigravityAccounts, ready, route);
   const [pending, setPending] = useState<{ controller: typeof controller; source: DeviceSource }>();
   const showClaude = claude.setDialog;
   const showAntigravity = antigravity.setDialog;
@@ -38,8 +45,7 @@ export function useDeviceAccounts(session: AuthSession, devices: RemoteDevice[],
     setPending({ controller, source });
   };
   const online = devices.filter(device => device.online);
-  const deviceSelector = online.length > 0 && <Select aria-label={uiText('client.officialAccounts.selectDevice')}
-    className="accounts-device-selector" value={deviceId} onChange={id => dispatch(accountDeviceSelected(id))}
-    options={online.map(device => ({ label: device.name, value: device.deviceId }))} />;
+  const deviceSelector = device && <AccountComputer device={device} online={online}
+    disabled={antigravity.busy || claude.busy} choose={id => dispatch(accountDeviceSelected(id))} />;
   return { claude, antigravity, deviceSelector, openLogin };
 }

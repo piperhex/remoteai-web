@@ -1,6 +1,7 @@
 import { uiText } from "../localization/uiText";
 import { Check, Server } from 'lucide-react';
 import { ProviderWebsiteIcon } from '../provider-market/ProviderWebsiteIcon';
+import { isAntigravityChoice } from '../remote-chat/guiAccounts';
 import { ProxyAccountDetails, type ProxyAccountDetailsProps } from './ProxyAccountDetails';
 import styles from './ProxyAccountPicker.module.less';
 
@@ -22,7 +23,8 @@ export function GuiAccountGroup({ choices, onSelect, disabled, concurrent }: {
       aria-pressed={choice.selected} disabled={disabled || choice.disabled}
       onClick={() => { if (!choice.selected) onSelect(choice); }}>
       <span className={`${styles.avatar} ${choice.kind !== 'account' ? styles.providerAvatar : ''}`}
-        role="img" aria-label={choice.kind !== 'account' ? uiText("client.app.thirdPartyProvider") : uiText("client.mobile.officialAccounts")}>
+        role="img" aria-label={choice.kind === 'account' || isAntigravityChoice(choice)
+          ? uiText("client.mobile.officialAccounts") : uiText("client.app.thirdPartyProvider")}>
         {choice.kind === 'provider' ? <ProviderWebsiteIcon url={choice.websiteUrl} size={18} />
         : choice.kind === 'aggregate' ? <Server size={16} aria-hidden="true" />
         : Array.from(choice.name.trim())[0]?.toUpperCase() || '?'}</span>

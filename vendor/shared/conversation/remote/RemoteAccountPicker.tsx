@@ -1,15 +1,16 @@
 import { message } from 'antd';
 import { useCliGui } from '../../cli-gui/context';
-import { guiAccountSelectionForEngine, isGuiAccountSelected } from '../../remote-chat/guiAccounts';
+import { guiAccountSelectionForEngine, isAntigravityChoice, isGuiAccountSelected } from '../../remote-chat/guiAccounts';
 import { uiText } from "../../localization/uiText";
 import { remoteErrorText } from "../../localization/errors";
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { RefreshCw, Settings } from 'lucide-react';
 import type { GuiAccountsClient, SelectableGuiAccount } from '../../remote-chat/guiAccounts';
 import { useGuiAccounts } from '../../remote-chat/client/useGuiAccounts';
+import { usePickerUsage } from '../../remote-chat/client/useChatAccount';
 import { DesktopUsageContext } from '../../chat/DesktopUsageContext';
 import { maskAccountEmail } from '../../accounts/privacy';
-import { antigravityDisplayName } from '../../accounts/antigravityAccounts';
+import { antigravityDisplayName, antigravityPickerLabel } from '../../accounts/antigravityAccounts';
 import { GuiAccountMenu } from '../GuiAccountMenu';
 import { GuiAccountList } from '../GuiAccountList';
 import { remoteAccountSummary } from './remoteAccountSummary';
@@ -40,7 +41,8 @@ function AccountPicker({ active, ready, computers, privacyMode, renderSettings, 
   const [notice, noticeContext] = message.useMessage();
   const [settingsOpen, setSettingsOpen] = useState(false);
   const trigger = useRef<HTMLButtonElement>(null);
-  const { concurrent, refresh } = useContext(DesktopUsageContext);
+  const status = usePickerUsage(accounts.snapshot?.selection);
+  const { concurrent, refresh } = status;
   const selection = concurrent?.selection ?? guiAccountSelectionForEngine(accounts.snapshot?.selection,
     accounts.snapshot?.choices ?? [], cli?.state.engine);
   const current = accounts.snapshot?.choices.find(choice => isGuiAccountSelected(choice, selection));
@@ -56,12 +58,13 @@ function AccountPicker({ active, ready, computers, privacyMode, renderSettings, 
       && choice.accountSource === 'claudeCode');
     if (await accounts.select({ kind, id, ...(cli ? { engine: cli.state.engine } : {}) })) {
       setOpen(false); trigger.current?.focus();
+      if (concurrent || isAntigravityChoice(accounts.snapshot?.selection)) refresh?.();
       if (claude) void notice.success({ content: uiText('client.officialAccounts.switched'),
         style: { maxWidth: 400, margin: '0 auto' } });
     }
   };
   const choices = accounts.snapshot?.choices.map((choice) => ({ ...choice,
-    name: antigravityDisplayName(choice.id, choice.name, privacyMode),
+    ...antigravityPickerLabel(choice, privacyMode),
     // Older computers only send a full description; render it once without adding empty quota fields.
     accountDetails: choice.kind === 'account' && choice.accountSource !== 'claudeCode' && choice.plan !== undefined
       && choice.primaryRemainingPercent !== undefined && choice.secondaryRemainingPercent !== undefined
@@ -86,12 +89,13 @@ function AccountPicker({ active, ready, computers, privacyMode, renderSettings, 
         disabled={!ready || accounts.loading || Boolean(accounts.saving)} onClick={accounts.refresh}>
         <RefreshCw size={17} />{uiText("client.workspaceActions.refreshAccounts")}</button>}
     </>} />;
-  return <><GuiAccountMenu active={active} open={open} trigger={trigger} name={name} computers={computers}
-    busy={Boolean(accounts.saving)} accounts={panel}
-    onOpenChange={(next) => { setOpen(next); if (next && ready) accounts.refresh(); }}
-    summary={remoteAccountSummary({ current, ready, running: accounts.snapshot?.running,
-      concurrent: Boolean(concurrent) })} />
+  return <DesktopUsageContext.Provider value={status}>
+    <GuiAccountMenu active={active} open={open} trigger={trigger} name={name} computers={computers}
+      busy={Boolean(accounts.saving)} accounts={panel}
+      onOpenChange={(next) => { setOpen(next); if (next && ready) accounts.refresh(); }}
+      summary={remoteAccountSummary({ current, ready, running: accounts.snapshot?.running,
+        concurrent: Boolean(concurrent) })} />
     {noticeContext}
     {settingsOpen && active && renderSettings?.(() => { setSettingsOpen(false); refresh?.(); trigger.current?.focus(); })}
-  </>;
+  </DesktopUsageContext.Provider>;
 }

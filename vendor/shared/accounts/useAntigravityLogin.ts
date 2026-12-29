@@ -1,12 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
+import { uiText } from '../localization/uiText';
 import { antigravityError, type AntigravityLogin, type AntigravityTransport } from './antigravityAccounts';
+import type { AntigravityManagement } from './useAntigravityAccounts';
 
 export function useAntigravityLogin(transport: AntigravityTransport, accountId: string | undefined, onSaved: () => void) {
   const [login, setLogin] = useState<AntigravityLogin>();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const generation = useRef(0);
-  const current = useRef<string>();
+  const current = useRef<string | undefined>(undefined);
   const pending = useRef(false);
   useEffect(() => () => {
     generation.current++;
@@ -43,4 +45,29 @@ export function useAntigravityLogin(transport: AntigravityTransport, accountId: 
     finally { pending.current = false; if (expected === generation.current) setBusy(false); }
   };
   return { login, busy, error, start, submit };
+}
+
+/** Phone sheets must keep the callback tied to the account on the original computer. */
+export function useAntigravityReauthorization(manager: AntigravityManagement, id: string,
+  openUrl: (url: string) => Promise<unknown>) {
+  const close = () => manager.setDialog(undefined);
+  const auth = useAntigravityLogin(manager.transport, id, () => { close(); manager.reload(); });
+  const [callback, setCallback] = useState('');
+  const [failed, setFailed] = useState(false);
+  const [showLink, setShowLink] = useState(false);
+  const url = auth.login?.authorizationUrl;
+  const open = async () => {
+    if (!url) return;
+    setFailed(false);
+    try {
+      if (new URL(url).origin !== 'https://accounts.google.com') { setFailed(true); return; }
+      await openUrl(url);
+    } catch { setFailed(true); setShowLink(true); }
+  };
+  const start = () => { setFailed(false); setShowLink(false); setCallback(''); void auth.start(); };
+  return {
+    url, callback, setCallback, open, showLink, toggleLink: () => setShowLink(value => !value),
+    start, close, busy: auth.busy, submit: () => auth.submit(callback),
+    error: auth.error || (failed ? uiText('client.officialAccounts.openBrowserFailed') : ''),
+  };
 }

@@ -236,6 +236,39 @@ test('mobile quota help works offline in the selected language', async ({ page }
   }
 });
 
+for (const dark of [false, true]) {
+  test(`mobile Antigravity manual selection ${dark ? 'dark enlarged' : 'default'}`, async ({ page }, info) => {
+    test.skip(info.project.name !== 'mobile', 'Phone settings');
+    await page.emulateMedia({ colorScheme: dark ? 'dark' : 'light' });
+    await page.goto('e2e/chat-settings-harness.html?thread=antigravity', {
+      waitUntil: 'domcontentloaded', timeout: 120_000,
+    });
+    if (dark) await page.evaluate(() => document.documentElement.style.setProperty('--app-font-scale', '1.3'));
+    const account = page.locator('.chat-settings-mobile .chat-account-identity');
+    await expect(account).toContainText('alex@example.com');
+    await account.click();
+    const login = page.getByRole('button', { name: /Antigravity · user@example.test/ });
+    await expect(login).toBeEnabled();
+    await expect(login).toHaveAttribute('aria-pressed', 'false');
+    await expect(page.locator('.chat-account-choices button[aria-pressed=true]:disabled')).toHaveCount(3);
+    await page.screenshot({ path: info.outputPath('mobile-antigravity-choices.png'), animations: 'disabled' });
+    await login.click();
+    await expect(account).toContainText('Antigravity');
+    await expect(account.locator('.chat-account-auto')).toHaveCount(0);
+    const slider = page.getByRole('radiogroup', { name: '推理强度' });
+    await expect(slider.getByRole('radio')).toHaveText(['低', '中', '高']);
+    await touchDrag(page, slider.getByRole('radio', { name: '高', exact: true }),
+      slider.getByRole('radio', { name: '中', exact: true }));
+    await expect(slider.getByRole('radio', { name: '中', exact: true })).toBeChecked();
+    await page.screenshot({ path: info.outputPath('mobile-antigravity-slider.png'), animations: 'disabled' });
+    await account.click();
+    await expect(login).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('.chat-account-choices button[aria-pressed=true]')).toHaveCount(1);
+    await login.scrollIntoViewIfNeeded();
+    await page.screenshot({ path: info.outputPath('mobile-antigravity-selected.png'), animations: 'disabled' });
+  });
+}
+
 test('mobile accounts and quota follow the selected conversation', async ({ page }, info) => {
   test.skip(info.project.name !== 'mobile', 'Phone settings');
   await page.goto('e2e/chat-settings-harness.html?thread=alex', { waitUntil: 'domcontentloaded', timeout: 60_000 });

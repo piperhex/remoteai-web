@@ -1,7 +1,7 @@
 import { uiText } from "../localization/uiText";
 import { useContext, useState, type ReactNode } from 'react';
 import { DesktopUsageContext } from '../chat/DesktopUsageContext';
-import { concurrentAccountFilter } from '../remote-chat/guiAccounts';
+import { concurrentAccountFilter, isAntigravityChoice } from '../remote-chat/guiAccounts';
 import { Input, Spin } from 'antd';
 import { Search } from 'lucide-react';
 import { GuiAccountGroup, type GuiAccountChoice } from './GuiAccountGroup';
@@ -18,12 +18,13 @@ interface Props {
 export function GuiAccountList(props: Props) {
   const [query, setQuery] = useState('');
   const { concurrent, usage } = useContext(DesktopUsageContext);
-  const pool = concurrent ? props.choices.filter(choice => !choice.disabled).filter(concurrentAccountFilter(concurrent)).map(choice => ({
-    ...choice, selected: true,
-    accountDetails: choice.selected && choice.accountDetails && usage
-      ? { ...choice.accountDetails, primaryRemainingPercent: usage.primaryRemainingPercent }
-      : choice.accountDetails,
-  })) : props.choices;
+  const pool = concurrent ? props.choices.filter(choice => !choice.disabled)
+    .filter(concurrentAccountFilter(concurrent)).map(choice => ({
+      ...choice, selected: !isAntigravityChoice(choice),
+      accountDetails: choice.selected && choice.accountDetails && usage
+        ? { ...choice.accountDetails, primaryRemainingPercent: usage.primaryRemainingPercent }
+        : choice.accountDetails,
+    })) : props.choices;
   const choices = pool.filter((choice) => `${choice.name} ${choice.detail} ${choice.searchDetail ?? ''}`
     .toLowerCase().includes(query.trim().toLowerCase()));
   return <>

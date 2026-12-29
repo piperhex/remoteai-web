@@ -1,0 +1,51 @@
+@import (reference) '../../../../shared/chat/threadScrollbar.less';
+
+button.accounts-device-selector {
+  display: flex; align-items: center; justify-content: space-between; gap: 5px;
+  min-height: 36px; padding: 0 9px; border-radius: 9px; border: 1px solid var(--app-border, #e4eeeb);
+  color: var(--app-ink, #101125); background: var(--app-surface, #fff); font-size: 14px;
+  span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  svg { flex-shrink: 0; color: var(--app-muted, #7b819e); }
+}
+
+.account-phone-sheet.mobile-popup {
+  padding: 0; color: var(--app-ink, #101125);
+  .sheet-header { gap: 8px; padding: 0 16px 12px; border: 0; }
+  .sheet-close { width: 34px; height: 34px; border-radius: 50%; flex-shrink: 0; }
+  h2 { font-size: 20px; font-weight: 800; letter-spacing: normal; text-wrap: balance; overflow-wrap: anywhere; }
+  &.account-menu-sheet h2 { font-size: 18px; font-weight: 700; }
+  .adaptive-sheet-content {
+    .thread-scrollbar(var(--app-muted, #7b819e));
+    padding: 0 0 10px;
+  }
+  [role=option] {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    width: 100%; padding: 10px 20px; text-align: left; font-size: 14px; line-height: 1.45;
+    overflow-wrap: anywhere; color: inherit; border: 0; background: transparent;
+    svg { color: var(--app-accent, #009f70); flex-shrink: 0; }
+  }
+  .account-sheet-actions {
+    display: grid; gap: 8px; padding: 0 20px;
+    button {
+      min-height: 48px; padding: 10px 14px; border-radius: 14px; border: 0; font-weight: 800;
+      font-size: 15px; line-height: 1.47; color: inherit; background: var(--app-canvas, #eef3f0);
+      &.danger { background: #c84f47; color: white; }
+      &.primary { background: #0b8065; color: white; }
+      &:disabled { opacity: 0.55; }
+    }
+  }
+  .account-sheet-form {
+    display: grid; gap: 10px; padding: 0 20px; font-size: 15px; line-height: 1.4;
+    overflow-wrap: anywhere;
+    > button { background: transparent; padding: 0; border: 0; text-align: left; }
+    .account-authorization-link { user-select: text; }
+    .link { font: inherit; font-weight: 600; color: var(--app-accent, #009f70); }
+    .muted { font-size: 14px; color: var(--app-muted, #7b819e); }
+    [role=alert] { color: var(--app-danger, #c84f47); }
+    textarea {
+      width: 100%; min-height: 84px; padding: 8px; border: 1px solid var(--app-border, #e4eeeb);
+      border-radius: 8px; font: inherit; background: transparent; color: inherit;
+    }
+    .account-sheet-actions { grid-auto-flow: column; grid-auto-columns: minmax(0,1fr); padding: 6px 0 0; }
+  }
+}

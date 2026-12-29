@@ -1,5 +1,5 @@
 import { uiText } from "../../localization/uiText";
-import type { GuiAccountChoice } from '../../remote-chat/guiAccounts';
+import { isAntigravityChoice, type GuiAccountChoice } from '../../remote-chat/guiAccounts';
 import type { AccountSummary } from '../GuiAccountSummary';
 
 export function remoteAccountSummary({ current, ready, running, concurrent }: {
@@ -9,6 +9,7 @@ export function remoteAccountSummary({ current, ready, running, concurrent }: {
   if (!ready) return { plan, detail: uiText('client.workspaceActions.waitingToConnectToTheComputer') };
   if (running === false) return { plan, detail: uiText('client.workspaceActions.proxyNotStarted') };
   if (concurrent && !current) return { remainingPercent: undefined };
+  if (isAntigravityChoice(current)) return { detail: uiText('client.mobile.officialAccounts') };
   if (current?.accountSource === 'claudeCode') return { plan, detail: 'Claude Code' };
   if (current?.kind === 'account' && current.primaryRemainingPercent !== undefined) {
     return { plan, remainingPercent: current.primaryRemainingPercent };
