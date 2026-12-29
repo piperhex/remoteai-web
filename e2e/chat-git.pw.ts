@@ -77,6 +77,32 @@ test('mobile long presses open file, folder and commit actions without opening d
   await expect(drawer.locator('.git-commit-file')).toHaveCount(0);
 });
 
+test('AI drafts all changes without checking or submitting files', async ({ page, request, isMobile }, info) => {
+  await request.post(`${fixtureUrl}/test/reset`);
+  await login(page); await connect(page); await openChatList(page);
+  await page.getByRole('button', { name: '移动端聊天体验', exact: true }).click();
+  await openChatTool(page, 'Git');
+  const generate = page.getByRole('button', { name: 'AI 生成', exact: true });
+  const message = page.getByRole('textbox', { name: '提交说明', exact: true });
+  await expect(generate).toBeEnabled();
+  await screenshot(page, info, 'git-ai-ready', 'initial');
+  if (isMobile) await generate.tap();
+  else await generate.click();
+  await expect(message).toHaveValue(/src\/app\.ts.*README\.md/);
+  await expect(message).toBeEditable();
+  await expect(page.locator('.git-change-tree input:checked')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: '提交 0 个文件', exact: true })).toBeDisabled();
+  await expect(page.getByRole('button', { name: '提交并推送', exact: true })).toBeDisabled();
+  await screenshot(page, info, 'git-ai-filled', 'initial');
+  const operations = (await state(request)).operations;
+  const drafts = operations.filter(op => op.operation === 'guiGitGenerateMessage');
+  expect(drafts).toHaveLength(1);
+  expect(drafts[0].files).toHaveLength(6);
+  expect(operations.some(op => op.operation === 'guiGitCommit' || op.operation === 'guiGitAction')).toBe(false);
+  await message.fill('edited');
+  await expect(generate).toBeDisabled();
+});
+
 test('AI commit settings sync across remote viewers and generate only selected files', async ({ page, browser, request }) => {
   await request.post(`${fixtureUrl}/test/reset`);
   const otherContext = await browser.newContext({ viewport: { width: 1280, height: 900 }, locale: 'zh-CN' });
@@ -323,12 +349,13 @@ test('tools open Git changes, commit only checked files and draw merge history',
   expect((await drawer.locator('.git-menu').boundingBox())!.width).toBeLessThanOrEqual(400);
   await screenshot(page, info, 'git-update');
   await drawer.getByRole('button', { name: '执行 更新项目', exact: true }).click();
-  await expect(drawer.getByRole('status')).toHaveText('更新完成，本地修改已保留。');
+  // Wait for the in-progress status to disappear as well as the final notice to appear.
+  await expect(drawer.getByRole('status')).toHaveText(['更新完成，本地修改已保留。']);
   await drawer.getByRole('button', { name: '拉取 Pull', exact: true }).click();
   await expect(drawer.getByLabel('整合方式', { exact: true })).toHaveCount(1);
   await drawer.getByLabel('整合方式', { exact: true }).selectOption('rebase');
   await drawer.getByRole('button', { name: '执行 拉取 Pull', exact: true }).click();
-  await expect(drawer.getByRole('status')).toHaveText('更新完成，本地修改已保留。');
+  await expect(drawer.getByRole('status')).toHaveText(['更新完成，本地修改已保留。']);
   await drawer.getByRole('button', { name: '推送 Push', exact: true }).click();
   await drawer.getByRole('button', { name: '执行 推送 Push', exact: true }).click();
   await expect(drawer.getByRole('status')).toHaveText('推送完成');
