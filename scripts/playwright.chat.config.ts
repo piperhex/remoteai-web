@@ -22,7 +22,7 @@ export default defineConfig({
     '**/mailbox-switch.pw.ts', '**/mailbox-push.pw.ts',
     '**/mailbox-reader.pw.ts', '**/mailbox-compose-scroll.pw.ts',
     '**/thread-actions.pw.ts', '**/project-menus.pw.ts', '**/chat-markdown.pw.ts', '**/chat-git.pw.ts',
-    '**/task-review.pw.ts',
+    '**/chat-git-details.pw.ts', '**/task-review.pw.ts',
     '**/port-manager.pw.ts',
     '**/connection-health.pw.ts', '**/connection-info.pw.ts', '**/request-errors.pw.ts',
     '**/text-selection.pw.ts', '**/download-actions.pw.ts',
