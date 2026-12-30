@@ -1,5 +1,6 @@
 import { displayText } from '../../localization/browserClient';
-import { LoaderCircle, MoreHorizontal } from 'lucide-react';
+import { MoreHorizontal } from 'lucide-react';
+import { RunningIndicator } from '../../conversation/ThreadStatus';
 import { threadPresentation } from '../sidebar';
 import type { ChatState, Thread } from './types';
 import { useThreadLongPress } from '../../chat/useThreadLongPress';
@@ -27,7 +28,7 @@ export function ChatThreadRow({ thread, state, select, actions, onFork, onOpenPr
       disabled={disabled || cli?.state.busy} onClick={() => { cli?.controller.showCodex(); select(); }}>
       <span className="chat-grow chat-ellipsis">{view.title}</span>
       <span className="chat-thread-status">{view.running
-        ? <LoaderCircle size={14} className="chat-spinner" aria-label={t("client.chat.replying")} />
+        ? <RunningIndicator mobile={!desktop} />
         : view.unread && <span className="chat-unread-dot" aria-label={t("client.chat.unreadReply")} />}</span>
     </button>
     {!desktop && <button type="button" className="chat-thread-more" aria-label={t("client.threadActions.manageChat", { name: view.title })}

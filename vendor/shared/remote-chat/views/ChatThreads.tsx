@@ -130,7 +130,8 @@ function ChatThreadsContent({ state, controller, newChat, onClose, openSearch, p
           <div>
           {group.data.map(thread => {
             const session = sidebar.session(thread);
-            if (session) return <CliThreadRow key={thread.id} session={session} web onSelect={onClose} />;
+            if (session) return <CliThreadRow key={thread.id} session={session} web mobile={!desktop}
+              onSelect={onClose} />;
             const { cwd } = threadPresentation(thread, state.sidebar);
             return <ChatThreadRow key={thread.id} thread={thread} state={state}
             select={() => { void controller.select(thread); onClose(); }} actions={actions}

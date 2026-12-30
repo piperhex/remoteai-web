@@ -1,7 +1,9 @@
 import { captureVirtualScroll, type VirtualScrollAnchor } from './virtualScroll';
 
 const OVERSCAN_PX = 400;
-type Listener = (visible: boolean, anchor: VirtualScrollAnchor | null) => void;
+// The workspace drawer is non-modal. Dialogs inside it still protect their originating row.
+const BLOCKING_DIALOG = 'dialog[open], [role="dialog"]:not(aside[data-details-panel]), [aria-modal="true"]';
+type Listener = (visible: boolean, anchor: VirtualScrollAnchor | null, dialogOpen: boolean) => void;
 const observers = new Map<Element | null, {
   observer: IntersectionObserver; listeners: Map<Element, Listener>;
 }>();
@@ -24,7 +26,9 @@ export function observeViewport(element: Element, listener: Listener) {
     // Observe through all clipping ancestors: a tool pane can itself be outside the conversation viewport.
     const observer = new IntersectionObserver(entries => {
       const anchor = captureVirtualScroll(root);
-      for (const entry of entries) listeners.get(entry.target)?.(entry.isIntersecting, anchor);
+      // A history page can move dozens of rows offscreen together. Scan the document once per batch.
+      const dialogOpen = entries.some(entry => !entry.isIntersecting) && Boolean(document.querySelector(BLOCKING_DIALOG));
+      for (const entry of entries) listeners.get(entry.target)?.(entry.isIntersecting, anchor, dialogOpen);
     }, { rootMargin: `${OVERSCAN_PX}px 0px` });
     group = { observer, listeners };
     observers.set(root, group);

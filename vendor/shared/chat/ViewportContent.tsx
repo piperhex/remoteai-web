@@ -8,12 +8,15 @@ const MESSAGE_ESTIMATE = 96;
 const IMAGE_ESTIMATE = { height: 180, width: 320 };
 
 function isInteracting(node: HTMLElement) {
+  if (node.contains(document.activeElement)
+    || node.querySelector('textarea, input, [contenteditable="true"], details[open], [aria-expanded="true"]')) return true;
   const selection = window.getSelection();
-  return node.contains(document.activeElement)
-    || Boolean(node.querySelector('textarea, input, [contenteditable="true"], details[open], [aria-expanded="true"]'))
-    || Boolean(document.querySelector('dialog[open], [role="dialog"], [aria-modal="true"]'))
-    || Boolean(selection && !selection.isCollapsed
-      && (node.contains(selection.anchorNode) || node.contains(selection.focusNode)));
+  if (!selection || selection.isCollapsed) return false;
+  // Anchors alone miss whole messages between the endpoints of a drag selection.
+  for (let i = 0; i < selection.rangeCount; i++) {
+    if (selection.getRangeAt(i).intersectsNode(node)) return true;
+  }
+  return false;
 }
 
 /** Keep lightweight measured slots while releasing offscreen rich content and decoded images. */
@@ -31,8 +34,8 @@ export function ViewportContent({ children, image = false, fixedImage = false, e
   useLayoutEffect(() => {
     if (!enabled || !supported || !node.current) return;
     const element = node.current;
-    return observeViewport(element, (next, snapshot) => {
-      if (!next && isInteracting(element)) return;
+    return observeViewport(element, (next, snapshot, dialogOpen) => {
+      if (!next && (dialogOpen || isInteracting(element))) return;
       settling.current = null;
       anchor.current = fixedImage ? null : snapshot;
       setVisible(next);

@@ -7,8 +7,8 @@ import type { CliSession } from './types';
 import { Archive } from 'lucide-react';
 import { ThreadContextMenu } from '../chat/ThreadContextMenu';
 
-export function CliThreadRow({ session, onSelect, web = false }: {
-  session: CliSession; onSelect: () => void; web?: boolean;
+export function CliThreadRow({ session, onSelect, web = false, mobile = false }: {
+  session: CliSession; onSelect: () => void; web?: boolean; mobile?: boolean;
 }) {
   const cli = useCliGui();
   if (!cli) return null;
@@ -24,7 +24,7 @@ export function CliThreadRow({ session, onSelect, web = false }: {
       aria-label={title} aria-current={selected ? 'page' : undefined}
       onClick={() => { cli.controller.open(session); onSelect(); }}>
       <span className={web ? 'chat-grow chat-ellipsis' : styles.threadTitle}>{title}</span>
-      <ThreadStatus running={session.status === 'running'}
+      <ThreadStatus running={session.status === 'running'} mobile={mobile}
         needsInput={(session.permissionCount ?? session.permissions.length) > 0} unread={false} />
     </button>
   </div></ThreadContextMenu>;

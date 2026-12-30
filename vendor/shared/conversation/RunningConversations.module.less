@@ -51,6 +51,3 @@
 .title, .project { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .details { display: flex; align-items: baseline; justify-content: space-between; gap: 8px;
   color: var(--muted); font-size: var(--running-detail-size); }
-.spinner { animation: running-spin 1.2s linear infinite; }
-@keyframes running-spin { to { transform: rotate(360deg); } }
-@media (prefers-reduced-motion: reduce) { .spinner { animation: none; } }

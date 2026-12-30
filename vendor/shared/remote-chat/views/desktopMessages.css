@@ -80,7 +80,7 @@
     :is(.chat-desktop-work button, .chat-turn-duration, .chat-activity:not(.is-running), .chat-processing-status) {
     color: color-mix(in srgb, var(--chat-ink) 45%, var(--chat-muted));
   }
-  .chat-message-region .chat-processing-status .chat-spinner { color: inherit; }
+  .chat-message-region .chat-processing-status .chat-spinner { display: none; }
   /* Match local turns: 10px between response parts, 6px below the header and 8px between work rows. */
   .chat-message-region .chat-message-content > [data-response-continuation] { margin-top: -8px; }
   .chat-message-region .chat-entry-work

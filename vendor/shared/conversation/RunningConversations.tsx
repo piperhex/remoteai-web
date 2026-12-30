@@ -1,7 +1,8 @@
 import { useId, useState, type CSSProperties } from 'react';
 import { theme, Tooltip } from 'antd';
 import { resources as desktopText } from '@remoteai/i18n/desktop';
-import { ChevronUp, CircleAlert, ListVideo, LoaderCircle } from 'lucide-react';
+import { ChevronUp, CircleAlert, ListVideo } from 'lucide-react';
+import { RunningIndicator } from './ThreadStatus';
 import { useCliGui } from '../cli-gui/context';
 import { useGuiLanguage } from '../localization/useGuiLanguage';
 import { uiText } from '../localization/uiText';
@@ -96,7 +97,7 @@ function RunningConversationRow({ entry, selected, speed, disabled, onSelect }: 
     onClick={onSelect}>
     {entry.needsInput ? <CircleAlert className={styles.attention}
       aria-label={uiText('client.shared.waitingForYourInput')} />
-      : <LoaderCircle className={styles.spinner} aria-label={uiText('client.chat.replying')} />}
+      : <RunningIndicator />}
     <Tooltip title={title} placement="left" styles={{ root: { maxWidth: 400 } }}>
       <span className={styles.text}><span className={styles.title}>{title}</span>
         {(project || speed !== null) && <span className={styles.details}>
