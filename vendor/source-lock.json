@@ -1,13 +1,13 @@
 {
   "repository": "https://github.com/piperhex/remoteai",
-  "revision": "b9314c8d3f9d9e5175e09e35cef557c771e382e0",
+  "revision": "575f7d86a539bfbfbc0eb694c8882983783ed877",
   "sharedSource": {
     "repository": "https://github.com/piperhex/remoteai-shared",
-    "revision": "197c12d62aad44d84ee1c454410800711dad36af"
+    "revision": "14f7c8ec2c114f4909cc83fb98efe52dba5978c8"
   },
   "nativeSource": {
     "repository": "https://github.com/piperhex/remoteai-native.git",
-    "revision": "9750beb1b7b73c9dfbb441a35a225c471ac69968"
+    "revision": "f24dad5aa462ecf1d1da85116037ef737536dbc4"
   },
   "i18n": "https://github.com/piperhex/remoteai-i18n/releases/download/i18n-v0.1.202/remoteai-i18n-0.1.202.tgz",
   "workbookEditor": {
@@ -60,7 +60,7 @@
     "apps/desktop/e2e/mobile-fixture.mjs": "009e9633f46beb3e82292a687c7730eefa227c98bbddcf0e0afcc8aa7a5ef400",
     "apps/desktop/src-tauri/icons/32x32.png": "f1ef425afd70853a3f0b4abd58163ef5614d707d7e5e210f27e7077b352c02b0",
     "apps/desktop/src-tauri/icons/128x128.png": "7bddfd1a2388c61fc938654c7693453b737b609fe3646e6af34ee9c3cef1e132",
-    "apps/desktop/src-tauri/tauri.conf.json": "7ce85a93376608f4a7d2c4e662b7b466985ef0aa54c09276e81415277813fceb",
+    "apps/desktop/src-tauri/tauri.conf.json": "293ffe2a592276b103391ffc9dc797067acea5e28fad3a47e62f64b2f0a56e5b",
     "shared/localization/testLocale.ts": "6ca4daa3a6a5d9442013a8b5861803edfafebf20d2bd875d6a2608158dc53e35",
     "apps/desktop/e2e/browser-chrome-checks.ts": "fa6e849fb44f9d95d53f0e970260170e36078382c2a0efb6f749e08e02d94452",
     "apps/desktop/e2e/browser-loading-checks.ts": "5f4de7daccff9a8ba701c9fc451b67a078c780e8beb6dd9f1cec909efe3fa759",
@@ -106,7 +106,7 @@
     "shared/localization/browserClient.ts": "edfe67ee326418d475637a69159122443242e41d681a6b79b67cd023ef45d126",
     "apps/desktop/e2e/thread-sidebar-resize.ts": "912e096eb56048600b27370c48463b70f95b1218955668c84b17e79b71bc21c2",
     "apps/desktop/e2e/chat-surface-theme-harness.tsx": "1492977be278a43fd2568ba3e75e189d08a84e712e1102a75fa9b37e37727c6f",
-    "apps/desktop/e2e/chat-surface-theme-checks.ts": "6b4c34e86bc44f3f7d1cbc9b8d2e8451e683c17ebafae3353e5b82ca241c8e8f",
+    "apps/desktop/e2e/chat-surface-theme-checks.ts": "1c480584724f277dce83efa67c22b440181f47eb9ce2b252ced78838575acf40",
     "apps/desktop/e2e/model-availability-checks.ts": "956bfd145bb507265082a29d2c4340bea988b07436b258241d9d8a4ecb2a0414",
     "apps/desktop/e2e/project-reference-harness.tsx": "f5f16dc5413cdd2f6dfbcbb68c485c725237d7420846f1862840b8526a96cd69",
     "shared/remote-chat/views/ChatComposer.tsx": "25554dba2efaea78bbe8ba9a7e6a7917faaa7df1a9f2a966bb21e452d75fb3fa",
@@ -429,7 +429,7 @@
     "shared/remote-chat/connectionErrors.ts": "12ee1f62db1b2646d9b4f969baf1fe4fd861ac6f32f5a8069142e17003611393",
     "apps/desktop/src/utils/themeMode.ts": "8166e318faee1c1046c4db7bf7ca9ff8f60e0e2f93231e6cc1875d8bd85e9400",
     "apps/desktop/e2e/chat-surface-theme-fixture.ts": "d8b6ebf28fbc59d7ba19b309382298651446e5eb181560ad185502b1342fe1f0",
-    "apps/desktop/e2e/chat-surface-theme-composer.tsx": "65ca4f959a86bfc799401c39de34b92f1ebbe7480209306f88b0b810a9165318",
+    "apps/desktop/e2e/chat-surface-theme-composer.tsx": "fa75db7368fe3dbdb557cc52b56f3fb5416bf306375f443f0c515b62acd05a92",
     "apps/desktop/e2e/chat-surface-theme-harness.css": "f4ffdcbd4aa473b09fde70f2df1ef36049ed0f39dac7c5c60f68f684e7c22d23",
     "shared/chat/ChatFileReferences.tsx": "11c0697f551233c21fcfc34b143a8c2c5ebbe17bdfc168e87ab8f04acb8269e0",
     "apps/desktop/src/pages/codexGui/Composer.tsx": "2dcbcafec79c7a917c19aa4baf93e3cad5eefa26c0522ba06558af8c8d793fde",
@@ -451,10 +451,10 @@
     "shared/remote-chat/views/pickChatImages.ts": "f5c05a9f72d87ce3f7b2b7b0ed749a6cf665e4bfbc029f46a4233bc87cc0a936",
     "shared/remote-chat/views/ComposerAttachments.tsx": "6fde46720975a3c405ffba90e40cfe15a88f20c239b531664e90d50966c63a42",
     "shared/remote-chat/views/ChatQueue.tsx": "ecfcde7c51faa489f3b24a98384e10ad4023262e5990bee23db858d2c790094c",
-    "shared/remote-chat/views/ComposerMenus.tsx": "f0ea0054277ec2240eb77364818b3e33e85503be0d8f9b5d0706d8c63b109a3b",
+    "shared/remote-chat/views/ComposerMenus.tsx": "fb37dd86ff8b06c93faf9dc99a2f0c61a2a6cc617512aafdc25e336d6f82d639",
     "shared/remote-chat/views/ComposerProjectFiles.tsx": "5b8855e70a27a7182b4ae91a8d29bdea019a1d8f5dd62f27621757199b895849",
-    "shared/remote-chat/views/ComposerConversationMenu.tsx": "5652999f87b918bb5a3e3c2f0657c2bdcc590c327ec80a86daae19bb662cae27",
-    "shared/remote-chat/views/ComposerFileMenu.tsx": "e9dd8b72eaf61c131f1600d69e3fd947613e1d1c80edf1a2c02424ca10583053",
+    "shared/remote-chat/views/ComposerConversationMenu.tsx": "2feb0aa725869ebd20dee7601ef08a9032de85d89842c2a23da908d7d5e2f758",
+    "shared/remote-chat/views/ComposerFileMenu.tsx": "c430243779beac43a592d413001f55ead5bfa8cea7202745e8a65083f0c64afa",
     "shared/remote-chat/views/ComposerSshMenu.tsx": "1ef8f072fc0ad133afc2353c154bba278dceaca07a382c7e2e92045001e92d34",
     "shared/remote-chat/views/useComposerState.ts": "c1efb3889e517113ebdfa01927a53dd5dde6b60c23e306ae3acc0a1c196778b4",
     "shared/chat/nextPromptSuggestion.ts": "ee1c040d3b9b2d3adc52e348a396153085232ffbb0154ecd713fd2aec1fb8146",
@@ -1514,9 +1514,9 @@
     "apps/desktop/src/pages/codexGui/useComposerSkills.ts": "6220ae8788528e958c0cb3fcc879a828fce783c30556c4bd066b5d45d0187338",
     "apps/desktop/src/pages/codexGui/useComposerCoze.ts": "66d74bc372cb4674eb93817858d20fd882b1b006b5a617bbcf9e8a49948df143",
     "apps/desktop/src/pages/codexGui/useComposerFileOptions.ts": "1fe548e977f42525c5f556ac1d28ca24bf645a6d58c573c0c1fdf2a0337a31b5",
-    "apps/desktop/src/pages/codexGui/SkillMenu.tsx": "9083d1cf92876d80259d59015c2790f89b511330e8e1ce12d9b22874eab8677d",
+    "apps/desktop/src/pages/codexGui/SkillMenu.tsx": "4665036f5dcecca924f2eded73eb3af19f182e73ec2c5e4573155e3436c74a10",
     "apps/desktop/src/pages/codexGui/useSuggestionInput.ts": "fa48de987ab3e4bf604ff502e413897459a7e3bebfdb7028b84e08487cb3e791",
-    "apps/desktop/src/pages/codexGui/SkillInput.module.less": "01baa056b3edfbb38f2bbc2f62f93ada563703f0d206c321f9e88ba9d62e62d0",
+    "apps/desktop/src/pages/codexGui/SkillInput.module.less": "d4159ba8ec0529e269ad280f022d80f2b74609a62d3f0d6b3776dab163445cf2",
     "apps/desktop/src/pages/codexGui/ComposerPluginIcon.tsx": "b3cd88405e714421340b1bfda38706a381b41e6f68c495b6d8ff0c67fb19c1f7",
     "apps/desktop/src/pages/codexGui/useComposerPlugins.ts": "6551e8c4e2250eccc257168e553f76b3132744b721132f4f2002c39b68a8bf6f",
     "apps/desktop/src/pages/codexGui/ComposerSkillSection.tsx": "1c5941d688666586035e4ffed1596be8e2c66146ee1b639c3d98aa4cce9430bb",
@@ -1975,7 +1975,7 @@
     "apps/desktop/e2e/workspace-add-tab-checks.ts": "1bc3abcff0a15b93037f51be70b15792052349ced763edcba83efa06368af2f0",
     "shared/conversation/useWorkspaceTabActions.tsx": "dc01f0f0e925ed5180a118a5a37299e2ded4e84d4535908e7dff9662ea09b6e3",
     "shared/chat/WorkspaceDrawerMenu.tsx": "ba74a8e38758cd8f4b34292cd9a9cde6936b364e4bbcae7576ad8b1111eac475",
-    "apps/desktop/e2e/git-update.tsx": "f11d733a3b88149930e46168e648b1194f2fc8bef1c7972ece6c5a2696c297d4",
+    "apps/desktop/e2e/git-update.tsx": "f3c5420a76aa245d50842dda745f5c3bad24f79a69411fb0bb7a69dda831f05e",
     "apps/desktop/e2e/git-update-checks.ts": "8ec27941af26dd3d2bbe8b0e177eb1f0bb325f3df3f205eebd4476461e7f46fd",
     "shared/remote-chat/useGitSync.ts": "9c099508a0f6dbd52f9021e6b13fa187048e0481eff42550d7a154eb8238a51d",
     "shared/git/views/GitUpdateStatus.tsx": "5af51f3c789573cf045cb4c87d8acf6286e22ca128a53faf119429f874b2027d",
@@ -2706,7 +2706,7 @@
     "shared/remote-chat/testing/handshake.ts": "cc5cb2282b0f630cf6ffec222bb34dbcfa23b2404bc2cb6dde653236a7c3f973",
     "shared/remote-chat/testing/history.ts": "dba4104049eaf2ff4287006b58e1463666b910da528ce765a78014c69a659875",
     "shared/chat/projectPaths.ts": "918126b2ebfb8f46f0e55179a7a6c3bdada2ef78fb2a6a7e633d210c691da2aa",
-    "shared/remote-chat/views/composerComputerMenu.less": "3311ed9c5284e5c873dd03bacfe3339a384c5831ccaa790d36a6dfe8d497afc6",
+    "shared/remote-chat/views/composerComputerMenu.less": "e4dd915effc02a03d28d1e2cdbabe5619a82c0c3d555b90b3df1998b0feec414",
     "shared/remote-chat/useDeviceMenu.ts": "776e61773a0992af77f1236472aa4c0e6a26ee26b777a3a5356ae0ab0fbe8ed4",
     "shared/conversation/phoneThreads.ts": "1b170e104620eb39390201ab7e14ea5b6b952bf8540f412ba0acbc2088d60c29",
     "shared/conversation/GuiDeviceOptions.tsx": "805c748ea08f16ea002888cc15a30a4e6c3befb00611140ebf4c10b89994a711",
@@ -2943,7 +2943,6 @@
     "shared/conversation/sideChat/protocol.ts": "d0bc737d1c9334e525247334c6ba050aae53c2c93055e6a52c83f4b4bb60f937",
     "shared/conversation/sideChat/SideChatWorkspace.tsx": "b311cfe2b2ae5b75b97ee6d52741158c42773f868403d033ade6fa7ebdf6a2ee",
     "apps/desktop/e2e/workspace-side-chat-fixture.ts": "7723049ec5eadcbe30c8631450e079f1b394300d43d9a08af333916b6da24b23",
-    "shared/remote-chat/views/composerAddMenu.less": "9f9b44eebfb045090f643384e62214049bfe96d03fd914547f1f62a6df4632ee",
     "shared/conversation/sideChat/SideChatPanel.tsx": "cd72f2ee08e57682b24bd5a6afff1dcd61ddb5263d875140612cd286be63f841",
     "shared/conversation/sideChat/session.ts": "df78ee13f7dce817048483bee378d79b1ce3ef7164300f181da79025591a9d4e",
     "shared/conversation/sideChat/SideChatMessages.tsx": "e668aed8b0ae5ebddc817dbb1f01a8e37b3e49daffa86384437ac94d0ff260ed",
@@ -3085,6 +3084,8 @@
     "shared/webhooks/reference.ts": "782c46b71662e7cf5b0de9dc3acbc57b5ed92c0ba55391f2c7128a9595acc1aa",
     "shared/webhooks/useWebhookDraft.ts": "aa5f5c808f5cc3a9cffe8ad75a7d2905daeb4c4b5de63ed0bf38de8f0bb5ce5d",
     "shared/webhooks/InboxSelection.tsx": "76a3b4b11223f9090d079b8afc3a1a79a0d1ac066f86039ec2105cdbcdfc38e2",
-    "shared/webhooks/selection.module.less": "dc9d6dad4001617d0eaca6bb10843b25913c18d4f54f711dc9f2c1b334492ec3"
+    "shared/webhooks/selection.module.less": "dc9d6dad4001617d0eaca6bb10843b25913c18d4f54f711dc9f2c1b334492ec3",
+    "apps/desktop/e2e/git-fixture-client.ts": "d6d40d342c9dc287accfb5746a893da1fec6bcded32509b3e931e6567a63d22f",
+    "shared/remote-chat/views/composerMenus.less": "a5c65e3e985615c3f2a205efc8ff79bdf2f396bc77eff6158f2d45e7e7c8b95c"
   }
 }

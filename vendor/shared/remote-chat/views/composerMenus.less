@@ -1,0 +1,56 @@
+@import '../../chat/threadScrollbar.less';
+
+:root .chat-composer-popover:has(> .chat-command-menu, > .chat-add-menu) {
+  .thread-scrollbar(var(--chat-muted, var(--app-muted, #7b8981)));
+  > .chat-add-menu {
+    gap: 2px;
+    padding: 8px;
+    button { padding: 5px 10px; gap: 10px; cursor: pointer; font-size: inherit; }
+    svg { padding: 5px; flex-shrink: 0; }
+  }
+}
+
+@media (max-width: 860px) and (pointer: coarse) {
+  // Touch menus show a pressed row. Keep the keyboard highlight once arrow navigation begins.
+  :is(.chat-reference-menu, .chat-computer-menu):not([data-navigated])
+    .chat-menu-options > button[aria-current="true"]:not(:active) {
+    background: transparent;
+    box-shadow: none;
+  }
+
+  .chat-composer-popover:has(> .chat-reference-menu) {
+    --reference-surface: var(--app-surface, #fff);
+    --reference-pressed: var(--app-elevated, #f2f2f2);
+    max-height: min(316px, 45dvh);
+    border: 0;
+    border-radius: 26px;
+    padding-bottom: 10px;
+  }
+  .chat-composer-popover .chat-reference-menu {
+    header {
+      padding: 22px 22px 12px;
+      background: var(--reference-surface);
+      color: var(--chat-muted);
+      button { color: inherit; padding: 7px; margin: -7px; }
+      svg { width: 18px; height: 18px; }
+    }
+    strong { font-weight: 400; }
+    .chat-menu-options > button {
+      touch-action: manipulation;
+      padding-inline: 20px;
+      &:active:not(:disabled) { background: var(--reference-pressed); box-shadow: none; }
+    }
+    &:not([data-navigated]) .chat-menu-options > button,
+    .chat-menu-options > button:not([aria-current="true"]) {
+      color: var(--chat-ink);
+      small, svg { color: var(--chat-muted); }
+    }
+    &.chat-file-menu strong { display: block; line-height: 1.5; }
+    &.chat-conversation-menu {
+      header { font-size: 13px; }
+      .chat-menu-options > button { gap: 0; padding: 8px 22px; }
+      .chat-menu-options strong { font-size: 15px; }
+      .chat-menu-options small { padding-block: 2px; }
+    }
+  }
+}

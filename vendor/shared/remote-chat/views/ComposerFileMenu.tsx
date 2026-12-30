@@ -6,6 +6,7 @@ import { projectFileReference, useProjectFileCandidates,
   type ProjectFileSearch } from '../../chat/useProjectFileCandidates';
 import type { AttachmentReference } from '../../conversation/attachmentTypes';
 import { useComposerMenuKeyboard } from './useComposerMenuKeyboard';
+import { useChatSurfaceTheme } from './useChatSurfaceTheme';
 import './composerFileMenu.css';
 
 export function ComposerFileMenu(props: {
@@ -13,12 +14,14 @@ export function ComposerFileMenu(props: {
   load: ProjectFileSearch; choose: (reference: AttachmentReference) => void; close: () => void;
 }) {
   useLanguage();
+  const surface = useChatSurfaceTheme();
   const { input, query, threadId, cwd, ready, load, choose, close } = props;
   const result = useProjectFileCandidates({ active: true, connected: ready, query, threadId, cwd, load });
   const keyboard = useComposerMenuKeyboard({ input, query, close, selectWithTab: true,
     options: result.entries.map(file => ({ key: file.path, enabled: ready,
       choose: () => choose(projectFileReference(file)) })) });
-  return <div className="chat-command-menu chat-file-menu" aria-label={t("client.fileReferences.referenceAFileOrFolder")}>
+  return <div className="chat-command-menu chat-reference-menu chat-file-menu" style={surface}
+    data-navigated={keyboard.navigated || undefined} aria-label={t("client.fileReferences.referenceAFileOrFolder")}>
     <header><strong>{t("client.fileReferences.referenceAFileOrFolder")}</strong>
       <button type="button" aria-label={t("client.fileReferences.closeFileList")} onClick={close}><X size={16} /></button></header>
     <div ref={keyboard.list} id={keyboard.id} className="chat-menu-options" role="menu" aria-label={t("client.projectBrowser.projectFiles")}>

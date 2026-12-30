@@ -8,7 +8,7 @@ import type { RemoteComposerCatalog } from '../composerCatalog';
 import { skillDescription, skillLabel, type SkillCatalogState } from '../../chat/skillCatalog';
 import { useComposerMenuKeyboard, type ComposerMenuOption } from './useComposerMenuKeyboard';
 import { useChatSurfaceTheme } from './useChatSurfaceTheme';
-import './composerAddMenu.less';
+import './composerMenus.less';
 
 export type ComposerAddAction = 'camera' | 'photos' | 'file' | 'projectFiles' | 'projectPhotos' | 'plugins';
 const ADD_ACTIONS = [

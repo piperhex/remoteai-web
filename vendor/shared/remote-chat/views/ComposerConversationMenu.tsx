@@ -7,12 +7,14 @@ import { conversationCandidates,
 import type { AttachmentReference } from '../../conversation/attachmentTypes';
 import { useConversationCandidates, type ConversationSearch } from '../../chat/useConversationCandidates';
 import { useComposerMenuKeyboard } from './useComposerMenuKeyboard';
+import { useChatSurfaceTheme } from './useChatSurfaceTheme';
 
 export function ComposerConversationMenu(props: {
   input: RefObject<HTMLTextAreaElement>; query: string; threadId: string | null; ready: boolean;
   load: ConversationSearch; choose: (reference: AttachmentReference) => void; close: () => void;
 }) {
   useLanguage();
+  const surface = useChatSurfaceTheme();
   const { input, query, threadId, ready, load, choose, close } = props;
   const result = useConversationCandidates({ active: true, connected: ready, query, load });
   const threads = conversationCandidates({ remote: result.threads, known: [], conversations: {},
@@ -20,7 +22,8 @@ export function ComposerConversationMenu(props: {
   const keyboard = useComposerMenuKeyboard({ input, query, close, selectWithTab: true,
     options: threads.map(thread => ({ key: thread.id, enabled: ready,
       choose: () => choose(conversationReference(thread)) })) });
-  return <div className="chat-command-menu chat-conversation-menu" aria-label={t("client.chat.conversations")}>
+  return <div className="chat-command-menu chat-reference-menu chat-conversation-menu" style={surface}
+    data-navigated={keyboard.navigated || undefined} aria-label={t("client.chat.conversations")}>
     <header><strong>{t("client.chat.conversations")}</strong><button type="button" aria-label={t("client.chat.closeConversations")} onClick={close}>
       <X size={16} /></button></header>
     <div ref={keyboard.list} id={keyboard.id} className="chat-menu-options" role="menu" aria-label={t("client.chat.conversations")}>
