@@ -5,7 +5,7 @@ type Browser = Pick<Navigator, 'userAgent' | 'platform' | 'maxTouchPoints'> & {
 };
 
 /** A wide viewport also occurs on a landscape tablet. This controls navigation
- * only. The Windows host always checks the account and media grant separately. */
+ * only. The host always checks the account and media grant separately. */
 export function isComputerBrowser(browser: Browser) {
   const { userAgent, userAgentData: hints, platform, maxTouchPoints } = browser;
   if (hints?.mobile || browserClientPlatform(userAgent) === 'mobile') return false;
