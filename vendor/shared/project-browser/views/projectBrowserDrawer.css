@@ -1,4 +1,5 @@
 .project-browser-drawer { color: var(--git-ink); background: var(--git-surface); }
+.project-browser-folder:not([hidden]) { display: contents; }
 .project-browser-drawer .pf-browser {
   --pf-ink: var(--git-ink); --pf-muted: var(--git-muted); --pf-surface: var(--git-surface);
   --pf-border: var(--git-border); --pf-subtle: var(--git-subtle); --pf-hover: var(--git-hover);

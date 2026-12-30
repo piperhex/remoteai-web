@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { checkProjectReview } from '../../desktop/e2e/project-computer-review';
+import { checkBrowsingOutsideProject, selectStorefront } from '../../desktop/e2e/project-computer-files';
 import { assertSurfaceReadable } from '../../desktop/e2e/chat-surface-theme-checks';
 import { testBrowserLaunchOptions } from '../../../scripts/test-browser.mjs';
 import { connect, fixtureUrl, login, state } from './chat-helpers';
@@ -29,7 +30,7 @@ test('Android display keeps its own computer alongside a remote project and agen
   await page.locator(`[data-agent-for="${viewer}"]:visible`).click();
   await page.getByRole('menuitemradio', { name: /我的工作电脑/ }).click();
   const dialog = page.getByRole('dialog', { name: /在 Windows 工作站 上选择项目/ });
-  await dialog.getByRole('option', { name: /storefront/ }).click();
+  await selectStorefront(dialog);
   await dialog.getByRole('button', { name: '选择文件夹' }).click();
   const project = page.getByRole('button', { name: '选择远程项目', exact: true });
   await expect(project).toContainText('storefront');
@@ -121,7 +122,7 @@ for (const dark of [false, true]) for (const font of [14, 20]) {
       const agentRow = menu.getByRole('menuitemradio', { name: /我的工作电脑/ });
       await agentRow.click();
       const dialog = page.getByRole('dialog', { name: /在 Windows 工作站 上选择项目/ });
-      await dialog.getByRole('option', { name: /storefront/ }).click();
+      await selectStorefront(dialog);
       await capture('folder');
       await dialog.getByRole('button', { name: '选择文件夹' }).click();
       await expect(dialog).toBeHidden();
@@ -179,6 +180,7 @@ for (const dark of [false, true]) for (const font of [14, 20]) {
         await page.getByRole('button', { name: '保存', exact: true }).click();
         await expect(page.getByText('已保存', { exact: true }).first()).toBeVisible();
         await capture('saved');
+        if (codex) await checkBrowsingOutsideProject(page, capture);
         await page.getByRole('button', { name: '关闭详情抽屉', exact: true }).click();
       }
       await openChatTool(page, '终端');
