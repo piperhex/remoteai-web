@@ -1,9 +1,9 @@
 {
   "repository": "https://github.com/piperhex/remoteai",
-  "revision": "d8169088f7ed462203d463d195ff19621953592f",
+  "revision": "5df08165982e9f0088eaaf6914cb501b50f7b69d",
   "sharedSource": {
     "repository": "https://github.com/piperhex/remoteai-shared",
-    "revision": "88b20b9b26ddcc95aba0af831d1f03f2eccdb12f"
+    "revision": "e089e51d6bd4ae73ebcf1aef61b807264bccc69c"
   },
   "retainedDesktopSources": {
     "repository": "https://github.com/piperhex/remoteai",
@@ -1206,7 +1206,7 @@
     "shared/chat/groups/GroupManager.tsx": "7ef53229184d1649a29d2383e05ebdc15dbb7a99b1e16d4ee4abe7a0519ff018",
     "shared/chat/groups/groups.css": "d9c2a62acbd8580a1495ba5405aec9f38f409ebdd1871c1b01f8e037b61bcfa1",
     "shared/chat/groups/SidebarDrag.tsx": "31935c04b0d36d19c3d8ad31dbb1f0f7c868c93f83ce1692715425505605f393",
-    "shared/conversation/ThreadStatus.tsx": "048667e42a99857462dd15b63e0190ed8a2ff39666e51c8a028f7e79a62b5dd8",
+    "shared/conversation/ThreadStatus.tsx": "bafea0a2b132cf168e7bc84690bc962560efbc831863d65c7b9bfe8b3fee0e37",
     "shared/cli-gui/controller.ts": "e5b17a87ff186cb8b7eef692a71e966decbd439334f37595d54b2329f5fd6336",
     "apps/desktop/src/pages/codexGui/ThreadPagination.module.less": "a8067036007562d5fb0aaef64bfa793559571020eac9c15ceda3c6691d1206d0",
     "shared/chat/ThreadContextMenu.module.less": "edcedcf042fd5daa5869b338cb02b4125a07d68aafd98532a4d41c1e4d6a193d",
@@ -1632,7 +1632,7 @@
     "shared/chat/groups/groupManager.css": "830cba5783dc7683a8967a241f10472546e17246c5a050046c13da17db9e84f7",
     "shared/chat/groups/sidebarDragSensor.ts": "ca461f8f257d60b34fbbe6464a5db2671b4b3a6817fb908f89688dff37821da1",
     "shared/chat/groups/sidebarDrag.css": "aa5ca77b7faf7121316ccb6c1056232f03ab3285137a921bd926cb2b26b80083",
-    "shared/conversation/ThreadStatus.module.less": "99df4918110b0f396e78a6e34de65d4a1e0eff7bf9e9f2ff467b054b0b3a820e",
+    "shared/conversation/ThreadStatus.module.less": "07c8958a412f2d4587bf431865a61e799a46ea8cc2d51358e67d9332565020be",
     "apps/desktop/src/api/sseIdleTimeout.ts": "001afa5256607fcd8dd6e471779fdc324f619af3f8e76ad6fd38629f1cd399ba",
     "apps/desktop/src/api/proxyTransport.ts": "bb95f3506a1006625ab737e2c6710c1f2ce8f3ec5baa19b7acf8d40241eefc02",
     "apps/desktop/src/api/responseHeaderTimeout.ts": "fced3bdbb53b5a6ba45987fb9fa698df8974babf82bc683f3e0dd120dcf93497",
@@ -3118,6 +3118,7 @@
     "shared/remote-chat/useToolSnapshot.ts": "b98d5a2571377ff58f3e218636581b5fbecc38166c370645e82ff18f0ce4af63",
     "shared/android-display/windows/AppPicker.tsx": "4d0945d586c6aed45c3138c914595d28f2ac02e5f4560d115bd26503bd4629db",
     "shared/android-display/windows/recovery.ts": "e042a6099b0546ee77772e99e3f8d9544bbf6962fecd46185089198c6f2595f4",
-    "shared/git/timeline/CommitDetails.tsx": "102318b259284c6a67375902ab0190f6bf64e999ade5a03d7fbd64173d0290d5"
+    "shared/git/timeline/CommitDetails.tsx": "102318b259284c6a67375902ab0190f6bf64e999ade5a03d7fbd64173d0290d5",
+    "shared/conversation/running.webp": "c54b17b0aa450d2d1483ffdf42e2d371d64126696530549a8b0de27ad24981df"
   }
 }

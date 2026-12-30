@@ -1,5 +1,17 @@
 .status { display: inline-flex; align-items: center; justify-content: center; width: 14px; height: 14px;
   flex-shrink: 0; color: var(--gui-muted); }
-.running { color: var(--green, var(--chat-green)); }
+.running { color: var(--gui-muted, var(--chat-muted)); }
+// A shared 15 fps mask keeps the ring theme-aware without rotating every SVG at the display refresh rate.
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  @supports (mask-image: none) or (-webkit-mask-image: none) {
+    .running {
+      --running-mask: url('./running.webp') center / contain no-repeat;
+      stroke: none;
+      background-color: currentColor;
+      -webkit-mask: var(--running-mask);
+      mask: var(--running-mask);
+    }
+  }
+}
 .attention { color: #d99020; }
 .dot { width: 6px; height: 6px; border-radius: 50%; background: #a7b1ab; }
