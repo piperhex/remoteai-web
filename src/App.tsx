@@ -5,22 +5,22 @@ import { getLocale, t, useLanguage } from '../../../shared/localization/browserC
 import type { RemoteModelTarget } from '../../../shared/remote-chat/modelTarget';
 import { profileRole } from './i18n/profile';
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Button, Dialog, Form, Input, PullToRefresh, SafeArea, SpinLoading, Toast } from "antd-mobile";
+import { Dialog, PullToRefresh, SafeArea, SpinLoading, Toast } from "antd-mobile";
 import { Dropdown, Tooltip, type MenuProps } from "antd";
-import { ChevronRight, CircleGauge, Compass, LogOut, Menu, MessageCircle, MessageSquare, MonitorCog, UsersRound,
-  PanelLeftClose, PanelLeftOpen, RefreshCw, Server, Settings, ShieldCheck, Sparkles, SquareTerminal, UserRound,
+import { ChevronRight, Compass, LogOut, Menu, MessageCircle, MessageSquare, UsersRound,
+  PanelLeftClose, PanelLeftOpen, RefreshCw, Settings, ShieldCheck, SquareTerminal, UserRound,
   type LucideIcon } from "lucide-react";
 import {
-  apiJson, defaultApiBaseUrl, deviceStatusWebSocketUrl, getActiveSession, parseDeviceStatusMessage, refreshSession, webMailboxScope,
+  apiJson, deviceStatusWebSocketUrl, getActiveSession, parseDeviceStatusMessage, refreshSession, webMailboxScope,
 } from "./api";
 import { useAppDispatch, useAppSelector } from "./hooks";
-import { bootstrapApp, clearAuthError, clearDataError, deviceSocketMessage, pageChanged, refreshAll,
-  removeDevice, setDeviceOpenAiAuthAccount, signIn, signOut, switchDeviceAccount,
+import { bootstrapApp, clearDataError, deviceSocketMessage, pageChanged, refreshAll,
+  removeDevice, setDeviceOpenAiAuthAccount, signOut, switchDeviceAccount,
   switchDeviceProvider, switchDeviceProviderGroup } from "./store";
 import type { AppPage, RemoteDevice } from "./types";
 import { AdaptiveSheet } from "../../../shared/layout/AdaptiveSheet";
 import { BrandMark } from "./components/BrandMark";
-import { RegistrationSheet } from "./components/RegistrationSheet";
+import { LoginView } from './auth/LoginView';
 import { DeviceManagementList } from "./devices/DeviceManagementList";
 import { useDeviceScreenControl } from './devices/useDeviceScreenControl';
 import { useRevokeDesktopService } from './devices/useRevokeDesktopService';
@@ -88,8 +88,6 @@ import { useDesktopLayout, usePanelVisibility } from "../../../shared/layout/use
 import { useChatViewport } from './chat/useChatViewport';
 import { useUnreadBadge } from '../../../shared/notifications/useUnreadBadge';
 import { useAppBadge } from './notifications/useAppBadge';
-import { AgreementConsent } from '../../../shared/legal/AgreementConsent';
-import { useAgreementConsent } from '../../../shared/legal/useAgreementConsent';
 
 const WebRemoteDesktopPage = lazy(() => import('./chat/WebRemoteDesktopPage'));
 const WebTabletDisplayPage = lazy(() => import('./chat/WebTabletDisplayPage'));
@@ -100,94 +98,6 @@ const PULL_REFRESH_TEXT = {
   get refreshing() { return t("client.accounts.refreshing"); },
   get complete() { return t("client.accounts.refreshed"); },
 } as const;
-
-function LoginView() {
-  const language = useLanguage();
-  const consent = useAgreementConsent();
-  const dispatch = useAppDispatch();
-  const { submitting, error } = useAppSelector((state) => state.auth);
-  const [baseUrl, setBaseUrl] = useState(defaultApiBaseUrl);
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [showServer, setShowServer] = useState(false);
-  const [showRegistration, setShowRegistration] = useState(false);
-
-  const submit = async () => {
-    if (submitting) return;
-    if (!email.trim() || !password) {
-      Toast.show({ icon: "fail", content: t("client.app.enterYourEmailAndPassword") });
-      return;
-    }
-    await consent.request('login', async () => {
-      try {
-        await dispatch(signIn({ baseUrl, email, password })).unwrap();
-        Toast.show({ icon: "success", content: t("client.app.welcomeBack") });
-      } catch {
-        // The Redux state renders the actionable server error.
-      }
-    });
-  };
-
-  return <main className="login-page">
-    <section className="login-story">
-      <div className="story-grid" />
-      <div className="brand-lockup light"><BrandMark /><b>Remote AI</b></div>
-      <div className="story-copy">
-        <span className="eyebrow"><Sparkles size={14} />  {t("client.app.everyAccountAtAGlance")}</span>
-        <h1>{t("client.app.awayFromYourDesk")}<br />{t("client.app.stillInControl")}</h1>
-        <p>{t("client.app.viewAccountUsageCheckYourDevicesAndSwitchDesktopAccounts")}</p>
-        <div className="story-points">
-          <span><CircleGauge size={17} />  {t("client.app.liveUsage")}</span>
-          <span><MonitorCog size={17} />  {t("client.app.remoteControl")}</span>
-          <span><ShieldCheck size={17} />  {t("client.app.secureSignIn")}</span>
-        </div>
-      </div>
-      <small>{t("client.app.stayConnectedSwitchFreely")}</small>
-    </section>
-    <section className="login-panel">
-      <div className="mobile-login-brand brand-lockup">
-        <BrandMark />
-        <b>Remote AI</b><span className="login-web-badge">Web</span>
-      </div>
-      <div className="login-form-wrap">
-        <span className="login-kicker">{t("client.app.cloudDashboard")}</span>
-        <h2>{t("client.app.welcomeBack")}</h2>
-        <p className="login-intro">{t("client.app.signInToManageYourUsageAndDevicesFromAnywhere")}</p>
-        <Form className="login-form" layout="vertical" footer={<div className="login-actions">
-          <Button className="login-register" color="primary" fill="outline" size="large"
-            type="button" onClick={() => setShowRegistration(true)}>{t("client.app.signUp")}</Button>
-          <Button block color="primary" size="large" loading={submitting} disabled={submitting}
-            onClick={submit}>{t("client.app.signIn")}</Button>
-        </div>}>
-          <Form.Item label={t("client.app.email")}>
-            <Input value={email} onChange={(value) => { setEmail(value); dispatch(clearAuthError()); }}
-              type="email" inputMode="email" autoCapitalize="none"
-              aria-label={t("client.app.email")} autoComplete="email" placeholder="name@example.com" clearable />
-          </Form.Item>
-          <Form.Item label={t("client.accounts.password")}>
-            <Input value={password} onChange={(value) => { setPassword(value); dispatch(clearAuthError()); }}
-              type="password" aria-label={t("client.accounts.password")} autoComplete="current-password" placeholder={t("client.app.enterYourPassword")}
-              onEnterPress={() => void submit()} clearable />
-          </Form.Item>
-          <button type="button" className="server-toggle" aria-expanded={showServer}
-            aria-controls="login-server" onClick={() => setShowServer((value) => !value)}>
-            <Server size={15} /> {showServer ? t("client.app.hideServerSettings") : t("client.app.connectToAnotherServer")} <ChevronRight size={14} />
-          </button>
-          <div id="login-server" hidden={!showServer}>
-            {showServer ? <Form.Item label={t("client.app.serverAddress")} help={t("client.app.onlyChangeThisIfYouUseYourOwnServer")}>
-              <Input value={baseUrl} onChange={setBaseUrl} type="url" inputMode="url" aria-label={t("client.app.serverAddress")}
-                autoCapitalize="none" placeholder="https://api.example.com" clearable />
-            </Form.Item> : null}
-          </div>
-          <AgreementConsent consent={consent} language={language} disabled={submitting} />
-          {error ? <div className="form-error" role="alert">{displayError(error)}</div> : null}
-        </Form>
-        <div className="login-security"><ShieldCheck size={16} /><span>{t("client.app.aSecureConnectionForYourAccounts")}</span></div>
-      </div>
-    </section>
-    <RegistrationSheet open={showRegistration} onClose={() => setShowRegistration(false)} />
-  </main>;
-}
 
 function DevicesPage({ onOpenDesktop }: { onOpenDesktop: (deviceId: string) => void }) {
   const screenControl = useDeviceScreenControl();

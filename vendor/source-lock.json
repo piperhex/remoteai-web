@@ -3113,6 +3113,7 @@
     "shared/git/diff/CurrentVersion.tsx": "c65ca7d79b911280726fe7e1c14d7a6688565c64758e02d0346c6f6da31962f9",
     "shared/git/staging/sourceDraft.ts": "02a5ef73a43a01f8aa088f2a7ddffac541e33bf3d9ee194b8b6a57aaf34466cc",
     "shared/git/diff/currentVersion.less": "7b65b185580b91ae5fdc4a4412c13f79c974befbeb6d0cb65a671cd5b6ce315c",
+    "shared/http/loginServer.ts": "41a5a60e2d10066cbff4aeefb7d196f299b666f33a57f47e164d1b356ebf24d8",
     "shared/remote-chat/sameToolSnapshot.ts": "c1dfa38da6de1b5154a8bf71339027449bcb9ff4bb253b7ed660c97c3fdb8a41",
     "shared/remote-chat/useToolSnapshot.ts": "b98d5a2571377ff58f3e218636581b5fbecc38166c370645e82ff18f0ce4af63",
     "shared/android-display/windows/AppPicker.tsx": "4d0945d586c6aed45c3138c914595d28f2ac02e5f4560d115bd26503bd4629db",

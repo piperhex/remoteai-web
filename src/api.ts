@@ -3,6 +3,7 @@ import { remoteProviderCommand, type RemoteModelTarget } from '../../../shared/r
 import { remoteControlCapabilities } from '../../../shared/realtime/remoteControlCapabilities';
 import { isAndroidDevice } from '../../../shared/remote-chat/devices';
 import { t } from '../../../shared/localization/browserClient';
+import { normalizeLoginServer } from '../../../shared/http/loginServer';
 import { clearBrowserMailboxCache, mailboxCacheScope } from '../../../shared/mailbox/browserCache';
 import {
   fetchBufferedResponse, SESSION_REFRESH_TIMEOUT_MS, throwIfAborted, waitWithSignal, withRequestDeadline,
@@ -23,6 +24,7 @@ import type {
 } from "./types";
 
 const SESSION_KEY = "codex-switch.web.session.v1";
+const SERVER_KEY = 'codex-switch.web.login-server.v1';
 const API_BASE_FROM_ENV = (import.meta.env.VITE_API_BASE_URL as string | undefined)?.trim();
 
 let activeSession: AuthSession | null = null;
@@ -35,17 +37,28 @@ export function defaultApiBaseUrl() {
 }
 
 export function normalizeBaseUrl(value: string) {
-  const raw = value.trim() || window.location.origin;
-  let url: URL;
+  return normalizeLoginServer(value, key => new Error(t(key)));
+}
+
+export function loadLoginServer() {
   try {
-    url = new URL(raw);
+    const saved = localStorage.getItem(SERVER_KEY);
+    if (saved) return normalizeBaseUrl(saved);
   } catch {
-    throw new Error("请输入有效的服务地址，例如 https://api.example.com");
+    // An unavailable or invalid preference should not prevent signing in.
   }
-  if (url.protocol !== "http:" && url.protocol !== "https:") {
-    throw new Error("服务地址仅支持 HTTP 或 HTTPS");
+  return defaultApiBaseUrl();
+}
+
+export function saveLoginServer(value: string) {
+  const server = normalizeBaseUrl(value);
+  try {
+    if (server === defaultApiBaseUrl()) localStorage.removeItem(SERVER_KEY);
+    else localStorage.setItem(SERVER_KEY, server);
+  } catch {
+    throw new Error(t('client.mobile.couldNotSaveTryAgain'));
   }
-  return `${url.origin}${url.pathname.replace(/\/+$/, "")}`;
+  return server;
 }
 
 function readStoredSession(): AuthSession | null {
