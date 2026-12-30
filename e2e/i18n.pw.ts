@@ -2,7 +2,7 @@ import { openLanguageSettings, languageControl, languageOption, expectSelectedLa
 import { expect, test, type Page } from '@playwright/test';
 import { fileURLToPath } from 'node:url';
 import { navigate } from './chat-helpers';
-import type { MessageKey } from '@remoteai/i18n';
+import type { MessageKey, Messages } from '@remoteai/i18n';
 import { clientMessages, testText } from '../../../scripts/i18n-fixture.mjs';
 
 const LANGUAGE_KEY = 'codex-switch.web.language.v1';
@@ -94,10 +94,17 @@ test('language switching works when preference storage is unavailable', async ({
 
 test('translations keep placeholders intact and leave unknown content unchanged', async ({ page }) => {
   const placeholders = (text: string) => [...text.matchAll(/\{\w+\}/g)].map(match => match[0]).sort();
-  const chinese = clientMessages('zh');
-  for (const [source, translated] of Object.entries(clientMessages('en')) as [string, string][]) {
-    expect(translated.trim(), source).not.toBe('');
-    expect(placeholders(translated), source).toEqual(placeholders(chinese[source]));
+  const chinese: Messages = clientMessages('zh');
+  const english: Messages = clientMessages('en');
+  for (const [key, translated] of Object.entries(english)) {
+    // Chinese uses one plural form, while every English variant must preserve its placeholders.
+    const source = chinese[key];
+    const expected = placeholders(typeof source === 'string' ? source : source.other);
+    const variants = typeof translated === 'string' ? [translated] : Object.values(translated);
+    for (const text of variants) {
+      expect(text.trim(), key).not.toBe('');
+      expect(placeholders(text), key).toEqual(expected);
+    }
   }
   await page.goto('./');
   const rendered = await page.evaluate(async url => {
