@@ -77,6 +77,53 @@ test('mobile long presses open file, folder and commit actions without opening d
   await expect(drawer.locator('.git-commit-file')).toHaveCount(0);
 });
 
+test('Current Version autosaves through the project computer and reopens with the new text', async ({
+  page, request, isMobile,
+}, info) => {
+  await request.post(`${fixtureUrl}/test/reset`, { data: { gitHost: 'staging' } });
+  await login(page); await connect(page); await openChatList(page);
+  await page.getByRole('button', { name: '移动端聊天体验', exact: true }).click();
+  await openChatTool(page, 'Git');
+  const open = page.getByRole('button', { name: '查看 config/devServer.js', exact: true });
+  await open.click();
+  const diff = page.locator('.git-diff-modal');
+  const side = diff.locator('[data-editable=true]');
+  await expect(side).toHaveAttribute('data-side', isMobile ? 'unified' : 'right');
+  await expect(diff.getByRole('button', { name: '当前版本', exact: true })).toBeVisible();
+  const value = side.locator('[data-line="6"] code mark');
+  if (isMobile) await value.tap();
+  else await value.click();
+  const editor = diff.locator('.cm-content[contenteditable=true]');
+  await expect(editor).toBeFocused();
+  await page.keyboard.press('Home');
+  await page.keyboard.press('Shift+End');
+  await page.keyboard.insertText('port: 8181,');
+  await expect(diff.locator('.git-diff-edit-status[data-state=saved]')).toBeVisible();
+  await expect(editor).toBeFocused();
+  await expect(editor).not.toHaveCSS('caret-color', 'rgba(0, 0, 0, 0)');
+  await page.keyboard.press('ArrowLeft');
+  await screenshot(page, info, 'current-version-saved', 'initial');
+  // The host sends a fresh Git snapshot every five seconds. It must not remount the editor.
+  const isSave = (op: Record<string, unknown>) => op.tool === 'staging'
+    && (op.request as { action: string }).action === 'save';
+  await expect.poll(async () => {
+    const operations = (await state(request)).operations;
+    const write = operations.findIndex(isSave);
+    return write >= 0 && operations.slice(write + 1).some(op => op.operation === 'guiGitChanges');
+  }, { timeout: 12_000 }).toBe(true);
+  await expect(editor).toBeFocused();
+  await expect(editor).toContainText('8181');
+  const writes = (await state(request)).operations.filter(isSave);
+  expect(writes).toHaveLength(1);
+  expect(writes[0].request).toMatchObject({
+    file: { path: 'config/devServer.js' }, text: expect.stringContaining('\n  port: 8181,\n'),
+  });
+  await diff.locator('.ant-modal-close').click();
+  await expect(diff).toBeHidden();
+  await open.click();
+  await expect(side).toContainText('8181');
+});
+
 test('AI drafts all changes without checking or submitting files', async ({ page, request, isMobile }, info) => {
   await request.post(`${fixtureUrl}/test/reset`);
   await login(page); await connect(page); await openChatList(page);
