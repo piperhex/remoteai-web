@@ -8,6 +8,7 @@ import { label } from '../model';
 import type { Session } from '../protocol';
 import type { Workspace } from '../useWorkspace';
 import { MAIN, NEW, type WindowState } from './types';
+import { AppPicker } from './AppPicker';
 import { useStrip, useTabDrag } from './useTabDrag';
 import styles from '../workspace.module.less';
 import tabs from './tabs.module.less';
@@ -145,14 +146,17 @@ export function TabStrip({ ws, expand }: { ws: Workspace; expand?: () => void })
     <div className={styles.strip}>
       {expand && <button type="button" className={styles.action} onClick={expand}
         aria-label={label('expand')} title={label('expand')}><PanelLeftOpen /></button>}
-      <div className={styles.tabs + ' ' + tabs.dock} role="tablist" aria-label={label('tabs')}
-        ref={ref}>
-        {!ws.tabs.length && !floating && !incoming && <div className={tabs.dropHere}>
-          <GalleryHorizontal size="1.18em" />{label('dockHere')}
-        </div>}
-        {ws.tabs.map(tab => <Tab key={tab.id} ws={ws} tab={tab} drag={drag} />)}
-        {floating && <PreviewTab tab={floating} />}
-        {held && incoming && <PreviewTab tab={held} docking />}
+      <div className={tabs.group} data-tab-area="">
+        <div className={styles.tabs + ' ' + tabs.dock} role="tablist" aria-label={label('tabs')}
+          ref={ref}>
+          {!ws.tabs.length && !floating && !incoming && <div className={tabs.dropHere}>
+            <GalleryHorizontal size="1.18em" />{label('dockHere')}
+          </div>}
+          {ws.tabs.map(tab => <Tab key={tab.id} ws={ws} tab={tab} drag={drag} />)}
+          {floating && <PreviewTab tab={floating} />}
+          {held && incoming && <PreviewTab tab={held} docking />}
+        </div>
+        <AppPicker ws={ws} />
       </div>
       {ws.detached && <WindowTools ws={ws} />}
     </div>

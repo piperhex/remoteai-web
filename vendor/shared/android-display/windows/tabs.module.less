@@ -1,5 +1,40 @@
+.group {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex: 1;
+  min-width: 0;
+  container: android-tabs / inline-size;
+}
+// Keep the launcher and short tab labels together in narrow windows and at larger text sizes.
+@container android-tabs (max-width: 20em) {
+  .group .dock .tab {
+    padding-inline-start: 6px;
+    gap: 4px;
+    button[role=tab] { gap: 5px; }
+  }
+}
+.group button.add {
+  margin-bottom: 5px;
+  &[aria-expanded=true] { color: var(--accent); background: var(--selected); }
+}
+.picker {
+  display: flex;
+  flex-direction: column;
+  width: min(clamp(270px, 22em, 360px), calc(100vw - 24px));
+  max-height: min(420px, 68dvh);
+  color: var(--app-ink);
+  > [role=list] {
+    flex: 0 1 auto;
+    border-top: 1px solid var(--app-border);
+    padding-block: 4px;
+  }
+  [role=listitem] { padding-inline-end: 12px; }
+}
 .dock[role=tablist] {
   position: relative;
+  flex: 0 1 auto;
+  &:has(.dropHere) { flex: 1; }
   min-height: 2.65em;
   isolation: isolate;
   user-select: none;

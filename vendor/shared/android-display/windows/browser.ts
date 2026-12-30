@@ -19,17 +19,27 @@ function repair(view: WindowState, live: Set<string>, remaining: string[]) {
   view.selected = adjacent.find(id => live.has(id)) ?? adjacent[0] ?? null;
 }
 
+function placeTabs(layout: Layout, { ids, replace, replacements = [], launches = [] }: Catalog) {
+  for (const [old, next] of replace ? [replace, ...replacements] : replacements) {
+    const view = owner(layout, old);
+    if (!view || ids.includes(old) || !ids.includes(next) || owner(layout, next)) continue;
+    view.tabs[view.tabs.indexOf(old)] = next;
+    if (view.selected === old) view.selected = next;
+  }
+  for (const [id, target] of launches) {
+    const view = layout.windows.find(item => item.id === target);
+    if (view?.tabs.length && ids.includes(id) && !owner(layout, id)) view.tabs.push(id);
+  }
+}
+
 function sync(layout: Layout, catalog: Catalog, live: Set<string>) {
-  const { replace, ids, selected } = catalog;
+  const { ids, selected } = catalog;
   const first = !layout.windows.some(w => w.tabs.length);
   if (layout.drag && !live.has(layout.drag.id)) layout.drag = null;
   const plan = layout.pending;
   if (plan && (!live.has(plan.active) || plan.ids.some(id => !ids.includes(id)))) layout.pending = null;
+  placeTabs(layout, catalog);
   for (const view of layout.windows) {
-    if (replace && !owner(layout, replace[1])) {
-      view.tabs = view.tabs.map(id => id === replace[0] ? replace[1] : id);
-      if (view.selected === replace[0]) view.selected = replace[1];
-    }
     repair(view, live, view.tabs.filter(id => ids.includes(id)));
   }
   // Retire the drag before pruning a destination emptied by the host.

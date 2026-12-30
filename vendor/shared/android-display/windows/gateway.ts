@@ -1,4 +1,5 @@
-import type { AndroidClient, Binding, DisplayRequest, Reply, Session } from '../protocol';
+import type { AndroidClient, Binding, DisplayRequest, HostState, Reply, Session } from '../protocol';
+import { appKey } from './order';
 import { failure, MAIN, owner, renderer, type Action, type Layout } from './types';
 
 export type Change = { kind: 'close'; id: string } | { kind: 'upsert'; tab: Session; previous?: string };
@@ -6,6 +7,7 @@ export type Change = { kind: 'close'; id: string } | { kind: 'upsert'; tab: Sess
 interface Environment {
   client: () => AndroidClient;
   layout: () => Layout;
+  host: () => HostState;
   command: (actor: string, request: Action) => Promise<void>;
   change: (update: Change) => Promise<void>;
 }
@@ -18,8 +20,50 @@ type Route = Binding & { actor: string };
 export class Gateway {
   private routes = new Map<string, Route>();
   private acquisitions = new Map<string, Promise<unknown>>();
+  private launches = new Map<string, string>();
+  private restarts = new Map<string, Promise<Session>>();
+  private closing = new Set<string>();
+
+  get opening(): ReadonlyMap<string, string> { return this.launches; }
 
   constructor(private env: Environment) {}
+
+  /** A detached launcher can only use the phone selected in its own window. */
+  canLaunch(actor: string, serial: string) {
+    const { windows, pending, drag } = this.env.layout();
+    const selected = windows.find(view => view.id === actor)?.selected;
+    const host = this.env.host();
+    return !pending && !drag && host.sessions.some(tab => tab.id === selected && tab.serial === serial)
+      && host.devices.some(device => device.serial === serial && device.status === 'online');
+  }
+
+  private async launch(actor: string, request: Extract<DisplayRequest, { action: 'open' }>) {
+    const key = appKey(request.serial, request.package);
+    if (this.launches.has(key)) throw new Error('client.androidDisplay.unavailable');
+    this.launches.set(key, actor);
+    try {
+      const tab = await this.env.client().call(request);
+      await this.env.change({ kind: 'upsert', tab });
+      return tab;
+    } finally { this.launches.delete(key); }
+  }
+
+  private async changeSession(request: Extract<DisplayRequest, { action: 'restart' | 'resize' }>) {
+    const tab = await this.env.client().call(request);
+    await this.env.change({ kind: 'upsert', tab, previous: request.id });
+    return tab;
+  }
+
+  private async close(id: string) {
+    this.closing.add(id);
+    try {
+      // A close during recovery must close the new session even if its ID has already changed.
+      const restarted = await this.restarts.get(id)?.catch(() => undefined);
+      const target = restarted?.id ?? id;
+      await this.env.client().call({ action: 'close', id: target });
+      await this.env.change({ kind: 'close', id: target });
+    } finally { this.closing.delete(id); }
+  }
 
   forWindow(actor: string): AndroidClient {
     return {
@@ -105,22 +149,22 @@ export class Gateway {
       case 'close': {
         const own = owner(layout, request.id);
         if (!own || (actor !== MAIN && own.id !== actor) || layout.pending?.ids.includes(request.id)) throw replaced();
-        if (request.action === 'close') {
-          await this.env.client().call(request);
-          await this.env.change({ kind: 'close', id: request.id });
-          return;
-        }
-        const tab = await this.env.client().call(request);
-        await this.env.change({ kind: 'upsert', tab, previous: request.id });
-        return tab;
+        if (this.closing.has(request.id)) throw replaced();
+        if (request.action === 'close') return this.close(request.id);
+        if (this.restarts.has(request.id)) throw replaced();
+        if (request.action === 'resize') return this.changeSession(request);
+        const restart = this.changeSession(request);
+        this.restarts.set(request.id, restart);
+        try { return await restart; }
+        finally { this.restarts.delete(request.id); }
       }
-      default: {
+      case 'apps':
+      case 'open':
+        if (actor !== MAIN && !this.canLaunch(actor, request.serial)) throw failure();
+        return request.action === 'apps' ? this.env.client().call(request) : this.launch(actor, request);
+      default:
         if (actor !== MAIN) throw failure();
-        if (request.action !== 'open') return this.env.client().call(request);
-        const tab = await this.env.client().call(request);
-        await this.env.change({ kind: 'upsert', tab });
-        return tab;
-      }
+        return this.env.client().call(request);
     }
   }
 }

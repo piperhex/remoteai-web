@@ -1,9 +1,26 @@
 import type { Session } from '../protocol';
 import { recall, save } from '../model';
-import type { Catalog, Layout } from './types';
+import { MAIN, type Catalog, type Layout } from './types';
 
-const key = (tab: Session) => JSON.stringify([tab.serial, tab.app.package]);
+export const appKey = (serial: string, packageName: string) => JSON.stringify([serial, packageName]);
+const key = (tab: Session) => appKey(tab.serial, tab.app.package);
 const MAX_RECENT = 128;
+
+/** A watched snapshot may arrive before the launch reply, or contain several restarts by another viewer. */
+export function placements(previous: Session[], next: Session[], opening: ReadonlyMap<string, string>) {
+  const old = new Map(previous.map(tab => [key(tab), tab.id]));
+  const replacements: [string, string][] = [];
+  const launches: [string, string][] = [];
+  for (const tab of next) {
+    const app = key(tab);
+    const before = old.get(app);
+    const window = opening.get(app);
+    if (before && before !== tab.id) replacements.push([before, tab.id]);
+    if (!before && window && window !== MAIN) launches.push([tab.id, window]);
+  }
+  const [replace, ...remaining] = replacements;
+  return { replace, replacements: remaining, launches };
+}
 
 function previous(scope: string) {
   try {

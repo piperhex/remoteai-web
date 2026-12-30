@@ -3,8 +3,11 @@ import { randomUUID } from '../../crypto/randomUUID';
 import { DETACH_MARGIN, tabPreview } from './tabPreview';
 import type { Dock, Hit, Motion, Point, Port } from './types';
 
+// The remaining space after the launcher is still a drop target when there are only a few tabs.
+const tabArea = (strip: HTMLElement) => strip.closest<HTMLElement>('[data-tab-area]') ?? strip;
+
 function measure(strip: HTMLDivElement, id: string): Dock {
-  const box = strip.getBoundingClientRect();
+  const box = tabArea(strip).getBoundingClientRect();
   const centers = Array.from(strip.querySelectorAll<HTMLElement>('[data-tab-id]'),
     tab => box.left + tab.offsetLeft - strip.scrollLeft + tab.offsetWidth / 2);
   const frame = Math.max(0, (window.outerWidth - window.innerWidth) / 2);
@@ -43,6 +46,7 @@ export function useStrip(port: Port | undefined, ids: string, visible: boolean, 
     };
     display.addEventListener('change', changeMonitor, { once: true });
     const observer = new ResizeObserver(report);
+    observer.observe(tabArea(strip));
     observer.observe(strip);
     strip.querySelectorAll('[data-tab-id]').forEach(tab => observer.observe(tab));
     strip.addEventListener('scroll', report);
@@ -90,7 +94,7 @@ function sourceDrag(node: HTMLElement, event: PointerEvent) {
   };
   return { finish, update(e: PointerEvent, floating: boolean): Point {
     const { clientX: x, clientY: y } = e;
-    const box = strip.getBoundingClientRect();
+    const box = tabArea(strip).getBoundingClientRect();
     const point: Point = { x, y, grab, scale: window.devicePixelRatio || 1, mouse: e.pointerType === 'mouse' };
     if (floating || Math.max(box.left - x, x - box.right, box.top - y, y - box.bottom) > DETACH_MARGIN) {
       finish(false);

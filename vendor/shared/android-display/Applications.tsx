@@ -1,5 +1,5 @@
-import { useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { Dropdown, Input, Spin, theme, type MenuProps } from 'antd';
+import { useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode, type Ref } from 'react';
+import { Dropdown, Input, Spin, theme, type InputRef, type MenuProps } from 'antd';
 import { AppWindow, CirclePlay, Ellipsis, Info, Monitor, RotateCw, Search, SlidersHorizontal,
   Smartphone, Star, Trash2, X } from 'lucide-react';
 import { ThreadContextMenu } from '../chat/ThreadContextMenu';
@@ -10,7 +10,8 @@ import type { AndroidApp } from './protocol';
 import type { Target, Workspace } from './useWorkspace';
 import styles from './workspace.module.less';
 
-const filters: Filter[] = ['all', 'favorites', 'recent', 'running'];
+const launchFilters: Filter[] = ['all', 'favorites', 'recent'];
+const filters: Filter[] = [...launchFilters, 'running'];
 const empty = { all: 'appsEmpty', favorites: 'noFavorites', recent: 'noRecent', running: 'noRunning' } as const;
 
 export function AppIcon({ app }: { app: AndroidApp }) {
@@ -24,7 +25,8 @@ interface Props {
   info: (target: Target) => void;
 }
 
-type RowProps = Props & { app: AndroidApp; management: ReturnType<typeof useAppManagement> };
+type RowProps = Props & { management: ReturnType<typeof useAppManagement> };
+type AppMenu = (target: Target, favorite: boolean) => MenuProps;
 
 function appMenu(props: RowProps, target: Target, favorite: boolean): MenuProps {
   const { workspace: ws, management } = props;
@@ -53,29 +55,33 @@ function appMenu(props: RowProps, target: Target, favorite: boolean): MenuProps 
   ] };
 }
 
-function Row(props: RowProps) {
-  const { workspace: ws, app } = props;
+function LaunchRow({ workspace: ws, app, onPick, menu: getMenu }: {
+  workspace: Workspace; app: AndroidApp; onPick?: () => void; menu?: AppMenu;
+}) {
   const target = ws.target(app);
   const session = target.session;
   const favorite = ws.prefs.favorites.includes(app.package);
+  const menu = getMenu?.(target, favorite);
   const selected = !!session && session.id === ws.active?.id;
-  const menu = appMenu(props, target, favorite);
-  return <ThreadContextMenu menu={menu} overlayClassName={styles.menu}>
-    <div className={styles.row} data-active={selected} data-package={app.package} role="listitem">
-      <button type="button" className={styles.launch} title={app.name} aria-label={app.name}
-        aria-pressed={selected} onClick={() => ws.open(target)}>
-        <AppIcon app={app} /><span className={styles.name}>{app.name}</span>
-        {favorite && <Star size="1em" fill="currentColor" className={styles.star} aria-label={label('favorites')} />}
-        {session && <span className={styles.dot} data-online={session.connected} role="img"
-          aria-label={label(session.connected ? 'running' : 'disconnected')} />}
+  const launch = () => {
+    onPick?.();
+    ws.open(target);
+  };
+  const row = <div className={styles.row} data-active={selected} data-package={app.package} role="listitem">
+    <button type="button" className={styles.launch} title={app.name} aria-label={app.name}
+      aria-pressed={selected} onClick={launch}>
+      <AppIcon app={app} /><span className={styles.name}>{app.name}</span>
+      {favorite && <Star size="1em" fill="currentColor" className={styles.star} aria-label={label('favorites')} />}
+      {session && <span className={styles.dot} data-online={session.connected} role="img"
+        aria-label={label(session.connected ? 'running' : 'disconnected')} />}
+    </button>
+    {menu && <Dropdown menu={menu} trigger={['click']} overlayClassName={styles.menu}>
+      <button type="button" className={styles.quick} aria-label={label('actions', { app: app.name })}>
+        <Ellipsis size="1.28em" />
       </button>
-      <Dropdown menu={menu} trigger={['click']} overlayClassName={styles.menu}>
-        <button type="button" className={styles.quick} aria-label={label('actions', { app: app.name })}>
-          <Ellipsis size="1.28em" />
-        </button>
-      </Dropdown>
-    </div>
-  </ThreadContextMenu>;
+    </Dropdown>}
+  </div>;
+  return menu ? <ThreadContextMenu menu={menu} overlayClassName={styles.menu}>{row}</ThreadContextMenu> : row;
 }
 
 function useRows(apps: AndroidApp[], selected?: string) {
@@ -106,39 +112,71 @@ function useRows(apps: AndroidApp[], selected?: string) {
   return { list, height, measure, start, rows: apps.slice(start, end) };
 }
 
-export function Applications(props: Props) {
-  const ws = props.workspace;
-  const management = useAppManagement(ws);
+interface ListProps {
+  workspace: Workspace;
+  searchRef?: Ref<InputRef>;
+  onPick?: () => void;
+  extra?: ReactNode;
+  menu?: AppMenu;
+}
+
+export function AppList({ workspace: ws, searchRef, onPick, extra, menu }: ListProps) {
   const [filter, setFilter] = useState<Filter>('all');
   const [query, setQuery] = useState('');
   const apps = useMemo(() => filterApps(ws.catalog.apps, ws.running, ws.prefs, { query, filter }),
     [ws.catalog.apps, ws.running, ws.prefs.favorites, ws.prefs.recent, query, filter]);
-  const view = useRows(apps, ws.active?.app.package);
-  const reset = () => { if (view.list.current) view.list.current.scrollTop = 0; };
+  const view = useRows(apps, onPick ? undefined : ws.active?.app.package);
+  const reset = () => {
+    if (view.list.current) view.list.current.scrollTop = 0;
+    view.measure();
+  };
   const loading = ws.catalog.loading || ws.loading;
-  const status = ws.device?.status === 'online' ? label(query ? 'noMatches' : empty[filter]) : undefined;
+  const offline = ws.device?.status ?? 'noDevice';
+  const emptyLabel = query ? 'noMatches' : empty[filter];
+  const status = offline === 'online' ? label(ws.catalog.error ?? emptyLabel) : onPick && label(offline);
+  const navigation = (event: KeyboardEvent<HTMLElement>) => {
+    if (!onPick || event.nativeEvent.isComposing || !['Enter', 'ArrowDown', 'ArrowUp'].includes(event.key)) return;
+    const buttons = Array.from(view.list.current?.querySelectorAll<HTMLButtonElement>('button') ?? []);
+    const current = buttons.indexOf(document.activeElement as HTMLButtonElement);
+    if (event.key === 'Enter' && event.target instanceof HTMLInputElement) buttons[0]?.click();
+    else if (event.key === 'ArrowDown') buttons[current + 1]?.focus();
+    else if (event.key === 'ArrowUp' && current > 0) buttons[current - 1]?.focus();
+    else return;
+    event.preventDefault();
+  };
   return <>
     <div className={styles.tools}>
       <div className={managementStyles.search}>
-        <Input allowClear prefix={<Search size="1.15em" />} placeholder={label('search')} value={query}
+        <Input allowClear ref={searchRef} prefix={<Search size="1.15em" />} placeholder={label('search')}
+          value={query} onKeyDown={navigation}
           aria-label={label('search')} onChange={event => { reset(); setQuery(event.target.value); }} />
-        {management.button}
+        {extra}
       </div>
       <div className={styles.filters}>
-        {filters.map(item => <button key={item} type="button" aria-pressed={item === filter}
+        {(onPick ? launchFilters : filters).map(item => <button key={item} type="button" aria-pressed={item === filter}
           onClick={() => { reset(); setFilter(item); }}>{label(item)}</button>)}
       </div>
     </div>
     <div ref={view.list} className={styles.list} onScroll={view.measure} role="list" aria-label={label('appList')}
-      aria-busy={loading} tabIndex={0}>
+      aria-busy={loading} tabIndex={0} onKeyDown={navigation}>
       {apps.length > 0 ? <div style={{ height: apps.length * view.height, position: 'relative' }}>
         <div className={styles.rows} style={{ top: view.start * view.height, gridAutoRows: view.height }}>
-          {view.rows.map(app => <Row key={app.package} {...props} app={app} management={management} />)}
+          {view.rows.map(app => <LaunchRow key={app.package} workspace={ws} app={app}
+            onPick={onPick} menu={menu} />)}
         </div>
       </div> : (loading || status) && <div className={styles.listEmpty} role="status">
         {loading ? <><Spin size="small" />{label('appsLoading')}</> : status}
       </div>}
     </div>
+  </>;
+}
+
+export function Applications(props: Props) {
+  const ws = props.workspace;
+  const management = useAppManagement(ws);
+  const menu: AppMenu = (target, favorite) => appMenu({ ...props, management }, target, favorite);
+  return <>
+    <AppList workspace={ws} extra={management.button} menu={menu} />
     <footer className={styles.footer}><span className={styles.dot} data-online={!!ws.running.length} />
       {label('count', { count: ws.running.length })}
     </footer>

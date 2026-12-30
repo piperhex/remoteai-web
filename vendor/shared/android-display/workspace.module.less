@@ -1,6 +1,7 @@
 @import (reference) '../chat/threadScrollbar.less';
 
 .page {
+  position: relative;
   display: flex;
   flex: 1;
   width: 100%;
@@ -138,7 +139,7 @@
 }
 
 // The desktop dark theme sets scrollbar-color on every element. A non-auto value hides Chromium's custom thumb.
-.sidebar .list[role='list'], .strip .tabs[role='tablist'], .stage .area[data-zoom], .page .main .setup,
+.page .list[role='list'], .strip .tabs[role='tablist'], .stage .area[data-zoom], .page .main .setup,
 :global(:root .ant-modal) .manage {
   .thread-scrollbar(var(--app-muted, var(--muted)));
 }

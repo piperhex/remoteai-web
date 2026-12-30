@@ -74,13 +74,15 @@ export function selectedAfterClose(sessions: Session[], selected: string, closed
   return (neighbors.find(tab => tab.connected) ?? neighbors[0])?.id ?? '';
 }
 
+export const storageKey = (key: string) => 'remoteai.android-display.' + key;
+
 export function recall(key: string): string {
-  try { return localStorage.getItem('remoteai.android-display.' + key) ?? ''; }
+  try { return localStorage.getItem(storageKey(key)) ?? ''; }
   catch { return ''; }
 }
 
 export function save(key: string, value: string) {
-  try { localStorage.setItem('remoteai.android-display.' + key, value); }
+  try { localStorage.setItem(storageKey(key), value); }
   catch { /* Session state is still owned by the host when browser storage is disabled. */ }
 }
 

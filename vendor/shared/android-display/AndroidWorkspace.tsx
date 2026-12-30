@@ -123,7 +123,8 @@ export default function AndroidWorkspace(props: WorkspaceProps) {
     '--hover': token.controlItemBgHover, '--accent': token.colorPrimary, fontSize: token.fontSize } as CSSProperties;
   const manage = () => setDevices(true);
   const setup = !ws.detached && ws.error === 'adbMissing' && ws.port && ws.adbInstall;
-  return <section ref={pane.root} className={styles.page} style={palette} aria-label={label('title')}>
+  return <section ref={pane.root} className={styles.page} style={palette}
+    data-android-workspace="" aria-label={label('title')}>
     {!ws.detached && <aside className={styles.sidebar} hidden={pane.collapsed}>
       <header className={styles.head}>
         <div className={styles.crumbs}>

@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { supportedCodec } from './media';
-import { DEFAULT_CONFIG, needsRestart, oriented, preferences, problem, recall, save } from './model';
+import { DEFAULT_CONFIG, needsRestart, oriented, preferences, problem, recall, save, storageKey } from './model';
 import type { AndroidApp, AndroidClient, DisplayConfig, Session, Size } from './protocol';
+import { appKey } from './windows/order';
 import { usePort, type WindowOptions } from './windows/usePort';
 import { join, MAIN, renderer, type Port } from './windows/types';
 
@@ -79,6 +80,13 @@ function usePreferences(scope: string, serial: string) {
   const key = scope + '/apps/' + serial;
   const [revision, setRevision] = useState(0);
   const stored = useMemo(() => preferences(key), [key, revision]);
+  useEffect(() => {
+    const changed = (event: StorageEvent) => {
+      if (event.key === storageKey(key) || !event.key) setRevision(value => value + 1);
+    };
+    window.addEventListener('storage', changed);
+    return () => window.removeEventListener('storage', changed);
+  }, [key]);
   const change = (id: string, target: 'favorites' | 'recent') => {
     const current = preferences(key);
     const list = current[target];
@@ -122,15 +130,16 @@ function useDisplayQueue(port?: Port) {
 export function useWorkspace(scope: string, source?: AndroidClient, options?: WindowOptions) {
   const visible = useVisiblePage();
   const { port, state } = usePort(scope, source, visible, options);
-  const { host, layout, loading, failure, closing } = state;
+  const { host, layout, loading, failure, closing, reconnecting } = state;
   const client = port?.client;
   const id = port?.id ?? MAIN;
   const { incoming, outgoing, selected, window, preview } = join(layout, id);
   const detached = id !== MAIN;
   const [wanted, setWanted] = useState(() => recall(scope + '/device'));
-  const [picked, setPicked] = useState<{ serial: string; when?: string | null }>();
+  const [picked, setPicked] = useState<{ serial: string; app?: string }>();
   const [error, setError] = useState<Problem>();
   const [busy, setBusy] = useState<AndroidApp | true>();
+  const [pickerOpen, setPickerOpen] = useState(false);
   const { enqueue, resizeToFit } = useDisplayQueue(port);
   const selection = useRef(0);
   useEffect(() => () => { selection.current++; }, []);
@@ -138,30 +147,34 @@ export function useWorkspace(scope: string, source?: AndroidClient, options?: Wi
   const tabs = useMemo(() => window?.tabs.flatMap(id => host.sessions.find(tab => tab.id === id) ?? []) ?? [],
     [window, host.sessions]);
   const current = host.sessions.find(tab => tab.id === selected);
-  const manual = picked && picked.when === selected ? picked.serial : undefined;
+  // Replacing the selected display must not take the launcher away from a different phone.
+  const selectedApp = current && appKey(current.serial, current.app.package);
+  const manual = picked && picked.app === selectedApp ? picked.serial : undefined;
   const requested = manual ?? current?.serial ?? wanted;
-  const device = host.devices.find(item => item.serial === requested)
-    ?? host.devices.find(item => item.status === 'online') ?? host.devices[0];
+  const fallback = detached || current || manual ? undefined
+    : host.devices.find(item => item.status === 'online') ?? host.devices[0];
+  const device = host.devices.find(item => item.serial === requested) ?? fallback;
   const serial = device?.serial ?? requested;
   const active = manual && current?.serial !== manual ? undefined : current;
-  const catalog = useApps(visible && !detached ? client : undefined, device?.status === 'online' ? serial : undefined);
+  const showCatalog = visible && (!detached || pickerOpen);
+  const catalog = useApps(showCatalog ? client : undefined, device?.status === 'online' ? serial : undefined);
   const prefs = usePreferences(scope, serial);
   const running = useMemo(() => host.sessions.filter(tab => tab.serial === serial && tab.connected),
     [host.sessions, serial]);
   useEffect(() => {
-    if (picked && picked.when !== selected) setPicked(undefined);
+    if (picked && picked.app !== selectedApp) setPicked(undefined);
     if (!detached && active && !incoming) {
       setWanted(active.serial);
       save(scope + '/device', active.serial);
     }
-  }, [active, incoming, scope, detached, picked, selected]);
+  }, [active, incoming, scope, detached, picked, selectedApp]);
 
   const select = (tab: Session) => {
     selection.current++;
     setPicked(undefined);
     setError(undefined);
     if (tab.serial === serial) prefs.used(tab.app.package);
-    void port?.act({ kind: 'select', id: tab.id });
+    void port?.act({ kind: 'select', id: tab.id }).catch(reason => setError(problem(reason)));
   };
 
   const choose = (serial: string) => {
@@ -171,7 +184,7 @@ export function useWorkspace(scope: string, source?: AndroidClient, options?: Wi
     save(scope + '/device', serial);
     const next = tabs.find(tab => tab.serial === serial);
     if (next) select(next);
-    else setPicked({ serial, when: selected });
+    else setPicked({ serial, app: selectedApp });
   };
 
   // Preserve later user selection when an earlier launch completes slowly.
@@ -222,7 +235,8 @@ export function useWorkspace(scope: string, source?: AndroidClient, options?: Wi
   const hostError = state.error ? problem(state.error) : undefined;
   return { visible, client, device, devices: host.devices, serial, tabs, running, active, choose, select, open, close,
     port, layout, detached, preview, incoming, outgoing, window, sessions: host.sessions, closing, failure,
-    scope, target, configFor, resizeToFit, prefs, catalog, adbInstall: host.adbInstall,
+    scope, target, configFor, resizeToFit, prefs, catalog, pickerOpen, setPickerOpen, reconnecting,
+    adbInstall: host.adbInstall,
     busy: !!busy || !!layout.pending, opening: busy === true ? undefined : busy,
     refresh, loading: !!client && loading, error: error ?? hostError ?? catalog.error };
 }

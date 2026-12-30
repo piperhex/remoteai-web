@@ -1,14 +1,16 @@
-import { ANDROID_DISPLAY, type AndroidClient, type HostState } from '../protocol';
+import { ANDROID_DISPLAY, type AndroidClient, type HostState, type Session } from '../protocol';
 import { randomUUID } from '../../crypto/randomUUID';
 import { HostChannel, type Request } from './channel';
 import { Gateway, updateSessions, type Change } from './gateway';
-import { catalog, remember } from './order';
-import { failure, initialSnapshot, MAIN, type Action, type Dock, type Driver, type Failure, type Layout,
+import { catalog, placements, remember } from './order';
+import { SessionRecovery } from './recovery';
+import { failure, initialSnapshot, MAIN, owner, type Action, type Dock, type Driver, type Failure, type Layout,
   type Port, type Snapshot, type UserAction } from './types';
 
 const PREPARE_MS = 14_000;
 const DRAG_MS = 85_000;
 const RECENT_DRAGS = 32;
+const LEGACY_STATE_MS = 5_000;
 
 interface Peer {
   channel: HostChannel;
@@ -39,9 +41,11 @@ export class WorkspaceHub implements Port {
   private gateway = new Gateway({
     client: () => this.source,
     layout: () => this.state.layout,
+    host: () => this.state.host,
     command: (actor, action) => this.command(actor, action),
     change: change => this.change(change),
   });
+  private recovery = new SessionRecovery({ snapshot: () => this.state, restart: tab => this.reconnect(tab) });
 
   client = this.gateway.forWindow(MAIN);
   get native() { return this.driver.native; }
@@ -50,6 +54,7 @@ export class WorkspaceHub implements Port {
 
   setSource(source: AndroidClient) {
     if (this.source === source) return;
+    this.recovery.pause();
     this.revision++;
     this.stopWatching?.();
     this.stopWatching = undefined;
@@ -96,7 +101,8 @@ export class WorkspaceHub implements Port {
     // Drag previews never need another copy of the launcher icons or device catalog.
     if (!full && peer.lastHost === host) return peer.channel.send({ event: 'layout', epoch, state });
     peer.lastHost = host;
-    const view = { ...state, host: { sessions: host.sessions, devices: [] } };
+    const devices = host.devices.filter(item => host.sessions.some(tab => tab.serial === item.serial));
+    const view = { ...state, host: { sessions: host.sessions, devices } };
     peer.channel.send({ event: 'snapshot', epoch, state: view, scope: this.scope,
       local: this.driver.local, native: this.driver.native });
   }
@@ -152,6 +158,8 @@ export class WorkspaceHub implements Port {
       && w.tabs.includes(old.pending.active))) updates.failure ??= 'moveFailed';
     this.publish({ ...updates, layout });
     this.gateway.revokeMissing();
+    if (!updates.host) this.recovery.schedule();
+    else if (this.visibleIds.size) this.recovery.observe(updates.host);
     if (!layout.drag && !layout.pending) remember(this.scope, layout, this.state.host.sessions);
   }
 
@@ -186,19 +194,29 @@ export class WorkspaceHub implements Port {
     });
   }
 
-  private async sync(host: HostState, replace?: [string, string]) {
-    const data = catalog(this.scope, host.sessions, replace);
+  private async sync(host: HostState) {
+    const data = { ...catalog(this.scope, host.sessions),
+      ...placements(this.state.host.sessions, host.sessions, this.gateway.opening) };
     const layout = await this.driver.run(MAIN, { kind: 'sync', catalog: data }, []);
     this.apply(layout, { host, loading: false, error: host.deviceError ?? undefined });
+  }
+
+  private async reconnect({ id, config }: Session) {
+    this.publish({ reconnecting: id });
+    try {
+      // Keep selection, tab position and recency unchanged, including for background apps.
+      await this.client.call({ action: 'restart', id, config });
+    } catch (error) {
+      this.refresh();
+      throw error;
+    } finally { this.publish({ reconnecting: undefined }); }
   }
 
   private change(change: Change) {
     this.revision++;
     return this.serialize(async () => {
       const host = this.state.host;
-      const previous = change.kind === 'upsert' && change.previous && change.previous !== change.tab.id
-        ? [change.previous, change.tab.id] as [string, string] : undefined;
-      await this.sync({ ...host, sessions: updateSessions(host.sessions, change) }, previous);
+      await this.sync({ ...host, sessions: updateSessions(host.sessions, change) });
     });
   }
 
@@ -226,17 +244,28 @@ export class WorkspaceHub implements Port {
 
   private observe() {
     if (!this.visibleIds.size || this.stopWatching) return;
-    if (!this.source.watch) { this.refresh(); return; }
     let active = true;
-    const stop = this.source.watch<HostState>({ operation: ANDROID_DISPLAY, request: { action: 'state' } },
+    let poll: number | undefined;
+    const stopPolling = () => { window.clearInterval(poll); poll = undefined; };
+    const fallback = () => {
+      if (!active || poll !== undefined) return;
+      this.refresh();
+      // Older hosts cannot notify us that a phone has returned. Only poll for open tabs.
+      poll = window.setInterval(() => {
+        if (this.state.host.sessions.length && !this.reading) this.refresh();
+      }, LEGACY_STATE_MS);
+    };
+    const stop = this.source.watch?.<HostState>({ operation: ANDROID_DISPLAY, request: { action: 'state' } },
       host => {
         if (!active) return;
+        stopPolling();
         const revision = ++this.revision;
         void this.serialize(async () => {
           if (active && this.revision === revision && this.visibleIds.size) await this.sync(host);
         }).catch(this.failed);
-      }, () => { if (active) this.refresh(); });
-    this.stopWatching = () => { active = false; stop(); };
+      }, fallback);
+    if (!stop) fallback();
+    this.stopWatching = () => { active = false; stopPolling(); stop?.(); };
   }
 
   private shown(id: string, value: boolean) {
@@ -244,6 +273,7 @@ export class WorkspaceHub implements Port {
     if (value) this.visibleIds.add(id);
     else this.visibleIds.delete(id);
     if (!this.visibleIds.size) {
+      this.recovery.pause();
       this.stopWatching?.();
       this.stopWatching = undefined;
       this.revision++;
@@ -271,6 +301,15 @@ export class WorkspaceHub implements Port {
 
   private async action(actor: string, action: UserAction) {
     if (!['drag', 'move', 'select', 'cancel', 'pin', 'fullscreen', 'frame'].includes(action.kind)) throw failure();
+    if (action.kind === 'select' && actor !== MAIN) {
+      const target = owner(this.state.layout, action.id);
+      if (target && target.id !== actor) {
+        const session = this.state.host.sessions.find(tab => tab.id === action.id);
+        if (!session || !this.gateway.canLaunch(actor, session.serial)) throw failure();
+        if (target.id === MAIN) this.back();
+        actor = MAIN;
+      }
+    }
     try { await this.command(actor, action); }
     catch (error) {
       if (action.kind === 'cancel') return;

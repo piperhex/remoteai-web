@@ -50,7 +50,14 @@ export interface Dock {
 }
 export interface Grab { x: number; y: number }
 export interface Point extends Grab { scale: number; mouse: boolean; grab?: Grab; slot?: number }
-export interface Catalog { ids: string[]; live: string[]; selected?: string; replace?: [string, string] }
+export interface Catalog {
+  ids: string[];
+  live: string[];
+  selected?: string;
+  replace?: [string, string];
+  replacements?: [string, string][];
+  launches?: [string, string][];
+}
 export interface Motion { kind: 'drag'; id: string; token: string; point: Point; drop: boolean }
 export type UserAction =
   | { kind: 'select'; id: string }
@@ -83,6 +90,7 @@ export interface Snapshot {
   error?: string;
   failure?: Failure;
   closing?: string;
+  reconnecting?: string;
 }
 
 export interface Port {

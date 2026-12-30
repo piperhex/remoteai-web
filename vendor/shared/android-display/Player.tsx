@@ -111,6 +111,7 @@ export function Player({ client, session, workspace: ws, settings, screen, previ
   usePreviewSource(ws, video.canvas, ready);
   const still = !ready && !video.error && preview;
   const retry = session.connected ? video.retry : restart;
+  const recovering = ws.reconnecting === session.id;
   return <div className={styles.player} ref={screen.panel} data-full={screen.full}>
     <ConfigProvider getPopupContainer={() => screen.panel.current ?? document.body}>
       <div className={styles.controls} data-locked={frozen || !!incoming}
@@ -139,12 +140,12 @@ export function Player({ client, session, workspace: ws, settings, screen, previ
         {frozen && <div className={styles.notice} role="status">{label('moving', { app: session.app.name })}</div>}
         {still && <DragPreview image={still} name={session.app.name} />}
         {!ready && !frozen && !still && <div className={styles.overlay} role="status">
-          {video.error ? <>
+          {video.error && !recovering ? <>
             <Maximize2 size={26} /><span>{label(video.error)}</span>
             <Button icon={<RefreshCw size="1em" />} onClick={retry}>
               {label(session.connected ? 'retry' : 'restart')}
             </Button>
-          </> : <><Spin />{label('waiting')}</>}
+          </> : <><Spin />{recovering ? label('start', { app: session.app.name }) : label('waiting')}</>}
         </div>}
         {ready && stats && video.metrics && <div className={styles.stats}>
           <strong>{label('displayId', { id: session.displayId })}</strong>
