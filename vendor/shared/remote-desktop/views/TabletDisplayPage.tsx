@@ -1,9 +1,10 @@
-import { Button, Spin, theme } from 'antd';
+import { Button, Spin, Switch, theme } from 'antd';
+import { resources as desktopText } from '@remoteai/i18n/desktop';
 import {
-  ArrowUpRight, Cable, ChevronLeft, CircleCheck, Gauge, Monitor, MonitorUp, Radio, RefreshCw,
-  ScreenShare, ScreenShareOff, Tablet, Usb, Wifi,
+  ArrowDownLeft, ArrowUpRight, Cable, ChevronLeft, CircleCheck, CircleEllipsis, Gauge, Layers, Monitor, MonitorUp,
+  Radio, RefreshCw, ScreenShare, ScreenShareOff, Tablet, Timer, Usb, Wifi,
 } from 'lucide-react';
-import { useState, type CSSProperties, type ReactNode } from 'react';
+import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import type { ChatComputer } from '../../remote-chat/devices';
 import { t, useLanguage } from '../../localization/browserClient';
 import { tabletHosts, tabletPolicies, tabletTargets, type TabletOperations,
@@ -115,7 +116,8 @@ function Loading({ children }: { children: ReactNode }) {
 }
 
 function Controls({ client, phones }: { client: TabletOperations; phones: readonly ChatComputer[] }) {
-  const { status, issue, pending, run, retry } = useTabletControls(client);
+  const language = useLanguage();
+  const { status, issue, pending, changingTools, run, retry } = useTabletControls(client);
   const devices = tabletTargets(phones);
   const { selected, choose } = useTabletDevice(devices);
   const idle = status?.state === 'ended';
@@ -127,9 +129,19 @@ function Controls({ client, phones }: { client: TabletOperations; phones: readon
   const failure = issue && <Issue issue={issue} retry={retry} />;
   if (!status) return <Notice>{failure || <Loading>{t('client.tabletDisplay.inactive')}</Loading>}</Notice>;
   if (status.state !== 'ended') return <div className="td-card td-panel">
-    <Active status={status} client={client} />
+    <Active status={status}>
+      {status.toolsVisible != null && <div className="td-row td-tools">
+        <CircleEllipsis aria-hidden="true" />
+        <label htmlFor="td-ball">{desktopText[language]['settings.floatingBubble.enabled']}</label>
+        <Switch id="td-ball" checked={status.toolsVisible} loading={changingTools}
+          disabled={pending || status.state !== 'connected'} onChange={visible => void run({ visible })} />
+      </div>}
+    </Active>
+    <RefreshRate key={status.deviceId} status={status} client={client} />
+    <p>{t('client.tabletDisplay.hostHint')}</p>
     {failure}
-    <Button className="td-start" danger icon={<ScreenShareOff />} loading={pending} onClick={() => void run()}>
+    <Button className="td-start" danger icon={<ScreenShareOff />} loading={pending} disabled={changingTools}
+      onClick={() => void run()}>
       {t('client.tabletDisplay.stop')}
     </Button>
   </div>;
@@ -220,9 +232,15 @@ function RefreshRate({ status, client }: { status: TabletStatus; client: TabletO
   </div>;
 }
 
-function Active({ status, client }: { status: TabletStatus; client: TabletOperations }) {
-  const { route, mode, hz, decoded, fps, bitrate } = status;
-  return <div className="td-host">
+function Active({ status, children }: { status: TabletStatus; children: ReactNode }) {
+  const { route, mode, codec } = status;
+  const host = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    // Connecting from the bottom of a short window should reveal the device and controls once.
+    const scroll = host.current?.closest('.td-scroll');
+    if (scroll) scroll.scrollTop = 0;
+  }, [status.deviceId]);
+  return <div className="td-host" ref={host}>
     <div className="td-row td-live">
       <span className="td-device-icon"><Tablet /></span><h2>{status.name}</h2>
       <strong className="td-tag" role="status">{t(`client.tabletDisplay.${status.state}` as const)}</strong>
@@ -231,14 +249,27 @@ function Active({ status, client }: { status: TabletStatus; client: TabletOperat
       <span>{t('client.tabletDisplay.mode', { ...mode })}</span>
       {route && <span aria-label={t('client.tabletDisplay.link')}>{route === 'usb' ?
         <><Usb size={15} /> USB</> : <><Wifi size={15} /> {t('client.tabletDisplay.lan')}</>}</span>}
+      {codec && <span>{codec === 'h265' ? 'H.265' : 'H.264'}</span>}
     </div>}
-    {route && <div className="td-host-stats">
+    {children}
+    {route && <ConnectionStats status={status} />}
+  </div>;
+}
+
+function ConnectionStats({ status }: { status: TabletStatus }) {
+  const { hz, received, decoded, fps, bitrate, decodeMs, decodePending } = status;
+  return <div className="td-group">
+    <h3>{t('client.remoteDesktop.connectionStats')}</h3>
+    <div className="td-host-stats">
       {!!hz && <span><Gauge />{t('client.tabletDisplay.actual', { hz: hz.toFixed(1) })}</span>}
-      <span><MonitorUp />{t('client.tabletDisplay.sent', { fps: fps ?? 0 })}</span>
+      {bitrate != null &&
+        <span><ArrowUpRight />{t('client.tabletDisplay.bitrate', { mbps: (bitrate / 1e6).toFixed(1) })}</span>}
+      {fps != null && <span><MonitorUp />{t('client.tabletDisplay.sent', { fps })}</span>}
+      {received != null &&
+        <span><ArrowDownLeft />{t('client.tabletDisplay.received', { fps: received.toFixed(1) })}</span>}
       {decoded != null && <span><Radio />{t('client.tabletDisplay.decoded', { fps: decoded.toFixed(1) })}</span>}
-      <span><ArrowUpRight />{t('client.tabletDisplay.bitrate', { mbps: ((bitrate ?? 0) / 1e6).toFixed(1) })}</span>
-    </div>}
-    <RefreshRate key={status.deviceId} status={status} client={client} />
-    <p>{t('client.tabletDisplay.hostHint')}</p>
+      {decodeMs != null && <span><Timer />{t('client.tabletDisplay.latency', { ms: decodeMs.toFixed(1) })}</span>}
+      {decodePending != null && <span><Layers />{t('client.tabletDisplay.pending', { count: decodePending })}</span>}
+    </div>
   </div>;
 }

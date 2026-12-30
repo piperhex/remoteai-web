@@ -66,6 +66,7 @@
     p { margin-top: .55em; }
   }
   .td-illustration { width: 32%; max-width: 408px; color: var(--td-link); }
+  .td-content:has(.td-host) .td-intro { display: none; }
   .td-workspace {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -153,6 +154,12 @@
     &:has(input:disabled) { cursor: default; opacity: .68; }
   }
   .td-host { gap: var(--td-space); }
+  .td-tools {
+    border-block: 1px solid var(--td-border);
+    padding-block: 1em;
+    > svg { width: 1.4em; height: 1.4em; color: var(--td-link); }
+    label { flex: 1; font-weight: 500; cursor: pointer; }
+  }
   .td-live {
     h2 { flex: 1; min-width: 8em; }
     .td-device-icon { color: var(--td-link); background: var(--td-tint); }
@@ -166,9 +173,9 @@
   .td-host-mode { display: flex; flex-wrap: wrap; gap: 8px 24px; font-weight: 600; }
   .td-host-stats {
     display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px;
-    span { background: var(--td-hover); padding: 1.2em; border-radius: 10px; }
+    span { background: var(--td-hover); padding: .8em 1em; border-radius: 10px; }
   }
-  .td-host > p[role=alert], .td-refresh { background: var(--td-tint); padding: 1em; border-radius: 10px; }
+  .td-panel > p[role=alert], .td-refresh { background: var(--td-tint); padding: 1em; border-radius: 10px; }
   .td-refresh {
     p { max-width: 400px; flex: 1 1 20em; }
     button { height: auto; white-space: normal; }
@@ -198,8 +205,15 @@
   @container td-page (max-width: 640px) {
     .td-illustration { display: none; }
   }
+  @container td-page (width < 840px) {
+    .td-panel:has(.td-host) { grid-row: 1; }
+  }
+  @container td-panel (min-width: 30em) {
+    .td-host-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .td-host-stats > :first-child:nth-last-child(odd) { grid-column: 1 / -1; }
+  }
   @container td-panel (min-width: 34em) {
-    .td-modes, .td-host-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .td-modes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .td-modes > :first-child:nth-last-child(odd) { grid-column: 1 / -1; }
   }
   @container td-panel (max-width: 25em) {

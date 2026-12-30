@@ -51,11 +51,12 @@ export function useTabletControls(client: TabletOperations) {
   const [status, update] = useState<TabletStatus>();
   const lastFailure = useRef<string | null>(null);
   const [issue, fail] = useState<TabletError>();
-  const [pending, wait] = useState(false);
+  const [command, wait] = useState<'connection' | 'tools'>();
+  const [toolsFailure, setToolsFailure] = useState<{ issue: TabletError; deviceId: string; visible: boolean }>();
   const [attempt, retry] = useState(0);
 
   useEffect(() => {
-    if (pending) return;
+    if (command) return;
     let live = true;
     let timer: ReturnType<typeof setTimeout>;
     const read = async () => {
@@ -64,38 +65,56 @@ export function useTabletControls(client: TabletOperations) {
         if (!live) return;
         if (!next?.state) throw new Error('unsupported');
         update(next);
+        setToolsFailure(old => old && next.state === 'connected' && old.deviceId === next.deviceId
+          && next.toolsVisible !== old.visible ? old : undefined);
         // A remote dashboard may start or end the same output while this page is open.
         // A dismissed terminal error must not reappear on every idle refresh.
         if (next.error && next.error !== lastFailure.current) fail(tabletErrorKey(next.error));
         if (next.state !== 'ended') fail(undefined);
         lastFailure.current = next.error ?? null;
         timer = setTimeout(() => void read(), next.state === 'ended' ? 6000 : 1500);
-      } catch (cause) { if (live) fail(tabletErrorKey(cause)); }
+      } catch (cause) {
+        if (live) { update(undefined); fail(tabletErrorKey(cause)); }
+      }
     };
     void read();
     return () => { live = false; clearTimeout(timer); };
-  }, [client, pending, attempt]);
+  }, [client, command, attempt]);
 
-  const run = async (selection?: TabletSelection) => {
-    if (pending) return;
-    wait(true);
+  const run = async (selection?: TabletSelection | { visible: boolean }) => {
+    if (command) return;
+    const tools = selection && 'visible' in selection;
+    wait(tools ? 'tools' : 'connection');
     lastFailure.current = null;
     fail(undefined);
+    setToolsFailure(undefined);
     try {
-      if (selection) update(await client.connect(selection));
+      if (tools) {
+        if (!status?.deviceId || status.state !== 'connected' || status.toolsVisible == null) return;
+        update(await client.setToolsVisible(status.deviceId, selection.visible));
+      } else if (selection) update(await client.connect(selection));
       else if (status?.deviceId) {
         await client.disconnect(status.deviceId);
         update({ state: 'ended' });
       }
-    } catch (cause) { fail(tabletErrorKey(cause)); }
-    finally {
-      wait(false);
+    } catch (cause) {
+      if (tools && status?.deviceId) {
+        setToolsFailure({ issue: tabletErrorKey(cause), deviceId: status.deviceId, visible: selection.visible });
+      } else fail(tabletErrorKey(cause));
+    } finally {
+      wait(undefined);
       // A fast local command can batch both pending updates. Reset the idle poll
       // even then so the connected panel starts tracking live measurements.
       retry(n => n + 1);
     }
   };
-  return { status, issue, pending, run, retry: () => { fail(undefined); retry(n => n + 1); } };
+  const retryCommand = () => {
+    if (!issue && toolsFailure && status?.deviceId === toolsFailure.deviceId) {
+      void run({ visible: toolsFailure.visible });
+    } else { fail(undefined); retry(n => n + 1); }
+  };
+  return { status, issue: issue ?? toolsFailure?.issue, pending: command === 'connection',
+    changingTools: command === 'tools', run, retry: retryCommand };
 }
 
 export function useTabletModes(client: TabletOperations, deviceId?: string) {
