@@ -1,9 +1,9 @@
 {
   "repository": "https://github.com/piperhex/remoteai",
-  "revision": "42beef0972efece6c66ae6d434bbabf09fbb783e",
+  "revision": "ba962ac8562f1ff6998f2c870f8d9580025f1662",
   "sharedSource": {
     "repository": "https://github.com/piperhex/remoteai-shared",
-    "revision": "12f0b15005558ac527d3f22197981997572fa9e3"
+    "revision": "03a2a2bbc1bd80eace0e1931ea036745b2e67566"
   },
   "retainedTestSources": {
     "repository": "https://github.com/piperhex/remoteai",
@@ -338,7 +338,7 @@
     "shared/app-update/idleDownload.ts": "e51d7f973f6e540426759ff3d5a23b3babefb3836dc94ddf0761166429d6d440",
     "shared/remote-chat/cipher.ts": "b1ac02e89b6080181de3e589502d120d4fbd377d198645e705bb0d90ce77f1dc",
     "shared/remote-chat/link.ts": "b5f97f704c2b094a97c19b0c96ddb18eb4baf4e4c286e7e3b773618f3aefdd1a",
-    "shared/remote-chat/rpc.ts": "4784268b856af545a89eb562cb2de1146c7559cd9c1c0dcabec95d54239b4a8a",
+    "shared/remote-chat/rpc.ts": "e8267d65ba9f5574dbca6fa6158ad6642d499adb3465272305bbec720f9b56aa",
     "apps/desktop/e2e/demo-conversation.ts": "dc60f748f1b273e92fe75e913b9809074da3edec5265071e70924b2c34301056",
     "apps/desktop/e2e/demo-task-review.ts": "442e67c7138a610081f6b134093b33149aa0c00467f22c9ed4438cca6d5c8318",
     "apps/desktop/e2e/demo-composer.ts": "835221ecc944ff76a54a455286ccdd929ac715d1e98c76b75c15bca01816ff98",
