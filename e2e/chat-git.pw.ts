@@ -104,7 +104,7 @@ test('AI drafts all changes without checking or submitting files', async ({ page
 });
 
 test('AI commit settings sync across remote viewers and generate only selected files', async ({ page, browser, request }) => {
-  await request.post(`${fixtureUrl}/test/reset`);
+  await request.post(`${fixtureUrl}/test/reset`, { data: { gitHost: 'watch' } });
   const otherContext = await browser.newContext({ viewport: { width: 1280, height: 900 }, locale: 'zh-CN' });
   const other = await otherContext.newPage();
   try {
@@ -137,6 +137,34 @@ test('AI commit settings sync across remote viewers and generate only selected f
     expect(operations.find(operation => operation.operation === 'guiGitCommit')?.message).toBe('feat: 更新 src/app.ts');
     await expect(other.getByRole('button', { name: '查看 README.md', exact: true })).toBeVisible();
   } finally { await otherContext.close(); }
+});
+
+test('remote Git log pairs branches and keeps the full tag list accessible', async ({ page, request, isMobile }, info) => {
+  await request.post(`${fixtureUrl}/test/reset`);
+  await login(page); await connect(page); await openChatList(page);
+  await page.getByRole('button', { name: '移动端聊天体验', exact: true }).click();
+  await openChatTool(page, 'Git');
+  const drawer = page.getByRole('dialog', { name: 'Git', exact: true });
+  await drawer.getByRole('tab', { name: '日志', exact: true }).click();
+  const head = drawer.locator('.git-history-row[data-head=true]');
+  await expect(head.locator('.git-history-graph circle')).toHaveCount(2);
+  const labels = head.locator('.gt-ref-labels');
+  await expect(labels).toHaveText('origin & main');
+  await expect(labels.locator('svg').last()).toHaveClass(/gt-ref-head/);
+  if (isMobile) await labels.tap();
+  else await labels.hover();
+  const all = page.locator('.gt-ref-list:visible');
+  await expect(all).toContainText('origin/main');
+  await expect(all).toContainText('v1.1');
+  await expect(all).toContainText('v1.2');
+  await screenshot(page, info, 'git-log-tags', 'initial');
+  await drawer.getByRole('button', { name: '日志显示选项', exact: true }).click();
+  const names = page.getByRole('menuitemcheckbox', { name: '标签名称', exact: true });
+  await expect(names).not.toBeChecked();
+  await names.click();
+  await expect(names).toBeChecked();
+  await expect(labels).toContainText('v1.2');
+  await screenshot(page, info, 'git-log-options', 'initial');
 });
 
 test('remote commit context actions and patches reach this browser download manager', async ({ page, request }, info) => {
@@ -233,7 +261,7 @@ async function checkDiffSize(diff: Locator, full: boolean) {
 }
 
 test('tools open Git changes, commit only checked files and draw merge history', async ({ page, request }, info) => {
-  await request.post(`${fixtureUrl}/test/reset`);
+  await request.post(`${fixtureUrl}/test/reset`, { data: { gitHost: 'watch' } });
   await login(page); await connect(page); await openChatList(page);
   await page.getByRole('button', { name: '移动端聊天体验', exact: true }).click();
   await screenshot(page, info, 'tools-layout');
@@ -246,7 +274,7 @@ test('tools open Git changes, commit only checked files and draw merge history',
   const reads = () => state(request).then(value =>
     value.operations.filter(op => op.operation === 'guiGitChanges').length);
   const initialReads = await reads();
-  await expect.poll(reads).toBeGreaterThan(initialReads);
+  await expect.poll(reads, { timeout: 12_000 }).toBeGreaterThan(initialReads);
   const folder = drawer.getByRole('checkbox', { name: '选择 src/chat', exact: true });
   await folder.check();
   await expect(drawer.getByRole('checkbox', { name: '选择 src/chat/tools.ts', exact: true })).toBeChecked();
@@ -299,8 +327,12 @@ test('tools open Git changes, commit only checked files and draw merge history',
   await drawer.getByRole('tab', { name: '日志', exact: true }).click();
   await expect(drawer.locator('.git-history-row')).toHaveCount(6);
   await expect(drawer.getByRole('button', { name: '加载更多提交' })).toHaveCount(0);
-  await expect(drawer.locator('.git-history svg circle')).toHaveCount(6);
-  await expect(drawer.locator('.git-history svg line')).not.toHaveCount(0);
+  // Count commits, including the current commit whose marker also has an outer ring.
+  await expect(drawer.locator('.git-history-row .git-history-graph:has(circle)')).toHaveCount(6);
+  await expect(drawer.locator('.git-history-graph line')).not.toHaveCount(0);
+  await expect(drawer.locator('[data-head=true] .git-history-graph circle')).toHaveCount(2);
+  await expect(drawer.locator('.git-history-row').first().locator('.gt-ref-head')).toBeVisible();
+  await expect(drawer.getByRole('button', { name: '日志显示选项', exact: true })).toBeVisible();
   await expect(drawer).toContainText('feature/git');
   await screenshot(page, info, 'git-history');
   const bounds = (await drawer.boundingBox())!;
