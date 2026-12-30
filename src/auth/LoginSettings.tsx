@@ -37,7 +37,7 @@ export function LoginSettings({ disabled, server, onSave }: SettingsProps) {
     }
   };
 
-  return <div className="login-toolbar">
+  return <header className="login-toolbar">
     <div className="login-language">
       <Globe size={18} aria-hidden="true" />
       <LanguageSelect label={t('client.settings.language')} value={language} options={LANGUAGE_OPTIONS}
@@ -70,5 +70,5 @@ export function LoginSettings({ disabled, server, onSave }: SettingsProps) {
         </div>
       </form>
     </AdaptiveSheet>
-  </div>;
+  </header>;
 }

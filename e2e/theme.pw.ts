@@ -3,15 +3,46 @@ import { expect, test, type Page } from '@playwright/test';
 import { navigate } from './chat-helpers';
 import { testText } from '../../../scripts/i18n-fixture.mjs';
 
-async function openSettings(page: Page) {
-  await page.goto('./');
+async function signIn(page: Page) {
   await page.getByRole('textbox', { name: '邮箱', exact: true }).fill('review@example.test');
   await page.getByRole('textbox', { name: '密码', exact: true }).fill('local-review');
   await page.getByRole('button', { name: '登录并查看' }).click();
   await page.getByRole('button', { name: '同意并登录' }).click();
+}
+
+async function openSettings(page: Page) {
+  await page.goto('./');
+  await signIn(page);
   await navigate(page, '设置');
   await expect(page.getByText('欢迎回来', { exact: true })).not.toBeVisible();
 }
+
+test('sign-in keeps the form in view and preserves the signed-in theme', async ({ page }, info) => {
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.goto('./');
+  const login = page.locator('.login-page');
+  await expect(login).toHaveCSS('color-scheme', 'light');
+  await login.evaluate(async element => {
+    const url = getComputedStyle(element).backgroundImage.match(/^url\("(.+)"\)$/);
+    if (!url) throw new Error('Missing sign-in background');
+    const image = new Image();
+    image.src = url[1];
+    await image.decode();
+  });
+  const form = await login.locator('.login-form-wrap').evaluate(el => el.getBoundingClientRect().toJSON());
+  const intro = await login.locator('.login-description').evaluate(el => el.getBoundingClientRect().toJSON());
+  if (info.project.name === 'desktop') {
+    expect(intro.right).toBeLessThanOrEqual(form.left);
+  } else {
+    expect(intro.bottom).toBeLessThanOrEqual(form.top);
+    expect(Math.abs(form.left + form.right - page.viewportSize()!.width)).toBeLessThan(1);
+  }
+  await expect(login.getByRole('button', { name: '登录并查看' })).toBeInViewport({ ratio: 1 });
+  await signIn(page);
+  await expect(page.locator('.app-shell')).toBeVisible();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#121614');
+});
 
 test('switches appearance across pages and restores it after reloading', async ({ page }, testInfo) => {
   const errors: string[] = [];

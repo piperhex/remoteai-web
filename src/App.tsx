@@ -615,7 +615,7 @@ export default function App() {
   const dispatch = useAppDispatch();
   const { session, initialized } = useAppSelector((state) => state.auth);
   useEffect(() => { void dispatch(bootstrapApp()); }, [dispatch]);
-  if (!initialized) return <div className="boot-screen"><BrandMark /><SpinLoading color="primary" />
+  if (!initialized) return <div className="boot-screen"><SpinLoading color="#195cdb" />
     <p>{t("client.app.openingRemoteAi")}</p></div>;
   return session ? <AppShell /> : <LoginView />;
 }

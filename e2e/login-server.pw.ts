@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { testBrowserLaunchOptions } from '../../../scripts/test-browser.mjs';
+import { languageOption } from './language-settings';
 
 test.use({ launchOptions: testBrowserLaunchOptions({
   args: ['--enable-caret-browsing', '--blink-settings=caretBrowsingEnabled=true'],
@@ -112,6 +113,36 @@ test('dismissing settings discards edits and keeps the sign-in form accessible',
   await expect(email).toHaveValue('review@example.test');
 });
 
+test('the sign-in form stays usable when rotating a phone', async ({ page }, info) => {
+  test.skip(info.project.name === 'desktop', 'These dimensions cover phone rotation.');
+  const { email, password, settings } = controls(page);
+  const [width, height] = info.project.name === 'narrow' ? [320, 568] : [390, 844];
+  await page.setViewportSize({ width, height });
+  await page.goto('./');
+  await email.fill('review@example.test');
+  await email.blur();
+  const submit = page.locator('.login-form button[type="submit"]');
+  await expect(submit).toBeInViewport({ ratio: 1 });
+  await page.setViewportSize({ width: height, height: width });
+  for (const control of [settings, email, password, submit]) {
+    await expect(control).toBeInViewport({ ratio: 1 });
+  }
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(height);
+  await page.setViewportSize({ width, height });
+  await expect(email).toHaveValue('review@example.test');
+  await expect(submit).toBeInViewport({ ratio: 1 });
+  if (info.project.name !== 'narrow') return;
+  for (const [language, locale] of [['English', 'en-US'], ['Русский', 'ru-RU']]) {
+    await page.locator('.login-language').click();
+    await languageOption(page, language).click();
+    await expect(page.locator('html')).toHaveAttribute('lang', locale);
+    await expect(submit).toBeInViewport({ ratio: 1 });
+    await page.setViewportSize({ width: height, height: width });
+    await expect(submit).toBeInViewport({ ratio: 1 });
+    await page.setViewportSize({ width, height });
+  }
+});
+
 test('a short keyboard viewport keeps the password and submit action together', async ({ page }, info) => {
   test.skip(info.project.name === 'desktop', 'The phone keyboard adapts only in the mobile layout.');
   const { password } = controls(page);
@@ -119,12 +150,15 @@ test('a short keyboard viewport keeps the password and submit action together', 
   await page.goto('./');
   const original = page.viewportSize()!;
   await password.focus();
-  await page.setViewportSize({ width: original.width, height: 490 });
-  await expect(page.locator('.mobile-login-brand')).toBeHidden();
-  await expect(password).toBeInViewport({ ratio: 1 });
-  await expect(page.getByRole('button', { name: '登录并查看' })).toBeInViewport({ ratio: 1 });
+  const brand = page.getByRole('heading', { name: 'Remote AI' });
+  for (const height of [490, 360]) {
+    await page.setViewportSize({ width: original.width, height });
+    await expect(brand).toBeHidden();
+    await expect(password).toBeInViewport({ ratio: 1 });
+    await expect(page.getByRole('button', { name: '登录并查看' })).toBeInViewport({ ratio: 1 });
+  }
   await page.setViewportSize(original);
-  await expect(page.locator('.mobile-login-brand')).toBeVisible();
+  await expect(brand).toBeVisible();
 });
 
 test('sign-in targets only the saved deployment, and locks settings during the request', async ({ page }) => {
