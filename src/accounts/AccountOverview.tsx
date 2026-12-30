@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { AddOfficialAccountButton } from '../../../../shared/accounts/AddOfficialAccountButton';
+import { FingerprintButton } from '../../../../shared/accounts/fingerprint';
 import type { OfficialAccountSource } from '../../../../shared/accounts/source';
 import { t, useLanguage } from '../../../../shared/localization/browserClient';
 import { Button } from 'antd-mobile';
@@ -36,6 +37,7 @@ export function AccountOverview({ count, canConsume, online, privateMode, refres
     <div className="accounts-toolbar"><span><Clock3 size={16} />{t("client.accounts.usageUpdated")}{updatedAt ? displayDate(new Date(updatedAt).toISOString()) : t("client.accounts.notRefreshed")}</span>
       <div className="accounts-toolbar-controls">{deviceSelector}
         <AddOfficialAccountButton className="official-account-add" label={t("client.accounts.addAccount")} onSelect={onAdd} />
+        <FingerprintButton />
         {chatGptMenu}
       </div>
     </div>

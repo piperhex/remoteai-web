@@ -1,4 +1,5 @@
-import { accountSourceLabel } from '../../../../shared/accounts/source';
+import { accountSourceLabel, isCodexAccount } from '../../../../shared/accounts/source';
+import { FingerprintButton } from '../../../../shared/accounts/fingerprint';
 import { t, useLanguage } from '../../../../shared/localization/browserClient';
 import { Button } from 'antd-mobile';
 import { Clock3, RefreshCw } from 'lucide-react';
@@ -27,6 +28,7 @@ export function AccountCard({ account, privateMode, switching, busy, onOpen, onS
         {remaining === null ? t("client.accounts.usageUnavailable") : resetLabel(account.usage.primary?.resetsAt)}</span>
       {account.usage.error && <span className="account-row-error">{usageErrorLabel(account.usage.error)}</span>}
     </button>
+    {isCodexAccount(account) && <FingerprintButton source={{ kind: 'official', id: account.id }} />}
     <Button className="account-switch" loading={switching} disabled={busy} onClick={onSwitch}
       aria-label={t("client.accounts.switchToAccount", { value1: email })}><RefreshCw size={19} /><span>{t("client.accounts.switch")}</span></Button>
   </article>;

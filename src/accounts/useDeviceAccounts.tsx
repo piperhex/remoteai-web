@@ -47,5 +47,6 @@ export function useDeviceAccounts(session: AuthSession, devices: RemoteDevice[],
   const online = devices.filter(device => device.online);
   const deviceSelector = device && <AccountComputer device={device} online={online}
     disabled={antigravity.busy || claude.busy} choose={id => dispatch(accountDeviceSelected(id))} />;
-  return { claude, antigravity, deviceSelector, openLogin };
+  const fingerprint = device && { transport: controller.modelFingerprint, ready, host: device.name || deviceId };
+  return { claude, antigravity, deviceSelector, openLogin, fingerprint };
 }

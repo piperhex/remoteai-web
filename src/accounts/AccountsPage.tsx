@@ -18,6 +18,7 @@ import { useRemoteModelRestartPrompt } from '../devices/useRemoteModelRestartPro
 import { AccountCard } from './AccountCard';
 import { AccountOverview } from './AccountOverview';
 import { ChatGptMenu } from '../../../../shared/accounts/ChatGptMenu';
+import { FingerprintProvider } from '../../../../shared/accounts/fingerprint';
 import { downloadOwner } from '../../../../shared/downloads/manager';
 import { useDesktopLayout } from '../../../../shared/layout/useDesktopLayout';
 import { AccountDetails } from './AccountDetails';
@@ -40,7 +41,8 @@ export function AccountsPage({ session }: { session: AuthSession }) {
   const [detailId, setDetailId] = useState<string | null>(null);
   const [switchId, setSwitchId] = useState<string | null>(null);
   const [adding, setAdding] = useState(false);
-  const { claude, antigravity, deviceSelector, openLogin } = useDeviceAccounts(session, devices, accountDeviceId);
+  const { claude, antigravity, deviceSelector, openLogin, fingerprint } =
+    useDeviceAccounts(session, devices, accountDeviceId);
   const accountCount = accounts.length + claude.accounts.length + antigravity.accounts.length;
   const deviceBusy = claude.busy || antigravity.busy;
   const reloadClaude = claude.reload;
@@ -72,7 +74,8 @@ export function AccountsPage({ session }: { session: AuthSession }) {
     } catch { /* The global toast reports the failure. */ }
   };
 
-  return <>
+  return <FingerprintProvider host={desktopLayout && fingerprint
+    ? { ...fingerprint, mask: privateMode ? maskEmail : undefined } : undefined}>
     <PullToRefresh onRefresh={refreshAllSources} renderText={status => REFRESH_TEXT[status]}>
       <div className="page-body accounts-page">
         <AccountOverview count={accountCount} canConsume={accounts.length > 0}
@@ -132,5 +135,5 @@ export function AccountsPage({ session }: { session: AuthSession }) {
           </button>;
         })}</div>}
     </AdaptiveSheet>
-  </>;
+  </FingerprintProvider>;
 }

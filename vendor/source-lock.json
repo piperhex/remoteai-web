@@ -3,7 +3,7 @@
   "revision": "ce18e3e6854a8e360aca3ac1dac28f1c24bf069b",
   "sharedSource": {
     "repository": "https://github.com/piperhex/remoteai-shared",
-    "revision": "60df21ee08f1d1262812d483f2c32006d6548ea7"
+    "revision": "1beb4b34bcaac31a99582a840a10738db228e7ff"
   },
   "retainedTestSources": {
     "repository": "https://github.com/piperhex/remoteai",
@@ -24,7 +24,7 @@
     "repository": "https://github.com/piperhex/remoteai-native.git",
     "revision": "e53b8097f92f61327465fe6385b010953d209cd4"
   },
-  "i18n": "https://github.com/piperhex/remoteai-i18n/releases/download/i18n-v0.1.205/remoteai-i18n-0.1.205.tgz",
+  "i18n": "https://github.com/piperhex/remoteai-i18n/releases/download/i18n-v0.1.206/remoteai-i18n-0.1.206.tgz",
   "workbookEditor": {
     "repository": "https://github.com/ChristopherVR/ooxml",
     "revision": "5c3f4679af5e9db3f513748c191b3885b686f2c5",
@@ -3130,6 +3130,12 @@
     "shared/conversation/useModelSearch.ts": "1331cd84f9532a96de7d3dbf0b7329f767b074c32d804667e2b6ebce7afb0044",
     "shared/conversation/sideChat/MobileSideChatPicker.tsx": "c23299da26eea0a749d7789f8aa374c590047fca90941d5d297b448b23b26f33",
     "shared/conversation/sideChat/useSideChatPicker.ts": "2bd59e6c2563d4dc57063d0f07c5d310be94e03848f55eed86357bcb022e8e28",
-    "shared/accounts/fingerprint/protocol.ts": "9c2153c9339f24ae1d87eb105bd3d75b6f4aedd981efe652944ac45d13461e82"
+    "shared/accounts/fingerprint/protocol.ts": "9c2153c9339f24ae1d87eb105bd3d75b6f4aedd981efe652944ac45d13461e82",
+    "shared/accounts/fingerprint/index.tsx": "069ab6e74b1b09f06bb130e5e1488b720b06f34692edea7200b9ce86a76fe95e",
+    "shared/accounts/fingerprint/FingerprintDialog.tsx": "1cd47d812577391161523e2663de07316af3e71bf80c0876f953567ceee5dbec",
+    "shared/accounts/fingerprint/Results.tsx": "4b8d4c1796980cd823a96fe8bea0212f72cd3ea71bd86abf26576b0344873646",
+    "shared/accounts/fingerprint/useFingerprint.ts": "32a3c70156895f0c3d9faba789abe6d6b4b0431ee6e51676055ae4efd705f479",
+    "shared/accounts/fingerprint/Fingerprint.module.less": "dd3920368a347df53dad40533210bf474cf639595d427d22d06c326982220039",
+    "shared/accounts/fingerprint/runChecks.ts": "47a8179ef65f21db68c2607ad623e6e0313785d89f4a5892250bfd2686a9a6a5"
   }
 }
