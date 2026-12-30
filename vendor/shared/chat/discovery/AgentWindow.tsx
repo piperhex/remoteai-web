@@ -7,6 +7,7 @@ import { useDesktopLayout } from '../../layout/useDesktopLayout';
 import { t, useLanguage } from '../../localization/browserClient';
 import { useChatSurfaceTheme } from '../../remote-chat/views/useChatSurfaceTheme';
 import { useAgentWindow, type AgentView } from './agentContext';
+import { AgentLauncher } from './AgentLauncher';
 import { useWindowFrame } from './useWindowFrame';
 import styles from './AgentWindow.module.less';
 
@@ -44,7 +45,7 @@ function useEditorLayer(visible: boolean) {
 export function AgentWindow({ host, children }: Props) {
   useLanguage();
   const { token } = theme.useToken();
-  const { target, open, floating, show, hide, last, visible, report } = useAgentWindow(host);
+  const { target, open, launcher, show, hide, last, visible, report } = useAgentWindow(host);
   const desktop = useDesktopLayout();
   const palette = useChatSurfaceTheme();
   const frame = useWindowFrame(!!open, target);
@@ -61,11 +62,7 @@ export function AgentWindow({ host, children }: Props) {
   return createPortal(<div ref={ref} className={styles.layer} hidden={!target}
     style={{ ...(desktop && palette), fontFamily: token.fontFamily, fontSize: token.fontSize,
       color: 'var(--app-ink, ' + token.colorText + ')' }}>
-    {floating && target && <button type="button" className={styles.launcher} onClick={show}
-      data-editor={target.id && target.module}
-      aria-haspopup="dialog" style={{ background: token.colorPrimary, color: token.colorTextLightSolid }}>
-      <Sparkles size={18} aria-hidden />{title}
-    </button>}
+    {launcher && <AgentLauncher key={launcher.key} launcher={launcher} mobile={!desktop} title={title} show={show} />}
     <section className={styles.panel} role="dialog" aria-modal="false" aria-label={title} hidden={!open}
       style={{ ...frame.style, background: surface, borderColor: border, boxShadow: token.boxShadowSecondary }}>
       <header className={styles.header} style={{ borderBottomColor: border }}>

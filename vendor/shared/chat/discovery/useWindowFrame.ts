@@ -15,6 +15,16 @@ function officeEditor(module: AgentDocument['module']) {
   if (module === 'presentations') return document.querySelector('.presentations-page:not([hidden]) .presentation-page');
 }
 
+export function arrowDelta(event: KeyboardEvent<HTMLElement>) {
+  const x = Number(event.key === 'ArrowRight') - Number(event.key === 'ArrowLeft');
+  const y = Number(event.key === 'ArrowDown') - Number(event.key === 'ArrowUp');
+  if (!x && !y) return;
+  event.preventDefault();
+  event.stopPropagation();
+  const step = event.shiftKey ? 32 : 8;
+  return { x: step * x, y: step * y };
+}
+
 export function useWindowFrame(open: boolean, target?: AgentDocument) {
   const [size, setSize] = useState(() => viewport());
   const { frame, save } = useDocumentFrame(size, target);
@@ -51,13 +61,8 @@ export function useWindowFrame(open: boolean, target?: AgentDocument) {
     },
     onLostPointerCapture() { drag.current = undefined; },
     onKeyDown(event: KeyboardEvent<HTMLElement>) {
-      const dx = Number(event.key === 'ArrowRight') - Number(event.key === 'ArrowLeft');
-      const dy = Number(event.key === 'ArrowDown') - Number(event.key === 'ArrowUp');
-      if (!dx && !dy) return;
-      event.preventDefault();
-      event.stopPropagation();
-      const step = event.shiftKey ? 32 : 8;
-      save(changeFrame(size, frame, handle, { dx: step * dx, dy: step * dy }));
+      const delta = arrowDelta(event);
+      if (delta) save(changeFrame(size, frame, handle, { dx: delta.x, dy: delta.y }));
     },
   });
   return { bind, style: { ...frame, top: frame.top + size.top, left: frame.left + size.left } };

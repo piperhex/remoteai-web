@@ -31,31 +31,30 @@
   -webkit-user-select: none;
 }
 
+.launcherArea {
+  position: absolute;
+  inset: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  // The desktop window menu sits above the assistant layer and consumes pointer events.
+  top: max(env(safe-area-inset-top), var(--window-titlebar-height, 0px));
+}
+
 .launcher {
   pointer-events: auto;
   position: absolute;
-  right: 24px;
-  bottom: max(64px, env(safe-area-inset-bottom));
+  width: max-content;
+  max-width: calc(100% - 16px);
+  touch-action: none;
+  cursor: grab;
+  -webkit-touch-callout: none;
   min-height: 40px;
   padding: 8px 16px;
   border-radius: 24px;
   gap: 7px;
   font-weight: 600;
   box-shadow: 0 3px 12px #0002;
+  svg { flex: none; pointer-events: none; }
   &:hover { filter: brightness(1.08); }
-  // Keep the sheet tabs and tools accessible. On small screens the map controls span the full bottom edge.
-  &[data-editor="workbooks"] { bottom: 88px; }
-  @media (max-width: 1199px) {
-    &[data-editor="mind-map"] { top: 120px; bottom: auto; }
-  }
-  @media (max-width: 860px) {
-    right: 16px;
-    bottom: calc(76px + env(safe-area-inset-bottom));
-    &[data-editor="mind-map"] { top: calc(76px + env(safe-area-inset-top)); }
-    &[data-editor="workbooks"], &[data-editor="boards"], &[data-editor="notes"] {
-      bottom: calc(116px + env(safe-area-inset-bottom));
-    }
-  }
+  &:active { cursor: grabbing; }
 }
 
 .panel {

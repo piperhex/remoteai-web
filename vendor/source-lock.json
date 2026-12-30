@@ -1,9 +1,9 @@
 {
   "repository": "https://github.com/piperhex/remoteai",
-  "revision": "ce18e3e6854a8e360aca3ac1dac28f1c24bf069b",
+  "revision": "fe7bcf9fbfb45b9942429375171fb6d46ce21e96",
   "sharedSource": {
     "repository": "https://github.com/piperhex/remoteai-shared",
-    "revision": "03d89bb0ef35ef2b59bb73b285a98b9cd6144dc0"
+    "revision": "c8c6920ca4d62cb79a0a55e61f32b3a84708a0db"
   },
   "retainedTestSources": {
     "repository": "https://github.com/piperhex/remoteai",
@@ -22,7 +22,7 @@
   },
   "nativeSource": {
     "repository": "https://github.com/piperhex/remoteai-native.git",
-    "revision": "6540a19149b88fb598f69f4da890ce79690cc684"
+    "revision": "94dd8e20e1f7c31b88c48a8156483a4b1f449ced"
   },
   "i18n": "https://github.com/piperhex/remoteai-i18n/releases/download/i18n-v0.1.206/remoteai-i18n-0.1.206.tgz",
   "workbookEditor": {
@@ -2853,10 +2853,10 @@
     "shared/conversation/connectionRetryHistory.ts": "3d0f3a1cd9aee2795163fc007384d4d4cf6b4f96a32ccd708064438b07e2c4ac",
     "shared/file-preview/fileTypes.ts": "87ffa500c371fb1985504eb7e23e0f876b8cbb66ae9e2edcbb4b88f13a4da0b3",
     "shared/navigation/horizontalSwipe.ts": "f91aab121f15f868b1080f4d1fcdb93028cd1a7d669519d89f6695224a041cd4",
-    "shared/chat/discovery/AgentWindow.tsx": "daeacb594bec570e8d6bddfefd14ba4c9a17982f965538ae78fbae8b1bfed76c",
-    "shared/chat/discovery/agentContext.tsx": "728ac57dd03c82f79b9592717a275fddf2e6cb7e9daa9bf74e8c108e4c13a743",
-    "shared/chat/discovery/useWindowFrame.ts": "450fa6a060f577c5303fc61517092d1630b3d2e5f220091fd8d9ebf8b9752c2d",
-    "shared/chat/discovery/AgentWindow.module.less": "3dd9db6c5f4e92f4d57e7be154abd3beed1611e00ddb6b4f0a531fe0bea73696",
+    "shared/chat/discovery/AgentWindow.tsx": "98684cf3229d3257654c37c02d71ccbcbc31589af6c9691210c7682faebb4fca",
+    "shared/chat/discovery/agentContext.tsx": "9cd64e75746d9183c2faed1511e639c2c49f21a775241cc442a015faff1ca4ef",
+    "shared/chat/discovery/useWindowFrame.ts": "ff9e3c7fd8df9a2b29f91528536c900fac0c64b69f6577236da1bacf373b94c7",
+    "shared/chat/discovery/AgentWindow.module.less": "ab39d49b92fca200d4c401d9666242db3a370423b17088b8caa42882e6c9117c",
     "shared/chat/discovery/useAgentTurn.ts": "0ea0a060aa3420bce6251172c7e57b095b0c2a9b73e180bacad9ebee10de8cf7",
     "shared/chat/discovery/windowBounds.ts": "5634daf2b07aa88cff0844272dda44e8e6cf5f82f268e2acfb161ec2a22a9bcb",
     "shared/remote-desktop/videoDiagnostics.ts": "3bd279f2ce7ceb948cf375e36cb5ba72f1d2143208bb5e117b6cd15bc22457a6",
@@ -3136,6 +3136,9 @@
     "shared/accounts/fingerprint/Results.tsx": "4b8d4c1796980cd823a96fe8bea0212f72cd3ea71bd86abf26576b0344873646",
     "shared/accounts/fingerprint/useFingerprint.ts": "32a3c70156895f0c3d9faba789abe6d6b4b0431ee6e51676055ae4efd705f479",
     "shared/accounts/fingerprint/Fingerprint.module.less": "dd3920368a347df53dad40533210bf474cf639595d427d22d06c326982220039",
-    "shared/accounts/fingerprint/runChecks.ts": "47a8179ef65f21db68c2607ad623e6e0313785d89f4a5892250bfd2686a9a6a5"
+    "shared/accounts/fingerprint/runChecks.ts": "47a8179ef65f21db68c2607ad623e6e0313785d89f4a5892250bfd2686a9a6a5",
+    "shared/chat/discovery/AgentLauncher.tsx": "b198a459d5578798500a5071df71c3cd18225db1ea5f1cb06821d4c1ac22ff0e",
+    "shared/chat/discovery/launcher.ts": "96a080bf8c1bd4e1887dae7e84fa7f3b0719dace7330c7c54e793ae8f6001795",
+    "shared/chat/discovery/useLauncherDrag.ts": "03ed379da2532ff73767c7423cf6512600651b28f06dbeb595fe9e7004e18f1c"
   }
 }
