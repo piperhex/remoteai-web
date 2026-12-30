@@ -126,17 +126,23 @@ test('the mailbox switcher opens below its trigger and keeps Add visible while s
   await navigate(page, '发现');
   await page.getByRole('button', { name: '邮箱', exact: true }).click();
   const mailbox = page.locator('.mailbox-page:visible');
-  const trigger = mailbox.getByRole('button', { name: '我的邮箱', exact: true });
+  const trigger = mailbox.getByRole('button', { name: '我的邮箱' });
   const mobile = info.project.name === 'mobile';
   const folderChoice = mailbox.locator('.mail-folder-choice');
   if (mobile) {
+    await page.setViewportSize({ width: 320, height: 740 });
     await expect(mailbox.getByRole('heading', { level: 1 })).toHaveText(accounts[0].email);
-    await expect(trigger.locator('svg.lucide-chevron-down')).toHaveCount(0);
+    await expect(trigger).toHaveText(accounts[0].email);
+    await expect(trigger.locator('svg.lucide-chevron-down')).toBeVisible();
+    await expect(folderChoice.locator('.mail-avatar')).toBeVisible();
+    const accountBox = await trigger.boundingBox();
+    const folderBox = await folderChoice.boundingBox();
+    expect(accountBox && folderBox && accountBox.x + accountBox.width <= folderBox.x).toBe(true);
     await expect(mailbox.locator('.mail-folder-head')).toHaveCount(0);
     await expect(mailbox.locator('.mail-total + button')).toHaveAccessibleName('刷新');
     await expect(page.getByRole('tab', { name: '发现' })).toHaveAttribute('aria-selected', 'true');
-    await folderChoice.getByText(accounts[0].email).click();
-    await page.getByRole('radio', { name: '已发送邮件' }).click();
+    await folderChoice.tap();
+    await page.getByRole('radio', { name: '已发送邮件' }).tap();
     await expect(folderChoice).toHaveAccessibleName(accounts[0].email + ', 文件夹, 已发送邮件');
   }
   const menu = mailbox.locator('.mail-account-menu');
@@ -147,6 +153,7 @@ test('the mailbox switcher opens below its trigger and keeps Add visible while s
   };
   await open();
   await expect(menu.getByRole('radio', { name: accounts[0].email })).toBeChecked();
+  if (mobile) await expect(menu).toBeInViewport({ ratio: 1 });
   await expect.poll(async () => {
     const anchor = await trigger.boundingBox();
     const panel = await menu.boundingBox();
@@ -160,12 +167,20 @@ test('the mailbox switcher opens below its trigger and keeps Add visible while s
   await last.click();
   await expect(trigger).toHaveAttribute('title', lastAccount.email);
   if (mobile) {
-    const address = folderChoice.getByText(lastAccount.email);
+    const address = trigger.getByText(lastAccount.email);
     await expect(address).toHaveCSS('text-overflow', 'ellipsis');
     expect(await address.evaluate(element => element.scrollWidth > element.clientWidth)).toBe(true);
-    const arrow = folderChoice.locator('svg.lucide-chevron-down');
+    const arrow = trigger.locator('svg.lucide-chevron-down');
     await expect(arrow).toBeInViewport({ ratio: 1 });
-    await arrow.click();
+    await arrow.tap();
+    await expect(last).toBeChecked();
+    await menu.getByRole('radio', { name: '全部邮箱' }).tap();
+    await expect(trigger).toHaveText('全部邮箱');
+    await expect(folderChoice).toHaveCount(0);
+    await trigger.tap();
+    await menu.getByRole('radio', { name: accounts[0].email }).tap();
+    await expect(trigger).toHaveText(accounts[0].email);
+    await folderChoice.tap();
     await expect(page.getByRole('radio', { name: '收件箱' })).toBeChecked();
     await page.getByRole('radio', { name: '收件箱' }).click();
   }

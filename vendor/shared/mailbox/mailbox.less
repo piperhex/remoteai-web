@@ -132,13 +132,8 @@
       display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
     }
     .mail-heading-actions { flex: none; align-items: center; gap: 4px; }
-    .mail-heading h1:has(> .mail-folder-choice) { display: flex; overflow: visible; }
-    .mail-folder-choice {
-      display: inline-flex; align-items: center; gap: 4px; min-width: 0; max-width: 100%; min-height: 44px;
-      padding: 0; border: 0; background: transparent; font: inherit;
-      span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-      svg { flex: none; color: var(--mail-muted); }
-    }
+    .mail-heading h1:has(> .mail-account-switch) { display: flex; overflow: visible; }
+    .mail-folder-choice .mail-avatar { width: 32px; height: 32px; font-size: 12px; }
     .mail-feedback.mail-inbox-notice { background: var(--mail-bg); color: var(--mail-muted); padding: 7px 16px; }
     .mail-inbox-notice button {
       flex: none; margin-inline-start: auto; min-height: 44px; padding-inline: 18px; border: 1px solid var(--mail-line);
@@ -182,7 +177,9 @@
 }
 .mail-account-popup {
   width: min(22em, 320px, calc(100vw - 16px)); max-width: 100%;
-  @media (max-width: 860px) { width: min(320px, calc(100vw - 16px)); }
+  @media (max-width: 860px) {
+    .mailbox-page & { width: min(320px, calc(100% - 16px)); max-width: 100%; }
+  }
   .ant-popover-inner { padding: 0; overflow: hidden; background: var(--mail-bg); border: 1px solid var(--mail-line);
     border-radius: 12px; }
 }
@@ -211,6 +208,7 @@
   @media (max-width: 860px) {
     .mail-options { max-height: max(52px, calc(100dvh - 12rem - 52px)); }
     .mail-add-account { min-height: 52px; padding-inline: 20px; }
+    .mail-add-account + .mail-add-account { border-top: 0; }
     .mail-options .mail-remove-account { width: 44px; }
   }
 }

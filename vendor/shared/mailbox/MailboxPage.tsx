@@ -67,14 +67,13 @@ export function MailboxPage({ client, openUrl, openConnectionUrl, openMessageUrl
   const accountSwitch = <MailAccounts mail={mail} account={account} compact={!desktop}
     onOpen={manage} add={add} changed={list} />;
   const mobileInbox = !desktop && panel === 'list' && hasInbox;
-  let heading: ReactNode = t(panelTitles[panel]);
-  if (mobileInbox) {
-    heading = account && !mail.allInboxes
-      ? <MailFolderChoice email={account.email} folders={mail.folders} value={mail.folderId}
-          change={id => { list(); void mail.selectFolder(id); }} />
-      : t('client.mail.allAccounts');
-  }
-  const actions = mobileInbox && <>{notificationAction}{accountSwitch}</>;
+  const heading = mobileInbox ? accountSwitch : t(panelTitles[panel]);
+  const actions = mobileInbox && <>
+    {notificationAction}
+    {account && !mail.allInboxes &&
+      <MailFolderChoice account={account} folders={mail.folders} value={mail.folderId}
+        change={id => { list(); void mail.selectFolder(id); }} />}
+  </>;
   const refreshLoading = loading && mobileInbox;
   const readerBack = desktop && hasReader &&
     <MailButton label={t('client.mail.back')} action={back}><ChevronLeft size={18} /></MailButton>;

@@ -13,6 +13,9 @@ interface Props {
   onOpen: () => void; add: () => void; changed: () => void;
 }
 
+// Align the menu with the header inset, before the 44px back button and its 4px gap.
+const mobileMenuAlign = { offset: [-48, 8] };
+
 function moveFocus(event: KeyboardEvent<HTMLDivElement>) {
   const step = event.key === 'ArrowDown' ? 1 : event.key === 'ArrowUp' ? -1 : 0;
   if (!step) return;
@@ -31,6 +34,7 @@ export function MailAccounts({ mail, account, compact, onOpen, add, changed }: P
   const menu = useRef<HTMLDivElement>(null);
   const id = useId();
   const label = t('client.mail.accounts');
+  const title = account?.email ?? t('client.mail.allAccounts');
   const toggle = (next: boolean) => { if (next) onOpen(); setOpen(next); };
   const close = () => { setOpen(false); trigger.current?.focus({ preventScroll: true }); };
   const choose = (accountId?: string) => {
@@ -60,7 +64,8 @@ export function MailAccounts({ mail, account, compact, onOpen, add, changed }: P
   </div>;
   const className = ['mail-account-switch', compact && 'is-compact', !account && 'is-all'].filter(Boolean).join(' ');
   return <>
-    <Popover open={open} onOpenChange={toggle} trigger="click" placement={compact ? 'bottomRight' : 'bottomLeft'}
+    <Popover open={open} onOpenChange={toggle} trigger="click" placement="bottomLeft"
+      align={compact ? mobileMenuAlign : undefined}
       arrow={false} destroyOnHidden classNames={{ root: 'mail-account-popup' }} content={content}
       getPopupContainer={element => element.closest<HTMLElement>('.mailbox-page') ?? document.body}
       afterOpenChange={visible => {
@@ -68,17 +73,20 @@ export function MailAccounts({ mail, account, compact, onOpen, add, changed }: P
           menu.current?.querySelector<HTMLButtonElement>('[aria-checked="true"]')?.focus({ preventScroll: true });
         }
       }}>
-      <button ref={trigger} type="button" className={className} aria-label={label}
-        title={account?.email ?? t('client.mail.allAccounts')} aria-expanded={open} aria-controls={open ? id : undefined}
+      <button ref={trigger} type="button" className={className} aria-label={compact ? [title, label].join(', ') : label}
+        title={title} aria-expanded={open} aria-controls={open ? id : undefined}
         onKeyDown={event => {
           if (event.key === 'ArrowDown') { event.preventDefault(); toggle(true); }
           if (event.key === 'Escape' && open) { event.stopPropagation(); close(); }
         }}>
-        <AccountMark account={account} />
-        {!compact && <span className="mail-account-text">
-          <strong>{account ? t(providerLabels[account.provider]) : t('client.mail.allAccounts')}</strong>
-          {account && <small>{account.email}</small>}</span>}
-        {!compact && <ChevronDown size={15} aria-hidden="true" />}
+        {compact ? <span dir={account ? 'ltr' : undefined}>{title}</span> : <>
+          <AccountMark account={account} />
+          <span className="mail-account-text">
+            <strong>{account ? t(providerLabels[account.provider]) : title}</strong>
+            {account && <small>{account.email}</small>}
+          </span>
+        </>}
+        <ChevronDown size={compact ? 16 : 15} aria-hidden="true" />
       </button>
     </Popover>
     {settings && <MailRefreshSettings interval={mail.interval} close={() => setSettings(false)} />}

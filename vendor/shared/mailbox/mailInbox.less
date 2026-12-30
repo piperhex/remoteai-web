@@ -24,8 +24,8 @@
     small { color: var(--mail-muted); font-size: .88em; }
   }
   .mail-account-switch.is-compact {
-    justify-content: center; margin: 0; min-width: 44px; min-height: 44px; padding: 4px; border: 0;
-    .mail-avatar { width: 32px; height: 32px; font-size: 14px; border-radius: 10px; }
+    gap: 4px; margin: 0; max-width: 100%; min-height: 44px; padding: 0; border: 0; background: transparent;
+    > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   }
   .mail-account-switch.is-all .mail-account-text strong { white-space: normal; overflow-wrap: anywhere; }
   @container mail-folder-rail (max-width: 195px) {
