@@ -1,4 +1,4 @@
-import { ArrowLeft, Check, ChevronLeft, Clock3, History, MessageCircle, Plus, RotateCw, X } from 'lucide-react';
+import { ArrowLeft, ChevronLeft, Clock3, History, MessageCircle, Plus, RotateCw, X } from 'lucide-react';
 import { ImageAiContext } from '../../chat/ImageAiContext';
 import { useDiffText } from '../../chat/diffText';
 import { ChatImageContext } from '../../remote-chat/views/ChatImage';
@@ -30,30 +30,11 @@ function HistoryList({ chat }: { chat: SideChatControls }) {
   </nav>;
 }
 
-function ModelList({ chat, mobile }: { chat: SideChatControls; mobile?: boolean }) {
-  const t = useDiffText();
-  return <>
-    {chat.searchable && <input type="search" className={styles.search} placeholder={t('client.chat.searchModels')}
-      aria-label={t('client.chat.searchModels')} value={chat.search} autoFocus={!mobile}
-      onChange={event => chat.setSearch(event.target.value)} />}
-    <nav aria-label={t('client.shared.chooseModel')} className={styles.history}>
-      {chat.matches.map(entry => <button key={entry.model} type="button" disabled={chat.busy || !chat.enabled}
-        aria-pressed={entry.model === chat.selection.model} onClick={() => chat.chooseModel(entry)}
-        autoFocus={!mobile && !chat.searchable && entry.model === chat.selection.model}>
-        <span title={entry.model}>{entry.displayName || entry.model}</span>
-        {entry.model === chat.selection.model && <Check size={17} />}
-      </button>)}
-      {!chat.matches.length && <p>{t('client.chat.noModelsFound')}</p>}
-    </nav>
-  </>;
-}
-
 function Header({ chat, close }: { chat: SideChatControls; close?: () => void }) {
   const t = useDiffText();
   const historyLabel = t('client.sideChat.history');
   const newLabel = t('client.sideChat.new');
-  const section = chat.page === 'models' ? t('client.shared.chooseModel') : historyLabel;
-  const title = chat.page === 'chat' ? chat.title || (close ? t('client.sideChat.title') : '') : section;
+  const title = chat.page === 'chat' ? chat.title || (close ? t('client.sideChat.title') : '') : historyLabel;
   return <header className={styles.bar}>
     {chat.page !== 'chat' && <button type="button" className={styles.back}
       aria-label={t('client.app.goBackOneLevel')} onClick={chat.back}>
@@ -62,8 +43,8 @@ function Header({ chat, close }: { chat: SideChatControls; close?: () => void })
     {chat.page === 'chat' && <button type="button" title={historyLabel} aria-label={historyLabel}
       disabled={!chat.enabled || chat.busy} onClick={chat.openHistory}>
       {close ? <Clock3 size={19} /> : <History size={17} />}</button>}
-    {chat.page !== 'models' && <button type="button" title={newLabel} aria-label={newLabel}
-      disabled={!chat.canStart} onClick={() => chat.select()}><Plus size={close ? 21 : 18} /></button>}
+    <button type="button" title={newLabel} aria-label={newLabel}
+      disabled={!chat.canStart} onClick={() => chat.select()}><Plus size={close ? 21 : 18} /></button>
     {close && <button type="button" className={styles.close}
       aria-label={t('client.mobile.close', { value1: title })} onClick={close}><X size={20} /></button>}
   </header>;
@@ -85,7 +66,6 @@ export function SideChatPanel(props: Props) {
     }}>
     <Header chat={chat} close={mobile ? hide : undefined} />
     {chat.page === 'history' && <HistoryList chat={chat} />}
-    {chat.page === 'models' && <ModelList chat={chat} mobile={mobile} />}
     {chat.page === 'chat' && <ImageAiContext.Provider value={null}>
       <ChatImageContext.Provider value={preview}>
         <SideChatMessages key={chat.sideId} messages={messages} hint={t(chat.hint)} visible={visible} mobile={mobile}

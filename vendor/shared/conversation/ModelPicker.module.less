@@ -1,13 +1,24 @@
+@import '../chat/threadScrollbar.less';
+
+@guiControlSize: calc(var(--gui-font-size, 14px) - 2px);
+
 .trigger {
   display: inline-flex; align-items: center; gap: 6px; min-width: 0; max-width: min(260px, 30vw);
   padding: 4px 8px; border: 0; border-radius: 999px; background: transparent;
-  color: var(--muted); font: inherit; font-size: 12px; line-height: 20px; cursor: pointer;
-  &:hover, &[aria-expanded="true"] { background: var(--green-soft); color: var(--ink); }
+  color: var(--chat-muted, var(--muted)); font: inherit; font-size: @guiControlSize; line-height: 20px; cursor: pointer;
+  &:hover, &[aria-expanded="true"] {
+    background: var(--chat-pale, var(--green-soft)); color: var(--chat-ink, var(--ink));
+  }
   &:disabled { cursor: default; opacity: .5; }
+}
+// The remote and web composers share a compact row. Only desktop uses the GUI text preference.
+:global(.chat-page) .trigger[aria-expanded] { height: 28px; font-size: @guiControlSize; line-height: 20px; }
+:global(.chat-page:not(.gui-remote-workspace)) .trigger[aria-expanded] {
+  --chat-muted: var(--app-muted, #718078); font-size: 12px;
 }
 .triggerModel { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .catalogStatus .triggerModel { white-space: normal; overflow-wrap: anywhere; }
-.triggerEffort { flex-shrink: 0; }
+.triggerEffort { flex-shrink: 0; max-width: 60%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .trigger[data-model-unavailable] {
   .triggerModel, .triggerEffort { color: #d77979; }
 }
@@ -17,13 +28,14 @@
 .panel {
   --effort-border: var(--line);
   --effort-muted: var(--muted);
-  width: min(224px, calc(100vw - 24px)); max-width: 400px; color: var(--ink); background: var(--panel);
+  width: min(224px, calc(100vw - 24px)); max-width: 400px; color: var(--ink);
+  background: var(--panel, var(--app-surface, #fbfcfa));
   border: 1px solid var(--line); border-radius: 16px; font-size: 12px; line-height: 18px;
   // This panel is portaled outside the workspace's browsing-caret policy.
   caret-color: transparent; }
 .hint { margin: 6px 0 0; color: var(--muted); font-size: 11px; line-height: 16px; text-align: center; }
-.models { padding: 8px 6px; }
-.listHeader { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-bottom: 4px; }
+.models { padding-block: 8px; }
+.listHeader { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 6px 4px; }
 .refresh { flex-shrink: 0; color: var(--muted); }
 @media (prefers-reduced-motion: no-preference) {
   .refresh[aria-busy="true"] svg, .catalogStatus[aria-busy="true"] .refresh {
@@ -36,14 +48,18 @@
   border: 0; background: transparent; color: var(--muted); font: inherit; font-size: 11px; line-height: 16px;
   text-align: left; cursor: pointer;
 }
-.modelList { max-height: min(280px, 55vh); overflow-y: auto; overscroll-behavior: contain; }
-.search { margin-bottom: 6px; font-size: 12px; caret-color: auto; }
+// Override the desktop dark theme's global scrollbar-color so Chromium uses the custom track.
+.panel .models .modelList {
+  max-height: min(280px, 55vh); overflow-y: auto; overscroll-behavior: contain;
+  .thread-scrollbar(var(--muted));
+}
+.models .search { margin: 0 6px 6px; width: calc(100% - 12px); font-size: 12px; caret-color: auto; }
 .modelOption {
   display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%;
-  padding: 7px 9px; border: 0; border-radius: 7px; background: transparent; color: var(--ink);
+  padding: 7px 15px; border: 0; background: transparent; color: var(--ink);
   font: inherit; font-size: 12px; line-height: 18px; text-align: left; cursor: pointer;
   > span { min-width: 0; overflow-wrap: anywhere; }
   svg { flex-shrink: 0; color: var(--muted); }
   small { display: block; padding-top: 2px; color: var(--muted); font-size: 10px; line-height: 14px; }
-  &:hover, &:focus-visible { background: var(--green-soft); }
+  &:hover, &:focus-visible { background: var(--green-soft, var(--app-accentSoft)); }
 }

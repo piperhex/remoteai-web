@@ -23,7 +23,7 @@
     flex-basis: min(100%, calc(256px * var(--app-font-scale, 1)));
   }
 }
-.chat-setting-segments-row.is-stacked { flex-direction: column; align-items: stretch; gap: 6px; }
+.chat-setting-segments-row.is-stacked { flex-flow: column nowrap; align-items: stretch; gap: 6px; }
 .chat-setting-segments-row.is-stacked .chat-setting-segments-label { width: auto; }
 .chat-setting-segments-row .chat-setting-segments-rail {
   flex: 1; padding: 2px; border-radius: 11px; background: var(--chat-settings-surface);
@@ -37,7 +37,7 @@
   background: var(--chat-settings-divider); pointer-events: none;
 }
 @media (max-width: 360px) {
-  .chat-setting-segments-row { flex-direction: column; align-items: stretch; gap: 6px; }
+  .chat-setting-segments-row { flex-flow: column nowrap; align-items: stretch; gap: 6px; }
   .chat-setting-segments-label { width: auto; }
 }
 @media (prefers-reduced-motion: reduce) {

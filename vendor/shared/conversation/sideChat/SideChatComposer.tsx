@@ -1,10 +1,12 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { ArrowUp, ChevronDown, ImagePlus, LoaderCircle, Square, X } from 'lucide-react';
+import { ArrowUp, ImagePlus, LoaderCircle, Square, X } from 'lucide-react';
 import { useDiffText } from '../../chat/diffText';
 import { IMAGE_TYPES } from '../../chat/draftImages';
 import { useFileDrop } from '../../chat/useFileDrop';
 import { pickChatImages } from '../../remote-chat/views/pickChatImages';
 import { useComposerPaste } from '../../remote-chat/views/useComposerPaste';
+import { ModelPicker } from '../ModelPicker';
+import { MobileSideChatPicker } from './MobileSideChatPicker';
 import type { SideChatBrowserOptions } from './SideChatPanel';
 import type { SideChatControls, SideChatView } from './useSideChat';
 import styles from './SideChat.module.less';
@@ -111,11 +113,10 @@ export function SideChatComposer(props: Props) {
             disabled={!chat.canPick || reading} onClick={() => picker.current?.click()}>
             {reading ? <LoaderCircle size={18} /> : <ImagePlus size={18} />}
           </button>
-          <button type="button" className={styles.model} aria-label={t('client.shared.chooseModel')}
-            title={chat.modelLabel} disabled={!enabled || chat.busy || !props.models?.length}
-            onClick={chat.openModels}>
-            <span>{chat.modelLabel || t('client.shared.syncingModels')}</span><ChevronDown size={14} />
-          </button>
+          {visible && (mobile ? <MobileSideChatPicker chat={chat} /> :
+            <ModelPicker key={sideId} placement="topLeft" models={chat.models} {...chat.selection}
+              disabled={!chat.canChooseModel}
+              onRetry={chat.canChooseModel ? chat.refreshModels : undefined} onChange={session.chooseModel} />)}
         </>}
         {running ? <button type="button" className={styles.send} aria-label={t('client.sideChat.stop')}
           disabled={state.stopping || !connected} onClick={() => void session.stop()}>
