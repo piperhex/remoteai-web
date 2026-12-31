@@ -1,0 +1,37 @@
+@import (reference) '../chat/threadScrollbar.less';
+
+.logo {
+  display: block;
+  width: 17px;
+  height: 17px;
+  background: currentColor;
+  mask: url('./assets/openai.svg') center / contain no-repeat;
+  -webkit-mask: url('./assets/openai.svg') center / contain no-repeat;
+}
+
+.expanded { transform: rotate(180deg); }
+
+:global(.ant-dropdown) .menu:global(.ant-dropdown-menu) {
+  .thread-scrollbar(var(--tools-muted));
+  min-width: 200px;
+  max-width: min(400px, calc(100vw - 24px));
+  max-height: calc(100vh - 24px);
+  // Extend the menu surface behind the transparent scrollbar track.
+  background-clip: border-box;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+
+  :global(.ant-dropdown-menu-item),
+  :global(.ant-dropdown-menu-submenu-title) {
+    min-height: 34px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  :global(.ant-dropdown-menu-item-icon) {
+    display: inline-flex;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-inline-end: 8px;
+  }
+}

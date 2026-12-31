@@ -1,15 +1,15 @@
 {
   "repository": "https://github.com/piperhex/remoteai",
-  "revision": "fd8f360f4a8d8bf453299e312df93e68c31cec6b",
+  "revision": "a1693267f97bef5c26e7850d20e30b5a6f234d38",
   "sharedSource": {
     "repository": "https://github.com/piperhex/remoteai-shared",
-    "revision": "f71c68323839a02f0776121fd958abb07da57606"
+    "revision": "da79b6e17a074a71d6255767bb5481a0b0f84b41"
   },
   "nativeSource": {
     "repository": "https://github.com/piperhex/remoteai-native.git",
     "revision": "1731f501281ffed634e8cd30564b08c3fdb5f85c"
   },
-  "i18n": "https://github.com/piperhex/remoteai-i18n/releases/download/i18n-v0.1.207/remoteai-i18n-0.1.207.tgz",
+  "i18n": "https://github.com/piperhex/remoteai-i18n/releases/download/i18n-v0.1.210/remoteai-i18n-0.1.210.tgz",
   "workbookEditor": {
     "repository": "https://github.com/ChristopherVR/ooxml",
     "revision": "5c3f4679af5e9db3f513748c191b3885b686f2c5",
@@ -2358,7 +2358,7 @@
     "shared/navigation/DiscoveryCard.tsx": "cb608e5dd2cfdf3f39728cd8b9314e6f1e88c67fb1f229b8e1c62d00d21b777e",
     "shared/navigation/DiscoveryCard.module.less": "3da7d4b84337033a03bfd5ae3273104fffdc67a0be42af6effa54948b5950673",
     "shared/terminal/workspace/SshX11SetupButton.tsx": "7fce575352dd10f0d8cb0c9b3bc3ae189124f95eb250481e2bd22e615109f032",
-    "shared/accounts/ChatGptMenu.tsx": "0b5a60b299612748a5dd3a626b0196c54865b7cbd8dff6422475b4d18c9f340f",
+    "shared/accounts/ChatGptMenu.tsx": "11c8caa42cd0b5be56ea5f7a722a7a58f35f933bf69a609c12fe17ddd4efc688",
     "shared/downloads/chatGptInstaller.ts": "26ba66015574e7702ad26238cb1975d1b7486f80d16ecb295470b6f9b0b52602",
     "shared/downloads/InstallerReadyPrompt.tsx": "25b68d6abec3c72ad2c82be6eac10806967bbb18de6ae4ed262cbaaf137c5b02",
     "shared/downloads/installerPrompts.ts": "73949bc11b6e5f7376cf51957e4ef2268ea29716fb1c534bef36395bc0a3582a",
@@ -3128,6 +3128,7 @@
     "shared/remote-chat/client/useComposerMode.ts": "d9b1d4a7ae427a3824f09952e2d0d85a2755a406576d6f5238db9d70a506600f",
     "apps/desktop/src/remoteChat/remoteCuaHost.ts": "89d27413452f616daa9dd295ed62fd71b4c0262a36f0ccd32cbed559dd797bb3",
     "shared/conversation/ComposerModeControl.module.less": "15e373ed8832d429a3fdcff81af11419dc58087833084a1c099573e500b20a92",
-    "apps/desktop/src/remoteChat/remoteCuaClient.ts": "eb79bc7330b345d318c0a577f40698f3c29604b1388498cb9e53d8e4a3742a1d"
+    "apps/desktop/src/remoteChat/remoteCuaClient.ts": "eb79bc7330b345d318c0a577f40698f3c29604b1388498cb9e53d8e4a3742a1d",
+    "shared/accounts/ChatGptMenu.module.less": "829c1f881342378a5db268707221bd37bf04436e641dfbb41eaadc11f94be787"
   }
 }
