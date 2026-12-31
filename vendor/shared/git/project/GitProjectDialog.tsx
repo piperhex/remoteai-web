@@ -9,6 +9,8 @@ import { useGitProject, type GitProjectModel } from '../../remote-chat/gitExtras
 import { deviceUrl, projectParent, type GitProjectProps } from '../../remote-chat/gitExtras/projectForm';
 import { openExternalWebsite } from '../../browser/ExternalWebsiteLink';
 import { GitFeedback, Remember, useProjectTheme } from './GitLogin';
+import { keepProjectOpen } from './ProjectStatus';
+import { useGitPageVisibility } from '../useGitPageVisibility';
 import { CloneOptions, UrlFields } from './GitUrlFields';
 import { HostedLogin, HostedRepos, Sources } from './GitHosting';
 import styles from './GitProject.module.less';
@@ -51,8 +53,11 @@ function Actions({ model, close }: Fields & { close: () => void }) {
     <Button type="primary" onClick={job.confirm}>{t('client.gitProject.trust')}</Button>
   </div>;
   return <div className={styles.actions}>
-    <Button disabled={job.running?.cancelling} onClick={job.busy ? job.cancel : close}>
+    <Button disabled={job.busy && (!job.connected || job.running?.cancelling)} onClick={job.busy ? job.cancel : close}>
       {t('client.accounts.cancel')}</Button>
+    {job.running?.manual && <Button type="primary" disabled={!job.connected || job.running.refreshing}
+      onClick={job.refresh}>
+      {t('client.accounts.refreshStatus')}</Button>}
     {!job.busy && <Button type="primary"
       disabled={login ? !canLogin : !model.ready} onClick={login ? () => model.login() : model.submit}>
       {login ? t('client.gitProject.signIn') : t(clone ? 'client.gitSync.clone' : 'client.gitSync.init')}
@@ -67,7 +72,8 @@ function ProjectFields({ model, chooseKey }: Fields) {
     if (!(job.busy || job.error || job.trust || model.verified || model.created)) return;
     const element = body.current;
     if (element) element.scrollTop = element.scrollHeight;
-  }, [job.busy, job.error, job.trust, job.running?.progress.code, model.verified, model.created]);
+  }, [job.busy, job.error, job.trust, job.running?.progress.code, job.running?.interruption, job.running?.manual,
+    model.verified, model.created]);
   const hosted = form.source !== 'url';
   const showDestination = !clone || !hosted || !!form.account;
   return <div className={styles.body} ref={body}>
@@ -93,10 +99,12 @@ function ProjectFields({ model, chooseKey }: Fields) {
 }
 
 export function GitProjectDialog(props: Props) {
-  const model = useGitProject(props);
+  const visible = useGitPageVisibility();
+  const model = useGitProject({ ...props, connected: visible && props.connected !== false });
   const [key, chooseKey] = useState(false);
   const style = useProjectTheme();
   const { job } = model;
+  if (!visible) return null;
   const close = () => { if (!job.busy) props.close(); };
   const title = t('client.gitProject.new');
   const footer = <Actions model={model} close={close} />;
@@ -112,8 +120,9 @@ export function GitProjectDialog(props: Props) {
   return <ConfigProvider button={{ autoInsertSpace: false }}
     theme={props.mobile ? { token: { colorPrimary: '#0b8065' } } : undefined}>
     {props.mobile ? <AdaptiveSheet open title={title} presentation="bottom" onClose={close}
-      style={style} className={styles.mobile}>{content}{footer}</AdaptiveSheet>
+      mobileDismissible={!job.busy} style={style} className={styles.mobile}>{content}{footer}</AdaptiveSheet>
       : <Modal open centered title={title} width={736} style={style} className={styles.dialog}
+        wrapProps={job.busy ? { onKeyDownCapture: keepProjectOpen } : undefined}
         onCancel={close} maskClosable={false} closable={!job.busy} keyboard={!job.busy} footer={footer}>
         {content}
       </Modal>}

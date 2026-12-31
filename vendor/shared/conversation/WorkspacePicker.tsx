@@ -47,7 +47,7 @@ export function WorkspacePicker({ cwd, disabled, onChange, onBusyChange, request
     {git.error && <p role="alert" className={styles.notice}>{remoteErrorText(git.error)}</p>}
   </div>;
   return <>
-    <Popover trigger="click" placement="topLeft" arrow={false} align={{ overflow: { shiftX: true } }}
+    <Popover trigger="click" placement="topLeft" arrow={false} align={{ overflow: { shiftX: true, adjustY: true } }}
       open={open && !disabled} content={locationPanel}
       onOpenChange={visible => { setOpen(visible); if (visible) void git.refresh('worktrees'); }}
       styles={{ root: { maxWidth: 400 }, body: { padding: 6, borderRadius: 18 } }}>

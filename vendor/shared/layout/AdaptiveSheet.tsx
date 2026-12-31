@@ -24,6 +24,7 @@ interface AdaptiveSheetProps {
   tabId?: string;
   hideMobileHeader?: boolean;
   mobileFullscreen?: boolean;
+  mobileDismissible?: boolean;
 }
 
 export function AdaptiveSheet({
@@ -44,12 +45,13 @@ export function AdaptiveSheet({
   tabId,
   hideMobileHeader = false,
   mobileFullscreen = false,
+  mobileDismissible = true,
 }: AdaptiveSheetProps) {
   useLanguage();
   const workspace = useContext(WorkspaceDrawerContext);
   const generatedId = useId();
   const screens = Grid.useBreakpoint();
-  const drag = useSheetDrag(onClose, !mobileFullscreen);
+  const drag = useSheetDrag(onClose, !mobileFullscreen && mobileDismissible);
   const back = onBack && <button type="button" className="sheet-close" onClick={onBack}
     aria-label={t("client.app.goBackOneLevel")}>‹</button>;
   const titleClassName = truncateTitle ? 'sheet-title-truncated' : undefined;
@@ -82,10 +84,13 @@ export function AdaptiveSheet({
       {children}
     </Modal>;
   }
-  return <Popup visible={open} onMaskClick={onClose} destroyOnClose bodyStyle={{ ...style, ...drag.style }}
+  return <Popup visible={open} onMaskClick={mobileDismissible ? onClose : undefined}
+    destroyOnClose bodyStyle={{ ...style, ...drag.style }}
     bodyClassName={['mobile-popup', mobileFullscreen && 'mobile-popup-fullscreen', className].filter(Boolean).join(' ')}>
     <div ref={drag.ref} className="sheet-drag-surface">
-    {!mobileFullscreen && <div className="sheet-drag-handle" role="button" tabIndex={0}
+    {!mobileFullscreen && !mobileDismissible && <div className="sheet-drag-handle" aria-hidden>
+      <div className="sheet-handle" /></div>}
+    {!mobileFullscreen && mobileDismissible && <div className="sheet-drag-handle" role="button" tabIndex={0}
       aria-label={t('client.sheet.dragToClose')} onKeyDown={event => {
         if (event.key !== 'Enter' && event.key !== ' ') return;
         event.preventDefault();
@@ -94,8 +99,8 @@ export function AdaptiveSheet({
     {!hideMobileHeader && <div className="sheet-header">{back}{titleIcon}<div style={{ flex: 1, minWidth: 0 }}>
       {titleAction ? <div className="sheet-title-row">{mobileTitle}{titleAction}</div> : mobileTitle}
       {subtitle ? <p>{subtitle}</p> : null}</div>
-      <button type="button" className="sheet-close" onClick={onClose}
-        aria-label={t("client.projectBrowser.close")}>×</button></div>}
+      {mobileDismissible && <button type="button" className="sheet-close" onClick={onClose}
+        aria-label={t("client.projectBrowser.close")}>×</button>}</div>}
     <div className="adaptive-sheet-content">{children}</div>
     <SafeArea position="bottom" />
     </div>

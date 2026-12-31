@@ -59,7 +59,7 @@ export function ChatProjectSwitch(props: ProjectSwitchProps) {
           {t('client.gitProject.new')}</button>
       </div>
     </AdaptiveSheet>}
-    {picker.screen === 'git' && !picker.disabled && <GitProjectDialog mobile cwd={picker.cwd}
+    {picker.showGit && <GitProjectDialog mobile cwd={picker.cwd} {...picker.gitJob}
       projects={picker.projects} sync={props.controller.guiTools.git.sync}
       mutate={props.controller.guiTools.projectBrowser.mutate} load={props.controller.loadProjectDirectories}
       close={picker.close} choose={picker.choose} />}

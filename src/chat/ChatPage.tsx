@@ -276,7 +276,8 @@ function WebChat({ session, device, selected, reportHost, reportPetComputer, req
     cliVersion={installer.version}
     onWorkspaceChange={setWorkspaceCwd}
     composerHeader={desktop && <RemoteGuiProject state={chat.state} controller={chat.controller}
-      active={props.active && chat.foreground} computers={{ ...props.deviceRefresh, ...agentMenu, allowLocal: false,
+      active={props.active && !showTool && chat.foreground} pickerActive={props.active && !showTool}
+      computers={{ ...props.deviceRefresh, ...agentMenu, allowLocal: false,
         current: device ?? null, devices: props.devices, phones: props.phones, phone,
         authenticated: true, login: () => {},
         choose: (selected, target) => { if (selected) props.chooseDevice(selected.deviceId, target); } }} />}

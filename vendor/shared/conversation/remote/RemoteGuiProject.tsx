@@ -15,8 +15,9 @@ import workspaceStyles from '../WorkspacePicker.module.less';
 import type { GuiComputerNavigation } from './types';
 import { useCliGui } from '../../cli-gui/context';
 
-export function RemoteGuiProject({ state, controller, computers, active }: {
+export function RemoteGuiProject({ state, controller, computers, active, pickerActive }: {
   state: ChatState; controller: ChatController; computers: GuiComputerNavigation; active: boolean;
+  pickerActive?: boolean;
 }) {
   const cli = useCliGui();
   const selected = cli?.state.origin?.id ?? state.selected?.id;
@@ -44,7 +45,7 @@ export function RemoteGuiProject({ state, controller, computers, active }: {
     <ProjectBar active={active} scope={`${agent?.deviceId}:${selected}:${key}`}
       trailing={<GuiHostPicker navigation={computers} active={active} projectId={location?.deviceId} />}>
       <RemoteProjectPicker key={`${agent?.deviceId}:${selected ?? 'draft'}:${location?.deviceId}`}
-        state={state} controller={controller} active={active} deviceId={location?.deviceId}
+        state={state} controller={controller} active={active} pickerActive={pickerActive} deviceId={location?.deviceId}
         workspace={key.startsWith(PROJECT_PREFIX) || cli?.state.origin || cli?.state.selected
           ? { cwd, disabled: !canChoose, choose } : undefined} />
       {selected && <ConversationWorkspaceStatus key={`${agent?.deviceId}:${key}`} cwd={cwd}

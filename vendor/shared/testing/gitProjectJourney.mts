@@ -123,6 +123,72 @@ async function accounts(host: Host) {
   await shot(host, 'repos');
 }
 
+export async function legacyGitProjectJourney(host: Host) {
+  const { page } = host;
+  await open(host);
+  const dismissControls = page.locator('.mobile-popup:visible').filter({ has: url(page) })
+    .locator('.sheet-header .sheet-close, .sheet-drag-handle[role="button"]');
+  if (host.phone) await expect(dismissControls).toHaveCount(2);
+  const refresh = button(page, '刷新状态');
+  const cancel = button(page, '取消');
+  await url(page).fill('https://example.org/studio/legacy-slow.git');
+  await action(page).click();
+  await expect(page.getByText(/42%/)).toBeVisible();
+  await expect(url(page)).toBeDisabled();
+  if (host.phone) await expect(dismissControls).toHaveCount(0);
+  await expect(refresh).toBeInViewport();
+  await refresh.focus();
+  await page.keyboard.press('Escape');
+  await expect(cancel).toBeEnabled();
+  await shot(host, 'legacy-running');
+  if (host.phone) {
+    const connect = (ready: boolean) => page.evaluate(value => {
+      const host = window as unknown as { projectPickerFixture: { setReady: (value: boolean) => void } };
+      host.projectPickerFixture.setReady(value);
+    }, ready);
+    await connect(false);
+    await expect(refresh).toBeDisabled();
+    await expect(cancel).toBeDisabled();
+    for (const control of [refresh, cancel]) await expect(control).toHaveCSS('opacity', '0.55');
+    await expect(page.getByRole('alert')).toContainText('重新连接后查看结果');
+    await shot(host, 'legacy-offline');
+    await connect(true);
+  } else await refresh.click();
+  await expect(page.getByText(/84%/)).toBeVisible();
+  await expect(cancel).toBeEnabled();
+  await shot(host, 'legacy-refreshed');
+  await cancel.click();
+  await expect(page.getByText('操作已取消。')).toBeVisible();
+  await expect(refresh).toHaveCount(0);
+  if (host.phone) await expect(dismissControls).toHaveCount(2);
+  await shot(host, 'legacy-cancelled');
+  await url(page).fill('https://example.org/studio/legacy-reconnect.git');
+  await action(page).click();
+  await expect(page.getByRole('alert')).toContainText('连接中断');
+  if (host.phone) await expect(dismissControls).toHaveCount(0);
+  await expect(refresh).toBeInViewport();
+  await expect(cancel).toBeEnabled();
+  await shot(host, 'legacy-interrupted');
+  await refresh.click();
+  await expect(page.getByText(/42%/)).toBeVisible();
+  await shot(host, 'legacy-recovered');
+  await cancel.click();
+  await expect(page.getByText('操作已取消。')).toBeVisible();
+  await button(page, '测试连接').click();
+  await expect(page.getByRole('alert')).toHaveText('连接已断开，请重新连接后查看结果。');
+  await expect(refresh).toBeInViewport();
+  await shot(host, 'legacy-test-interrupted');
+  for (const percent of ['42%', '84%']) {
+    await refresh.click();
+    await expect(page.getByText('正在接收对象 · ' + percent)).toBeVisible();
+  }
+  await refresh.click();
+  await expect(page.getByText('连接成功，可以访问此仓库。')).toBeVisible();
+  await expect(refresh).toHaveCount(0);
+  await shot(host, 'legacy-test-verified');
+  await cancel.click();
+}
+
 export async function gitProjectJourney(host: Host) {
   const { page } = host;
   const chosen = page.getByTestId(host.selection ?? 'selected-project');
@@ -142,4 +208,5 @@ export async function gitProjectJourney(host: Host) {
   await shot(host, 'empty');
   await button(page, '创建仓库').click();
   await expect(chosen).toHaveText('D:/projects/example');
+  await legacyGitProjectJourney(host);
 }
