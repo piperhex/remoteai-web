@@ -173,6 +173,11 @@ test('reports unavailable computers without issuing quota commands', async ({ pa
 
 test('groups phone account actions by task and keeps the account cards compact', async ({ page }) => {
   test.skip((page.viewportSize()?.width ?? 0) > 860, 'Phone account overview');
+  const insets = await page.locator('.page-body.accounts-page').evaluate(node => {
+    const style = getComputedStyle(node);
+    return [style.paddingTop, style.paddingRight, style.paddingBottom, style.paddingLeft];
+  });
+  expect(insets).toEqual(['20px', '16px', '34px', '16px']);
   await expect(page.locator('.accounts-compact header .official-account-add')).toContainText('添加账户');
   await expect(page.locator('.accounts-totals > span')).toHaveText(['4 个账号', '1 台在线设备']);
   await expect(page.locator('.accounts-summary .accounts-updated')).toHaveText(/\d{2}:\d{2} 更新/);
@@ -186,6 +191,7 @@ test('groups phone account actions by task and keeps the account cards compact',
   expect(new Set(tracks).size).toBe(1);
   const firstCard = page.locator('.account-row').first();
   const bounds = await firstCard.boundingBox();
+  expect(bounds?.x).toBe(16);
   expect(bounds?.y).toBeLessThan(160);
   expect(bounds?.height).toBeLessThan(120);
   await controls.first().click();

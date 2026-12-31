@@ -3,7 +3,6 @@
     --account-muted: var(--app-muted, #697184);
     --account-accent: var(--app-accent, #00976a);
     min-height: calc(100dvh - var(--mobile-tabbar-height) - env(safe-area-inset-bottom));
-    padding: calc(6px + env(safe-area-inset-top)) 6px 32px;
   }
 
   .accounts-compact {
@@ -94,18 +93,20 @@
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
     gap: 6px;
   }
-  /* Leave room for the selector and both actions, including larger type. */
-  @container account-overview (width < calc(320em / 14 - 12px)) {
-    .accounts-controls .accounts-overview-actions { flex-basis: 100%; }
+  @container account-overview (width <= calc(320em / 14 - 32px)) {
     .accounts-totals { flex-wrap: wrap; gap: 0 12px; }
     .accounts-totals span { gap: 4px; max-width: 100%; }
     .accounts-totals span + span::before { display: none; }
+  }
+  /* Keep the toolbar in one row at 320px, even beside the 8px scrollbar. */
+  @container account-overview (width < calc(320em / 14 - 40px)) {
+    .accounts-controls .accounts-overview-actions { flex-basis: 100%; }
     .accounts-controls:lang(ru) .accounts-overview-actions { grid-template-columns: minmax(0, 1fr); }
   }
-  @container account-overview (width < calc(235em / 14 - 12px)) {
+  @container account-overview (width < calc(235em / 14 - 32px)) {
     .accounts-controls:lang(en) .accounts-overview-actions { grid-template-columns: minmax(0, 1fr); }
   }
-  @container account-overview (width < calc(480em / 14 - 12px)) {
+  @container account-overview (width < calc(480em / 14 - 32px)) {
     .accounts-controls:lang(ru) .accounts-overview-actions { flex-basis: 100%; }
   }
   .accounts-controls .adm-button {
@@ -129,6 +130,11 @@
   .accounts-controls .accounts-overview-actions .adm-button > span { gap: 5px; white-space: normal; }
   .accounts-controls .adm-button > span > span { min-width: 0; overflow-wrap: anywhere; text-wrap: balance; }
   .accounts-controls .adm-button svg { width: 18px; height: 18px; }
+  @container account-overview (width < 13em) {
+    .accounts-controls .adm-button { padding-inline: 1px; }
+    .accounts-controls .accounts-overview-actions .adm-button > span { gap: 2px; }
+    .accounts-controls .adm-button svg { width: 16px; height: 16px; }
+  }
   .accounts-controls .accounts-consume svg { color: var(--app-warning, #ffbd21); fill: currentColor; }
   .accounts-controls button:disabled { opacity: .45; }
   .accounts-controls .adm-button-loading:disabled { opacity: 1; }
