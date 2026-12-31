@@ -1,11 +1,12 @@
-import { useCallback, useContext, useRef } from 'react';
+import { useCallback, useContext, useRef, type ComponentProps } from 'react';
 import { ConfigProvider } from 'antd';
 import { BrowserNavigationContext } from '../../../../shared/browser/BrowserNavigationProvider';
 import WebhookPage from '../../../../shared/webhooks/WebhookPage';
-import type { WebhookProps } from '../../../../shared/webhooks/WebhookView';
 import { useChatViewport } from '../chat/useChatViewport';
 
-export default function Webhooks(props: WebhookProps & { mobile: boolean; active: boolean }) {
+type Props = ComponentProps<typeof WebhookPage> & { mobile: boolean; active: boolean };
+
+export default function Webhooks(props: Props) {
   const browser = useContext(BrowserNavigationContext);
   const surface = useRef<HTMLDivElement>(null);
   const popupContainer = useCallback(() => surface.current ?? document.body, []);

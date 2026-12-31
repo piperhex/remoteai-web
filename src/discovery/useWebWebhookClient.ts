@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { settingsPath, webhookClient } from '../../../../shared/webhooks/protocol';
+import { indexPath, settingsPath, webhookClient } from '../../../../shared/webhooks/protocol';
 import { authorizedFetch } from '../api';
 import type { AuthSession } from '../types';
 
@@ -12,7 +12,7 @@ export function useWebWebhookClient(session: AuthSession | null) {
   const client = useMemo(() => {
     if (!baseUrl) return;
     return webhookClient(baseUrl, async request => {
-      const response = await authorizedFetch(settingsPath, {
+      const response = await authorizedFetch(request ? settingsPath : indexPath, {
         method: request ? 'POST' : 'GET', body: request && JSON.stringify(request),
         cache: 'no-store', redirect: 'error', timeoutMs: 35_000,
       }, current => {
