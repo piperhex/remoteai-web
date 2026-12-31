@@ -1,5 +1,11 @@
 @import (reference) '../../../../shared/chat/threadScrollbar.less';
 
+@media (max-width: 860px) {
+  .primary-page-pane[data-primary-page='accounts'] {
+    .thread-scrollbar(var(--app-muted, #697184));
+  }
+}
+
 button.accounts-device-selector {
   display: flex; align-items: center; justify-content: space-between; gap: 5px;
   min-height: 36px; padding: 0 9px; border-radius: 9px; border: 1px solid var(--app-border, #e4eeeb);

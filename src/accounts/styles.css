@@ -124,45 +124,9 @@ button.account-info-row { cursor: pointer; }
   .accounts-grid { grid-template-columns: 1fr; }
 }
 @media (max-width: 600px) {
-  .accounts-overview { container: account-overview / inline-size; font-size: 14px;
-    padding: 20px 10px 10px; border-radius: 12px; }
-  .accounts-overview h1 { font-size: 16px; }
-  .accounts-overview header { margin-bottom: 14px; padding: 0 6px; }
-  .accounts-overview .icon-button { width: 32px; height: 32px; }
-  .accounts-overview-stats { gap: 6px; grid-template-columns: 1fr 1fr minmax(104px, 1.1fr); }
-  .accounts-overview-stats > .accounts-stat { justify-content: center; gap: 8px; padding: 10px; min-width: 0; }
-  .accounts-stat > span { min-width: 0; overflow-wrap: anywhere; }
-  .accounts-stat svg { flex-shrink: 0; width: 24px; }
-  .accounts-overview-stats b { font-size: 22px; }
-  .accounts-overview-stats small { font-size: 12px; margin-top: 2px; }
-  .accounts-overview-actions { grid-template-columns: minmax(0, 1fr); gap: 6px; }
-  .accounts-overview-actions .adm-button {
-    min-width: 0; min-height: 36px; padding: 8px 5px; font-size: 11px; border-radius: 9px;
-  }
-  .accounts-page .accounts-overview-actions .adm-button > span { gap: 5px; white-space: normal; }
-  .accounts-overview-actions .adm-button > span > span { min-width: 0; overflow-wrap: anywhere; text-wrap: balance; }
-  .accounts-overview-actions .adm-button svg { flex-shrink: 0; }
-  .accounts-overview-actions .accounts-consume { font-size: 12px; }
-  /* Match Native's 380 dp threshold at the selected font scale, minus page and card padding. */
-  @container account-overview (width < 328px) or (width < calc(380em / 14 - 52px)) {
-    .accounts-overview-stats, .accounts-overview-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .accounts-overview-actions { grid-column: 1 / -1; }
-  }
-  .accounts-toolbar { margin: 12px 0; }
-  .accounts-toolbar > span { font-size: 12px; }
-  .accounts-toolbar .adm-button { padding: 8px; font-size: 13px; }
-  .account-row { gap: 12px; padding: 12px; }
-  .account-row-identity { gap: 8px; line-height: 1.25; }
   .antigravity-account-header .device-account-identity { display: grid; grid-template-columns: auto minmax(0, 1fr); }
   .antigravity-account-header small { grid-column: span 2; font-size: 12px; }
   .antigravity-account-header .ant-btn { min-width: 30px; height: auto; min-height: 30px; }
-  .account-row-identity strong { font-size: 17px; }
-  .account-row .plan-badge { font-size: 13px; padding: 5px 8px; }
-  .account-switch.adm-button { display: none; }
-  .account-detail-switch { display: block; }
-  .account-row-meter { margin-top: 10px; gap: 12px; line-height: 1.2; }
-  .account-row-meter b { font-size: 16px; }
-  .account-row-reset { margin-top: 8px; font-size: 12px; line-height: 1.4; }
   .account-detail-identity { gap: 10px; padding: 13px; }
   .account-avatar { width: 40px; height: 40px; font-size: 18px; }
   .account-detail-identity h2 { font-size: 16px; }
@@ -171,12 +135,6 @@ button.account-info-row { cursor: pointer; }
   .account-detail-section header h3 { font-size: 15px; }
   .account-detail-section header small { font-size: 10px; }
   .account-info-row > span:first-child { width: 65px; }
-}
-@media (max-width: 360px) {
-  .accounts-overview-stats > .accounts-stat { gap: 4px; padding: 10px 6px; }
-  .accounts-stat svg { width: 18px; }
-  .accounts-toolbar > span { gap: 3px; }
-  .accounts-toolbar .adm-button { font-size: 12px; }
 }
 
 .official-account-add { display: inline-flex; align-items: center; gap: 6px; border: 0; background: transparent;

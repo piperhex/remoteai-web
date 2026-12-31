@@ -26,8 +26,20 @@ import { QuotaConsumptionSheet } from './QuotaConsumptionSheet';
 import { selectUsageDevice, usageDevice } from './remoteUsage';
 import { maskEmail } from './formatters';
 import './styles.css';
+import './mobile.css';
 
 const REFRESH_TEXT = { get pulling() { return t("client.accounts.pullToRefresh"); }, get canRelease() { return t("client.accounts.releaseToRefresh"); }, get refreshing() { return t("client.accounts.refreshing"); }, get complete() { return t("client.accounts.refreshed"); } };
+
+function AccountListStatus({ loading, desktop }: { loading: boolean; desktop: boolean }) {
+  if (desktop) return loading ? <div className="page-loading">
+    <SpinLoading /><span>{t('client.accounts.loadingAccounts')}</span>
+  </div> : <Empty description={t('client.accounts.noAccountsYetSelectAddAccountToGetStarted')} />;
+  return <div className="accounts-status" role="status">
+    {loading ? <SpinLoading color="primary" /> : <strong>{t('client.mobile.noAccountsToDisplayYet')}</strong>}
+    <span>{loading ? t('client.mobile.loadingAccountOverview')
+      : t('client.mobile.tapAddAccountAndAuthorizeWithChatgptToViewThe')}</span>
+  </div>;
+}
 
 export function AccountsPage({ session }: { session: AuthSession }) {
   useLanguage();
@@ -78,7 +90,7 @@ export function AccountsPage({ session }: { session: AuthSession }) {
     ? { ...fingerprint, mask: privateMode ? maskEmail : undefined } : undefined}>
     <PullToRefresh onRefresh={refreshAllSources} renderText={status => REFRESH_TEXT[status]}>
       <div className="page-body accounts-page">
-        <AccountOverview count={accountCount} canConsume={accounts.length > 0}
+        <AccountOverview count={accountCount} canConsume={accounts.length > 0} desktopLayout={desktopLayout}
           online={online.length} privateMode={privateMode}
           refreshing={refreshing || deviceBusy} consuming={consumingQuota}
           busy={usageBusy || deviceBusy} onConsume={openConsumption} deviceSelector={deviceSelector}
@@ -94,18 +106,18 @@ export function AccountsPage({ session }: { session: AuthSession }) {
         {claude.notice && <Alert type="success" showIcon message={t(`client.officialAccounts.${claude.notice}`)}
           closable onClose={() => claude.setNotice(undefined)} />}
         {antigravity.error && <Alert type="error" showIcon message={antigravity.error} />}
-        {loading || (!accountCount && (antigravity.loading || claude.loading)) ? <div className="page-loading">
-          <SpinLoading /><span>{t("client.accounts.loadingAccounts")}</span></div>
-          : !accountCount ? <Empty description={t("client.accounts.noAccountsYetSelectAddAccountToGetStarted")} />
-            : <div className="accounts-grid">{accounts.map(account => <AccountCard key={account.id}
+        {loading || !accountCount ? <AccountListStatus desktop={desktopLayout}
+          loading={loading || antigravity.loading || claude.loading} />
+          : <div className="accounts-grid">
+            {accounts.map(account => <AccountCard key={account.id}
               account={account} privateMode={privateMode} busy={Boolean(switchingAccountId)}
               switching={switchingAccountId === account.id} onOpen={() => setDetailId(account.id)}
               onSwitch={() => setSwitchId(account.id)} />)}
-              {claude.accounts.map(account => <ClaudeAccountCard key={account.id}
-                account={account} privateMode={privateMode} manager={claude} />)}
-              {antigravity.accounts.map(account => <AntigravityAccountCard key={account.id}
-                account={account} privateMode={privateMode} manager={antigravity} />)}
-            </div>}
+            {claude.accounts.map(account => <ClaudeAccountCard key={account.id}
+              account={account} privateMode={privateMode} manager={claude} />)}
+            {antigravity.accounts.map(account => <AntigravityAccountCard key={account.id}
+              account={account} privateMode={privateMode} manager={antigravity} />)}
+          </div>}
         <ClaudeAccountDialogs manager={claude} />
         {!desktopLayout && antigravity.dialog?.id
           ? <AntigravityPhoneDialogs manager={antigravity} privateMode={privateMode} />

@@ -23,7 +23,7 @@ test.beforeEach(async ({ page, request }) => {
 
 test('loads cached usage on login and session restore without refreshing the PC', async ({ page, request }) => {
   await expect(page.locator('.account-row-meter b').first()).toHaveText('57%');
-  const updatedAt = page.locator('.accounts-toolbar > span');
+  const updatedAt = page.locator('.accounts-updated');
   await expect(updatedAt).not.toContainText('未刷新');
   const cachedTime = await updatedAt.innerText();
   await page.reload();
@@ -39,7 +39,7 @@ test('restores a session without cached usage without refreshing the PC', async 
   await page.reload();
   await navigate(page, '账号');
   await expect(page.locator('.account-row-meter b')).toHaveText(['--', '--', '--', '--']);
-  await expect(page.locator('.accounts-toolbar > span')).toContainText('未刷新');
+  await expect(page.locator('.accounts-updated')).toContainText('未刷新');
   await expect(page.getByRole('button', { name: '批量刷新用量' })).toBeEnabled();
   expect(await operations(request)).toHaveLength(0);
 });
@@ -84,9 +84,15 @@ test('refreshes all and individual usage on the PC without calling server usage 
   await expect(page.locator('.account-row-meter b').first()).toHaveText('64%');
   expect((await operations(request)).every(item => item.deviceId === 'sample-pc' && item.action === 'refresh')).toBe(true);
   const banner = page.locator('.accounts-overview');
-  expect(await banner.evaluate(node => getComputedStyle(node).backgroundImage)).toContain('linear-gradient');
+  const background = await banner.evaluate(node => getComputedStyle(node).backgroundImage);
+  if ((page.viewportSize()?.width ?? 0) <= 860) {
+    expect(background).toBe('none');
+    await expect(page.locator('.account-switch').first()).toBeHidden();
+  } else {
+    expect(background).toContain('linear-gradient');
+    await expect(page.locator('.account-switch').first()).toBeVisible();
+  }
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-  if ((page.viewportSize()?.width ?? 0) < 600) await expect(page.locator('.account-switch').first()).toBeHidden();
   await page.screenshot({ path: info.outputPath('account-overview.png') });
   await page.locator('.account-row-main').first().click();
   await page.getByRole('button', { name: '刷新账号用量', exact: true }).click();
@@ -165,10 +171,32 @@ test('reports unavailable computers without issuing quota commands', async ({ pa
   expect(await operations(request)).toHaveLength(0);
 });
 
+test('groups phone account actions by task and keeps the account cards compact', async ({ page }) => {
+  test.skip((page.viewportSize()?.width ?? 0) > 860, 'Phone account overview');
+  await expect(page.locator('.accounts-compact header .official-account-add')).toContainText('添加账户');
+  await expect(page.locator('.accounts-totals > span')).toHaveText(['4 个账号', '1 台在线设备']);
+  await expect(page.locator('.accounts-summary .accounts-updated')).toHaveText(/\d{2}:\d{2} 更新/);
+  await expect(page.locator('.account-default-source').first()).toBeHidden();
+  const controls = page.locator('.accounts-controls button');
+  await expect(controls).toHaveText(['我的工作电脑', '消耗额度', '批量刷新用量']);
+  const rows = await controls.evaluateAll(items => items.map(item => Math.round(item.getBoundingClientRect().top)));
+  expect(new Set(rows).size).toBe(1);
+  const tracks = await page.locator('.account-row-meter .quota-track').evaluateAll(items =>
+    items.map(item => Math.round(item.getBoundingClientRect().right)));
+  expect(new Set(tracks).size).toBe(1);
+  const firstCard = page.locator('.account-row').first();
+  const bounds = await firstCard.boundingBox();
+  expect(bounds?.y).toBeLessThan(160);
+  expect(bounds?.height).toBeLessThan(120);
+  await controls.first().click();
+  await page.getByRole('option', { name: '我的工作电脑' }).click();
+  await expect(controls.first()).toHaveAttribute('aria-expanded', 'false');
+});
+
 test('keeps both manual usage actions inside their buttons as text grows', async ({ page }, info) => {
   const actions = page.locator('.accounts-overview-actions').getByRole('button');
   await expect(actions).toHaveCount(2);
-  const mobile = (page.viewportSize()?.width ?? 0) <= 600;
+  const mobile = (page.viewportSize()?.width ?? 0) <= 860;
   for (const size of mobile ? [14, 19, 24] : [14]) {
     await page.evaluate(value => {
       localStorage.setItem('codex-switch:global-font-size', String(value));
@@ -186,6 +214,21 @@ test('keeps both manual usage actions inside their buttons as text grows', async
       });
     }));
     expect(fits).toEqual([true, true]);
+    if (mobile) {
+      const overview = page.locator('.accounts-compact');
+      expect(await overview.evaluate(node => node.scrollWidth <= node.clientWidth)).toBe(true);
+      const labels = overview.locator('.accounts-totals > span, .accounts-overview-actions button > span > span');
+      const singleLine = await labels.evaluateAll(items => items.map(item => {
+        const line = parseFloat(getComputedStyle(item).lineHeight);
+        const icon = item.querySelector('svg')?.getBoundingClientRect().height ?? 0;
+        return item.getBoundingClientRect().height <= Math.max(line, icon) + 1;
+      }));
+      expect(singleLine).toEqual([true, true, true, true]);
+      const selector = await overview.getByRole('combobox').boundingBox();
+      const consume = await actions.first().boundingBox();
+      if (size > 14) expect(selector!.y + selector!.height).toBeLessThan(consume!.y);
+      await expect(overview.getByRole('button', { name: '显示账号邮箱' })).toBeInViewport();
+    }
     await page.screenshot({ path: info.outputPath(`account-actions-${size}.png`), animations: 'disabled' });
   }
 });
