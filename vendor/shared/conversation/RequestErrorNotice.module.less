@@ -39,6 +39,7 @@
   > svg { flex-shrink: 0; }
 }
 .preview { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.notice[data-model-unavailable] .preview { max-width: 400px; white-space: normal; line-height: 1.6; }
 .notice[data-interrupted] {
   align-items: baseline;
   .summary { align-items: baseline; }

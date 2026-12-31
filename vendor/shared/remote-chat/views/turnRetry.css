@@ -6,16 +6,16 @@
 .chat-entry-error [data-error-group-toggle] svg { align-self: center; }
 .chat-turn-error { max-width: 400px; min-width: 0; overflow-wrap: anywhere;
   color: var(--app-danger, #b84f49); }
-.chat-turn-error[data-interrupted] {
+.chat-turn-error:is([data-interrupted], [data-model-unavailable]) {
   color: var(--app-warning, #c96c3d);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   column-gap: 4px;
 }
-.chat-turn-error[data-interrupted] > [role="status"] { max-width: 100%; min-width: 0; }
+.chat-turn-error:is([data-interrupted], [data-model-unavailable]) > [role="status"] { max-width: 100%; min-width: 0; }
 .chat-error-meta { display: contents; }
-.chat-turn-error[data-interrupted] .chat-error-actions { align-items: center; }
+.chat-turn-error:is([data-interrupted], [data-model-unavailable]) .chat-error-actions { align-items: center; }
 @media (min-width: 861px) {
   .chat-turn-error[data-interrupted] { max-width: none; align-items: baseline; column-gap: 9px; }
   .chat-turn-error[data-interrupted] > [role="status"] { flex: 1 1 12em; }
@@ -25,8 +25,10 @@
   }
   .chat-turn-error[data-interrupted] time { white-space: nowrap; }
 }
-.chat-interruption-details { max-width: 400px; overflow-wrap: anywhere; font-size: 14px; line-height: 1.6; }
-.chat-interruption-details .chat-copy-icon { display: inline-flex; vertical-align: middle; }
+.chat-interruption-details, .chat-model-error-details {
+  max-width: 400px; overflow-wrap: anywhere; font-size: 14px; line-height: 1.6;
+}
+:is(.chat-interruption-details, .chat-model-error-details) .chat-copy-icon { display: inline-flex; vertical-align: middle; }
 .chat-error-actions { display: inline-flex; align-items: baseline; gap: 4px; white-space: nowrap; }
 .chat-turn-retry { display: inline-flex; align-items: center; justify-content: center; gap: 2px;
   padding: 2px; border: 1px solid currentColor; border-radius: 4px; background: transparent;

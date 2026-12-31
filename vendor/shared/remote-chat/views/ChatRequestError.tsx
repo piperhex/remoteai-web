@@ -1,6 +1,6 @@
 import { t, useLanguage } from '../../localization/browserClient';
 import { CapacityErrorNotice } from '../../conversation/CapacityErrorNotice';
-import { isModelCapacityError, proxyRequestInterrupted } from '../../conversation/requestError';
+import { isModelCapacityError, modelUnavailableForAccount, proxyRequestInterrupted } from '../../conversation/requestError';
 import { errorTime, requestErrorActions, requestErrorLabel, type TurnRequestError } from '../../conversation/turnRequestErrors';
 import type { Turn } from './types';
 import { StreamRetryButton } from '../../conversation/StreamRetryButton';
@@ -16,7 +16,8 @@ export function ChatRequestError({ turn, record, onOpen, historical = false }: {
   const action = retry ? <ChatRetryButton turnId={turn.id} /> : null;
   return <div data-request-error={record.id}>
     {isModelCapacityError(record.error) ? <CapacityErrorNotice action={action} time={time} stream={stream} />
-      : <div className="chat-turn-error" data-interrupted={proxyRequestInterrupted(record.error) || undefined}>
+      : <div className="chat-turn-error" data-interrupted={proxyRequestInterrupted(record.error) || undefined}
+          data-model-unavailable={modelUnavailableForAccount(record.error) || undefined}>
         <span role="status">{t(requestErrorLabel(turn, record))} </span>
         <span className="chat-error-meta">
           {time && <time>{time} </time>}
