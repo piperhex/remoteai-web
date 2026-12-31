@@ -1,5 +1,6 @@
 import { expect, test, type APIRequestContext, type Page, type TestInfo } from '@playwright/test';
 import { closeChatSettings } from './chat-settings';
+import { clickDownloadAction } from './download-test-actions';
 import { openChatList, connect, fixtureUrl, login, navigate, operationCount, screenshot, send, settled, state }
   from './chat-helpers';
 
@@ -31,42 +32,41 @@ test('renders rich replies, folded work, nested output, file previews and reply 
   await expect(page.locator('.chat-messages').getByRole('button', { name: '下载', exact: true })).toHaveCount(0);
   await screenshot(page, info, 'rich-chat');
   await page.getByRole('button', { name: /查看处理过程/ }).click();
-  if (info.project.name === 'desktop') await page.getByRole('button', { name: /查看连续操作/ }).click();
-  await page.getByRole('button', { name: /执行命令.*npm test/ }).click();
+  const desktop = info.project.name === 'desktop';
+  if (desktop) await page.getByRole('button', { name: /查看连续操作/ }).click();
+  const command = page.getByRole('button', { name: '已运行 · npm test', exact: true });
+  await command.click();
   await expect(page.getByText('OUTPUT_START', { exact: false }).last()).toBeVisible();
-  while (await page.getByRole('button', { name: '显示更多内容' }).count()) {
-    await page.getByRole('button', { name: '显示更多内容' }).click();
+  if (!desktop) {
+    const output = page.locator('.chat-work-drawer .chat-virtual-command-viewport').last();
+    await expect.poll(async () => {
+      await output.evaluate(node => { node.scrollTop = node.scrollHeight; });
+      return output.innerText();
+    }).toContain('OUTPUT_END');
   }
   await expect(page.getByText('OUTPUT_END', { exact: false }).last()).toBeVisible();
-  const desktop = info.project.name === 'desktop';
-  if (desktop) await page.getByRole('button', { name: /执行命令.*npm test/ }).click();
-  else await page.getByRole('button', { name: '返回上一层' }).click();
-  await expect(page.getByRole('button', { name: /执行命令.*npm test/ })).toBeVisible();
-  await page.getByRole('button', { name: /preview/ }).click();
+  await command.click();
+  await expect(command).toHaveAttribute('aria-expanded', 'false');
+  const preview = page.getByRole('button', { name: /preview/ });
+  await preview.click();
   if (!desktop) await expect(page.getByRole('heading', { name: '工具结果' })).toBeVisible();
   await expect(page.getByRole('img', { name: '工具返回的图片' })).toBeVisible();
-  if (desktop) await page.getByRole('button', { name: /preview/ }).click();
-  else {
-    await closeSheet(page);
-    await page.getByRole('button', { name: /查看处理过程/ }).click();
-  }
-  await page.getByRole('button', { name: /^文件修改/ }).click();
+  await preview.click();
+  const edits = page.getByRole('button', { name: /^文件修改/ });
+  await edits.click();
+  await page.getByRole('button', { name: /^查看文件修改记录：/ }).click();
   if (desktop) {
-    await page.getByRole('button', { name: /^查看文件修改记录：/ }).click();
     await expect(page.getByRole('dialog', { name: '文件更改详情', exact: true })).toBeVisible();
     await page.getByRole('button', { name: '关闭详情抽屉' }).click();
   } else {
-    const details = page.getByRole('tabpanel', { name: '文件修改', exact: true });
+    const details = page.getByRole('dialog', { name: '文件修改记录', exact: true });
     await expect(details.locator('.chat-diff')).toBeVisible();
     await details.locator('.chat-diff-file summary').first().click();
     await expect(details.locator('.chat-diff-line.remove').first()).toBeVisible();
+    await details.getByRole('button', { name: '关闭', exact: true }).click();
   }
-  if (desktop) await page.getByRole('button', { name: /^文件修改/ }).click();
-  else {
-    await closeSheet(page);
-    await page.getByRole('button', { name: /查看处理过程/ }).click();
-  }
-  await expect(page.getByRole('button', { name: /^文件修改/ })).toBeVisible();
+  await edits.click();
+  await expect(edits).toHaveAttribute('aria-expanded', 'false');
   if (desktop) await page.getByRole('button', { name: /查看处理过程/ }).click();
   else await closeSheet(page);
   await page.getByRole('button', { name: /查看本轮修改：3 个文件/ }).click();
@@ -77,7 +77,7 @@ test('renders rich replies, folded work, nested output, file previews and reply 
     await details.getByRole('button', { name: '并排', exact: true }).click();
     await expect(details.getByText('修改前', { exact: true })).toBeVisible();
   } else {
-    const details = page.getByRole('tabpanel', { name: '本轮修改', exact: true });
+    const details = page.getByRole('dialog', { name: '本轮修改', exact: true });
     await expect(details.locator('.chat-diff')).toBeVisible();
     await expect(details.locator('.chat-diff > section')).toHaveCount(2);
     await details.locator('.chat-diff-file summary').first().click();
@@ -87,25 +87,39 @@ test('renders rich replies, folded work, nested output, file previews and reply 
   if (desktop) await page.getByRole('button', { name: '关闭详情抽屉' }).click();
   else await closeSheet(page);
   await page.getByRole('button', { name: '查看文件', exact: true }).click();
-  await expect(page.getByText('引用位置：第 2 行')).toBeVisible();
+  await expect(page.getByText(/第 2 行$/)).toBeVisible();
   await expect(page.getByRole('button', { name: '复制文件内容' })).toBeVisible();
-  await expect(page.getByRole('button', { name: '下载', exact: true })).toBeVisible();
+  if (desktop) {
+    await page.getByRole('button', { name: '文件操作：src/note.ts' }).click();
+    await expect(page.getByRole('menuitem', { name: '下载到本机…' })).toBeEnabled();
+    await page.keyboard.press('Escape');
+  } else await expect(page.getByRole('button', { name: '下载', exact: true })).toBeVisible();
   await screenshot(page, info, 'file-preview-download');
   if (desktop) await page.getByRole('button', { name: '关闭详情抽屉' }).click();
-  else await closeSheet(page);
+  else await navigate(page, '聊天');
   await page.getByRole('button', { name: '播放视频', exact: true }).click();
   await expect(page.locator('video')).toBeVisible();
   await expect.poll(() => page.locator('video').evaluate(video => video.readyState)).toBeGreaterThan(0);
-  await page.getByRole('button', { name: '下载', exact: true }).click();
-  await expect(page.getByRole('button', { name: '保存到设备', exact: true })).toBeVisible();
+  const videoTask = page.getByRole('article', { name: 'test.mp4', exact: true });
+  if (desktop) {
+    await page.getByRole('button', { name: '文件操作：F:/projects/demo/test.mp4' }).click();
+    await page.getByRole('menuitem', { name: '下载到本机…' }).click();
+    await expect(page.getByText('已加入下载管理。', { exact: true })).toBeVisible();
+    await page.getByRole('button', { name: '关闭详情抽屉' }).click();
+    await navigate(page, '下载管理');
+    await expect(videoTask).toContainText('文件已就绪');
+  } else {
+    await page.getByRole('button', { name: '下载', exact: true }).click();
+    await expect(page.getByRole('button', { name: '保存到设备', exact: true })).toBeEnabled();
+    await expect(page.getByText('下载会在后台继续，可在“下载管理”查看进度。')).toBeVisible();
+  }
   const saving = page.waitForEvent('download');
-  await page.getByRole('button', { name: '保存到设备', exact: true }).click();
+  if (desktop) await clickDownloadAction(page, videoTask, '保存到设备');
+  else await page.getByRole('button', { name: '保存到设备', exact: true }).click();
   const saved = await saving;
   expect(saved.suggestedFilename()).toBe('test.mp4');
   expect(await saved.failure()).toBeNull();
-  await expect(page.getByText('下载会在后台继续，可在“下载管理”查看进度。')).toBeVisible();
-  if (desktop) await page.getByRole('button', { name: '关闭详情抽屉' }).click();
-  else await closeSheet(page);
+  await navigate(page, '聊天');
   await page.locator('.chat-assistant-message').last().getByRole('button', { name: '引用回复' }).click();
   await expect(page.getByRole('button', { name: '移除引用' })).toBeVisible();
   await send(page, '继续检查引用内容');
@@ -277,25 +291,35 @@ test('answers asynchronous questions without blocking the draft and preserves in
   await request.post(`${fixtureUrl}/test/sidebar`, { data: { action: 'async-parity' } });
   await selectChat(page);
   await page.getByRole('textbox', { name: '聊天消息' }).fill('草稿保持不变');
-  await page.getByRole('button', { name: /回答补充问题/ }).click();
-  await expect(page.getByRole('radio', { name: '输入框', exact: true })).toBeChecked();
-  await expect(page.getByRole('button', { name: '提交回答' })).toBeDisabled();
-  await page.getByRole('radio', { name: '聊天记录', exact: true }).check();
+  const desktop = info.project.name === 'desktop';
+  const question = desktop ? page.getByRole('region', { name: '问题', exact: true })
+    : page.getByRole('button', { name: /回答补充问题/ });
+  if (desktop) {
+    await expect(question.getByRole('radio', { name: /输入框$/ })).toBeChecked();
+    await question.getByRole('radio', { name: /聊天记录$/ }).click();
+    await question.getByRole('navigation').getByRole('button', { name: '下一题' }).click();
+    await expect(question.getByRole('button', { name: '发送', exact: true })).toBeDisabled();
+  } else {
+    await question.click();
+    await expect(page.getByRole('radio', { name: '输入框', exact: true })).toBeChecked();
+    await expect(page.getByRole('button', { name: '提交回答' })).toBeDisabled();
+    await page.getByRole('radio', { name: '聊天记录', exact: true }).check();
+  }
   await page.getByRole('textbox', { name: '还有哪些细节？' }).fill('表格和代码高亮');
   await page.getByRole('textbox', { name: '还有哪些细节？' }).press('Shift+Enter');
   await expect(page.getByRole('textbox', { name: '还有哪些细节？' })).toHaveValue('表格和代码高亮\n');
   await screenshot(page, info, 'follow-up-answer-dialog');
   await page.getByRole('textbox', { name: '还有哪些细节？' }).press('Enter');
-  await expect(page.getByRole('button', { name: /回答补充问题/ })).toHaveCount(0);
+  await expect(question).toHaveCount(0);
   await expect(page.getByRole('textbox', { name: '聊天消息' })).toHaveValue('草稿保持不变');
   await openChatList(page);
-  const desktop = (page.viewportSize()?.width ?? 0) > 860;
   await page.getByRole('button', { name: '搜索聊天', exact: true }).click();
   await page.getByRole('textbox', { name: '搜索聊天' }).fill('不存在');
   await expect(page.getByText('没有找到相关聊天')).toBeVisible();
   if (desktop) await page.getByRole('button', { name: '清空搜索', exact: true }).click();
   else await closeSheet(page);
-  await expect(page.getByRole('button', { name: '移动端聊天体验', exact: true })).toBeVisible();
+  const list = desktop ? page.getByRole('region', { name: '演示项目', exact: true }) : page;
+  await expect(list.getByRole('button', { name: '移动端聊天体验', exact: true })).toBeVisible();
 });
 
 test('searches directly in the desktop sidebar and restores chats when cleared', async ({ page }, info) => {
@@ -336,15 +360,21 @@ test('cancels a question without sending an answer and keeps it dismissed after 
   await input.fill('保留这份草稿');
   await screenshot(page, info, 'question-delete');
   const before = await operationCount(request, 'queueEnqueue');
-  await page.getByRole('button', { name: /回答补充问题/ }).click();
-  await page.getByRole('button', { name: '取消回答', exact: true }).click();
-  await expect(page.getByRole('button', { name: /回答补充问题/ })).toHaveCount(0);
+  const desktop = info.project.name === 'desktop';
+  const question = desktop ? page.getByRole('region', { name: '问题', exact: true })
+    : page.getByRole('button', { name: /回答补充问题/ });
+  if (desktop) await question.getByRole('button', { name: '关闭补充信息' }).click();
+  else {
+    await question.click();
+    await page.getByRole('button', { name: '取消回答', exact: true }).click();
+  }
+  await expect(question).toHaveCount(0);
   await expect(input).toHaveValue('保留这份草稿');
   expect(await operationCount(request, 'queueEnqueue')).toBe(before);
   expect(await operationCount(request, 'send')).toBe(0);
   await page.reload();
   await connect(page);
   await selectChat(page);
-  await expect(page.getByRole('button', { name: /回答补充问题/ })).toHaveCount(0);
+  await expect(question).toHaveCount(0);
   await expect(page.locator('.chat-message-content')).toContainText('下一步验证什么？');
 });
