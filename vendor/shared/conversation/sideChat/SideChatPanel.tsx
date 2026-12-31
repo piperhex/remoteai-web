@@ -51,10 +51,10 @@ function Header({ chat, close }: { chat: SideChatControls; close?: () => void })
 }
 
 export function SideChatPanel(props: Props) {
-  const { session, visible, connected, hide, loadImage, mobile } = props;
+  const { visible, connected, hide, loadImage, mobile } = props;
   const chat = useSideChat(props);
   const t = useDiffText();
-  const { messages, loading, older } = chat.state;
+  const { loading } = chat.state;
   const preview = loadImage ? { threadId: chat.sideId ?? null, ready: connected, load: loadImage } : null;
   return <section aria-label={t('client.sideChat.title')} className={styles.panel} hidden={!visible}
     data-mobile={mobile || undefined} onKeyDown={event => {
@@ -68,8 +68,7 @@ export function SideChatPanel(props: Props) {
     {chat.page === 'history' && <HistoryList chat={chat} />}
     {chat.page === 'chat' && <ImageAiContext.Provider value={null}>
       <ChatImageContext.Provider value={preview}>
-        <SideChatMessages key={chat.sideId} messages={messages} hint={t(chat.hint)} visible={visible} mobile={mobile}
-          older={older} loading={chat.busy || !chat.enabled} onLoad={session.read} />
+        <SideChatMessages key={chat.sideId} chat={chat} visible={visible} mobile={mobile} />
       </ChatImageContext.Provider>
     </ImageAiContext.Provider>}
     {loading && <div className={styles.status} role="status">{t('client.conversationWorkspace.loading')}</div>}

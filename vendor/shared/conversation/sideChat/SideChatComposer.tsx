@@ -1,5 +1,8 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { ArrowUp, ImagePlus, LoaderCircle, Square, X } from 'lucide-react';
+import { ComposerDictation } from '../../chat/dictation/ComposerDictation';
+import { ComposerAccess } from '../../remote-chat/views/ComposerDesktopControls';
 import { useDiffText } from '../../chat/diffText';
 import { IMAGE_TYPES } from '../../chat/draftImages';
 import { useFileDrop } from '../../chat/useFileDrop';
@@ -54,7 +57,7 @@ function DraftImages({ chat }: { chat: SideChatControls }) {
 
 export function SideChatComposer(props: Props) {
   const { chat, connected, session, visible, activation, mobile, enhanced = true } = props;
-  const { enabled, running, sideId, state } = chat;
+  const { enabled, running, sideId, state, access, voice } = chat;
   const t = useDiffText();
   const input = useRef<HTMLTextAreaElement>(null);
   const picker = useRef<HTMLInputElement>(null);
@@ -113,17 +116,28 @@ export function SideChatComposer(props: Props) {
             disabled={!chat.canPick || reading} onClick={() => picker.current?.click()}>
             {reading ? <LoaderCircle size={18} /> : <ImagePlus size={18} />}
           </button>
-          {visible && (mobile ? <MobileSideChatPicker chat={chat} /> :
-            <ModelPicker key={sideId} placement="topLeft" models={chat.models} {...chat.selection}
-              disabled={!chat.canChooseModel}
-              onRetry={chat.canChooseModel ? chat.refreshModels : undefined} onChange={session.chooseModel} />)}
+          {visible && mobile && <MobileSideChatPicker key={sideId} chat={chat} />}
+          {visible && !mobile && access && <ComposerAccess key={'access-' + sideId} value={access}
+            disabled={!chat.canChooseAccess} onChange={session.chooseAccess} />}
         </>}
-        {running ? <button type="button" className={styles.send} aria-label={t('client.sideChat.stop')}
-          disabled={state.stopping || !connected} onClick={() => void session.stop()}>
-          <Square fill="currentColor" size={13} /></button>
-          : <button type="button" className={styles.send} aria-label={t('client.sideChat.send')}
-            disabled={!chat.canSend || reading} onClick={send}>
-            {state.sending ? <LoaderCircle size={17} /> : <ArrowUp size={18} />}</button>}
+        <div className={styles.trailing}>
+          {visible && enhanced && !mobile && <ModelPicker key={sideId} models={chat.models} {...chat.selection}
+            disabled={!chat.canChooseModel}
+            onRetry={chat.canChooseModel ? chat.refreshModels : undefined} onChange={session.chooseModel} />}
+          {voice && <ComposerDictation key={'voice-' + sideId} {...voice} mobile={mobile}
+            disabled={voice.disabled || reading}
+            buttonClassName={mobile ? styles.microphone : undefined}
+            onText={text => {
+              flushSync(() => voice.onText(text));
+              requestAnimationFrame(() => input.current?.focus({ preventScroll: true }));
+            }} />}
+          {running ? <button type="button" className={styles.send} aria-label={t('client.sideChat.stop')}
+            disabled={state.stopping || !connected} onClick={() => void session.stop()}>
+            <Square fill="currentColor" size={13} /></button>
+            : <button type="button" className={styles.send} aria-label={t('client.sideChat.send')}
+              disabled={!chat.canSend || reading} onClick={send}>
+              {state.sending ? <LoaderCircle size={17} /> : <ArrowUp size={18} />}</button>}
+        </div>
       </div>
     </div>
   </>;

@@ -1,0 +1,25 @@
+.chat-composer-access { display: inline-flex; align-items: center; gap: 6px; padding: 4px 9px;
+  border: 0; border-radius: 999px; background: transparent; color: var(--chat-muted, var(--gui-muted));
+  cursor: pointer; font: inherit; font-size: 12px; line-height: 20px; }
+.chat-composer-access > span { font-size: 10px; }
+.chat-composer-access:hover, .chat-composer-access[aria-expanded="true"] { background: var(--chat-pale, var(--green-soft)); }
+.chat-composer-access.is-full-access { color: var(--app-warning, #b8860b); background: #d4a01712; }
+.chat-composer-access-menu { width: min(320px, calc(100vw - 24px)); box-sizing: border-box;
+  caret-color: transparent; padding: 8px 6px 6px;
+  color: var(--app-ink, var(--ink, #13231c)); font-size: 12px; }
+.chat-composer-access-heading { padding: 0 8px 5px; color: var(--app-muted, var(--muted, #6f8177)); }
+.chat-composer-access-menu button { display: flex; align-items: center; gap: 8px; width: 100%; padding: 7px 8px;
+  border: 0; border-radius: 8px; background: transparent; color: inherit; text-align: left;
+  font: inherit; line-height: 1.5; cursor: pointer; }
+.chat-composer-access-menu button > span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.chat-composer-access-menu button svg { flex-shrink: 0; }
+.chat-composer-access-menu small { display: block; color: var(--app-muted, var(--muted, #6f8177)); font-size: 11px; }
+.chat-composer-access-menu button:hover, .chat-composer-access-menu button:focus-visible {
+  background: var(--app-canvas, var(--green-soft, #e6f8f1)); }
+.chat-composer-access-menu .is-full-access { color: var(--app-warning, #b8860b); }
+.chat-composer-access-menu .is-full-access small { color: inherit; }
+:root[data-theme="dark"] .chat-composer-access.is-full-access,
+:root[data-theme="dark"] .chat-composer-access-menu .is-full-access { color: var(--app-warning, #f2c94c); }
+.chat-composer-access:focus-visible, .chat-composer-access-menu button:focus-visible {
+  outline: 2px solid currentColor; outline-offset: -2px; }
+.chat-composer-access-menu button:disabled { opacity: .5; cursor: default; }

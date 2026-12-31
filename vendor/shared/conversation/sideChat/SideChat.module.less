@@ -45,6 +45,21 @@
   &:focus-visible { outline: 2px solid var(--green); }
 }
 .messages { overflow-anchor: none; padding-block: 8px; }
+.approvals {
+  padding-inline: 16px;
+  :global(.chat-approval) {
+    display: flex; flex-direction: column; margin-inline: auto; max-width: 400px;
+    padding: 14px; gap: 10px; color: var(--ink); background: var(--panel); overflow-wrap: anywhere;
+    border: 1px solid var(--gui-border); border-radius: 14px;
+    h2, p, pre { margin: 0; font-size: inherit; line-height: 1.55; }
+    pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+    :global(.chat-row) { display: flex; flex-wrap: wrap; gap: 8px; }
+    :global(.chat-muted) { color: var(--gui-muted); }
+    button { padding: .5em 1em; border: 1px solid var(--gui-border); border-radius: 9px;
+      color: var(--ink); background: transparent; }
+    button:global(.chat-primary) { color: white; background: var(--green); border-color: var(--green); }
+  }
+}
 .exchange {
   display: flex; flex-direction: column; padding: 0 20px 16px; gap: .9em; line-height: 1.65;
   overflow-wrap: anywhere;
@@ -66,6 +81,7 @@
   overflow-wrap: anywhere; white-space: pre-wrap;
   button { .drawer-control(); flex-shrink: 0; } }
 .composer {
+  container: side-composer / inline-size;
   display: flex; flex-direction: column; min-height: 0; max-height: 58%; flex-shrink: 0;
   gap: 6px; padding: 10px;
   margin: 12px 16px 16px; border: 1px solid var(--gui-border); background: var(--panel);
@@ -82,16 +98,31 @@
   }
   .send {
     border: 0; flex-shrink: 0; border-radius: 50%; display: grid; place-items: center;
-    width: 32px; height: 32px; background: var(--green); color: white; margin-inline-start: auto;
+    width: 32px; height: 32px; background: var(--green); color: white;
     &:disabled { color: var(--gui-muted); background: var(--gui-border); opacity: 1; }
     &:hover:not(:disabled) { filter: brightness(.93); }
     &:focus-visible { outline-offset: 2px; }
   }
 }
-.actions { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
+.actions, .trailing { display: flex; align-items: center; gap: 5px; min-width: 0; }
+.actions {
+  flex-shrink: 0;
+  :global(.chat-composer-access) { flex-shrink: 0; max-width: 34%; white-space: nowrap;
+    svg { flex-shrink: 0; }
+    span { overflow: hidden; text-overflow: ellipsis; }
+  }
+}
+.trailing { margin-inline-start: auto; }
+@container side-composer (max-width: 305px) {
+  .actions, .trailing { gap: 2px; }
+  .actions :global(.chat-composer-access) > span { display: none; }
+}
 .attach { .drawer-control(); width: 32px; height: 32px; flex-shrink: 0; }
-.mobilePicker { display: flex; min-width: 0; }
+.mobilePicker { display: flex; flex: 1; min-width: 0; align-items: center; }
+.access, .microphone { .drawer-control(); width: 40px; height: 40px; flex-shrink: 0; border-radius: 50%; }
+.access[data-full] { color: var(--app-warning, #946617); background: var(--app-warningSoft, #fff7e6); }
 .panel[data-mobile] .model {
+  margin-inline-start: auto;
   display: flex; align-items: center; justify-content: center; gap: 4px; color: var(--ink);
   padding: 6px 8px; border: 0; background: transparent; border-radius: 8px; min-height: 40px;
   min-width: 0; font-size: 13px; line-height: 20px;
@@ -127,6 +158,15 @@
   --green-soft: var(--app-accentSoft, color-mix(in srgb, var(--green) 10%, var(--panel)));
   --gui-border: var(--app-border, #dfe5df);
   font-size: 14px;
+  .approvals :global(.chat-approval) {
+    border-color: #e4c993; border-radius: 12px; padding: 16px; gap: 12px; font-size: 13px;
+    h2 { display: flex; align-items: center; gap: 10px; font-weight: 700; }
+    p:first-of-type { color: var(--ink); font-size: 12px; }
+    :global(.chat-row) { gap: 10px; }
+    button { min-height: 42px; border-radius: 12px; padding: 10px 14px; }
+    button:global(.chat-primary) { background: #0b8065; border-color: #0b8065; font-weight: 700; }
+    :global([data-theme='dark']) & { border-color: var(--gui-border); }
+  }
   .bar { padding: 4px 20px 8px; gap: 0;
     strong { font-size: 1.2857em; font-weight: 700; margin-inline-end: 8px; }
     button { width: 40px; height: 40px; }
@@ -145,7 +185,8 @@
   .composer textarea { font-size: 1.07em; }
   .attach { width: 40px; height: 40px; }
   .send { width: 38px; height: 38px; }
-  .actions { gap: 0; }
+  .actions, .trailing { gap: 0; }
+  .trailing { flex-shrink: 0; }
   .history { padding-block: 4px; }
   .history button { min-height: 48px; padding-block: 9px; }
   .images button { width: 24px; height: 24px; }

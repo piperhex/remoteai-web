@@ -230,8 +230,8 @@ export function ChatComposer(props: ComposerProps) {
             onClick={() => { menu.close(); if (!desktop) menu.input.current?.blur(); setAdding(value => !value); }}>
             {!desktop && adding ? <X size={24} /> : <Plus size={desktop ? 18 : 24} />}</button>
           {desktop && external && <AgentAccess />}
-          {desktop && !external && <ComposerAccess key={`${threadId}:${active}`} selection={selection}
-            settingsBusy={settingsBusy} updateSettings={updateSettings} beforeOpen={closeMenus} />}
+          {desktop && !external && <ComposerAccess key={`${threadId}:${active}`} value={selection.access}
+            disabled={settingsBusy} onChange={access => void updateSettings({ access })} beforeOpen={closeMenus} />}
           {props.goals && <ComposerGoal key={`goal:${threadId}:${active}`} mode={mode.current} mobile={!desktop}
             goal={goal} disabled={sending || goalBusy || (!!goal && !ready)} remove={state.removeGoal}
             exit={() => { mode.exit(); menu.input.current?.focus(); }}

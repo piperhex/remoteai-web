@@ -1,10 +1,10 @@
 import { t, useLanguage } from '../../localization/browserClient';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { projectConfirmation, ProjectPermission } from '../../cli-gui/ProjectPermission';
 import type { ApprovalReply, GuiEvent } from './types';
 
-export function ChatApproval({ event, ready, respond }: {
-  event: GuiEvent; ready: boolean; respond: (reply: ApprovalReply) => Promise<void>;
+export function ChatApproval({ event, ready, respond, icon }: {
+  event: GuiEvent; ready: boolean; respond: (reply: ApprovalReply) => Promise<void>; icon?: ReactNode;
 }) {
   useLanguage();
   const [answers, setAnswers] = useState<Record<string, string>>({});
@@ -21,8 +21,9 @@ export function ChatApproval({ event, ready, respond }: {
         [question.id, { answers: [answers[question.id]?.trim() ?? ''] }])) } : { id, decision });
     } finally { setBusy(false); }
   };
-  return <section className="chat-approval" aria-label={isQuestion ? t("client.chat.moreInformationNeeded") : t("client.chat.yourApprovalIsNeeded")}>
-    <h2>{isQuestion ? t("client.chat.moreInformationNeeded") : t("client.chat.yourApprovalIsNeeded")}</h2>
+  const heading = isQuestion ? t("client.chat.moreInformationNeeded") : t("client.chat.yourApprovalIsNeeded");
+  return <section className="chat-approval" aria-label={heading}>
+    <h2>{icon}{heading}</h2>
     {project && <ProjectPermission {...project} remote />}
     {params.reason && <p className="chat-muted">{params.reason}</p>}
     {params.command && <pre>{params.command}</pre>}
@@ -30,6 +31,8 @@ export function ChatApproval({ event, ready, respond }: {
     {params.permissions?.network?.enabled && <p className="chat-muted">{t("client.chat.networkAccess")}</p>}
     {params.permissions?.fileSystem?.read?.map((path) => <p key={path} className="chat-muted">{t("client.chat.read")}{path}</p>)}
     {params.permissions?.fileSystem?.write?.map((path) => <p key={path} className="chat-muted">{t("client.chat.edit")}{path}</p>)}
+    {params.permissions?.fileSystem?.entries &&
+      <pre>{JSON.stringify(params.permissions.fileSystem.entries, null, 2)}</pre>}
     {questions.map((question) => <fieldset key={question.id} disabled={busy || !ready}>
       <legend>{question.question}</legend>
       {question.options?.map((option) => <label className="chat-choice" key={option.label}>

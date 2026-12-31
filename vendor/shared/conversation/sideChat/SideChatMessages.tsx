@@ -1,15 +1,21 @@
 import { useLayoutEffect, useRef } from 'react';
-import { Check, CircleAlert, Image, MessageCircleMore, MessageCirclePlus, SquareTerminal } from 'lucide-react';
+import {
+  Check, CircleAlert, FilePen, Image, MessageCircleMore, MessageCirclePlus, Shield, SquareTerminal,
+} from 'lucide-react';
 import { itemImageSources } from '../../chat/imageSources';
 import { ConversationImageGallery } from '../../chat/ImageGallery';
 import { messageContent, messageLabel } from '../../chat/messageDetails';
 import { ChatImage } from '../../remote-chat/views/ChatImage';
+import { ChatApproval } from '../../remote-chat/views/ChatApproval';
 import { useDiffText } from '../../chat/diffText';
 import { CopyButton } from '../CopyButton';
 import { RichText } from '../RichText';
 import { requestErrorDetails } from '../requestError';
-import type { Conversation, Item, Turn } from '../types';
+import type { Item, Turn } from '../types';
+import type { SideChatControls } from './useSideChat';
 import styles from './SideChat.module.less';
+
+const activityIcons = { imageView: Image, commandExecution: SquareTerminal, fileChange: FilePen };
 
 function Message({ item, active }: { item: Item; active: boolean }) {
   const t = useDiffText();
@@ -23,8 +29,8 @@ function Message({ item, active }: { item: Item; active: boolean }) {
       {question && <div className={styles.question}>{question}</div>}
     </>;
   }
-  if (item.type === 'imageView' || item.type === 'commandExecution') {
-    const Icon = item.type === 'imageView' ? Image : SquareTerminal;
+  if (item.type === 'imageView' || item.type === 'commandExecution' || item.type === 'fileChange') {
+    const Icon = activityIcons[item.type];
     const failed = item.status === 'failed' || item.status === 'declined';
     return <div className={styles.activity}>
       <Icon size={15} />{t(messageLabel(item))}
@@ -50,17 +56,15 @@ function Exchange({ turn, active }: { turn: Turn; active: boolean }) {
 }
 
 interface Props {
-  messages?: Conversation;
+  chat: SideChatControls;
   visible: boolean;
   mobile?: boolean;
-  loading: boolean;
-  hint: string;
-  older?: string | null;
-  onLoad: (cursor: string) => Promise<void>;
 }
 
-export function SideChatMessages({ messages, older, hint, visible, onLoad, loading, mobile }: Props) {
+export function SideChatMessages({ chat, visible, mobile }: Props) {
   const t = useDiffText();
+  const { messages, approvals, older } = chat.state;
+  const loading = chat.busy || !chat.enabled;
   const scroller = useRef<HTMLDivElement>(null);
   const follow = useRef(true);
   const anchor = useRef<number>();
@@ -73,11 +77,11 @@ export function SideChatMessages({ messages, older, hint, visible, onLoad, loadi
       node.scrollTop = node.scrollHeight - anchor.current;
       anchor.current = undefined;
     } else if (follow.current) node.scrollTop = node.scrollHeight;
-  }, [turns, loading, visible]);
+  }, [turns, approvals, loading, visible]);
   if (!turns?.length) return <div className={styles.intro}>
     <Icon size={30} strokeWidth={1.6} />
     <strong>{t('client.sideChat.title')}</strong>
-    <p>{hint}</p>
+    <p>{t(chat.hint)}</p>
   </div>;
   return <div className={styles.messages} ref={scroller} role="log" aria-label={t('client.sideChat.title')}
     onScroll={event => {
@@ -87,11 +91,17 @@ export function SideChatMessages({ messages, older, hint, visible, onLoad, loadi
     {older && <button type="button" className={styles.older} disabled={loading} onClick={() => {
       const node = scroller.current!;
       anchor.current = node.scrollHeight - node.scrollTop;
-      void onLoad(older);
+      void chat.session.read(older);
     }}>{t('client.chat.loadEarlierMessages')}</button>}
     <ConversationImageGallery turns={turns}>
       {turns.map(turn => <Exchange key={turn.id} turn={turn} active={messages?.activeTurn === turn.id} />)}
     </ConversationImageGallery>
-    {messages?.activeTurn && <div className={styles.status} role="status">{t('client.sideChat.replying')}</div>}
+    {!!approvals.length && <div className={styles.approvals}>
+      {approvals.map(event => <ChatApproval key={event.id} event={event}
+        icon={mobile && <Shield size={17} aria-hidden="true" />}
+        ready={chat.enabled} respond={chat.session.respond} />)}
+    </div>}
+    {chat.running && !approvals.length &&
+      <div className={styles.status} role="status">{t('client.sideChat.replying')}</div>}
   </div>;
 }
