@@ -23,6 +23,7 @@ export interface Model {
   inputModalities?: string[];
   isDefault: boolean;
   /** This catalog groups earlier model IDs of the form <model>-<effort>. */
+  antigravity?: boolean;
   effortSuffix?: boolean;
   defaultReasoningEffort: string;
   supportedReasoningEfforts: { reasoningEffort: string; description: string }[];

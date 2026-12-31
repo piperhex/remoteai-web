@@ -1,3 +1,4 @@
+import { AntigravityOptions, AntigravityVersions, useAntigravityPicker } from '../../conversation/AntigravityPicker';
 import { displayText } from '../../localization/browserClient';
 import { useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { Input, Popover, Tooltip } from 'antd';
@@ -27,7 +28,8 @@ function moveModelFocus(event: KeyboardEvent<HTMLDivElement>) {
   buttons[next]?.focus();
 }
 
-function ModelList({ models, model, onSelect, onBack, titleAction }: {
+function ModelList({ picker, models, model, onSelect, onBack, titleAction }: {
+  picker: ReturnType<typeof useAntigravityPicker>;
   models: Model[]; model: string; onSelect: (model: string) => void; onBack: () => void;
   titleAction: ReactNode;
 }) {
@@ -44,7 +46,9 @@ function ModelList({ models, model, onSelect, onBack, titleAction }: {
       prefix={<Search size={12} />} placeholder={t("client.chat.searchModels")} aria-label={t("client.chat.searchModels")}
       value={query} allowClear onChange={event => setQuery(event.target.value)} />}
     <div className="composer-model-list" role="menu" aria-label={t("client.shared.chooseModel")} onKeyDown={moveModelFocus}>
-      {options.map(entry => <button key={entry.model} type="button" role="menuitemradio"
+      {picker.managed ? <AntigravityOptions matches={options} model={model} last={picker.last}
+        imageLabel={t('client.chat.image')}
+        searching={!!query.trim()} optionClass="composer-model-option" onSelect={onSelect} /> : options.map(entry => <button key={entry.model} type="button" role="menuitemradio"
         className="composer-model-option" aria-checked={model === entry.model}
         autoFocus={models.length <= MODEL_SEARCH_THRESHOLD && model === entry.model}
         onClick={() => onSelect(entry.model)}>
@@ -65,6 +69,7 @@ export function ComposerModelPicker({ models, selection, updateSettings, setting
   const trigger = useRef<HTMLButtonElement>(null);
   const heading = useRef<HTMLButtonElement>(null);
   const { model, effort } = resolveModelSelection(models, selection);
+  const picker = useAntigravityPicker(models, { model, effort });
   const unavailable = modelSelectionError(models, { model, effort });
   const selected = models.find(entry => entry.model === model);
   const modelLabel = selected?.displayName || model || t("client.shared.syncingModels");
@@ -81,16 +86,18 @@ export function ComposerModelPicker({ models, selection, updateSettings, setting
     onKeyDown={event => {
       if (event.key === 'Escape') { event.stopPropagation(); changeOpen(false); trigger.current?.focus(); }
     }}>
-    {choosingModel ? <ModelList models={models} model={model} onBack={returnToReasoning}
+    {choosingModel ? <ModelList picker={picker} models={models} model={model} onBack={returnToReasoning}
       titleAction={<ModelRefreshButton compact ready={ready} refreshModels={refreshModels} />}
       onSelect={value => {
-        void updateSettings(resolveModelSelection(models, { model: value, effort: '' })); returnToReasoning();
-      }} /> : <ReasoningSlider key={model}
+        void updateSettings(picker.choose(value)); returnToReasoning();
+      }} /> : <><ReasoningSlider key={model}
         model={selected} modelLabel={modelLabel} effort={effort} recommended={recommended.effort}
         translate={displayText} onChoose={() => setChoosingModel(true)} headingRef={heading}
         speed={selection.speed !== undefined && <RequestSpeedButton speed={selection.speed}
           busy={settingsBusy} translate={displayText} onChange={speed => { void updateSettings({ speed }); }} />}
-        onChange={effort => { void updateSettings({ model, effort }); }} />}
+        onChange={effort => { void updateSettings({ model, effort }); }} />
+      <AntigravityVersions variants={picker.variants} model={model} defaultLabel={t('client.configHelp.default')}
+        onSelect={id => { void updateSettings(picker.choose(id)); }} /></>}
   </div>;
   return <Popover trigger="click" placement="topRight" arrow={false} open={open && !!model}
     onOpenChange={changeOpen} content={panel} destroyOnHidden styles={{ root: { maxWidth: 400 },

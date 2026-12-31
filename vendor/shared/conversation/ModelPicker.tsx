@@ -1,3 +1,4 @@
+import { AntigravityOptions, AntigravityVersions, useAntigravityPicker } from './AntigravityPicker';
 import { displayText, uiText } from "../localization/uiText";
 import { useEffect, useRef, useState, type ReactNode, type KeyboardEvent } from "react";
 import { useModelRefresh } from "../remote-chat/client/useModelRefresh";
@@ -34,7 +35,8 @@ function moveModelFocus(event: KeyboardEvent<HTMLDivElement>) {
   buttons[next]?.focus();
 }
 
-function ModelList({ models, model, onSelect, onBack, onRefresh, refreshing }: {
+function ModelList({ picker, models, model, onSelect, onBack, onRefresh, refreshing }: {
+  picker: ReturnType<typeof useAntigravityPicker>;
   models: Model[]; model: string; onSelect: (model: string) => void; onBack: () => void;
   onRefresh?: () => Promise<void>; refreshing: boolean;
 }) {
@@ -56,7 +58,9 @@ function ModelList({ models, model, onSelect, onBack, onRefresh, refreshing }: {
       aria-label={uiText("client.chat.searchModels")} value={search} allowClear
       onChange={(event) => setSearch(event.target.value)} />}
     <div className={styles.modelList} role="menu" aria-label={uiText("client.shared.chooseModel")} onKeyDown={moveModelFocus}>
-      {matches.map((entry) => <button key={entry.model} type="button" role="menuitemradio"
+      {picker.managed ? <AntigravityOptions matches={matches} model={model} last={picker.last}
+        imageLabel={uiText('client.chat.image')}
+        searching={!!search.trim()} optionClass={styles.modelOption} onSelect={onSelect} /> : matches.map((entry) => <button key={entry.model} type="button" role="menuitemradio"
         className={styles.modelOption} aria-checked={model === entry.model}
         autoFocus={!searchable && model === entry.model} onClick={() => onSelect(entry.model)}>
         <span>{entry.displayName || entry.model}</span>
@@ -70,6 +74,7 @@ function ModelList({ models, model, onSelect, onBack, onRefresh, refreshing }: {
 export function ModelPicker(props: ModelPickerProps) {
   const { models, onChange } = props;
   const { model, effort } = resolveModelSelection(models, props);
+  const picker = useAntigravityPicker(models, { model, effort });
   const unavailable = modelSelectionError(models, { model, effort });
   const disabled = props.disabled || !model;
   const [open, setOpen] = useState(false);
@@ -109,17 +114,19 @@ export function ModelPicker(props: ModelPickerProps) {
     focusHeading();
   };
   const selectModel = (value: string) => {
-    onChange(resolveModelSelection(models, { model: value, effort: "" }));
+    onChange(picker.choose(value));
     back();
   };
   const panel = <div className={styles.panel} role="dialog" aria-label={uiText("client.chat.modelAndReasoningEffort")}
     onKeyDown={escape}>
-    {choosingModel ? <ModelList models={models} model={model} onSelect={selectModel}
+    {choosingModel ? <ModelList picker={picker} models={models} model={model} onSelect={selectModel}
       refreshing={refreshing} onRefresh={props.onRetry ? refresh : undefined}
-      onBack={back} /> : <ReasoningSlider key={model} headingRef={heading}
+      onBack={back} /> : <><ReasoningSlider key={model} headingRef={heading}
         model={selected} modelLabel={modelLabel} effort={effort} recommended={recommended.effort}
         translate={displayText} onChoose={() => setChoosingModel(true)}
-        speed={props.renderSpeed?.(open && !disabled)} onChange={effort => onChange({ model, effort })} />}
+        speed={props.renderSpeed?.(open && !disabled)} onChange={effort => onChange({ model, effort })} />
+      <AntigravityVersions variants={picker.variants} model={model} defaultLabel={uiText('client.configHelp.default')}
+        onSelect={id => { onChange(picker.choose(id)); }} /></>}
   </div>;
   if (!model || !models.length || (props.disabled && (props.error || props.canRestart))) {
     const loading = (props.disabled && !props.error) || refreshing;

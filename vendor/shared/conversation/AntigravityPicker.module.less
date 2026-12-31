@@ -1,0 +1,38 @@
+.group {
+  --tone: #0d9488;
+  &[data-family='Claude'] { --tone: #df703b; }
+  &[data-family='Gemini 4'] { --tone: #4285ed; }
+  &[data-family='Gemini 3'] { --tone: #9062dc; }
+  &[data-family='Gemini 2.x'] { --tone: #718399; }
+  &[data-family='Image'] { --tone: #da5286; }
+  --label: color-mix(in srgb, var(--tone) 56%, var(--ink));
+  padding: 4px 6px;
+  > button[role='menuitemradio'] {
+    border-radius: 7px; padding: 6px 9px;
+    &:hover, &:focus-visible { background: color-mix(in srgb, var(--tone) 9%, transparent); }
+    &[aria-checked='true'] {
+      color: var(--label); font-weight: 600;
+      background: color-mix(in srgb, var(--tone) 15%, transparent);
+      svg { color: inherit; }
+    }
+  }
+}
+.section {
+  display: flex; align-items: center; gap: 6px; width: 100%; padding: 5px 8px;
+  font: inherit; font-size: 11px; font-weight: 650; line-height: 16px;
+  color: var(--label); background: transparent; border: 0;
+  &::before { content: ''; width: 3px; height: 12px; border-radius: 2px; background: var(--tone); }
+  &::after { content: ''; flex: 1; height: 1px; background: color-mix(in srgb, var(--tone) 22%, transparent); }
+  &[aria-expanded] { cursor: pointer; border-radius: 7px; }
+  &[aria-expanded]:hover { background: color-mix(in srgb, var(--tone) 9%, transparent); }
+}
+.versions {
+  display: flex; margin: 0 10px 10px; padding: 3px; gap: 2px;
+  border: 1px solid var(--effort-border); border-radius: 10px;
+  button {
+    flex: 1; min-width: 0; padding: 5px 2px; border: 0; border-radius: 7px;
+    font: inherit; color: inherit; background: transparent; cursor: pointer; overflow-wrap: anywhere;
+    &:hover, &[aria-pressed=true] { background: color-mix(in srgb, currentColor 10%, transparent); }
+    &[aria-pressed=true] { font-weight: 600; box-shadow: inset 0 0 0 1px currentColor; }
+  }
+}
