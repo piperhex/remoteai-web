@@ -180,7 +180,12 @@
     p { max-width: 400px; flex: 1 1 20em; }
     button { height: auto; white-space: normal; }
   }
-  .td-error { color: var(--td-danger); span { flex: 1; max-width: 400px; } }
+  .td-error {
+    color: var(--td-danger);
+    scroll-margin-block: var(--td-space);
+    > span[role=alert] { flex: 1 1 14em; max-width: 400px; }
+    button { max-width: 100%; height: auto; white-space: normal; }
+  }
   .td-start {
     height: auto; min-height: 3.2em; white-space: normal; font-weight: 600; border-radius: 10px;
     svg { display: block; width: 1.32em; height: 1.32em; }
@@ -190,10 +195,12 @@
     }
   }
   .td-settings {
-    display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px;
-    > span { max-width: 400px; color: var(--td-muted); text-wrap: balance; }
-    button { padding: 0; height: auto; white-space: normal; }
+    display: flex; flex: 1 0 100%; flex-wrap: wrap; align-items: center; gap: 6px 12px;
+    > span { flex: 1 1 14em; max-width: 400px; color: var(--td-muted); text-wrap: balance; }
   }
+  .td-settings button, .td-open-settings { padding: 0; height: auto; max-width: 100%; white-space: normal; }
+  // Keep the repair action next to a connection failure without repeating the preflight warning.
+  .td-workspace:has(.td-error .td-mac-permission) .td-settings:has(.td-mac-permission) { display: none; }
   @container td-page (min-width: 840px) {
     .td-workspace { grid-template-columns: minmax(0, 9fr) minmax(0, 11fr); grid-template-rows: auto 1fr; }
     .td-panel { grid-column: 2; grid-row: 1 / span 2; position: sticky; top: 12px; }

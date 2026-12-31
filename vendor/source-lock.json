@@ -3,7 +3,7 @@
   "revision": "fd8f360f4a8d8bf453299e312df93e68c31cec6b",
   "sharedSource": {
     "repository": "https://github.com/piperhex/remoteai-shared",
-    "revision": "e72a18eb3f6eb14b5b949c7cd73fa02f7753f9ac"
+    "revision": "f71c68323839a02f0776121fd958abb07da57606"
   },
   "nativeSource": {
     "repository": "https://github.com/piperhex/remoteai-native.git",
@@ -3071,9 +3071,9 @@
     "shared/conversation/sideChat/MobileSideChat.tsx": "a8135c8339a6785ce68926359721898806e469719da10710cf19b89d009e3d34",
     "shared/conversation/sideChat/SideChatComposer.tsx": "e5bfdd6f7ce2d6daa6922aa99d9519033b5ee38ee124c71765d16917e3423f2d",
     "shared/conversation/sideChat/useSideChat.ts": "ad67cc3a666ce50b3d601f7147e4753720b35e9195a473d3652863c01f0627fd",
-    "shared/remote-desktop/views/TabletDisplayPage.tsx": "860d79a5375fe16db788a3055d9622c57aea44523a2872f2b94634d6773581fc",
+    "shared/remote-desktop/views/TabletDisplayPage.tsx": "d6f49a408ae3498f357548c25ef7aab559ce9c67fff14544a8d3b380a30d49ed",
     "shared/remote-desktop/tablet.ts": "f95481709f1cee7b3b30f2a75f447fa4d19e4883ff2db76114555830e1a2ff43",
-    "shared/remote-desktop/views/tabletDisplay.less": "f9d06a936543658f22585336cf0bb6f2daa58346c60d1e10e8198ff2c671af4e",
+    "shared/remote-desktop/views/tabletDisplay.less": "8875e4e750aae3edd3cc6ffd66ff1ca51ae2de4f9df1ce1c8cf614affe591c28",
     "shared/remote-desktop/views/useTabletControls.ts": "fb08d34180a0de1ee7aeb381bc5cb405d1d173e4adfcfd0259d5e54daf34d805",
     "shared/navigation/tabletInitiator.ts": "b2d52240ed9458315e3eb3e80b8ff8a2c1ffd9543e5a82a7ae5945996045245c",
     "shared/remote-desktop/views/TabletIllustration.tsx": "be4f1f72a3ee4b9d4fc50d380e9ffde77b1e85ff41444917048e6e74ae4ba97d",

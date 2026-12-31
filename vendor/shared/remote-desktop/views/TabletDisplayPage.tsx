@@ -1,10 +1,12 @@
-import { Button, Spin, Switch, theme } from 'antd';
+import { Button, Popover, Space, Spin, Switch, theme } from 'antd';
 import { resources as desktopText } from '@remoteai/i18n/desktop';
 import {
-  ArrowDownLeft, ArrowUpRight, Cable, ChevronLeft, CircleCheck, CircleEllipsis, Gauge, Layers, Monitor, MonitorUp,
-  Radio, RefreshCw, ScreenShare, ScreenShareOff, Tablet, Timer, Usb, Wifi,
+  ArrowDownLeft, ArrowUpRight, Cable, ChevronLeft, ChevronRight, CircleCheck, CircleEllipsis, Gauge, Layers,
+  Monitor, MonitorUp, Radio, RefreshCw, ScreenShare, ScreenShareOff, Tablet, Timer, Usb, Wifi,
 } from 'lucide-react';
-import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import {
+  createContext, useContext, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode,
+} from 'react';
 import type { ChatComputer } from '../../remote-chat/devices';
 import { t, useLanguage } from '../../localization/browserClient';
 import { tabletHosts, tabletPolicies, tabletTargets, type TabletOperations,
@@ -14,6 +16,8 @@ import { useTabletControls, useTabletDevice, useTabletHost, useTabletModes,
 import { TabletIllustration } from './TabletIllustration';
 import './tabletDisplay.less';
 
+type PermissionIssue = (retry: ReactNode) => ReactNode;
+
 interface Props {
   devices: readonly ChatComputer[];
   phones: readonly ChatComputer[];
@@ -22,13 +26,41 @@ interface Props {
   login?: () => void;
   refresh?: () => void;
   initialHost?: string;
-  local?: { computer: ChatComputer; operations: TabletOperations; settings: ReactNode };
+  local?: {
+    computer: ChatComputer;
+    operations: TabletOperations;
+    settings: ReactNode;
+    macPermissionIssue?: PermissionIssue;
+  };
+}
+
+// Only the selected host can provide a local system permission action.
+const LocalMacPermissionIssue = createContext<PermissionIssue | undefined>(undefined);
+
+function RemoteMacPermissionIssue() {
+  return <>
+    <span role="alert">{t('client.tabletDisplay.macPermissions')}</span>
+    <Popover trigger="click" placement="topRight" title={<Space size={4}>
+      {t('client.desktopRemoteSettings.remoteSettings')}<ChevronRight size="1em" aria-hidden />
+      {t('client.desktopMacPermissions.macPermissions')}
+    </Space>} styles={{ root: { maxWidth: 'min(400px, 90vw)' } }} content={
+      <Space direction="vertical" size="small">
+        <div>{t('client.desktopMacPermissions.allowThesePermissionsForRemoteAiThenReconnectIfThe')}</div>
+        <div>{t('client.remoteDesktop.ifAnUpdateOrRenamePreventsConnectionTryRepairingPermissions')}</div>
+      </Space>}>
+      <Button>{t('client.mobile.viewDetails')}</Button>
+    </Popover>
+  </>;
 }
 
 function Issue({ issue, retry }: { issue: TabletError; retry: () => void }) {
+  const local = useContext(LocalMacPermissionIssue);
+  const permissionDenied = issue === 'client.tabletDisplay.macPermissions';
+  const button = <Button onClick={retry}>{t('client.tabletDisplay.retry')}</Button>;
+  if (permissionDenied && local) return local(button);
   return <div className="td-row td-error">
-    <span role="alert">{t(issue)}</span>
-    <Button onClick={retry}>{t('client.tabletDisplay.retry')}</Button>
+    {permissionDenied ? <RemoteMacPermissionIssue /> : <span role="alert">{t(issue)}</span>}
+    {button}
   </div>;
 }
 
@@ -91,8 +123,10 @@ export function TabletDisplayPage({ devices, phones, connect, onBack, login, ref
       <div className="td-workspace">
         <DevicePicker label={t('client.tabletDisplay.hostSelect')} items={hosts} selected={selected?.deviceId}
           choose={choose} icon={<Monitor />} localId={local?.computer.deviceId} settings={self?.settings} />
-        {selected ? <Host key={selected.deviceId} id={selected.deviceId} local={self?.operations}
-          connect={connect} phones={phones} /> : <Notice>{t('client.settings.chooseAComputer')}</Notice>}
+        <LocalMacPermissionIssue.Provider value={self?.macPermissionIssue}>
+          {selected ? <Host key={selected.deviceId} id={selected.deviceId} local={self?.operations}
+            connect={connect} phones={phones} /> : <Notice>{t('client.settings.chooseAComputer')}</Notice>}
+        </LocalMacPermissionIssue.Provider>
       </div>}
     </div></div>
   </section>;
@@ -145,7 +179,7 @@ function Controls({ client, phones }: { client: TabletOperations; phones: readon
       {t('client.tabletDisplay.stop')}
     </Button>
   </div>;
-  if (!items.length) return <Notice><Tablet />{t('client.tabletDisplay.noTablet')}</Notice>;
+  if (!items.length) return <Notice>{failure || <><Tablet />{t('client.tabletDisplay.noTablet')}</>}</Notice>;
   return <>
     <DevicePicker items={items} label={t('client.tabletDisplay.tablet')} icon={<Tablet />}
       selected={selected?.deviceId} choose={choose} disabled={pending} />
@@ -180,10 +214,16 @@ function Setup({ deviceId, probe, pending, run, failure }: {
   run: ReturnType<typeof useTabletControls>['run']; failure: ReactNode;
 }) {
   const { info, retry, issue } = probe;
+  const panel = useRef<HTMLDivElement>(null);
   const [index, select] = useState(0);
   const [policy, change] = useState<TabletPolicy>('auto');
   const mode = info?.modes[index] ?? info?.modes[0];
-  return <div className="td-card td-panel">
+  const failureReady = !!failure && !!(info || issue);
+  useLayoutEffect(() => {
+    // The modes arrive after a failed connection and can push its recovery actions below the fold.
+    if (failureReady) panel.current?.querySelector(':scope > .td-error')?.scrollIntoView?.({ block: 'nearest' });
+  }, [failureReady]);
+  return <div className="td-card td-panel" ref={panel}>
     <Transport policy={policy} change={change} pending={pending} />
     <div className="td-group">
       <h3 id="td-modes">{t('client.tabletDisplay.displayMode')}</h3>
