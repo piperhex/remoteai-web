@@ -34,19 +34,24 @@ interface CommandProps {
   input: RefObject<HTMLTextAreaElement>;
   catalog: SkillCatalogState; query: string; skillsOnly: boolean; compactReason: string | null;
   choose: (skill: Skill) => void; compact?: () => void; goal?: () => void; close: () => void;
+  plan?: () => void;
+  planUnavailable?: boolean;
 }
 export function ChatCommandMenu({ catalog, query, skillsOnly, compactReason, choose, compact, goal,
-  close, input }: CommandProps) {
+  plan, planUnavailable, close, input }: CommandProps) {
   const language = useLanguage();
   const surfaceTheme = useChatSurfaceTheme();
   const search = query.toLocaleLowerCase();
   const skills = catalog.skills.filter(skill =>
     `${skill.name} ${skillLabel(skill)} ${skillDescription(skill, language)}`.toLocaleLowerCase().includes(search));
   const showCompact = !!compact && !skillsOnly && t("client.chat.compactContext").includes(search);
-  const showGoal = !!goal && !skillsOnly && t("client.chat.goalKeepWorking").includes(search);
+  const showGoal = !!goal && !skillsOnly && t("client.chat.goalKeepWorking").toLocaleLowerCase().includes(search);
+  const showPlan = !!plan && !skillsOnly
+    && `plan ${t('client.composer.planMode')} ${t('client.composer.planHint')}`.toLocaleLowerCase().includes(search);
   const options: ComposerMenuOption[] = [
     ...(showCompact ? [{ key: 'compact', enabled: compactReason === null, choose: compact }] : []),
     ...(showGoal ? [{ key: 'goal', enabled: true, choose: goal }] : []),
+    ...(showPlan ? [{ key: 'plan', enabled: !planUnavailable, choose: plan }] : []),
     ...skills.map(skill => ({ key: skill.path, enabled: skill.enabled, choose: () => choose(skill) })),
   ];
   const keyboard = useComposerMenuKeyboard({ input, query, options, close });
@@ -61,13 +66,18 @@ export function ChatCommandMenu({ catalog, query, skillsOnly, compactReason, cho
       {showGoal && <button type="button" role="menuitem" aria-label={t("client.chat.goalMode")} onClick={goal}
         {...keyboard.optionProps('goal')}>
         <strong>{t("client.chat.goal")} <small>/goal</small></strong><small>{t("client.chat.keepWorkingUntilTheGoalIsComplete")}</small></button>}
+      {showPlan && <button type="button" role="menuitem" aria-label={t('client.composer.planMode')}
+        disabled={planUnavailable} onClick={plan} {...keyboard.optionProps('plan')}>
+        <strong>{t('client.composer.plan')} <small>/plan</small></strong>
+        <small>{t(planUnavailable ? 'client.composer.planUnavailable' : 'client.composer.planHint')}</small></button>}
       {skills.map(skill => <button key={skill.path} type="button" role="menuitem" {...keyboard.optionProps(skill.path)}
         aria-label={t("client.chat.useSkill", { value1: skillLabel(skill) })} disabled={!skill.enabled} onClick={() => choose(skill)}>
         <strong>{skillLabel(skill)}{!skill.enabled && t("client.chat.disabled")}</strong>
         <small>{skillDescription(skill, language)}</small></button>)}
       {catalog.loading && !catalog.loaded && <p role="status">{t("client.chat.loadingSkills")}</p>}
       {catalog.error && <p role="status">{displayError(catalog.error)}</p>}
-      {catalog.loaded && !skills.length && !showCompact && !showGoal && <p>{t("client.chat.noMatchingCommandsOrSkills")}</p>}
+      {catalog.loaded && !skills.length && !showCompact && !showGoal && !showPlan
+        && <p>{t("client.chat.noMatchingCommandsOrSkills")}</p>}
     </div>
   </div>;
 }

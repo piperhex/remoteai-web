@@ -205,6 +205,10 @@
 .projectBar[data-has-hint] ~ .composer { border-color: transparent; box-shadow: none; }
 .composerControls { display: flex; align-items: center; gap: 2px; flex-wrap: wrap; }
 .composerSecondary { display: contents; }
+.composerControls:has([data-composer-mode]) {
+  flex-wrap: nowrap;
+  .modelControls { flex-basis: 0; }
+}
 .modelControls { margin-left: auto; display: flex; gap: 8px; align-items: center;
   flex: 1 1 510px; justify-content: flex-end; min-width: 0; font-size: calc(var(--gui-font-size, 14px) - 2px);
   line-height: max(20px, 1.4em); }
@@ -290,5 +294,9 @@
 @container gui-composer (max-width: 640px) {
   .composerControls { flex-wrap: nowrap; }
   .composerSecondary { display: none; }
+  .composerSecondary:has(+ [data-composer-mode]) { display: contents; }
   .modelControls { flex-basis: 0; gap: 6px; }
+}
+@container gui-composer (max-width: 480px) {
+  .composerSecondary:has(+ [data-composer-mode]) > button > span { display: none; }
 }

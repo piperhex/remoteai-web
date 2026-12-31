@@ -174,17 +174,24 @@ test('keeps touch scrolling and skill selection working in a phone browser', asy
   const start = box.y + box.height - 24;
   const session = await page.context().newCDPSession(page);
   try {
-    await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y: start }] });
+    // Model a deliberate drag with the finger stopping before lift to avoid flinging past the target.
+    const timestamp = Date.now() / 1000 - 0.5;
+    await session.send('Input.dispatchTouchEvent', { type: 'touchStart', timestamp, touchPoints: [{ x, y: start }] });
     for (let step = 1; step <= 8; step++) {
       const y = start - (box.height - 80) * step / 8;
-      await session.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x, y }] });
+      await session.send('Input.dispatchTouchEvent', {
+        type: 'touchMove', timestamp: timestamp + step * 0.04, touchPoints: [{ x, y }],
+      });
     }
-    await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', timestamp: timestamp + 0.5, touchPoints: [] });
   } finally { await session.detach(); }
   await expect.poll(() => popover.evaluate(node => node.scrollTop)).toBeGreaterThan(0);
   const input = page.getByRole('textbox', { name: '聊天消息' });
   await expect(input).toHaveValue('/');
-  await page.getByRole('menuitem', { name: '使用技能 skill-9', exact: true }).tap();
+  const last = page.getByRole('menuitem', { name: '使用技能 skill-9', exact: true });
+  await last.scrollIntoViewIfNeeded();
+  await expect(last).toBeInViewport({ ratio: 1 });
+  await last.tap();
   await expect(input).toHaveValue('$skill-9 ');
   await expect(popover).toHaveCount(0);
 });

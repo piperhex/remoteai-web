@@ -4,7 +4,7 @@ import { t } from '../../localization/browserClient';
 import { useContext, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useChatDraft } from '../client/useChatDraft';
 import { useQueueEditor } from '../client/useQueueEditor';
-import { useGoalMode } from '../client/useGoalMode';
+import { useComposerMode } from '../client/useComposerMode';
 import { composerAction, CONTINUE_MESSAGE } from '../composerAction';
 import { chatAttachmentDataLimit, validateUploadedFiles } from '../composerAttachments';
 import { replyWithQuotes } from '../../chat/replyQuotes';
@@ -26,7 +26,6 @@ import { BrowserClientContext } from '../../file-preview/workspace/browserClient
 export function useComposerState(props: ComposerProps, external = false) {
   const { threadId, active, ready, sending, settingsBusy, compacting, selection, send, goals, running } = props;
   const browserClient = useContext(BrowserClientContext);
-  const goalMode = useGoalMode(threadId, sending);
   const [pausing, setPausing] = useState(false);
   const [dictationBusy, setDictationBusy] = useState(false);
   const [error, setError] = useState('');
@@ -40,10 +39,18 @@ export function useComposerState(props: ComposerProps, external = false) {
     recovered: props.recoveredEdit, consumeRecovered: props.consumeRecoveredEdit });
   const menu = useComposerMenu({ draft, scope: `${threadId ?? ''}:${props.cwd}`, active,
     refresh: props.catalog.refresh, compact: props.compact });
+  const mode = useComposerMode({
+    threadId: draftScope, sending, running, enabled: !!goals, planSupported: !!props.planModeSupported,
+    report: key => setError(t(key)),
+    consume: () => {
+      menu.close(); draft.setText(''); menu.setSelection({ start: 0, end: 0 }); menu.input.current?.focus();
+    },
+  });
   const hasContent = draft.hasContent || attachments.items.length > 0 || Boolean(quotes?.quotes.length);
   const queueEditor = useQueueEditor({ threadId: draftScope, queue: props.queue,
     disabled: !active || disabled || sending || draft.picking || attachments.busy || dictationBusy || hasContent,
     restore: message => {
+      mode.restore(message);
       draft.restore({ ...message, attachments: [] }); attachments.restore(message.attachments ?? []);
       menu.setSelection({ start: message.text.length, end: message.text.length });
       requestAnimationFrame(() => menu.input.current?.focus());
@@ -81,20 +88,21 @@ export function useComposerState(props: ComposerProps, external = false) {
   const busy = sending || draft.picking || attachments.busy || queueEditor.loading || paste.reading || drop.reading;
   useComposerImageAnnotations({ browser: quotes ? { client: browserClient, threadId,
     add: quote => quotes.add({ ...quote, role: 'tool' }) } : undefined, mode: props.annotationMode, scope: `${draftScope ?? ''}:${props.cwd}`,
-    enabled: !!(active || props.acceptBrowserAnnotation) && !disabled && !busy && !goalMode.enabled, add: draft.addAnnotatedImage,
+    enabled: !!(active || props.acceptBrowserAnnotation) && !disabled && !busy && !mode.goal,
+    add: draft.addAnnotatedImage,
     focus: () => menu.input.current?.focus() });
   useComposerFileReferences({ scope: `${threadId ?? ''}:${props.cwd}`,
-    enabled: active && !disabled && !busy && !goalMode.enabled, add: attachments.add,
+    enabled: active && !disabled && !busy && !mode.goal, add: attachments.add,
     addQuote: quote => quotes?.add({ ...quote, role: 'tool' }) ?? false,
     focus: () => menu.input.current?.focus() });
   useDownloadedFileReceiver({ scope: JSON.stringify([draftScope, props.cwd]), add: attachments.addDownloadedFile,
-    mode: !disabled && !busy && !goalMode.enabled ? props.downloadAttachmentMode : undefined });
-  const compact = !goalMode.enabled && !props.goal && !draft.text.length && !hasContent && !busy;
+    mode: !disabled && !busy && !mode.goal ? props.downloadAttachmentMode : undefined });
+  const compact = !mode.current && !props.goal && !draft.text.length && !hasContent && !busy;
   const action = composerAction({ running: running && (!hasContent || external && !props.queue),
-    interrupted: !!props.interrupted && !goalMode.enabled, hasDraft: hasContent });
+    interrupted: !!props.interrupted && !mode.current, hasDraft: hasContent });
   const actionDisabled = dictationBusy || (action === 'pause' ? !ready || pausing : disabled || busy || props.goalBusy
     || !!props.chooseAccount || Boolean(modelSelectionError(props.models, selection))
-    || (goalMode.enabled && running) || (action === 'send' && !hasContent));
+    || (!!mode.current && running) || (action === 'send' && !hasContent));
   useEffect(() => { if (active && ready && threadId) void goals?.load(threadId); }, [goals, threadId, active, ready]);
   useEffect(() => { setError(''); }, [threadId]);
   useReceiveWebhookDraft({
@@ -102,7 +110,7 @@ export function useComposerState(props: ComposerProps, external = false) {
     threadId, cwd: props.cwd,
     add: file => attachments.addDownloadedFile(file, props.annotationMode ?? 'relay'),
     failed: () => setError(t('client.webhooks.draftFailed')),
-    focus: () => { goalMode.exit(); menu.input.current?.focus(); },
+    focus: () => { mode.exit(); menu.input.current?.focus(); },
   });
   useLayoutEffect(() => {
     const input = menu.input.current;
@@ -144,6 +152,8 @@ export function useComposerState(props: ComposerProps, external = false) {
       try { await props.interrupt(); } finally { setPausing(false); }
       return;
     }
+    const message = mode.prepare(draft.text);
+    if (!message) return;
     const submitted = attachments.items;
     const submittedQuotes = quotes?.quotes ?? [];
     try {
@@ -153,18 +163,18 @@ export function useComposerState(props: ComposerProps, external = false) {
       if (size > chatAttachmentDataLimit()) throw new Error(t("client.chat.attachmentsAreTooLargeRemoveSomePhotosOrFilesAnd"));
     } catch (cause) { setError(cause instanceof Error ? cause.message : t("client.chat.couldNotSendTheFilePleaseChooseItAgain")); return; }
     setError('');
-    const text = replyWithQuotes(action === 'continue' ? CONTINUE_MESSAGE : draft.text, submittedQuotes);
-    if (await draft.submit({ text, attachments: submitted, goalMode: goalMode.enabled,
+    const text = replyWithQuotes(action === 'continue' ? CONTINUE_MESSAGE : message.text, submittedQuotes);
+    if (await draft.submit({ text, attachments: submitted, goalMode: message.mode === 'goal',
+      planMode: message.planMode,
       continueInterrupted: action === 'continue',
       onAccepted: () => { attachments.clearSubmitted(submitted); quotes?.clear(submittedQuotes); } })) {
-      goalMode.exit();
+      mode.accepted();
     }
   };
   const removeGoal = () => {
-    if (props.goal && threadId && goals) void goals.clear(threadId).then(cleared => { if (cleared) goalMode.exit(); });
-    else goalMode.exit();
+    if (props.goal && threadId && goals) void goals.clear(threadId);
   };
-  return { draft, attachments, goalMode, menu, queueEditor, busy, compact, action, actionDisabled, pausing,
+  return { draft, attachments, mode, menu, queueEditor, busy, compact, action, actionDisabled, pausing,
     drop, dropTarget, dictationBusy, setDictationBusy,
     hasQuotes: Boolean(quotes?.quotes.length),
     error: error || paste.error || attachments.error || draft.error, submit, removeGoal,

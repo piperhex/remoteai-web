@@ -25,6 +25,6 @@ export default defineConfig({
       url: webUrl },
     { command: `npx vite --config scripts/vite.config.ts --host 127.0.0.1 --port ${desktopPort} --strictPort`,
       cwd: '../../desktop',
-      url: desktopUrl },
+      url: desktopUrl + '/e2e/remote-dictation-harness.html' },
   ],
 });

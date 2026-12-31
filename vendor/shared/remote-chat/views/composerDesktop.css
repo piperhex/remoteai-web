@@ -16,6 +16,8 @@
   .chat-composer-content { max-height: min(35dvh, 240px); }
   .chat-composer-actions { justify-content: flex-start; gap: 2px; flex-wrap: wrap; }
   .chat-composer-trailing { flex: 1 1 510px; flex-wrap: wrap; gap: 8px; }
+  .chat-composer-actions:has([data-composer-mode]) { flex-wrap: nowrap; }
+  [data-composer-mode] + .chat-composer-trailing { flex-basis: 0; flex-wrap: nowrap; }
   .chat-composer-add, .chat-composer-submit { width: 32px; height: 32px; }
   .chat-composer-add { color: var(--chat-muted); }
   .chat-composer-add:hover { background: var(--chat-pale); }
@@ -48,6 +50,14 @@
     .chat-composer-status { display: none; }
     .chat-composer-access { flex-shrink: 0; }
     .chat-composer-access > span { display: none; }
+  }
+
+  /* The dock measurement includes both 12px paddings and the composer border. */
+  @container chat-composer-dock (max-width: 666px) {
+    [data-composer-mode] + .chat-composer-trailing .chat-composer-status { display: none; }
+  }
+  @container chat-composer-dock (min-width: 507px) {
+    .chat-composer-access:has(+ [data-composer-mode]) > span { display: inline; }
   }
 
   @container chat-composer-dock (max-width: 360px) {

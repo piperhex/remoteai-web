@@ -1,5 +1,6 @@
 import { AGENT_STAGE, object, type RpcRequest } from '../../../../shared/remote-chat/protocol';
 import { GIT_WORKFLOW, gitWorkflowRead } from '../../../../shared/remote-chat/gitExtras/protocol';
+import { REMOTE_CUA_OPERATION } from './conversationToolProtocol';
 
 export const AGENT_UNCONFIRMED = 'client.localAgent.unconfirmed';
 
@@ -34,6 +35,7 @@ export function isAgentCommand(method: RpcRequest['method'], body: unknown): boo
   if (input.operation === 'guiGroups') return input.mutation !== undefined;
   if (input.operation === GIT_WORKFLOW) return !gitWorkflowRead(input);
   if (input.operation === 'guiGitSettings') return input.autoMessage !== undefined;
+  if (input.operation === 'modelFingerprint') return !['list', 'status'].includes(String(object(input.request).action));
   if (input.operation === 'claudeAccounts' || input.operation === 'antigravityAccounts') {
     return !['list', 'poll'].includes(String(object(input.request).action));
   }
@@ -66,7 +68,8 @@ export function stagedRequest(request: RpcRequest): RpcRequest {
     throw new Error(AGENT_UNCONFIRMED);
   }
   const body = agentMethod === 'respond' ? payload : { ...payload, operation: agentOperation };
-  if (!isAgentCommand(agentMethod, body)) throw new Error(AGENT_UNCONFIRMED);
+  const desktop = agentMethod === 'request' && agentOperation === REMOTE_CUA_OPERATION;
+  if (!desktop && !isAgentCommand(agentMethod, body)) throw new Error(AGENT_UNCONFIRMED);
   return { ...request, method: agentMethod, body };
 }
 

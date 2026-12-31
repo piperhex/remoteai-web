@@ -58,10 +58,14 @@ export function ChatComposer(props: ComposerProps) {
   const { models, selection, settingsBusy, settingsError, updateSettings, readUsage, tokenUsage, queue,
     uploadProgress, threadId, active, ready, sending, goal, goalBusy, catalog, cwd, loadFiles, loadCatalog } = props;
   const state = useComposerState(props, external);
-  const { draft, attachments, menu, busy, compact, action, actionDisabled, goalMode } = state;
+  const { draft, attachments, menu, busy, compact, action, actionDisabled, mode } = state;
   useComposerAutoFocus({ input: menu.input, active, disabled: !ready || busy });
-  const voiceAction = !desktop && !!props.dictation && action === 'send'
-    && !draft.hasContent && !attachments.items.length && !state.hasQuotes;
+  // Match the native toolbar: a mode and the model share space with one primary action.
+  const mobileMode = !desktop && !!(mode.current || goal);
+  const empty = !draft.hasContent && !attachments.items.length && !state.hasQuotes;
+  const voiceAction = !desktop && !!props.dictation
+    && ((action === 'send' && empty) || (mobileMode && state.dictationBusy));
+  const dictation = !mobileMode || voiceAction ? props.dictation : undefined;
   const [settings, setSettings] = useState(false);
   const [adding, setAdding] = useState(false);
   const [projectFiles, setProjectFiles] = useState<'files' | 'photos' | null>(null);
@@ -74,7 +78,7 @@ export function ChatComposer(props: ComposerProps) {
   const suggestion = useComposerSuggestion({ source: props.suggestions, value: draft.text,
     blocked: !active || !ready || sending || props.running || props.compacting || settingsBusy || busy || state.dictationBusy
       || draft.hasContent || attachments.items.length > 0 || state.hasQuotes || state.readingClipboard
-      || state.queueEditor.loading || menu.open || adding || settings || !!projectFiles || goalMode.enabled,
+      || state.queueEditor.loading || menu.open || adding || settings || !!projectFiles || !!mode.current,
     fill: text => { draft.setText(text); menu.setSelection({ start: text.length, end: text.length });
       menu.input.current?.focus(); } });
   const editing = draft.images.find(image => image.id === editingId);
@@ -124,7 +128,7 @@ export function ChatComposer(props: ComposerProps) {
   }}>
     {props.projectPicker}
     {queue && <ChatQueue {...queue} {...state.queueEditor} editDisabled={state.queueEditor.editDisabled || busy} />}
-    <form className={`chat-composer${props.dictation && !voiceAction ? ' has-dictation' : ''}`
+    <form className={`chat-composer${dictation && !voiceAction ? ' has-dictation' : ''}`
       + `${compact && !desktop && !suggestion.text ? ' is-compact' : ''}`}
       data-file-dragging={state.drop.dragging || undefined}
       onSubmit={event => { event.preventDefault(); void state.submit(); }}>
@@ -174,7 +178,9 @@ export function ChatComposer(props: ComposerProps) {
             catalog={catalog} query={menu.query} skillsOnly={menu.skillsOnly} input={menu.input}
             compactReason={props.compactReason} choose={menu.choose}
             compact={external ? undefined : () => { void menu.runCompact(); }}
-            goal={props.goals ? () => { menu.consumeTrigger(); goalMode.enter(); } : undefined}
+            goal={props.goals ? () => { menu.consumeTrigger(); mode.enter('goal'); } : undefined}
+            plan={props.goals ? () => { menu.consumeTrigger(); mode.enter('plan'); } : undefined}
+            planUnavailable={!props.planModeSupported}
             close={menu.close} />}</div>}
       <div className="chat-composer-field" aria-hidden={settings || undefined}
         ref={state.dropTarget} {...state.drop.handlers}>
@@ -186,10 +192,6 @@ export function ChatComposer(props: ComposerProps) {
           <ComposerAttachments items={attachments.items} busy={busy} active={active} ready={ready}
             uploadProgress={sending ? uploadProgress : undefined} remove={attachments.remove} />
           <ComposerQuotes disabled={busy} />
-          {(goalMode.enabled || goal) && <ComposerGoal key={`goal:${threadId}:${active}`}
-            goal={goalMode.enabled ? null : goal} draft={draft.text}
-            disabled={sending || goalBusy || (!!goal && !ready)} remove={state.removeGoal}
-            beforeOpen={() => { closeMenus(); menu.input.current?.blur(); }} />}
           <ComposerSuggestion text={suggestion.text} accept={suggestion.accept} />
           <ComposerInput ref={menu.input} aria-label={t("client.chat.chatMessage")} value={draft.text} maxLength={100_000} rows={1}
             contextScope={`${threadId}:${cwd}`} active={active}
@@ -198,6 +200,8 @@ export function ChatComposer(props: ComposerProps) {
             onBeforeInput={suggestion.dismiss} onCompositionStart={suggestion.dismiss}
             onCompositionEnd={suggestion.restore}
             onPaste={event => { suggestion.dismiss(); state.paste(event); }} onChange={event => {
+              if (!desktop && !(event.nativeEvent as InputEvent).isComposing
+                && mode.handleLineBreak(draft.text, event.target.value)) return;
               if (event.target.value) suggestion.dismiss();
               else suggestion.restore();
               draft.setText(event.target.value);
@@ -205,7 +209,8 @@ export function ChatComposer(props: ComposerProps) {
             }}
             onSelect={event => menu.setSelection({ start: event.currentTarget.selectionStart,
               end: event.currentTarget.selectionEnd })}
-            placeholder={ready ? (goalMode.enabled ? t("client.chat.describeYourGoal") : placeholder) : t("client.chat.connectToSendAMessage")}
+            placeholder={!ready ? t('client.chat.connectToSendAMessage') : mode.goal
+              ? t('client.chat.describeYourGoal') : mode.plan ? t('client.composer.planPlaceholder') : placeholder}
             onKeyDown={event => {
               if (event.defaultPrevented || event.nativeEvent.isComposing || event.keyCode === 229) return;
               if (event.key === 'Tab' && !event.shiftKey && !event.ctrlKey && !event.altKey && !event.metaKey
@@ -227,6 +232,10 @@ export function ChatComposer(props: ComposerProps) {
           {desktop && external && <AgentAccess />}
           {desktop && !external && <ComposerAccess key={`${threadId}:${active}`} selection={selection}
             settingsBusy={settingsBusy} updateSettings={updateSettings} beforeOpen={closeMenus} />}
+          {props.goals && <ComposerGoal key={`goal:${threadId}:${active}`} mode={mode.current} mobile={!desktop}
+            goal={goal} disabled={sending || goalBusy || (!!goal && !ready)} remove={state.removeGoal}
+            exit={() => { mode.exit(); menu.input.current?.focus(); }}
+            beforeOpen={() => { closeMenus(); menu.input.current?.blur(); }} />}
           <div className="chat-composer-trailing">
             {desktop && <ComposerDesktopStatus key={`status:${threadId}:${contextId}:${cwd}:${active}`}
               props={contextId === threadId ? props : { ...props, threadId: contextId }}
@@ -244,7 +253,7 @@ export function ChatComposer(props: ComposerProps) {
               {!compact && <><span><bdi>{label}</bdi></span><ComposerSpeedIndicator speed={selection.speed} />
                 <ChevronDown size={12} /></>}
             </button>}
-            {props.dictation && <ComposerDictation key={`dictation:${threadId}:${cwd}`} client={props.dictation}
+            {dictation && <ComposerDictation key={`dictation:${threadId}:${cwd}`} client={dictation}
               buttonClassName={voiceAction ? 'chat-composer-submit' : undefined}
               active={active && ready && !sending && !props.compacting && !settings && !settingsBusy && !goalBusy}
               disabled={!active || !ready || busy || settingsBusy || props.compacting || goalBusy}
@@ -262,7 +271,7 @@ export function ChatComposer(props: ComposerProps) {
     {!desktop && adding && <div className="chat-attachment-panel">
       <ComposerAddMenu busy={busy} choose={chooseAdd} />
     </div>}
-    {!props.agentPrompt && <ComposerFooter desktop={desktop} cliLocked={goalMode.enabled} cliVersion={props.cliVersion}
+    {!props.agentPrompt && <ComposerFooter desktop={desktop} cliLocked={!!mode.current} cliVersion={props.cliVersion}
       readServiceStatus={props.readServiceStatus} statusActive={active} statusConnected={props.serviceStatusConnected}
       usage={usageSnapshot.usage} metrics={metrics}
       connectionInfo={props.connectionInfo} />}
@@ -274,7 +283,7 @@ export function ChatComposer(props: ComposerProps) {
       }} />}
     {!desktop && settings && <ChatSettings models={models} selection={selection} threadId={contextId}
       metricsId={metricsId}
-      cwd={cwd} cliLocked={!!props.agentPrompt || sending || props.running || goalMode.enabled}
+      cwd={cwd} cliLocked={!!props.agentPrompt || sending || props.running || !!mode.current}
       connection={props.connection} hideProfile={!!props.agentPrompt}
       contextSettings={props.contextSettings} readUsage={readUsage} tokenUsage={tokenUsage}
       readConversationMetrics={props.readConversationMetrics}

@@ -159,6 +159,30 @@ test('reports account validation failure before asking for microphone access', a
   await expect(page.getByRole('button', { name: '重试转写' })).toHaveCount(0);
 });
 
+test('shares one primary action between dictation and send beside a mobile goal', async ({ page }, info) => {
+  test.skip(info.project.name !== 'web-mobile');
+  const backend = await fixture(page, info.project.name);
+  await backend.editor.fill('/goal');
+  await backend.editor.press('Enter');
+  const goal = page.getByRole('button', { name: '退出目标模式' });
+  await expect(goal).toBeVisible();
+  const primary = page.locator('.chat-composer-submit');
+  await expect(primary).toHaveAccessibleName('语音输入');
+  await start(page);
+  await backend.editor.fill('本周目标');
+  await expect(primary).toHaveAccessibleName('结束录音并转写');
+  await stop(page);
+  await expect.poll(() => backend.uploads().length).toBe(1);
+  backend.reply({ text: '检查手机布局' });
+  await expect(backend.editor).toHaveValue('本周目标\n检查手机布局');
+  await expect(primary).toHaveAccessibleName('发送消息');
+  await expect(page.getByRole('button', { name: '语音输入', exact: true })).toHaveCount(0);
+  await primary.click();
+  await expect(page.getByRole('status', { name: '已发送' })).toHaveText('本周目标\n检查手机布局');
+  await expect(goal).toHaveCount(0);
+  await expect(primary).toHaveAccessibleName('语音输入');
+});
+
 test('keeps an empty mobile composer clear of the microphone controls', async ({ page }, info) => {
   const { editor } = await fixture(page, info.project.name);
   const mic = (await page.getByRole('button', { name: '语音输入', exact: true }).boundingBox())!;

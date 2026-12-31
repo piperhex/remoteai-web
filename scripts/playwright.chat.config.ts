@@ -7,7 +7,7 @@ const webPort = process.env.CHAT_TEST_WEB_PORT ?? '1422';
 const webUrl = `http://127.0.0.1:${webPort}/web/`;
 
 export default defineConfig({
-  testDir: '../e2e', testMatch: ['**/chat.pw.ts', '**/queue.pw.ts', '**/chat-parity.pw.ts',
+  testDir: '../e2e', testMatch: ['**/chat.pw.ts', '**/queue.pw.ts', '**/chat-parity.pw.ts', '**/composer-modes.pw.ts',
     '**/chat-swipe.pw.ts', '**/chat-display.pw.ts', '**/thread-pagination.pw.ts', '**/project-collapse.pw.ts',
     '**/skill-menu.pw.ts', '**/i18n-chat.pw.ts', '**/chat-history-scroll.pw.ts', '**/chat-history-touch.pw.ts',
     '**/chat-scroll-bottom.pw.ts', '**/companion-pet.pw.ts', '**/companion-pet-reminder.pw.ts',
