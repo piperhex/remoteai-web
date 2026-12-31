@@ -90,7 +90,7 @@
   .accounts-controls .accounts-overview-actions {
     flex: 1.9;
     min-width: min(100%, 206px);
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+    grid-template-columns: minmax(min-content, 1fr) minmax(min-content, 1.3fr);
     gap: 6px;
   }
   @container account-overview (width <= calc(320em / 14 - 32px)) {
@@ -128,7 +128,7 @@
     border: 1px solid var(--app-border, #eaecef);
   }
   .accounts-controls .accounts-overview-actions .adm-button > span { gap: 5px; white-space: normal; }
-  .accounts-controls .adm-button > span > span { min-width: 0; overflow-wrap: anywhere; text-wrap: balance; }
+  .accounts-controls .adm-button > span > span { min-width: 0; overflow-wrap: break-word; text-wrap: balance; }
   .accounts-controls .adm-button svg { width: 18px; height: 18px; }
   @container account-overview (width < 13em) {
     .accounts-controls .adm-button { padding-inline: 1px; }

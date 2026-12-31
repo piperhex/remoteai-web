@@ -199,6 +199,29 @@ test('groups phone account actions by task and keeps the account cards compact',
   await expect(controls.first()).toHaveAttribute('aria-expanded', 'false');
 });
 
+test('keeps long words intact in phone usage actions', async ({ page }) => {
+  test.skip((page.viewportSize()?.width ?? 0) > 860, 'Phone account overview');
+  const labels = page.locator('.accounts-controls .adm-button > span > span');
+  for (const language of ['en', 'ru']) {
+    await page.evaluate(value => {
+      const key = 'codex-switch.web.language.v1';
+      localStorage.setItem(key, value);
+      window.dispatchEvent(new StorageEvent('storage', { key, newValue: value }));
+    }, language);
+    await expect(labels.first()).toContainText(language === 'en' ? 'Consume' : 'Израсходовать');
+    const split = await labels.evaluateAll(items => items.flatMap(item => {
+      const text = item.firstChild!;
+      return Array.from(text.textContent!.matchAll(/\S+/g)).filter(match => {
+        const range = document.createRange();
+        range.setStart(text, match.index);
+        range.setEnd(text, match.index + match[0].length);
+        return range.getClientRects().length > 1;
+      }).map(match => match[0]);
+    }));
+    expect(split).toEqual([]);
+  }
+});
+
 test('keeps both manual usage actions inside their buttons as text grows', async ({ page }, info) => {
   const actions = page.locator('.accounts-overview-actions').getByRole('button');
   await expect(actions).toHaveCount(2);
