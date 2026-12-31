@@ -1,6 +1,6 @@
 import type { Control } from './protocol';
 
-export type InputNotice = 'inputUnavailable' | 'inputTooLong';
+export type InputNotice = 'inputUnavailable' | 'inputTooLong' | 'editUnconfirmed';
 
 const MAX_COMMIT_BYTES = 4096;
 const encoder = new TextEncoder();

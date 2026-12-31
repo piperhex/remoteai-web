@@ -85,8 +85,14 @@ export class InputQueue {
   private async submit(events: Control[]) {
     const editing = events[0].kind === 'commit';
     try {
-      await this.client.call({ action: 'input', ...this.target, sequence: ++this.sequence, events });
-      if (editing && !this.stopped) this.notice();
+      const reply = await this.client.call({ action: 'input', ...this.target, sequence: ++this.sequence, events });
+      if (!editing || this.stopped) return;
+      if (reply?.editUnconfirmed) {
+        // Keep pointer and key releases, but never carry queued text across an uncertain edit.
+        const tap = this.pending.findIndex(event => event.kind === 'touch' && event.action === 1);
+        this.pending = this.pending.filter((event, i) => event.kind !== 'commit' || (tap >= 0 && i > tap));
+        this.notice('editUnconfirmed');
+      } else this.notice();
     } catch (error) {
       // A rejected field is recoverable. Keep video, pointer input and sequence numbers alive.
       if (!editing || problem(error) !== 'inputUnavailable') throw error;

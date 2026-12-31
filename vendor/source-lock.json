@@ -1,13 +1,13 @@
 {
   "repository": "https://github.com/piperhex/remoteai",
-  "revision": "837d5c856e6e617821086c2d8f2ef3f8e3750382",
+  "revision": "fd8f360f4a8d8bf453299e312df93e68c31cec6b",
   "sharedSource": {
     "repository": "https://github.com/piperhex/remoteai-shared",
-    "revision": "be8282c020f33439a49faeb23d9d324313e8bd67"
+    "revision": "254e6211ece6d3b1861469323054e1f66e1d5234"
   },
   "nativeSource": {
     "repository": "https://github.com/piperhex/remoteai-native.git",
-    "revision": "96a957d3ca27cecd39a54e08baaa801b7c1a5480"
+    "revision": "1731f501281ffed634e8cd30564b08c3fdb5f85c"
   },
   "i18n": "https://github.com/piperhex/remoteai-i18n/releases/download/i18n-v0.1.207/remoteai-i18n-0.1.207.tgz",
   "workbookEditor": {
@@ -2762,20 +2762,20 @@
     "shared/appearance/SettingsSearch.module.less": "07f538c4633ffee1cf23909a8e2b177c31730cc8ade3884df9e139b7155ea2f2",
     "shared/conversation/ProxyTransportSettings.tsx": "84da1e1281d4898a85d8f4264dedce903c3332a42fb34e8c05797581b8f0c351",
     "shared/conversation/ProxyTransportSettings.module.less": "372241d300efee94323ca2e110ffa67f25b68b734dfb7cb72dcb701edd548325",
-    "shared/android-display/protocol.ts": "2f8b3b699ff6bd62747f7533e03f29abbf17e2e55f69cd5f4a859e8bd087ec18",
+    "shared/android-display/protocol.ts": "b65dc46272c5d1d21c690333dbe2beaa7235b2a5828a9257863130650de3d44e",
     "shared/android-display/AndroidWorkspace.tsx": "c8e2651496073017fec4667bda15107adce9a2d301007aaf3bc14bbc8035feb0",
     "shared/android-display/useWorkspace.ts": "508fa0b9d7a4c1859a4da4b22e54ddd644dbb32bae08131bfddcbd6773e61da9",
     "shared/android-display/Applications.tsx": "e5ab44a29a66bb815700b9f46c4613cd777a0307fa07ebcf8cf48982235e2098",
     "shared/android-display/Devices.tsx": "d62596f09a28c4953b7980f24a0365a0e52f149f6a4c5ed33e58d6d6d9c7b627",
     "shared/android-display/Dialogs.tsx": "2c77d272595bc80d1109e407e9751a7c1883186a998fa9529bf95dc6e7dfeb3b",
-    "shared/android-display/Player.tsx": "0cbffd8c849af4f4e4c87df6367a87773b5ac538b8df054188b4ce8adee31313",
+    "shared/android-display/Player.tsx": "88562f821a881f094a02bbbcc70ca34c43c11e3cc9a27aaf1508c0627415cd32",
     "shared/android-display/model.ts": "cd0219483bc1a2b412212ece6d1dbba059983a99fc61d74c8ead7832d998558a",
-    "shared/android-display/workspace.module.less": "5759ae2df4e9f44ee39d172fa3d07f3c38a4c0cd49d7f25fa39b22f530391ebe",
+    "shared/android-display/workspace.module.less": "d553f6af44b1edfd74fd96655ac3e62595c1fa52bc477eb33f05db9ea260a778",
     "shared/android-display/media.ts": "893fc51df80ad09bd73f9fe40c9182efaee2c507296817d7332f7f350a495b96",
     "shared/android-display/Toolbar.tsx": "4f25c71e2039df6cd50364d2aafabe292b3232c4445ecbab221b513c4bd29ce7",
     "shared/android-display/useVideo.ts": "2947ce1645c592b387784a6c814967db2ca298028e9f48622e447e9e3d65ada0",
     "shared/android-display/playback.ts": "26777328b0b6db1f46340eb44e75940ac450f20007b9add8ec8052eefda0f432",
-    "shared/android-display/input.ts": "d7efb07a429cfc22e6145f430ed41194027e2b34fd5d2dba316deba6db43c947",
+    "shared/android-display/input.ts": "9287c77a61055057da63ff73ba48b68d400827d67d6c7a45a0a8dd1669d01efb",
     "shared/android-display/windows/route.ts": "246349abda6fadc1d07807d3cbff6e87f3206670e7391e60002c59b19bc76e7d",
     "shared/android-display/windows/Detached.tsx": "44b2a49b9c7cf22409c89455fcafab1ab73dcc02951b7aecd2e0a184d536d8ea",
     "shared/android-display/windows/TabStrip.tsx": "413d6faadebbb02519b84f519261dc988a346de68dea1771d9a7b8f63cabd039",
@@ -2952,7 +2952,7 @@
     "shared/android-display/AppManagement.tsx": "9df7bf936beefc49b4fac6d0be940e89bc6e9dc7e530ea1e8b90c8ac8215e1ae",
     "shared/android-display/AppManagement.module.less": "85b213e52609d9eebadc2d8f5bd87ee1877592c3393514e2d22dd71340f5943c",
     "shared/android-display/apkTransfer.ts": "c2ef39396d58a273e2d575823044aac46b95251ee475d2547f193289d478ae13",
-    "shared/android-display/ime.ts": "e7abc34f29fed42ebe0d923f9749b93f1d7795816039b9871c2cd0f904fd1b9b",
+    "shared/android-display/ime.ts": "8542a50e8a335f117726615b5442f2e351b7c36235151f71e4ba082f5f75c61f",
     "shared/android-display/windows/tabPreview.ts": "7a7abab1874dc8b1b2c8f2759263a102e25288263714bf20f7fa7bacb085b926",
     "shared/android-display/frameRate.ts": "7755decafe8bec501334d1cce8d0e820c67dd8d4feca258c0822f310693f0085",
     "shared/webhooks/pending.ts": "cee93f7648037ca213a9cdc1f364723574e1b2245f70fe8f296529aa64ddd7a2",
@@ -3040,7 +3040,7 @@
     "shared/realtime/accountUsage.ts": "c7a05123287a6df78d153d8e8cd28e3397ecd3e82d95e4f7f6601caa51b1e293",
     "shared/realtime/topicStore.ts": "1ba433b6866a934f9f76ef412383e0e26d28690aab04273ab5321a9b9a7f52b5",
     "apps/desktop/src/remoteChat/toolUpdates.ts": "5f91394df196ac6cead4c099238826aff18d471165177bf18f55805b6a00edf0",
-    "shared/remote-desktop/iceExchange.ts": "79e4b0bbb7a0b77bf68fdaf565974e6f0a2385d1534501249ce36b8338672179",
+    "shared/remote-desktop/iceExchange.ts": "4d89c87985cbd56c40abda1e3db657833802e8160920bcfaf98fa20eeb62763b",
     "shared/app-update/releaseEvents.ts": "4fca19d4995258e2a18289249654fbe53ca76fb397d1bfe2fe17babc1ab5a0ea",
     "apps/desktop/src/remoteDesktop/hostUpdates.ts": "9e39d195413355ce21f7c37c40c15ffed417d887c9b81b35984cfc97307f80e5",
     "apps/desktop/src/remoteDesktop/watchProtocol.ts": "9a817a5a625e758d0c80b278d850be62ef35ff6bab5e174eb602c4f8f9a9a42e",

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Button, ConfigProvider, Spin } from 'antd';
 import { Maximize2, RefreshCw } from 'lucide-react';
 import { saveLoungeImage } from '../lounge/saveImage';
+import { t } from '../localization/browserClient';
 import { imeKey } from './ime';
 import { KeymapDialog } from './KeymapDialog';
 import { adaptiveSize, label, scaledSize } from './model';
@@ -136,7 +137,12 @@ export function Player({ client, session, workspace: ws, settings, screen, previ
         </output>}
         <textarea className={styles.ime} ref={video.ime} tabIndex={-1} spellCheck={false} autoComplete="off"
           data-computer={!!session.config.computerInput} aria-label={label('tabInput', { app: session.app.name })} />
-        {video.inputNotice && <div className={styles.notice} role="status">{label(video.inputNotice)}</div>}
+        {video.inputNotice && <div className={styles.notice} role="status">
+          {video.inputNotice === 'editUnconfirmed' ? <>
+            <strong>{label('tabInput', { app: session.app.name })}</strong>
+            <span>{t('client.codexStatus.unknown')}</span>
+          </> : label(video.inputNotice)}
+        </div>}
         {frozen && <div className={styles.notice} role="status">{label('moving', { app: session.app.name })}</div>}
         {still && <DragPreview image={still} name={session.app.name} />}
         {!ready && !frozen && !still && <div className={styles.overlay} role="status">
