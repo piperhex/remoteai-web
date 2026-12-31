@@ -1,9 +1,9 @@
 {
   "repository": "https://github.com/piperhex/remoteai",
-  "revision": "1a2929c4071cdcc3d50516408de63ce4c708e85f",
+  "revision": "364285c88577d2d596237dba01d9ad5e9bba238d",
   "sharedSource": {
     "repository": "https://github.com/piperhex/remoteai-shared",
-    "revision": "fa7aa4be7f1bece71fdbfaefedfd53fe4386a12e"
+    "revision": "92c80a0fbe5cbc7b9068e47fe8436c18a6f80439"
   },
   "nativeSource": {
     "repository": "https://github.com/piperhex/remoteai-native.git",
@@ -3148,7 +3148,7 @@
     "shared/webhooks/useInboxPage.ts": "1ab79039f5249574f8d098ff833e85a6f6621b8baf90faf2ca1d9e2cddd7a6f6",
     "shared/layout/useVirtualList.ts": "264896c81860b84bcd34f10d22c69c65018c3ba734f4dddf7678dc08ea3483b6",
     "shared/conversation/AntigravityPicker.tsx": "b7c2c44b8fc4deb838d8a580982deffcdce4454aa1318950f36be68b7daf370e",
-    "shared/conversation/AntigravityPicker.module.less": "304c7b9efbb1343f92250351fc386e324fe99c2447d5b0d2ed5abe570482cf5f",
+    "shared/conversation/AntigravityPicker.module.less": "d15265e1e5198dd4f2802f64b19cd5f565c7447879234541455f5adbd2e1e16d",
     "apps/desktop/src/pages/codexGui/antigravityLabels.ts": "2a115b87d886edddab14cc3d080082a85ec1ac2d900b469b4c3e722004144de3"
   }
 }

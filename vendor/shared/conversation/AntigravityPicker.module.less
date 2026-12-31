@@ -26,12 +26,16 @@
   &[aria-expanded] { cursor: pointer; border-radius: 7px; }
   &[aria-expanded]:hover { background: color-mix(in srgb, var(--tone) 9%, transparent); }
 }
+// Keep room for the fixed slider controls as the model name and version labels scale.
+[role='dialog']:has(> .versions) {
+  min-width: min(calc(12em + 96px), 400px, calc(100vw - 24px));
+}
 .versions {
-  display: flex; margin: 0 10px 10px; padding: 3px; gap: 2px;
+  display: flex; flex-wrap: wrap; margin: 0 10px 10px; padding: 3px; gap: 2px;
   border: 1px solid var(--effort-border); border-radius: 10px;
   button {
-    flex: 1; min-width: 0; padding: 5px 2px; border: 0; border-radius: 7px;
-    font: inherit; color: inherit; background: transparent; cursor: pointer; overflow-wrap: anywhere;
+    flex: 1; min-width: max-content; padding: 5px 2px; border: 0; border-radius: 7px;
+    font: inherit; color: inherit; background: transparent; cursor: pointer;
     &:hover, &[aria-pressed=true] { background: color-mix(in srgb, currentColor 10%, transparent); }
     &[aria-pressed=true] { font-weight: 600; box-shadow: inset 0 0 0 1px currentColor; }
   }
