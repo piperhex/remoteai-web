@@ -126,7 +126,7 @@ export function GuiDeviceOptions(props: Props) {
       {blocked && <p>{uiText('client.cliGui.projectRequirements')}</p>}
     </div>}
     <List ref={list} role={account ? undefined : 'menu'} aria-label={title} aria-busy={navigation.loading}
-      className={account ? accountStyles.deviceList : `${picker.list} ${styles.list}`}>
+      className={account ? accountStyles.deviceList : styles.list}>
       {rows.map(({ device, isPhone, link }) => {
         const key = device?.deviceId ?? '';
         if (isPhone && device) return <PhoneOption key={key} {...props} device={device} link={link} />;

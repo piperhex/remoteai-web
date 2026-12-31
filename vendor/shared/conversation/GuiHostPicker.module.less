@@ -11,6 +11,7 @@ div.hostPanel { width: min(clamp(320px, 20em, 400px), calc(100vw - 24px)); }
 // Keep the chat scrollbar above the desktop dark theme's global scrollbar-color rule.
 :global(:root) .list[role='menu'] {
   max-height: min(340px, 48vh); margin-inline: -6px; padding-inline: 6px;
+  overflow-y: auto; overscroll-behavior: contain;
   .thread-scrollbar(var(--picker-muted));
   button > span { flex: 1; }
   button > small { color: var(--picker-muted); }

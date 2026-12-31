@@ -3,7 +3,7 @@
   "revision": "fd8f360f4a8d8bf453299e312df93e68c31cec6b",
   "sharedSource": {
     "repository": "https://github.com/piperhex/remoteai-shared",
-    "revision": "254e6211ece6d3b1861469323054e1f66e1d5234"
+    "revision": "e72a18eb3f6eb14b5b949c7cd73fa02f7753f9ac"
   },
   "nativeSource": {
     "repository": "https://github.com/piperhex/remoteai-native.git",
@@ -1043,7 +1043,7 @@
     "shared/remote-chat/views/chatSettingSegments.css": "9922c0af40e963a35a6be93fe3a79b48a80d6e07eb07ed2b65ba759db583fab9",
     "shared/context-usage/settings.js": "55f03a6dccee8471f1921f35dfefc6e7ea2b0c47b065416c11bc35be18ea5557",
     "shared/conversation/ProjectPicker.module.less": "7e50527596e62bf0d6da31bbcf478ad5457005dfdc78ca19f4c058e0ea3101eb",
-    "shared/conversation/GuiHostPicker.module.less": "493bd92d8eeaea47dfcd8b7d24e538070e27583f13c9648d1c631eac8a5605e6",
+    "shared/conversation/GuiHostPicker.module.less": "704ebb5de47a27cedee3c93a9b7ec8dd52615345ecea3ebc7063ae8375b3f433",
     "shared/appearance/themeColor.ts": "41d9cbcc78bc95d97e4322e2836e526235481ba5dcec63e8bd11cc095887496b",
     "apps/desktop/src/pages/codexGui/SkillInput.tsx": "8b7dfb441e41163a9fb8c4800de8fe5bd1fc0faa7f6ba65c9a425dd24a35016d",
     "shared/chat/useProjectFileCandidates.ts": "f359c8c071de1e5a40b9a04c96a69cb5dfb34ae680eb355ee7b092f7f831b297",
@@ -2708,8 +2708,8 @@
     "shared/remote-chat/views/composerComputerMenu.less": "e4dd915effc02a03d28d1e2cdbabe5619a82c0c3d555b90b3df1998b0feec414",
     "shared/remote-chat/useDeviceMenu.ts": "776e61773a0992af77f1236472aa4c0e6a26ee26b777a3a5356ae0ab0fbe8ed4",
     "shared/conversation/phoneThreads.ts": "1b170e104620eb39390201ab7e14ea5b6b952bf8540f412ba0acbc2088d60c29",
-    "shared/conversation/GuiDeviceOptions.tsx": "805c748ea08f16ea002888cc15a30a4e6c3befb00611140ebf4c10b89994a711",
-    "shared/testing/phonePicker.mts": "65970beaa004782585a89bf52569e9d806fcada05247c84dc07cbcd99d2f5d94",
+    "shared/conversation/GuiDeviceOptions.tsx": "0b996147d10e468f41238544f78827084f51b86ec90ac13ec97ece2b4d85421f",
+    "shared/testing/phonePicker.mts": "516aa56a83b644b0b7ace4238c97c7a370bda9aab5b32f0be5a3a9eebf87eb00",
     "shared/cli-gui/phoneTransport.ts": "6d0d87c73623488ecf7fd4548816171cb91145e702510efe58fc4388cd053ada",
     "shared/remote-chat/useChatTarget.ts": "c2e94dccaac9701b36b847b51956274474d6daeabb818e637aaa81305ede1aa4",
     "shared/testing/agentHubP2p.mts": "13f47259678f1ef69aa20f1867d85ec1a7aa88296efff09c33052067001c1133",

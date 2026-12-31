@@ -1,5 +1,25 @@
 import { expect, type Locator, type Page } from '@playwright/test';
 
+export async function checkHostPickerAlignment(menu: Locator) {
+  await expect(menu.locator('[data-phone-id]').first()).toBeVisible();
+  await expect(menu.locator('[data-agent-for]').first()).toBeVisible();
+  const columns = await menu.evaluate(list => {
+    const centers = (selector: string) => Array.from(list.querySelectorAll(selector), element => {
+      const { left, width } = element.getBoundingClientRect();
+      return left + width / 2;
+    });
+    return {
+      icons: centers('.lucide-laptop, button > i > svg:first-child'),
+      names: Array.from(list.querySelectorAll('.computer-identity'), el => el.getBoundingClientRect().left),
+      arrows: centers('.lucide-chevron-right'),
+    };
+  });
+  for (const [column, positions] of Object.entries(columns)) {
+    expect(positions.length, column).toBeGreaterThan(1);
+    expect(Math.max(...positions) - Math.min(...positions), column).toBeLessThan(1);
+  }
+}
+
 export async function checkDeviceLinks(list: Locator, connectedNames: string[]) {
   const linked = list.locator('button[data-device-link="true"]');
   const unlinked = list.locator('button[data-device-link="false"]');

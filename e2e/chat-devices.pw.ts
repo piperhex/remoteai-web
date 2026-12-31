@@ -4,8 +4,8 @@ import { checkHostDisconnects, checkRetainedPhone, chooseLaptop, computers, conn
   from './chat-device-fixture';
 import { createRequire } from 'node:module';
 import { testBrowserLaunchOptions } from '../../../scripts/test-browser.mjs';
-import { checkAccountPhoneMenu, checkDeviceLinks, checkPickerCaret, checkUnlinkedDevice, openDeviceDisconnect,
-  scrollPicker, waitForPicker } from '../../../shared/testing/phonePicker.mts';
+import { checkAccountPhoneMenu, checkDeviceLinks, checkHostPickerAlignment, checkPickerCaret, checkUnlinkedDevice,
+  openDeviceDisconnect, scrollPicker, waitForPicker } from '../../../shared/testing/phonePicker.mts';
 import { dragSheet } from './sheet-drag';
 import { connect, fixtureUrl, login, navigate, openChatList, openChatSettings, operationCount,
   screenshot, send, settled, state } from './chat-helpers';
@@ -238,6 +238,7 @@ phoneTest.describe('device picker', () => {
         await page.getByRole('button', { name: /^切换主机：/ }).click();
         const menu = page.getByRole('menu', { name: '主机列表' });
         await waitForPicker(menu.getByRole('menuitem', { name: /为 随身手机 选择操作电脑/ }));
+        await checkHostPickerAlignment(menu);
         await capture('host-menu');
         await scrollPicker(page, menu);
         await capture('host-last');
