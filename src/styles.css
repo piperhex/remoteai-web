@@ -241,19 +241,24 @@ h1, h2, h3, .brand-lockup { font-family: "Manrope", "PingFang SC", "Microsoft Ya
 @media (max-width: 860px) {
   body { background: var(--canvas); }
   .desktop-sidebar, .desktop-topbar { display: none; }
-  .app-shell { --mobile-tabbar-height: 45px; }
+  .app-shell { --mobile-tab-height: 44px; --mobile-tabbar-height: calc(var(--mobile-tab-height) + 1px); }
   .content-shell { margin-left: 0; padding-bottom: calc(var(--mobile-tabbar-height) + env(safe-area-inset-bottom)); }
   .main-content { min-height: 100vh; }
   .page-body { padding: max(20px, env(safe-area-inset-top)) 16px 34px; }
   .mobile-only { display: flex; }
   .mobile-tabbar { position: fixed; z-index: 30; right: 0; bottom: 0; left: 0; display: block; border-top: 1px solid var(--app-border, #dfe7e3); background: color-mix(in srgb, var(--app-surface, #ffffff) 96%, transparent); box-shadow: 0 -10px 30px rgba(37,66,54,.06); backdrop-filter: blur(16px); }
   .mobile-tabbar-items { display: flex; }
-  .mobile-tab { flex: 1; min-width: 0; min-height: 44px; display: flex; align-items: center;
+  .mobile-tab { flex: 1; min-width: 0; min-height: var(--mobile-tab-height); display: flex; align-items: center;
     justify-content: center; padding: 0; border: 0; background: transparent;
     color: var(--app-muted, #85918b); cursor: pointer; }
   .mobile-tab[aria-selected="true"] { color: var(--green); }
   .mobile-tab:focus-visible { outline: 2px solid var(--green); outline-offset: -2px; }
   .page-heading { margin-bottom: 20px; }.page-heading h1 { font-size: 25px; }.devices-page .page-heading, .settings-page .page-heading { display: flex; }
+}
+
+@media (min-width: 600px) and (min-height: 600px) and (max-width: 860px) {
+  .app-shell { --mobile-tab-height: 48px; }
+  .mobile-tab svg { width: 29px; height: 29px; }
 }
 
 @media (max-width: 420px) {
