@@ -1,4 +1,6 @@
+import { useContext } from 'react';
 import { ArrowLeft, ChevronLeft, Clock3, History, MessageCircle, Plus, RotateCw, X } from 'lucide-react';
+import { ToolDetailsContext } from '../../chat/DeferredToolDetails';
 import { ImageAiContext } from '../../chat/ImageAiContext';
 import { useDiffText } from '../../chat/diffText';
 import { ChatImageContext } from '../../remote-chat/views/ChatImage';
@@ -52,6 +54,7 @@ function Header({ chat, close }: { chat: SideChatControls; close?: () => void })
 
 export function SideChatPanel(props: Props) {
   const { visible, connected, hide, loadImage, mobile } = props;
+  const { load, active } = useContext(ToolDetailsContext);
   const chat = useSideChat(props);
   const t = useDiffText();
   const { loading } = chat.state;
@@ -68,7 +71,9 @@ export function SideChatPanel(props: Props) {
     {chat.page === 'history' && <HistoryList chat={chat} />}
     {chat.page === 'chat' && <ImageAiContext.Provider value={null}>
       <ChatImageContext.Provider value={preview}>
-        <SideChatMessages key={chat.sideId} chat={chat} visible={visible} mobile={mobile} />
+        <ToolDetailsContext.Provider value={{ load, active: active && visible && connected }}>
+          <SideChatMessages key={chat.sideId} chat={chat} visible={visible} mobile={mobile} />
+        </ToolDetailsContext.Provider>
       </ChatImageContext.Provider>
     </ImageAiContext.Provider>}
     {loading && <div className={styles.status} role="status">{t('client.conversationWorkspace.loading')}</div>}

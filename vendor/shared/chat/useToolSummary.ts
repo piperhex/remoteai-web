@@ -3,6 +3,7 @@ import type { Item } from '../conversation/types';
 import { isItemFinished } from '../conversation/itemStatus';
 import { uiText } from '../localization/uiText';
 import { ToolDetailsContext } from './DeferredToolDetails';
+import { commandStatusKey } from './commandPreview';
 
 type Completion = Pick<Item, 'status' | 'exitCode' | 'durationMs'>;
 
@@ -21,10 +22,5 @@ export function useToolSummary(item: Item) {
 }
 
 export function commandStatusLabel(status: Item['status']) {
-  if (status === 'inProgress') return uiText('client.mobile.running');
-  if (status === 'completed') return uiText('client.mobile.ran');
-  if (status === 'failed') return uiText('client.mobile.runFailed');
-  if (status === 'declined') return uiText('client.chat.declined');
-  if (status === 'interrupted') return uiText('client.chat.stopped');
-  return uiText('client.chat.runCommand');
+  return uiText(commandStatusKey(status));
 }

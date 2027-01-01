@@ -54,7 +54,10 @@ function ChatToolBody({ item }: { item: Item }) {
     return <ChatMarkdown text={text} />;
   }
   if (item.type === 'commandExecution') return <>
-    <p className="chat-muted">{item.cwd}{item.durationMs != null && ` · ${formatTurnDuration(item.durationMs)}`}</p>
+    <p className="chat-muted chat-command-meta">{item.cwd}{item.durationMs != null && <>
+      {item.cwd && <span> · </span>}
+      <time dateTime={`PT${item.durationMs / 1000}S`}>{formatTurnDuration(item.durationMs)}</time>
+    </>}</p>
     {desktop ? <CommandOutput command={item.command ?? ''} label={t("client.workspaceActions.toolContent")}
       output={item.aggregatedOutput || (item.status === 'inProgress' ? t("client.chat.waitingForOutput") : t("client.chat.noTextOutput"))}
       copyCommand={<ChatCopyButton text={item.command ?? ''} label={t("client.chat.copyCommand")} iconOnly />}

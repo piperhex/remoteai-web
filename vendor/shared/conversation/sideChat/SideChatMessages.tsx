@@ -1,10 +1,8 @@
 import { useLayoutEffect, useRef } from 'react';
-import {
-  Check, CircleAlert, FilePen, Image, MessageCircleMore, MessageCirclePlus, Shield, SquareTerminal,
-} from 'lucide-react';
+import { MessageCircleMore, MessageCirclePlus, Shield } from 'lucide-react';
 import { itemImageSources } from '../../chat/imageSources';
 import { ConversationImageGallery } from '../../chat/ImageGallery';
-import { messageContent, messageLabel } from '../../chat/messageDetails';
+import { messageContent } from '../../chat/messageDetails';
 import { ChatImage } from '../../remote-chat/views/ChatImage';
 import { ChatApproval } from '../../remote-chat/views/ChatApproval';
 import { useDiffText } from '../../chat/diffText';
@@ -13,9 +11,9 @@ import { RichText } from '../RichText';
 import { requestErrorDetails } from '../requestError';
 import type { Item, Turn } from '../types';
 import type { SideChatControls } from './useSideChat';
+import { sideChatGroups } from './process';
+import { SideChatProcess } from './SideChatProcess';
 import styles from './SideChat.module.less';
-
-const activityIcons = { imageView: Image, commandExecution: SquareTerminal, fileChange: FilePen };
 
 function Message({ item, active }: { item: Item; active: boolean }) {
   const t = useDiffText();
@@ -29,15 +27,6 @@ function Message({ item, active }: { item: Item; active: boolean }) {
       {question && <div className={styles.question}>{question}</div>}
     </>;
   }
-  if (item.type === 'imageView' || item.type === 'commandExecution' || item.type === 'fileChange') {
-    const Icon = activityIcons[item.type];
-    const failed = item.status === 'failed' || item.status === 'declined';
-    return <div className={styles.activity}>
-      <Icon size={15} />{t(messageLabel(item))}
-      {failed && <CircleAlert size={14} aria-label={t('client.taskReview.failed')} />}
-      {item.status === 'completed' && <Check size={14} aria-label={t('client.chat.completed')} />}
-    </div>;
-  }
   if (item.type !== 'agentMessage' || !item.text) return null;
   return <div className={styles.answer}>
     <RichText text={item.text} streaming={active} trailing={active ? undefined : <CopyButton text={item.text} />} />
@@ -47,7 +36,9 @@ function Message({ item, active }: { item: Item; active: boolean }) {
 function Exchange({ turn, active }: { turn: Turn; active: boolean }) {
   const t = useDiffText();
   return <article className={styles.exchange}>
-    {turn.items.map(item => <Message key={item.id} item={item} active={active} />)}
+    {sideChatGroups(turn).map(({ type, items }) => type === 'work'
+      ? <SideChatProcess key={items[0].id} items={items} turn={turn} />
+      : <Message key={items[0].id} item={items[0]} active={active} />)}
     {turn.status === 'interrupted' && <div className={styles.status}>{t('client.chat.stopped')}</div>}
     {turn.status === 'failed' && <div className={styles.issue} role="alert">
       {turn.error ? requestErrorDetails(turn.error) : t('client.sideChat.sendFailed')}

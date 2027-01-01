@@ -1,13 +1,28 @@
 {
   "repository": "https://github.com/piperhex/remoteai",
-  "revision": "56387fa34678a3ef62bf853768ac259570debeec",
+  "revision": "dfedd85cb57834a661100ecf1eb2ecee74fed7e9",
   "sharedSource": {
     "repository": "https://github.com/piperhex/remoteai-shared",
-    "revision": "2ece9799760969ef2551df415215948c7e82cecf"
+    "revision": "a482474357851a59695fa6dd40c97de8baf5da3e"
+  },
+  "retainedTestSources": {
+    "repository": "https://github.com/piperhex/remoteai",
+    "revision": "56387fa34678a3ef62bf853768ac259570debeec",
+    "paths": [
+      "apps/desktop/e2e/"
+    ]
+  },
+  "retainedDesktopSources": {
+    "repository": "https://github.com/piperhex/remoteai",
+    "revision": "56387fa34678a3ef62bf853768ac259570debeec",
+    "paths": [
+      "apps/desktop/src/",
+      "apps/desktop/src-tauri/tauri.conf.json"
+    ]
   },
   "nativeSource": {
     "repository": "https://github.com/piperhex/remoteai-native.git",
-    "revision": "dd1600100d0ee5aa1cd930a205f71e65b405a2e9"
+    "revision": "0635c70f605e7ee06e774db8af4c32d255820e59"
   },
   "i18n": "https://github.com/piperhex/remoteai-i18n/releases/download/i18n-v0.1.210/remoteai-i18n-0.1.210.tgz",
   "workbookEditor": {
@@ -700,7 +715,7 @@
     "shared/token-usage/analytics.ts": "129aa7d19faa788fa900d0093ac161809febafa3796b40b812027703b11af0d2",
     "shared/chat/messageDetails.ts": "09bcc467c763db525e9a5024b96526f99764ac3fe4b9f3863cd30b9983a1d39d",
     "shared/chat/toolText.ts": "84667082303e8b05b6fc9aba5f049ec42d656bde4343da2e1613a875a0ac9a72",
-    "shared/remote-chat/views/ChatToolContent.tsx": "052d21082e492bf6e829e8d1b856c9f545b62f6d8d30765a09131dd19a22b6c9",
+    "shared/remote-chat/views/ChatToolContent.tsx": "c8b0dd18b0591ae7ff0999dec75b97ef6b10b8b767ad34c609a468e5fa97dd7c",
     "apps/desktop/e2e/git-repositories-fixture.ts": "aa3128687f1ca5fa2d71cd0eff585c11dc9b06e78738911e1c7259704ca64d41",
     "apps/desktop/e2e/git-large-fixture.ts": "1f6480956cee3a4ee985fc51cf63234cef8df49b717c9796b237a98b9592a3a9",
     "shared/remote-chat/testing/gitFixture.ts": "4da91d94d33340121b01b3c2b60e793a9b0e43959fd631fa48ee4aa6e050f466",
@@ -1008,9 +1023,9 @@
     "shared/chat/processContent.ts": "108093f38c7245747fa8ce539e83cde76c8ba02e4a732df6363e70caaa9ab8f5",
     "shared/conversation/activityGroups.ts": "e36e91aafd6f42143714007d184c4e4f215092ae1a06e166ae1109f2449e5734",
     "shared/chat/ActivityList.tsx": "d142b3275d74a06c6e8c03187be2f1ea39bace1c1d7dac46cd518b0eec86e4a2",
-    "shared/chat/commandPreview.ts": "bf69bfed6601ff7210b2b743fedfd6ebf0bddab8ec5c7ccd7aab5857b91f844b",
+    "shared/chat/commandPreview.ts": "0d142542f7ae8cd93ad01d50691b26f7156327b4f154deef5c5b54b396733502",
     "shared/chat/activityPreview.ts": "11959bee6ec03075e84b95e333ec861a247474ce459f525217fde354cb00acfb",
-    "shared/chat/useToolSummary.ts": "01f69f54d0863ecec70a25240a4f690d23328a9bac63e7a79c004aab1a7aa3f6",
+    "shared/chat/useToolSummary.ts": "b948089cdfaad4ab556b7ea92debdb92ad107ce8893d503ae564fe593496fa98",
     "shared/conversation/collaborationActivity.ts": "d741e2d74057a02a06b7669ea0f6b91dbcb64db34fb5e5021e3fdfb3155723b2",
     "shared/remote-chat/contextUsage.ts": "2e50a63610f8ced8d57cb1b14d3f4542ca1d0fa47739ccdd26dcb8918637d6df",
     "shared/remote-chat/views/workDrawer.css": "39c32cdb4c82f4c8bb053654d596877ef3e0cbbaa13565b13a2520304fa5e017",
@@ -2941,10 +2956,10 @@
     "shared/conversation/sideChat/protocol.ts": "3d33c029a2cc07f86e2ee59556745d5f1fbf01722026ca8d7e26cca31bfc7155",
     "shared/conversation/sideChat/SideChatWorkspace.tsx": "b311cfe2b2ae5b75b97ee6d52741158c42773f868403d033ade6fa7ebdf6a2ee",
     "apps/desktop/e2e/workspace-side-chat-fixture.ts": "ff4a4967362822b3c6a167def5ea90842b83658567d3160d0b4c1ef4274b4127",
-    "shared/conversation/sideChat/SideChatPanel.tsx": "d70072b346cde2dbd433a485cc8867f7ec650739544fb67f4ced322476c81bc7",
-    "shared/conversation/sideChat/session.ts": "3f12f6f12ed6b1976552641c0b3c7003ec0634653e7cea149bf85453d5d44171",
-    "shared/conversation/sideChat/SideChatMessages.tsx": "ac235d97ca0b3bb1ba0439c9621c851f49361b499d391b7ef35de2d42b392eb0",
-    "shared/conversation/sideChat/SideChat.module.less": "a878e2ac1f242be4b92e5b800f1df71039e7f7a00abb44d2d6f0980215ff9ebc",
+    "shared/conversation/sideChat/SideChatPanel.tsx": "2022b864c54c66aa6b430e9263fe186bccf89ce6f08471b627d2ac039ab9a964",
+    "shared/conversation/sideChat/session.ts": "c26df69a56e4f6d9366b028d3d69098942b83c3da1a52bb55bcb20ef8d1d2677",
+    "shared/conversation/sideChat/SideChatMessages.tsx": "453a409b514485ab82a2599513da49a8b1cd67a09935f276af7fc35c20c325b8",
+    "shared/conversation/sideChat/SideChat.module.less": "6f7708999d849e203792260b1cbe5439d85e477c99d0834b11af943d398edc8f",
     "shared/android-display/HostPicker.tsx": "124437946d14f349ad7ba90693931bc9b428fcc073432722ae37b1020af74457",
     "shared/android-display/HostPicker.module.less": "9b2407eb189698452cce2e1dd76eb1d251568ff49602486424ac2243ad6a9fb3",
     "shared/navigation/AndroidMenuIcon.tsx": "c85f28eb7b6361f2b5d318fd38f9f2571e2f0d554525b2e4cd614165d085ff6e",
@@ -3166,6 +3181,8 @@
     "shared/git/diff/useDiffBlame.ts": "3db66bd6d97ccacfc4a3d102a7d1ad45f0f73a3f2b4879875bbdbfc5e153ea73",
     "shared/project-browser/blame.ts": "46ff4c60299a01c2cf95d3129d5b4ec7af71ef35f57029c5f316d0e6c94bcbfd",
     "shared/git/diff/DiffBlame.tsx": "e2b32cbc12e8cc3bfc840b76ed4f958e450796e9772b92099d78160f736021d2",
-    "shared/git/diff/blame.less": "b2bf24b5060b4ef24cda3ab414998b3a5d9998893b41f7f60b16006685895c2e"
+    "shared/git/diff/blame.less": "b2bf24b5060b4ef24cda3ab414998b3a5d9998893b41f7f60b16006685895c2e",
+    "shared/conversation/sideChat/process.ts": "ec97ef2a612c7ebbfb2bc5f8f39fad47580794b7fc527e01d5d88f9d65ad0f07",
+    "shared/conversation/sideChat/SideChatProcess.tsx": "287e88d50a4b1e67758aa8a938c286e87ffaf67bea9f81ca58eec5ef07124c63"
   }
 }
