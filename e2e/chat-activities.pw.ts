@@ -30,7 +30,7 @@ test('groups adjacent tools, preserves commentary and keeps inspected output cur
     await expect.poll(async () => Math.round((await sheet.boundingBox())!.y)).toBe(0);
     await page.screenshot({ path: info.outputPath('mobile-light-activity-collapsed.png') });
   }
-  await page.getByRole('button', { name: /执行命令.*npm test/ }).last().click();
+  await page.getByRole('button', { name: '正在运行 · npm test', exact: true }).click();
   await expect(page.getByText('START', { exact: true })).toBeVisible();
   if (info.project.name === 'mobile') {
     await expect(sheet.locator('.chat-inline-tool-content')).toHaveCount(1);
@@ -42,10 +42,10 @@ test('groups adjacent tools, preserves commentary and keeps inspected output cur
   value.turns![0].items[2] = { ...value.turns![0].items[2], status: 'completed', aggregatedOutput: 'FINISHED' };
   await page.evaluate(detail => window.dispatchEvent(new CustomEvent('display-fixture', { detail })), value);
   await expect(page.getByText('FINISHED', { exact: true })).toBeVisible();
-  await page.getByRole('button', { name: /执行命令.*npm test/ }).last().click();
+  await page.getByRole('button', { name: '已运行 · npm test', exact: true }).click();
   await expect(page.getByText('FINISHED', { exact: true })).toHaveCount(0);
-  await expect(page.getByRole('button', { name: /执行命令.*read first/ }).last()).toBeVisible();
-  await expect(page.getByRole('button', { name: /执行命令.*read last/ }).last()).toBeVisible();
+  await expect(page.getByRole('button', { name: '已运行 · read first', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: '已运行 · read last', exact: true })).toBeVisible();
   if (info.project.name === 'mobile') {
     await expect(sheet.locator('.chat-inline-tool-content')).toHaveCount(0);
     await sheet.getByRole('button', { name: '关闭', exact: true }).click();
