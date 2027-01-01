@@ -55,6 +55,39 @@ async function mockAccounts(page: Page, extraAccounts = 0) {
   return () => selection;
 }
 
+test('desktop uses local account logos and website icons for third-party GPT providers', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop', 'The account popup belongs to the desktop layout');
+  const choices = [
+    { kind: 'account', id: 'first', name: 'alex@example.test', detail: 'Plus' },
+    { kind: 'account', id: 'second', accountSource: 'claudeCode', name: 'dev@example.test', detail: 'Claude Code' },
+    { kind: 'provider', id: `antigravity_${'a'.repeat(32)}`, name: 'Antigravity · sam@example.test',
+      detail: 'claude-opus-5', websiteUrl: 'https://managed.example.test' },
+    { kind: 'provider', id: 'third', name: 'ModelArk', detail: 'gpt-6', websiteUrl: 'https://www.volcengine.com' },
+  ];
+  await page.route('**/accounts-fixture.json', route => route.fulfill({ json: {
+    running: true, selection: { kind: 'account', id: 'first' },
+    choices: choices.map(choice => ({ ...choice, available: true })),
+  } }));
+  const requests: string[] = [];
+  await page.route(/^https:\/\//, route => {
+    if (route.request().resourceType() !== 'image') return route.abort();
+    requests.push(route.request().url());
+    return route.fulfill({ path: 'public/icon-192.png' });
+  });
+  await page.goto('/web/e2e/chat-accounts-harness.html');
+  await page.getByRole('button', { name: '打开聊天列表' }).click();
+  await page.getByRole('button', { name: /^切换 GUI 账户：/ }).click();
+  const list = page.getByRole('region', { name: '账户列表' });
+  const logos = list.getByRole('img', { name: '官方账号' });
+  await expect(logos).toHaveCount(3);
+  await expect(logos.first().locator('span')).toHaveCSS('mask-image', /openai\.svg|OpenAI/);
+  await expect(logos.nth(1).locator('img')).toHaveAttribute('src', /claude-code\.svg|Claude%20Code/);
+  await expect(logos.nth(2).locator('img')).toHaveAttribute('src', /antigravity\.svg/);
+  await expect(list.locator('.provider-website-icon img')).toHaveAttribute('data-loaded', 'true');
+  await list.locator('img').evaluateAll(images => Promise.all(images.map(image => image.decode())));
+  expect(requests).toEqual(['https://portal.volccdn.com/obj/volcfe/misc/favicon.png']);
+});
+
 test('a scrolling account popup keeps the chat viewport stable throughout opening and closing',
   async ({ page }, info) => {
     test.skip(info.project.name !== 'desktop', 'The account popup belongs to the desktop layout');

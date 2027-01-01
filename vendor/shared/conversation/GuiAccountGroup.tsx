@@ -1,5 +1,8 @@
 import { uiText } from "../localization/uiText";
 import { Check, Server } from 'lucide-react';
+import { accountSource } from '../accounts/source';
+import antigravityLogo from '../accounts/assets/antigravity.svg';
+import claudeCodeLogo from '../accounts/assets/claude-code.svg';
 import { ProviderWebsiteIcon } from '../provider-market/ProviderWebsiteIcon';
 import { isAntigravityChoice } from '../remote-chat/guiAccounts';
 import { ProxyAccountDetails, type ProxyAccountDetailsProps } from './ProxyAccountDetails';
@@ -13,6 +16,30 @@ export interface GuiAccountChoice {
   websiteUrl?: string;
 }
 
+function AccountAvatar({ choice }: { choice: GuiAccountChoice }) {
+  if (choice.kind !== 'account' && !isAntigravityChoice(choice)) {
+    return <span className={`${styles.avatar} ${styles.providerAvatar}`} role="img"
+      aria-label={uiText("client.app.thirdPartyProvider")}>
+      {choice.kind === 'provider' ? <ProviderWebsiteIcon url={choice.websiteUrl} size={18} />
+        : <Server size={16} aria-hidden="true" />}
+    </span>;
+  }
+
+  const source = choice.kind === 'account' ? accountSource(choice) : 'antigravity';
+  return <span className={styles.avatar} role="img" aria-label={uiText("client.mobile.officialAccounts")}>
+    {officialIcon(source, choice.name)}
+  </span>;
+}
+
+function officialIcon(source: string, name: string) {
+  switch (source) {
+    case 'codex': return <span className={styles.chatGptLogo} />;
+    case 'claudeCode': return <img src={claudeCodeLogo} alt="" width={20} height={20} draggable={false} />;
+    case 'antigravity': return <img src={antigravityLogo} alt="" width={22} height={22} draggable={false} />;
+    default: return Array.from(name.trim())[0]?.toUpperCase() || '?';
+  }
+}
+
 export function GuiAccountGroup({ choices, onSelect, disabled, concurrent }: {
   choices: GuiAccountChoice[]; onSelect: (choice: GuiAccountChoice) => void; disabled: boolean;
   concurrent?: boolean;
@@ -22,12 +49,7 @@ export function GuiAccountGroup({ choices, onSelect, disabled, concurrent }: {
       className={`${styles.option} ${choice.selected ? styles.selected : ''}`}
       aria-pressed={choice.selected} disabled={disabled || choice.disabled}
       onClick={() => { if (!choice.selected) onSelect(choice); }}>
-      <span className={`${styles.avatar} ${choice.kind !== 'account' ? styles.providerAvatar : ''}`}
-        role="img" aria-label={choice.kind === 'account' || isAntigravityChoice(choice)
-          ? uiText("client.mobile.officialAccounts") : uiText("client.app.thirdPartyProvider")}>
-        {choice.kind === 'provider' ? <ProviderWebsiteIcon url={choice.websiteUrl} size={18} />
-        : choice.kind === 'aggregate' ? <Server size={16} aria-hidden="true" />
-        : Array.from(choice.name.trim())[0]?.toUpperCase() || '?'}</span>
+      <AccountAvatar choice={choice} />
       <span className={styles.accountBody}>
         <span className={styles.optionName} title={choice.name}>{choice.name}</span>
         {choice.kind === 'account' && choice.accountDetails ? <ProxyAccountDetails {...choice.accountDetails} />
