@@ -69,6 +69,16 @@ html:has(.app-shell.chat-active), body:has(.app-shell.chat-active) { overscroll-
 }
 .chat-account-auto { color: #b64b00; }
 [data-theme="dark"] .chat-account-auto { color: #ffab59; }
+/* Match the native picker surface, including both 20px insets. Each nested popup has its own portal. */
+.mobile-popup:is(
+  .chat-settings-sheet, .chat-model-sheet, .chat-context-sheet, .chat-image-accounts-sheet,
+  .chat-picker-sheet, .chat-profile-sheet, .chat-device-picker,
+  .chat-project-selection, .mobile-project-sheet, .chat-project-branch-sheet
+) {
+  inset-inline: 0;
+  margin-inline: auto;
+  max-width: 440px;
+}
 .mobile-popup.chat-picker-sheet .sheet-drag-handle { min-height: 24px; }
 .mobile-popup.chat-picker-sheet .adaptive-sheet-content { padding-top: 0; }
 .mobile-popup.chat-picker-sheet .chat-setting-options { max-width: none; gap: 0; }

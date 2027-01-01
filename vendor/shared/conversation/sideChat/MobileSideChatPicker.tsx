@@ -15,7 +15,7 @@ function ModelList({ chat, picker }: { chat: SideChatControls; picker: SideChatP
   const title = t('client.shared.chooseModel');
   const refresh = chat.refreshModels && <ModelRefreshButton ready={chat.canChooseModel}
     refreshModels={chat.refreshModels} />;
-  return <AdaptiveSheet open presentation="bottom" className={styles.sheet} title={title}
+  return <AdaptiveSheet open presentation="bottom" className={`${styles.sheet} chat-model-sheet`} title={title}
     titleAction={refresh} onBack={picker.open} onClose={picker.open}>
     <div className={styles.panel} data-mobile>
       {picker.searchable && <input type="search" className={styles.search} placeholder={t('client.chat.searchModels')}

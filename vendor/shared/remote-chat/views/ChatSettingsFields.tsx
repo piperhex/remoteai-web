@@ -25,7 +25,7 @@ export function ChatSettingsModelSheet({ field, ready, refresh, warning, choose,
   field: SettingsFieldState; ready: boolean; refresh: () => Promise<void>;
   choose: (value: string) => void; close: () => void;
 }) {
-  return <AdaptiveSheet open title={t('client.shared.chooseModel')} width={400}
+  return <AdaptiveSheet open title={t('client.shared.chooseModel')} width={400} className="chat-model-sheet"
     titleAction={<ModelRefreshButton ready={ready} refreshModels={refresh} />} onBack={close} onClose={close}>
     {!!warning && <p role="alert" className="chat-error">{displayError(warning)}</p>}
     <div className="chat-settings chat-setting-options" role="radiogroup">

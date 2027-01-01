@@ -12,6 +12,70 @@ async function expectFullWindow(page: Page) {
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 }
 
+async function expectPickerWidth(page: Page, maxWidth = 440) {
+  const viewport = page.viewportSize()!;
+  const width = Math.min(viewport.width, maxWidth);
+  const sheet = page.locator('.mobile-popup').last();
+  await expect(sheet).toBeVisible();
+  await expect.poll(() => sheet.evaluate(element => {
+    const bounds = element.getBoundingClientRect();
+    return { left: bounds.left, width: bounds.width, overflow: element.scrollWidth > element.clientWidth };
+  })).toEqual({ left: (viewport.width - width) / 2, width, overflow: false });
+}
+
+test('keeps the settings surface and nested pickers centered with tappable side margins',
+  async ({ page, request }, info) => {
+    test.skip(info.project.name !== 'mobile');
+    page.setDefaultNavigationTimeout(90_000);
+    await connectTablet(page, request);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await openChatList(page);
+    await page.getByRole('button', { name: '移动端聊天体验', exact: true }).click();
+    await expect(page.getByRole('heading', { name: '移动端聊天体验', exact: true })).toBeVisible();
+    await page.getByRole('button', { name: /聊天设置/ }).click();
+    await expectPickerWidth(page);
+    await page.setViewportSize({ width: 720, height: 1024 });
+    await expectPickerWidth(page);
+    for (const name of ['对话上下文设置', '切换电脑', '切换账户', '选择 CLI', '图像设置', '设置模型']) {
+      await page.getByRole('button', { name, exact: true }).tap();
+      await expect(page.locator('.mobile-popup')).toHaveCount(2);
+      await expectPickerWidth(page);
+      await page.touchscreen.tap(20, 980);
+      await expect(page.locator('.mobile-popup')).toHaveCount(1);
+      await expect(page.locator('.chat-settings-sheet')).toBeVisible();
+    }
+    await page.touchscreen.tap(700, 980);
+    await expect(page.locator('.mobile-popup')).toHaveCount(0);
+  });
+
+test('bounds the project list, branch chooser, directory browser and Git form on a tablet',
+  async ({ page }, info) => {
+    test.skip(info.project.name !== 'mobile');
+    await page.setViewportSize({ width: 720, height: 1024 });
+    await page.goto('e2e/mobile-project-picker-harness.html?dark&font=18', { timeout: 90_000 });
+    const button = (name: string) => page.getByRole('button', { name, exact: true });
+    await button('切换分支 · main').tap();
+    await expectPickerWidth(page);
+    await page.touchscreen.tap(20, 980);
+    for (const name of ['新建项目', '新建 Git 项目']) {
+      await button('选择项目').tap();
+      await expectPickerWidth(page);
+      await button(name).tap();
+      await expect(page.getByRole('heading', { name, exact: true })).toBeVisible();
+      await expectPickerWidth(page, name === '新建项目' ? 440 : 540);
+      if (name === '新建 Git 项目') {
+        await button('选择目录').tap();
+        await expect(page.getByRole('heading', { name: '选择目录', exact: true })).toBeVisible();
+        await expectPickerWidth(page);
+        await page.touchscreen.tap(700, 980);
+        await expectPickerWidth(page, 540);
+      }
+      await page.touchscreen.tap(20, 980);
+      await expect(page.locator('.mobile-popup')).toHaveCount(0);
+    }
+    await expect(messageInput(page)).toHaveValue('保留这条尚未发送的消息');
+  });
+
 test('fills the tablet window and preserves the draft across rotation', async ({ page, request }, info) => {
   test.skip(info.project.name !== 'mobile', 'Requires touch input');
   await page.setViewportSize({ width: 800, height: 1280 });

@@ -79,7 +79,7 @@ export function ChatProfileMenu(props: Props) {
       active={active} connected={ready} running={props.running} deviceName={deviceName}
       onClose={close} onBack={() => setPanel('profile')} />}
     {panel && panel !== 'update' && <AdaptiveSheet open hideMobileHeader={panel === 'accounts'}
-      className={panel === 'accounts' ? 'chat-picker-sheet' : undefined}
+      className={panel === 'accounts' ? 'chat-picker-sheet' : 'chat-profile-sheet'}
       title={panel === 'accounts' ? t("client.chat.switchAccount") : t("client.chat.accountAndComputer")} width={400}
       subtitle={panel === 'accounts' ? t("client.chat.useTheSameChatAccountAsYourComputer") : undefined} onClose={close}
       onBack={panel === 'accounts' && !accounts.saving ? () => setPanel(settings ? null : 'profile') : undefined}>
